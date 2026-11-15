@@ -23,7 +23,7 @@ import { ReportQuestionModal } from "@/components/ReportQuestionModal";
 import { loadCourseRunQuestionsServerFn } from "@/lib/course-enrollment.functions";
 import { ChallengeGate, useExcludedSubjects } from "@/components/challenge/ChallengeGate";
 import { ensureFreeEnrollment } from "@/lib/course-access";
-import { formatQuestionStem, ensureCombinedStemWithStatements } from "@/lib/question-format";
+import { formatQuestionStem, ensureCombinedStemWithStatements, remapExplanationLetters } from "@/lib/question-format";
 import {
   Flag,
   CheckCircle2,
@@ -68,7 +68,8 @@ export const Route = createFileRoute("/courses/$courseId/run")({
   component: RunPage,
 });
 
-type Option = { id: string; label: string; text: string; is_correct: boolean; sort_order: number };
+// origLabel = the option's letter in the stored order; label = the letter shown after the options were shuffled.
+type Option = { id: string; label: string; text: string; is_correct: boolean; sort_order: number; origLabel?: string };
 type Question = {
   id: string;
   subject_id: string;
@@ -417,6 +418,7 @@ function RunPageInner() {
         const isMultiple = q.answer_mode === "multiple";
         const shuffled: Option[] = isMultiple ? originals : shuffle(originals).map((o, i) => ({
           ...o,
+          origLabel: o.label,
           label: LETTERS[i] ?? o.label,
           sort_order: i + 1,
         }));
@@ -1368,7 +1370,8 @@ function QuestionCard({
   const show = ar && tr ? tr : null;
   // Session mode: the explanation stays closed until the student asks for it.
   const [revealed, setRevealed] = useState<Record<string, boolean>>({});
-  const explanationText = (show?.explanation ?? q.explanation) as string | null;
+  // The options are shuffled and re-lettered, so letters inside the stored explanation are mapped to the letters shown now.
+  const explanationText = ((show?.explanation ?? q.explanation) ? remapExplanationLetters((show?.explanation ?? q.explanation) as string, q.options) : (show?.explanation ?? q.explanation)) as string | null;
   // Session and study mode: the explanation stays hidden until the student asks (study mode shows the right answer straight away).
   const hiddenUntilAsked = mode === "session" || mode === "study";
   const explanationOpen = !hiddenUntilAsked || !!revealed[q.id];
@@ -1572,7 +1575,7 @@ function ReviewCard({
       </div>
       {(show?.explanation || q.explanation) && (
         <div dir={show?.explanation ? "rtl" : undefined}>
-          <ExplanationPanel explanation={(show?.explanation ?? q.explanation) as string} onCapture={() => {}} />
+          <ExplanationPanel explanation={remapExplanationLetters((show?.explanation ?? q.explanation) as string, q.options)} onCapture={() => {}} />
         </div>
       )}
     </div>

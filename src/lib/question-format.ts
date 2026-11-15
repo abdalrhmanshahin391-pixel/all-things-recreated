@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Formats question stems so that:
  * 1. Artificial topic-echoing preambles (e.g. "In the classification of...", "According to the text...") are stripped.
  * 2. Numbered statements 1., 2., 3., 4. for Combined (Form B) questions are reliably preserved and formatted.
@@ -33,7 +33,7 @@ export function cleanQuestionPreamble(stem: string | null | undefined): string {
   const metaOpeningRegex =
     /^(?:In|Within|Under|Regarding|Concerning|With respect to|In terms of|According to|Based on|As described in|Referring to)\s+(?:the\s+)?[^,?:;]+[,\-:;]\s*(?=(?:which|what|how|why|when|where|who|identify|select|name)\b)/i;
 
-  // Disabled: stripping generic "In X, which…" clauses removed clinical context students need.
+  // Disabled: stripping generic "In X, whichâ€¦" clauses removed clinical context students need.
   const match = false as boolean ? s.match(metaOpeningRegex) : null;
   if (match && !isClinicalVignette(match[0])) {
     s = s.slice(match[0].length).trim();
@@ -158,7 +158,7 @@ export function ensureCombinedStemWithStatements(
             .replace(/^[*_]+|[*_]+$/g, "")
             .trim();
           // "Statement 3" alone is how a question whose statements are a picture names them: nothing to copy into the stem
-          if (itemText.length > 2 && !/^(?:yes|no|true|false|correct|incorrect|✓|✗)$/i.test(itemText) && !/^statement\s+\d+$/i.test(itemText)) {
+          if (itemText.length > 2 && !/^(?:yes|no|true|false|correct|incorrect|âœ“|âœ—)$/i.test(itemText) && !/^statement\s+\d+$/i.test(itemText)) {
             stmts.push({ n: String(stmts.length + 1), text: itemText });
           }
         }
@@ -234,3 +234,68 @@ export function formatQuestionStem(rawStem: string | null | undefined): string {
   // Normalize excessive vertical whitespace
   return stem.replace(/\n{3,}/g, "\n\n");
 }
+
+
+/**
+ * The practice screen shuffles the answer options and re-letters them A, B, C... by position, but explanations
+ * written for the original order still say "Correct: C" or "option B is wrong". This rewrites those letter
+ * references so they point at the letter the student actually sees for the SAME option.
+ * Each option carries `origLabel` (its letter in the stored order) and `label` (the letter shown now).
+ * Only clear references are rewritten (a leading "Correct: X", "option X", "options X and Y", "(X)" and "X)" list
+ * markers); names such as "C. diphtheriae" or "E. coli" are left alone.
+ */
+export function remapExplanationLetters(
+  explanation: string | null | undefined,
+  options?: Array<{ label?: string; origLabel?: string }> | null,
+): string {
+  const text = typeof explanation === "string" ? explanation : "";
+  if (!text || !options || options.length === 0) return text;
+  const map: Record<string, string> = {};
+  let moved = false;
+  for (const o of options) {
+    const from = (o.origLabel ?? o.label ?? "").trim().toUpperCase();
+    const to = (o.label ?? "").trim().toUpperCase();
+    if (/^[A-J]$/.test(from) && /^[A-J]$/.test(to)) {
+      map[from] = to;
+      if (from !== to) moved = true;
+    }
+  }
+  if (!moved) return text;
+  const tr = (l: string) => map[l.toUpperCase()] ?? l;
+  const L = "[A-J]";
+  let strong = false;
+
+  // 1. "Correct: C", "Correct answer is C", "Answer: (C)"   (not "C. diphtheriae", "E. coli")
+  let out = text.replace(
+    new RegExp(`(\\b(?:[Cc]orrect(?:\\s+[Aa]nswer)?|[Rr]ight\\s+[Aa]nswer|[Aa]nswer)\\s*(?:is|:)?\\s*\\(?)(${L})(\\)?)(?![A-Za-z0-9])(?!\\.\\s+[a-z])`, "g"),
+    (_m, pre: string, l: string, post: string) => {
+      strong = true;
+      return `${pre}${tr(l)}${post}`;
+    },
+  );
+
+  // 2. "option B", "options A and C", "choices A, B or D", "answer C"
+  out = out.replace(
+    new RegExp(`(\\b(?:[Oo]ptions?|[Cc]hoices?|[Aa]nswers?)\\s+\\(?)(${L}(?:\\)?\\s*(?:,|and|or|&|/)\\s*\\(?${L})*)(?![A-Za-z0-9])`, "g"),
+    (_m, pre: string, list: string) => {
+      strong = true;
+      return pre + list.replace(new RegExp(L, "g"), (x) => tr(x));
+    },
+  );
+
+  // 3. A leading bullet marker "A) ...", "- B. ...", "**C.** ..." at the start of a line
+  out = out.replace(
+    new RegExp(`(^[ \\t]*(?:[-â€¢*][ \\t]*)?\\**)(${L})([.)])(\\**[ \\t])`, "gm"),
+    (_m, pre: string, l: string, dot: string, post: string) => {
+      strong = true;
+      return `${pre}${tr(l)}${dot}${post}`;
+    },
+  );
+
+  // 4. "(B)" in running text, only when the explanation clearly refers to options by letter
+  if (strong) {
+    out = out.replace(new RegExp(`\\((${L})\\)`, "g"), (_m, l: string) => `(${tr(l)})`);
+  }
+  return out;
+}
+
