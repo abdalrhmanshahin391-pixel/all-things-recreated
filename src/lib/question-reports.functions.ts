@@ -21,13 +21,99 @@ export interface QuestionReport {
   table_source?: "question_reports" | "support_requests";
 }
 
-async function assertAdminRole(context: { supabase: any; userId: string }) {
-  const { data: isAdmin, error } = await context.supabase.rpc("has_role", {
+/** A report placed in the course tree (null course = question deleted or not found). */
+export interface PlacedReport extends QuestionReport {
+  course_id: string | null;
+  subject_name: string | null;
+  question_exists: boolean;
+}
+
+export interface ReportCourse {
+  id: string;
+  title: string;
+  year: number | null;
+  semester: number | null;
+  published: boolean;
+}
+
+export type RemovalRequestStatus = "pending" | "approved" | "rejected";
+
+export interface RemovalRequest {
+  id: string;
+  question_id: string;
+  question_stem: string | null;
+  course_id: string | null;
+  reason: string;
+  requested_by: string;
+  status: RemovalRequestStatus;
+  admin_notes: string | null;
+  created_at: string;
+}
+
+const REPORT_CATEGORY = "question_report";
+const REMOVAL_CATEGORY = "question_removal";
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+async function hasRole(context: { supabase: any; userId: string }, role: string) {
+  const { data, error } = await context.supabase.rpc("has_role", {
     _user_id: context.userId,
-    _role: "admin",
+    _role: role,
   });
   if (error) throw new Error(error.message);
-  if (!isAdmin) throw new Error("Forbidden: admin only");
+  return !!data;
+}
+
+/** Admins and the QA team may review reports and edit questions. */
+async function assertReviewer(context: { supabase: any; userId: string }) {
+  if (await hasRole(context, "admin")) return { isAdmin: true };
+  if (await hasRole(context, "qa")) return { isAdmin: false };
+  throw new Error("Forbidden: admin or QA only");
+}
+
+async function assertAdminRole(context: { supabase: any; userId: string }) {
+  if (!(await hasRole(context, "admin"))) throw new Error("Forbidden: admin only");
+}
+
+async function adminClient() {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  return supabaseAdmin as any;
+}
+
+function actorName(context: any) {
+  return ((context.claims as any)?.email as string | undefined) || "reviewer";
+}
+
+function stamp(context: any, what: string) {
+  const d = new Date().toISOString().slice(0, 16).replace("T", " ");
+  return `${what} by ${actorName(context)} on ${d} UTC`;
+}
+
+function chunk<T>(list: T[], size: number): T[][] {
+  const out: T[][] = [];
+  for (let i = 0; i < list.length; i += size) out.push(list.slice(i, i + size));
+  return out;
+}
+
+function parseMeta(message: string | null | undefined): Record<string, any> | null {
+  const m = message?.match(/__META__:(.+)$/s);
+  if (!m) return null;
+  try {
+    return JSON.parse(m[1].trim());
+  } catch {
+    return null;
+  }
+}
+
+function ticketStatus(status: QuestionReportStatus) {
+  return status === "reviewed" ? "resolved" : status === "dismissed" ? "closed" : "new";
+}
+
+function reportStatus(ticket: string | null | undefined): QuestionReportStatus {
+  return ticket === "resolved" || ticket === "reviewed"
+    ? "reviewed"
+    : ticket === "closed" || ticket === "dismissed"
+      ? "dismissed"
+      : "pending";
 }
 
 /**
@@ -106,7 +192,7 @@ export const submitQuestionReport = createServerFn({ method: "POST" })
           user_id: context.userId,
           name: userEmail ? userEmail.split("@")[0] : "Student",
           email: userEmail || "student@aquaqbank.com",
-          category: "question_report",
+          category: REPORT_CATEGORY,
           subject: `Question Report: ${data.reportType} (Q# ${data.questionId.slice(0, 18)})`,
           message: messageBody,
           status: "new",
@@ -125,180 +211,212 @@ export const submitQuestionReport = createServerFn({ method: "POST" })
     }
   });
 
-/**
- * List question reports for admin panel review.
- * Aggregates reports from question_reports and support_requests (category='question_report').
- */
-export const listQuestionReports = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .inputValidator(
-    (d?: { status?: QuestionReportStatus | "all"; search?: string; limit?: number }) => d ?? {},
-  )
-  .handler(async ({ data, context }): Promise<{ reports: QuestionReport[] }> => {
-    await assertAdminRole(context);
-    const sb = context.supabase;
-    const allReports: QuestionReport[] = [];
+/** Every report from both storages, newest first. */
+async function loadAllReports(db: any): Promise<QuestionReport[]> {
+  const all: QuestionReport[] = [];
 
-    // 1. Check dedicated question_reports table
-    try {
-      let q = (sb.from as any)("question_reports")
-        .select("*")
-        .order("created_at", { ascending: false })
-        .limit(data?.limit ?? 200);
-
-      if (data?.status && data.status !== "all") {
-        q = q.eq("status", data.status);
-      }
-      if (data?.search?.trim()) {
-        const s = `%${data.search.trim()}%`;
-        q = q.or(`question_stem.ilike.${s},comment.ilike.${s},user_email.ilike.${s}`);
-      }
-
-      const { data: rows } = await q;
-      if (Array.isArray(rows)) {
-        for (const r of rows) {
-          allReports.push({
-            ...r,
-            table_source: "question_reports",
-          });
-        }
-      }
-    } catch {
-      // Table doesn't exist yet, proceed to support_requests
+  try {
+    const { data: rows, error } = await db
+      .from("question_reports")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .limit(5000);
+    if (!error && Array.isArray(rows)) {
+      for (const r of rows) all.push({ ...r, table_source: "question_reports" });
     }
+  } catch {
+    // table not created — reports live in support_requests
+  }
 
-    // 2. Also retrieve from support_requests where category='question_report'
-    try {
-      let q2 = (sb.from as any)("support_requests")
-        .select("*")
-        .eq("category", "question_report")
-        .order("created_at", { ascending: false })
-        .limit(data?.limit ?? 200);
+  const { data: tickets, error: tErr } = await db
+    .from("support_requests")
+    .select("id,user_id,email,message,status,admin_notes,created_at")
+    .eq("category", REPORT_CATEGORY)
+    .order("created_at", { ascending: false })
+    .limit(5000);
+  if (tErr) throw new Error(tErr.message);
 
-      if (data?.status && data.status !== "all") {
-        const mappedStatus =
-          data.status === "reviewed" ? "resolved" : data.status === "dismissed" ? "closed" : "new";
-        q2 = q2.eq("status", mappedStatus);
-      }
-      if (data?.search?.trim()) {
-        const s = `%${data.search.trim()}%`;
-        q2 = q2.or(`message.ilike.${s},email.ilike.${s},subject.ilike.${s}`);
-      }
+  for (const t of tickets ?? []) {
+    const meta = parseMeta(t.message);
+    let comment: string | null = null;
+    const commentMatch = t.message?.match(/Student Comment:\s*(.+?)(?:\n\n|\n__META__|$)/s);
+    if (commentMatch) comment = commentMatch[1].trim();
+    else if (!meta) comment = t.message;
 
-      const { data: tickets } = await q2;
-      if (Array.isArray(tickets)) {
-        for (const t of tickets) {
-          // Parse metadata embedded in message
-          let qId = "unknown";
-          let stem: string | null = null;
-          let rType: QuestionReportType = "wrong_answer";
-          let comment: string | null = null;
-          let sContext: string | null = null;
+    all.push({
+      id: t.id,
+      question_id: meta?.questionId || "unknown",
+      question_stem: meta?.questionStem || null,
+      question_source: meta?.source || "course",
+      source_context: meta?.sourceContext || null,
+      user_id: t.user_id,
+      user_email: t.email,
+      report_type: (meta?.reportType as QuestionReportType) || "wrong_answer",
+      comment,
+      status: reportStatus(t.status),
+      admin_notes: t.admin_notes || null,
+      created_at: t.created_at,
+      table_source: "support_requests",
+    });
+  }
 
-          const metaMatch = t.message?.match(/__META__:(.+)$/s);
-          if (metaMatch) {
-            try {
-              const meta = JSON.parse(metaMatch[1].trim());
-              qId = meta.questionId || qId;
-              stem = meta.questionStem || null;
-              rType = meta.reportType || rType;
-              sContext = meta.sourceContext || null;
-            } catch {}
-          }
+  all.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+  return all;
+}
 
-          // Extract comment
-          const commentMatch = t.message?.match(/Student Comment:\s*(.+?)(?:\n\n|\n__META__|$)/s);
-          if (commentMatch) {
-            comment = commentMatch[1].trim();
-          } else if (!metaMatch) {
-            comment = t.message;
-          }
+/** question id → { course_id, subject_name } for every question that still exists. */
+async function placeQuestions(db: any, questionIds: string[]) {
+  const ids = [...new Set(questionIds.filter((id) => UUID_RE.test(id)))];
+  const qSubject = new Map<string, string>();
+  for (const part of chunk(ids, 150)) {
+    const { data } = await db.from("questions").select("id,subject_id").in("id", part);
+    for (const q of data ?? []) qSubject.set(q.id, q.subject_id);
+  }
 
-          // Map ticket status (open -> pending, resolved -> reviewed, closed -> dismissed)
-          const mappedStatus: QuestionReportStatus =
-            t.status === "resolved" || t.status === "reviewed"
-              ? "reviewed"
-              : t.status === "closed" || t.status === "dismissed"
-                ? "dismissed"
-                : "pending";
+  const subjectIds = [...new Set([...qSubject.values()].filter(Boolean))];
+  const subject = new Map<string, { name: string; group_id: string | null }>();
+  for (const part of chunk(subjectIds, 150)) {
+    const { data } = await db.from("course_subjects").select("id,name,group_id").in("id", part);
+    for (const s of data ?? []) subject.set(s.id, { name: s.name, group_id: s.group_id });
+  }
 
-          allReports.push({
-            id: t.id,
-            question_id: qId,
-            question_stem: stem,
-            question_source: "course",
-            source_context: sContext,
-            user_id: t.user_id,
-            user_email: t.email,
-            report_type: rType,
-            comment,
-            status: mappedStatus,
-            admin_notes: t.admin_notes || null,
-            created_at: t.created_at,
-            table_source: "support_requests",
-          });
-        }
-      }
-    } catch (e) {
-      console.warn("Error querying support_requests for question reports:", e);
-    }
+  const groupIds = [...new Set([...subject.values()].map((s) => s.group_id).filter(Boolean))] as string[];
+  const groupCourse = new Map<string, string>();
+  for (const part of chunk(groupIds, 150)) {
+    const { data } = await db.from("course_subject_groups").select("id,course_id").in("id", part);
+    for (const g of data ?? []) groupCourse.set(g.id, g.course_id);
+  }
 
-    // Sort combined reports by created_at desc
-    allReports.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+  const placed = new Map<string, { course_id: string | null; subject_name: string | null }>();
+  for (const [qid, sid] of qSubject) {
+    const s = subject.get(sid);
+    placed.set(qid, {
+      course_id: s?.group_id ? groupCourse.get(s.group_id) ?? null : null,
+      subject_name: s?.name ?? null,
+    });
+  }
+  return placed;
+}
 
-    return { reports: allReports.slice(0, data?.limit ?? 200) };
+async function loadRemovalRequests(db: any): Promise<RemovalRequest[]> {
+  const { data, error } = await db
+    .from("support_requests")
+    .select("id,email,message,status,admin_notes,created_at")
+    .eq("category", REMOVAL_CATEGORY)
+    .order("created_at", { ascending: false })
+    .limit(1000);
+  if (error) return [];
+  return (data ?? []).map((t: any) => {
+    const meta = parseMeta(t.message) ?? {};
+    return {
+      id: t.id,
+      question_id: meta.questionId || "unknown",
+      question_stem: meta.questionStem || null,
+      course_id: meta.courseId || null,
+      reason: meta.reason || "",
+      requested_by: t.email || "QA",
+      status: t.status === "resolved" ? "approved" : t.status === "closed" ? "rejected" : "pending",
+      admin_notes: t.admin_notes || null,
+      created_at: t.created_at,
+    } as RemovalRequest;
   });
+}
 
 /**
- * Update report status and/or admin notes.
+ * Everything the reports page needs in one call: all reports placed into the
+ * course tree, the courses (with semester), and QA removal requests.
  */
-export const updateQuestionReport = createServerFn({ method: "POST" })
+export const getReportsOverview = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(
-    (d: {
-      id: string;
-      status?: QuestionReportStatus;
-      adminNotes?: string;
-    }) => {
-      if (!d.id) throw new Error("Report ID is required");
-      return d;
+  .handler(
+    async ({
+      context,
+    }): Promise<{
+      reports: PlacedReport[];
+      courses: ReportCourse[];
+      removalRequests: RemovalRequest[];
+      isAdmin: boolean;
+    }> => {
+      const { isAdmin } = await assertReviewer(context);
+      const db = await adminClient();
+
+      const reports = await loadAllReports(db);
+      const placed = await placeQuestions(
+        db,
+        reports.map((r) => r.question_id),
+      );
+
+      const { data: courseRows, error: cErr } = await db
+        .from("courses")
+        .select("*")
+        .eq("kind", "questions");
+      if (cErr) throw new Error(cErr.message);
+
+      const semMap = new Map<string, number>();
+      const { data: semRows } = await db
+        .from("site_content")
+        .select("key,value_en")
+        .like("key", "course_semester_%");
+      for (const row of semRows ?? []) {
+        const v = Number(row.value_en);
+        if (v === 1 || v === 2) semMap.set(String(row.key).replace("course_semester_", ""), v);
+      }
+
+      const courses: ReportCourse[] = (courseRows ?? []).map((c: any) => ({
+        id: c.id,
+        title: c.title,
+        year: typeof c.year === "number" ? c.year : c.year == null ? null : Number(c.year),
+        semester: c.semester === 1 || c.semester === 2 ? c.semester : semMap.get(c.id) ?? null,
+        published: !!c.published,
+      }));
+
+      return {
+        reports: reports.map((r) => {
+          const p = placed.get(r.question_id);
+          return {
+            ...r,
+            course_id: p?.course_id ?? null,
+            subject_name: p?.subject_name ?? null,
+            question_exists: !!p,
+          };
+        }),
+        courses,
+        removalRequests: await loadRemovalRequests(db),
+        isAdmin,
+      };
     },
-  )
+  );
+
+/** Set the status (and optionally a note) on one or more reports. */
+export const setReportsStatus = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { ids: string[]; status?: QuestionReportStatus; adminNotes?: string }) => {
+    if (!Array.isArray(d?.ids) || d.ids.length === 0) throw new Error("Report ID is required");
+    return d;
+  })
   .handler(async ({ data, context }) => {
-    await assertAdminRole(context);
-    const sb = context.supabase;
+    await assertReviewer(context);
+    const db = await adminClient();
 
-    const updates: Record<string, any> = {};
-    if (data.status) updates.status = data.status;
-    if (data.adminNotes !== undefined) updates.admin_notes = data.adminNotes;
+    const ticket: Record<string, any> = {};
+    if (data.status) ticket.status = ticketStatus(data.status);
+    if (data.adminNotes !== undefined) ticket.admin_notes = data.adminNotes;
+    if (Object.keys(ticket).length === 0) return { ok: true };
 
-    // Try question_reports first
+    const { error } = await db.from("support_requests").update(ticket).in("id", data.ids);
+    if (error) throw new Error(error.message);
+
     try {
-      const { error } = await (sb.from as any)("question_reports").update(updates).eq("id", data.id);
-      if (!error) return { ok: true };
+      const qr: Record<string, any> = {};
+      if (data.status) qr.status = data.status;
+      if (data.adminNotes !== undefined) qr.admin_notes = data.adminNotes;
+      await db.from("question_reports").update(qr).in("id", data.ids);
     } catch {}
-
-    // Fallback to support_requests
-    try {
-      const ticketStatus =
-        data.status === "reviewed" ? "resolved" : data.status === "dismissed" ? "closed" : "new";
-      await (sb.from as any)("support_requests")
-        .update({
-          status: ticketStatus,
-          admin_notes: data.adminNotes ?? undefined,
-        })
-        .eq("id", data.id);
-    } catch (err: any) {
-      console.error("Failed to update report in support_requests:", err);
-      throw new Error(err?.message || "Failed to update report");
-    }
 
     return { ok: true };
   });
 
-/**
- * Delete a question report.
- */
+/** Delete a report record (admin only). */
 export const deleteQuestionReport = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: { id: string }) => {
@@ -307,18 +425,12 @@ export const deleteQuestionReport = createServerFn({ method: "POST" })
   })
   .handler(async ({ data, context }) => {
     await assertAdminRole(context);
-    const sb = context.supabase;
-
-    // Try question_reports
+    const db = await adminClient();
     try {
-      await (sb.from as any)("question_reports").delete().eq("id", data.id);
+      await db.from("question_reports").delete().eq("id", data.id);
     } catch {}
-
-    // Try support_requests
-    try {
-      await (sb.from as any)("support_requests").delete().eq("id", data.id);
-    } catch {}
-
+    const { error } = await db.from("support_requests").delete().eq("id", data.id);
+    if (error) throw new Error(error.message);
     return { ok: true };
   });
 
@@ -335,6 +447,7 @@ export interface QuestionDetails {
   stem: string;
   explanation: string | null;
   answer_mode: "single" | "multiple";
+  image_url: string | null;
   subject_id: string | null;
   subject_name?: string | null;
   course_id?: string | null;
@@ -342,9 +455,7 @@ export interface QuestionDetails {
   options: QuestionOptionItem[];
 }
 
-/**
- * Fetch live question from database for admin inspection and editing.
- */
+/** Fetch the live question for review and editing. */
 export const getQuestionDetails = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: { questionId: string }) => {
@@ -352,233 +463,284 @@ export const getQuestionDetails = createServerFn({ method: "POST" })
     return d;
   })
   .handler(async ({ data, context }): Promise<{ question: QuestionDetails | null; notFound?: boolean }> => {
-    await assertAdminRole(context);
-    const sb = context.supabase;
+    await assertReviewer(context);
+    if (!UUID_RE.test(data.questionId)) return { question: null, notFound: true };
+    const db = await adminClient();
 
-    try {
-      const { data: qRow, error: qErr } = await (sb.from as any)("questions")
-        .select("id, stem, explanation, answer_mode, subject_id, sort_order")
-        .eq("id", data.questionId)
+    const { data: qRow, error: qErr } = await db
+      .from("questions")
+      .select("id, stem, explanation, answer_mode, subject_id, image_url")
+      .eq("id", data.questionId)
+      .maybeSingle();
+    if (qErr) throw new Error(qErr.message);
+    if (!qRow) return { question: null, notFound: true };
+
+    const { data: optRows, error: oErr } = await db
+      .from("question_options")
+      .select("id, label, text, is_correct, sort_order")
+      .eq("question_id", data.questionId)
+      .order("sort_order", { ascending: true });
+    if (oErr) throw new Error(oErr.message);
+
+    let subject_name: string | null = null;
+    let course_id: string | null = null;
+    let course_title: string | null = null;
+    if (qRow.subject_id) {
+      const { data: sRow } = await db
+        .from("course_subjects")
+        .select("id, name, group_id")
+        .eq("id", qRow.subject_id)
         .maybeSingle();
-
-      if (qErr || !qRow) {
-        return { question: null, notFound: true };
-      }
-
-      const { data: optRows } = await (sb.from as any)("question_options")
-        .select("id, label, text, is_correct, sort_order")
-        .eq("question_id", data.questionId)
-        .order("sort_order", { ascending: true });
-
-      let subject_name: string | null = null;
-      let course_id: string | null = null;
-      let course_title: string | null = null;
-
-      if (qRow.subject_id) {
-        try {
-          const { data: sRow } = await (sb.from as any)("course_subjects")
-            .select("id, name, group_id")
-            .eq("id", qRow.subject_id)
-            .maybeSingle();
-          if (sRow) {
-            subject_name = sRow.name;
-            if (sRow.group_id) {
-              const { data: gRow } = await (sb.from as any)("course_subject_groups")
-                .select("id, name, course_id")
-                .eq("id", sRow.group_id)
-                .maybeSingle();
-              if (gRow?.course_id) {
-                course_id = gRow.course_id;
-                const { data: cRow } = await (sb.from as any)("courses")
-                  .select("id, title")
-                  .eq("id", gRow.course_id)
-                  .maybeSingle();
-                if (cRow) {
-                  course_title = cRow.title;
-                }
-              }
-            }
-          }
-        } catch {}
-      }
-
-      return {
-        question: {
-          id: qRow.id,
-          stem: qRow.stem,
-          explanation: qRow.explanation,
-          answer_mode: qRow.answer_mode || "single",
-          subject_id: qRow.subject_id,
-          subject_name,
-          course_id,
-          course_title,
-          options: (optRows || []).map((o: any) => ({
-            id: o.id,
-            label: o.label,
-            text: o.text,
-            is_correct: !!o.is_correct,
-            sort_order: o.sort_order ?? 0,
-          })),
-        },
-      };
-    } catch (err: any) {
-      console.error("Error fetching question details:", err);
-      return { question: null, notFound: true };
-    }
-  });
-
-/**
- * Update question stem, options, and explanation in database with optional 1-click report resolution.
- */
-export const updateQuestionDetails = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .inputValidator((d: {
-    questionId: string;
-    stem: string;
-    explanation?: string | null;
-    options: Array<{
-      id: string;
-      label: string;
-      text: string;
-      is_correct: boolean;
-      sort_order?: number;
-    }>;
-    reportIdToResolve?: string;
-  }) => {
-    if (!d?.questionId?.trim()) throw new Error("Question ID is required");
-    if (!d?.stem?.trim()) throw new Error("Question stem cannot be empty");
-    return d;
-  })
-  .handler(async ({ data, context }) => {
-    await assertAdminRole(context);
-    const sb = context.supabase;
-
-    // 1. Update stem & explanation in questions table
-    const { error: updateErr } = await (sb.from as any)("questions")
-      .update({
-        stem: data.stem.trim(),
-        explanation: data.explanation !== undefined ? data.explanation?.trim() || null : undefined,
-        updated_at: new Date().toISOString(),
-      })
-      .eq("id", data.questionId);
-
-    if (updateErr) {
-      throw new Error(`Failed to update question: ${updateErr.message}`);
-    }
-
-    // 2. Update options in question_options table
-    if (Array.isArray(data.options)) {
-      for (const opt of data.options) {
-        if (opt.id) {
-          await (sb.from as any)("question_options")
-            .update({
-              label: opt.label,
-              text: opt.text,
-              is_correct: opt.is_correct,
-              sort_order: opt.sort_order,
-            })
-            .eq("id", opt.id);
+      subject_name = sRow?.name ?? null;
+      if (sRow?.group_id) {
+        const { data: gRow } = await db
+          .from("course_subject_groups")
+          .select("course_id")
+          .eq("id", sRow.group_id)
+          .maybeSingle();
+        course_id = gRow?.course_id ?? null;
+        if (course_id) {
+          const { data: cRow } = await db.from("courses").select("title").eq("id", course_id).maybeSingle();
+          course_title = cRow?.title ?? null;
         }
       }
     }
 
-    // 3. If reportIdToResolve is passed, mark report as reviewed
-    if (data.reportIdToResolve) {
-      const now = new Date().toISOString();
-      const adminNote = "Question content & options reviewed and updated directly via Go to Question inspector.";
-      try {
-        await (sb.from as any)("question_reports")
-          .update({
-            status: "reviewed",
-            admin_notes: adminNote,
-            updated_at: now,
-          })
-          .eq("id", data.reportIdToResolve);
-      } catch {}
+    return {
+      question: {
+        id: qRow.id,
+        stem: qRow.stem,
+        explanation: qRow.explanation,
+        answer_mode: qRow.answer_mode === "multiple" ? "multiple" : "single",
+        image_url: qRow.image_url ?? null,
+        subject_id: qRow.subject_id,
+        subject_name,
+        course_id,
+        course_title,
+        options: (optRows ?? []).map((o: any) => ({
+          id: o.id,
+          label: o.label,
+          text: o.text ?? "",
+          is_correct: !!o.is_correct,
+          sort_order: o.sort_order ?? 0,
+        })),
+      },
+    };
+  });
 
+/**
+ * Save a reviewed question: stem, explanation, answer mode and the full option
+ * list in display order. Options without an id are added; existing options not
+ * in the list are removed; labels are re-lettered A, B, C… in order.
+ */
+export const saveQuestionEdits = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(
+    (d: {
+      questionId: string;
+      stem: string;
+      explanation?: string | null;
+      answerMode: "single" | "multiple";
+      options: Array<{ id?: string | null; text: string; is_correct: boolean }>;
+      resolveReportIds?: string[];
+    }) => {
+      if (!d?.questionId?.trim()) throw new Error("Question ID is required");
+      if (!d.stem?.trim()) throw new Error("The question text cannot be empty");
+      const opts = (d.options ?? []).filter((o) => o.text?.trim());
+      if (opts.length !== (d.options ?? []).length) throw new Error("Every option needs text");
+      if (opts.length < 2) throw new Error("A question needs at least two options");
+      if (opts.length > 26) throw new Error("Too many options");
+      const correct = opts.filter((o) => o.is_correct).length;
+      if (correct < 1) throw new Error("Mark at least one correct option");
+      if (d.answerMode === "single" && correct !== 1) {
+        throw new Error("A single-answer question needs exactly one correct option");
+      }
+      return d;
+    },
+  )
+  .handler(async ({ data, context }) => {
+    await assertReviewer(context);
+    const db = await adminClient();
+
+    const { data: existing, error: exErr } = await db
+      .from("question_options")
+      .select("id")
+      .eq("question_id", data.questionId);
+    if (exErr) throw new Error(exErr.message);
+    const existingIds = new Set<string>((existing ?? []).map((o: any) => o.id));
+    const keptIds = new Set(data.options.map((o) => o.id).filter((id): id is string => !!id && existingIds.has(id)));
+
+    const { error: qErr } = await db
+      .from("questions")
+      .update({
+        stem: data.stem.trim(),
+        explanation: data.explanation?.trim() || null,
+        answer_mode: data.answerMode,
+        updated_at: new Date().toISOString(),
+      })
+      .eq("id", data.questionId);
+    if (qErr) throw new Error(`Failed to update question: ${qErr.message}`);
+
+    const removed = [...existingIds].filter((id) => !keptIds.has(id));
+    if (removed.length) {
+      const { error } = await db.from("question_options").delete().in("id", removed);
+      if (error) throw new Error(`Failed to remove options: ${error.message}`);
+    }
+
+    for (let i = 0; i < data.options.length; i++) {
+      const o = data.options[i];
+      const row = {
+        label: String.fromCharCode(65 + i),
+        text: o.text.trim(),
+        is_correct: !!o.is_correct,
+        sort_order: i,
+      };
+      if (o.id && keptIds.has(o.id)) {
+        const { error } = await db.from("question_options").update(row).eq("id", o.id);
+        if (error) throw new Error(`Failed to update option ${row.label}: ${error.message}`);
+      } else {
+        const { error } = await db.from("question_options").insert({ ...row, question_id: data.questionId });
+        if (error) throw new Error(`Failed to add option ${row.label}: ${error.message}`);
+      }
+    }
+
+    if (data.resolveReportIds?.length) {
+      const note = stamp(context, "Question edited");
+      await db
+        .from("support_requests")
+        .update({ status: "resolved", admin_notes: note })
+        .in("id", data.resolveReportIds);
       try {
-        await (sb.from as any)("support_requests")
-          .update({
-            status: "resolved",
-            admin_notes: adminNote,
-            updated_at: now,
-          })
-          .eq("id", data.reportIdToResolve);
+        await db.from("question_reports").update({ status: "reviewed", admin_notes: note }).in("id", data.resolveReportIds);
       } catch {}
     }
 
     return { ok: true };
   });
 
-/**
- * Permanently delete a question from the database (options + question record)
- * and resolve/dismiss its associated report.
- */
+async function deleteQuestionEverywhere(db: any, questionId: string) {
+  await db.from("question_options").delete().eq("question_id", questionId);
+  for (const table of ["user_answers", "bookmarks", "exam_questions"]) {
+    try {
+      await db.from(table).delete().eq("question_id", questionId);
+    } catch {}
+  }
+  const { error } = await db.from("questions").delete().eq("id", questionId);
+  if (error) throw new Error(`Failed to delete question: ${error.message}`);
+}
+
+/** Close every open report and removal request that points at a question. */
+async function closeAllForQuestion(db: any, questionId: string, note: string) {
+  const { data: rows } = await db
+    .from("support_requests")
+    .select("id,message,status")
+    .in("category", [REPORT_CATEGORY, REMOVAL_CATEGORY])
+    .neq("status", "resolved")
+    .ilike("message", `%${questionId}%`);
+  const ids = (rows ?? []).filter((r: any) => parseMeta(r.message)?.questionId === questionId).map((r: any) => r.id);
+  if (ids.length) {
+    await db.from("support_requests").update({ status: "resolved", admin_notes: note }).in("id", ids);
+  }
+  try {
+    await db
+      .from("question_reports")
+      .update({ status: "reviewed", admin_notes: note })
+      .eq("question_id", questionId)
+      .neq("status", "reviewed");
+  } catch {}
+}
+
+/** Permanently delete a question (admin only) and close its reports. */
 export const deleteQuestionFromReport = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(
-    (d: { questionId: string; reportId?: string }) => {
-      if (!d?.questionId?.trim()) throw new Error("Question ID is required");
-      return d;
-    },
-  )
+  .inputValidator((d: { questionId: string }) => {
+    if (!d?.questionId?.trim()) throw new Error("Question ID is required");
+    return d;
+  })
   .handler(async ({ data, context }) => {
     await assertAdminRole(context);
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-
-    // 1. Delete associated options
-    try {
-      await supabaseAdmin.from("question_options").delete().eq("question_id", data.questionId);
-    } catch (optErr) {
-      console.warn("Warning deleting question options:", optErr);
-    }
-
-    // 2. Clean up foreign key references if any
-    try {
-      await (supabaseAdmin.from as any)("user_answers").delete().eq("question_id", data.questionId);
-    } catch {}
-    try {
-      await (supabaseAdmin.from as any)("bookmarks").delete().eq("question_id", data.questionId);
-    } catch {}
-    try {
-      await (supabaseAdmin.from as any)("exam_questions").delete().eq("question_id", data.questionId);
-    } catch {}
-
-    // 3. Delete question record using admin client (bypasses RLS)
-    const { error: delErr } = await supabaseAdmin
-      .from("questions")
-      .delete()
-      .eq("id", data.questionId);
-
-    if (delErr) {
-      throw new Error(`Failed to delete question: ${delErr.message}`);
-    }
-
-    // 4. If reportId is passed, mark report as reviewed/resolved
-    if (data.reportId) {
-      const now = new Date().toISOString();
-      const adminNote = "Question permanently deleted from database by administrator.";
-      try {
-        await (supabaseAdmin.from as any)("question_reports")
-          .update({
-            status: "reviewed",
-            admin_notes: adminNote,
-            updated_at: now,
-          })
-          .eq("id", data.reportId);
-      } catch {}
-
-      try {
-        await (supabaseAdmin.from as any)("support_requests")
-          .update({
-            status: "resolved",
-            admin_notes: adminNote,
-            updated_at: now,
-          })
-          .eq("id", data.reportId);
-      } catch {}
-    }
-
+    const db = await adminClient();
+    await deleteQuestionEverywhere(db, data.questionId);
+    await closeAllForQuestion(db, data.questionId, stamp(context, "Question deleted"));
     return { ok: true, deletedQuestionId: data.questionId };
   });
 
+/** QA asks an admin to delete a question. */
+export const requestQuestionRemoval = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { questionId: string; questionStem?: string | null; courseId?: string | null; reason: string }) => {
+    if (!d?.questionId?.trim()) throw new Error("Question ID is required");
+    if (!d.reason?.trim()) throw new Error("Write why the question should be removed");
+    return d;
+  })
+  .handler(async ({ data, context }) => {
+    await assertReviewer(context);
+    const db = await adminClient();
+
+    const { data: open } = await db
+      .from("support_requests")
+      .select("id,message")
+      .eq("category", REMOVAL_CATEGORY)
+      .eq("status", "new")
+      .ilike("message", `%${data.questionId}%`);
+    if ((open ?? []).some((r: any) => parseMeta(r.message)?.questionId === data.questionId)) {
+      throw new Error("A removal request for this question is already waiting");
+    }
+
+    const email = actorName(context);
+    const meta = JSON.stringify({
+      questionId: data.questionId,
+      questionStem: data.questionStem?.slice(0, 500) || null,
+      courseId: data.courseId || null,
+      reason: data.reason.trim().slice(0, 1500),
+    });
+    const { error } = await db.from("support_requests").insert({
+      user_id: context.userId,
+      name: email.split("@")[0],
+      email,
+      category: REMOVAL_CATEGORY,
+      subject: `Removal request (Q# ${data.questionId.slice(0, 18)})`,
+      message: `Reason: ${data.reason.trim().slice(0, 1500)}\n\n__META__:${meta}`,
+      status: "new",
+      admin_notes: "",
+    });
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+/** Admin approves (deletes the question) or rejects a QA removal request. */
+export const resolveRemovalRequest = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { id: string; approve: boolean }) => {
+    if (!d?.id) throw new Error("Request ID is required");
+    return d;
+  })
+  .handler(async ({ data, context }) => {
+    await assertAdminRole(context);
+    const db = await adminClient();
+    const { data: row, error } = await db
+      .from("support_requests")
+      .select("id,message")
+      .eq("id", data.id)
+      .eq("category", REMOVAL_CATEGORY)
+      .maybeSingle();
+    if (error) throw new Error(error.message);
+    if (!row) throw new Error("Removal request not found");
+
+    if (!data.approve) {
+      await db
+        .from("support_requests")
+        .update({ status: "closed", admin_notes: stamp(context, "Rejected") })
+        .eq("id", data.id);
+      return { ok: true };
+    }
+
+    const qid = parseMeta(row.message)?.questionId;
+    if (!qid || !UUID_RE.test(qid)) throw new Error("This request has no valid question");
+    const { data: exists } = await db.from("questions").select("id").eq("id", qid).maybeSingle();
+    if (exists) await deleteQuestionEverywhere(db, qid);
+    const note = stamp(context, "Approved and deleted");
+    await db.from("support_requests").update({ status: "resolved", admin_notes: note }).eq("id", data.id);
+    await closeAllForQuestion(db, qid, stamp(context, "Question deleted"));
+    return { ok: true };
+  });

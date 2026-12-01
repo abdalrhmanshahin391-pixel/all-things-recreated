@@ -180,7 +180,7 @@ function InboxTab() {
                   {(r.category === "question_report" || r.message?.includes("__META__")) && (
                     <Link
                       to="/admin/question-reports"
-                      search={{ search: r.message?.match(/"questionId":"([^"]+)"/)?.[1] || undefined }}
+                      search={{ q: r.message?.match(/"questionId":"([^"]+)"/)?.[1] || undefined }}
                       className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black"
                     >
                       <ExternalLink size={13} /> Go to Question
