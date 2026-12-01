@@ -276,14 +276,14 @@ async function placeQuestions(db: any, questionIds: string[]) {
   const subjectIds = [...new Set([...qSubject.values()].filter(Boolean))];
   const subject = new Map<string, { name: string; group_id: string | null }>();
   for (const part of chunk(subjectIds, 150)) {
-    const { data } = await db.from("course_subjects").select("id,name,group_id").in("id", part);
+    const { data } = await db.from("subjects").select("id,name,group_id").in("id", part);
     for (const s of data ?? []) subject.set(s.id, { name: s.name, group_id: s.group_id });
   }
 
   const groupIds = [...new Set([...subject.values()].map((s) => s.group_id).filter(Boolean))] as string[];
   const groupCourse = new Map<string, string>();
   for (const part of chunk(groupIds, 150)) {
-    const { data } = await db.from("course_subject_groups").select("id,course_id").in("id", part);
+    const { data } = await db.from("subject_groups").select("id,course_id").in("id", part);
     for (const g of data ?? []) groupCourse.set(g.id, g.course_id);
   }
 
@@ -487,14 +487,14 @@ export const getQuestionDetails = createServerFn({ method: "POST" })
     let course_title: string | null = null;
     if (qRow.subject_id) {
       const { data: sRow } = await db
-        .from("course_subjects")
+        .from("subjects")
         .select("id, name, group_id")
         .eq("id", qRow.subject_id)
         .maybeSingle();
       subject_name = sRow?.name ?? null;
       if (sRow?.group_id) {
         const { data: gRow } = await db
-          .from("course_subject_groups")
+          .from("subject_groups")
           .select("course_id")
           .eq("id", sRow.group_id)
           .maybeSingle();
