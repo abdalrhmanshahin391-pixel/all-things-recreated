@@ -245,16 +245,23 @@ export async function uploadFileToDrive(
     fileName: string;
     onProgress?: (pct: number) => void;
     onPhase?: (phase: DriveUploadPhase) => void;
+    /** an attachment only QA reads: private folder, no public link (the result has empty links) */
+    privateQa?: boolean;
   },
 ): Promise<DriveFileResult> {
   const mimeType = file.type || "application/pdf";
+  const privateQa = Boolean(opts.privateQa);
   try {
     const { uploadUrl } = await startDriveUpload({
-      data: { categoryId: opts.categoryId, fileName: opts.fileName, mimeType, size: file.size },
+      data: { categoryId: opts.categoryId, fileName: opts.fileName, mimeType, size: file.size, privateQa },
     });
     opts.onPhase?.("uploading");
     const fileId = await putChunked(uploadUrl, file, opts.onProgress, opts.onPhase);
     opts.onPhase?.("saving");
+    if (privateQa) {
+      opts.onProgress?.(99);
+      return { fileId, name: opts.fileName, webViewLink: "", downloadLink: "", size: file.size };
+    }
     const result = (await finishDriveUpload({ data: { fileId } })) as DriveFileResult;
     opts.onProgress?.(99);
     return result;
@@ -263,7 +270,7 @@ export async function uploadFileToDrive(
     const base64 = await blobToBase64(file);
     opts.onProgress?.(90);
     const res = (await uploadDriveBase64({
-      data: { categoryId: opts.categoryId, fileName: opts.fileName, mimeType, base64 },
+      data: { categoryId: opts.categoryId, fileName: opts.fileName, mimeType, base64, privateQa },
     })) as DriveFileResult;
     opts.onProgress?.(99);
     return res;

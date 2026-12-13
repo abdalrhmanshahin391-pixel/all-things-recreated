@@ -130,6 +130,15 @@ export type AquaResource = {
   drive_download_link?: string | null;
   file_size?: number | null;
   allow_preview?: boolean | null;
+  /** QA: 'published' for students; 'pending' and 'returned' are only seen by the committee, admins and qa */
+  review_status?: "published" | "pending" | "returned" | null;
+  review_sent_at?: string | null;
+  review_send_error?: string | null;
+  review_reason?: string | null;
+  review_reviewer?: string | null;
+  review_decided_at?: string | null;
+  review_report_drive_id?: string | null;
+  review_report_name?: string | null;
 };
 
 /** One subject's AQUA summaries. */

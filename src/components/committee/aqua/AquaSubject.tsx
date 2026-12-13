@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import {
-  ArrowDown, ArrowUp, ChevronLeft, ExternalLink, Eye, FileText, Link as LinkIcon, Loader2, Pencil, Play, Plus, Save, Trash2, Upload, Video,
+  ArrowDown, ArrowUp, ChevronLeft, Clock, ExternalLink, Eye, FileText, Link as LinkIcon, Loader2, Pencil, Play, Plus, Save, Send, Trash2, Undo2, Upload, Video,
 } from "lucide-react";
 import { SiteHeader } from "@/components/SiteHeader";
 import { supabase } from "@/integrations/supabase/client";
@@ -16,7 +16,7 @@ import {
 } from "@/lib/committee-aqua";
 import { uploadFileToDrive, removeDriveFile, type DriveUploadPhase } from "@/lib/committee-drive";
 import { touchCommitteeSnapshot } from "@/lib/committee-snapshot-touch";
-import { autoNotify } from "@/lib/push.functions";
+import { sendAquaToQa } from "@/lib/aqua-review.functions";
 import { CommitteeDialog, Field, inputCls, primaryBtn, primaryBtnStyle } from "@/components/committee/Dialog";
 import { PdfPreviewModal } from "@/components/committee/PdfPreviewModal";
 import { VideoModal } from "@/components/committee/VideoModal";
@@ -25,6 +25,10 @@ import { LinkedCourses } from "@/components/committee/LinkedCourses";
 import { AquaBackdrop, AquaBadge, AquaSetupNotice, OpenToggle, StateChip } from "@/components/committee/aqua/AquaParts";
 import { VersionSwitch } from "@/components/committee/aqua/VersionSwitch";
 import { useAquaOpen } from "@/components/committee/aqua/useAquaOpen";
+
+/** A PDF a member attaches for QA only (private Drive file). */
+type QaExtraFile = { drive_file_id: string; name: string; size: number | null };
+const MAX_QA_EXTRAS = 5;
 
 const bySort = (a: AquaResource, b: AquaResource) => (a.sort_order ?? 0) - (b.sort_order ?? 0) || a.title.localeCompare(b.title);
 
@@ -108,8 +112,13 @@ export function AquaSubjectPage({ year, subject }: { year: string; subject: stri
         shared = (count ?? 0) > 1;
         if (!shared) await supabase.storage.from("committee-files").remove([r.file_path]);
       }
+      // the private attachments for QA go with it (the row itself is removed by the database)
+      const { data: extras } = await (supabase.from as any)("committee_resource_qa_extras").select("files").eq("resource_id", r.id).maybeSingle();
       const { error } = await supabase.from("committee_resources").delete().eq("id", r.id);
       if (error) throw new Error(error.message);
+      for (const f of (Array.isArray(extras?.files) ? extras.files : []) as QaExtraFile[]) {
+        if (f?.drive_file_id) await removeDriveFile(f.drive_file_id);
+      }
       toast.success("Deleted");
       refresh();
     } catch (e) {
@@ -230,6 +239,7 @@ export function AquaSubjectPage({ year, subject }: { year: string; subject: stri
                     <div className="font-bold leading-snug">{r.title}</div>
                     {r.description && <p className="mt-0.5 line-clamp-2 text-sm text-muted-foreground">{r.description}</p>}
                     {r.file_size ? <div className="mt-0.5 text-[11px] text-muted-foreground">{fmtSize(r.file_size)}</div> : null}
+                    {canManage && <ReviewState r={r} onChanged={refresh} />}
                   </div>
                   <div className="flex shrink-0 items-center gap-2">
                     <SummaryActions r={r} />
@@ -260,6 +270,101 @@ export function AquaSubjectPage({ year, subject }: { year: string; subject: stri
             refresh();
           }}
         />
+      )}
+    </div>
+  );
+}
+
+/**
+ * Where a summary is in QA, for the committee (students never get these rows).
+ * Pending: waiting in Final approval, or not sent yet (then it can be sent again). Returned: QA's reason and report.
+ */
+function ReviewState({ r, onChanged }: { r: AquaResource; onChanged: () => void }) {
+  const [sending, setSending] = useState(false);
+  const [opening, setOpening] = useState(false);
+  const status = r.review_status ?? "published";
+  if (status === "published") return null;
+
+  async function resend() {
+    setSending(true);
+    try {
+      const result = await sendAquaToQa({ data: { resourceId: r.id } });
+      if (result.ok) toast.success("Sent to QA");
+      else toast.error(result.error);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Could not send it to QA.");
+    } finally {
+      setSending(false);
+      onChanged();
+    }
+  }
+
+  async function openReport() {
+    setOpening(true);
+    const tab = window.open("", "_blank");
+    try {
+      const { data } = await supabase.auth.getSession();
+      const token = data.session?.access_token;
+      if (!token) throw new Error("Sign in again to open the report.");
+      const response = await fetch(`/api/aqua-review-report?id=${encodeURIComponent(r.id)}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!response.ok) throw new Error(((await response.json().catch(() => ({}))) as { error?: string }).error || "Could not open the report.");
+      const url = URL.createObjectURL(await response.blob());
+      if (tab) tab.location.href = url;
+      else window.location.href = url;
+      setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    } catch (e) {
+      tab?.close();
+      toast.error(e instanceof Error ? e.message : "Could not open the report.");
+    } finally {
+      setOpening(false);
+    }
+  }
+
+  const chip = "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold";
+  if (status === "returned") {
+    return (
+      <div className="mt-2 rounded-xl border border-destructive/30 bg-destructive/5 p-2.5 text-xs">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className={`${chip} bg-destructive/15 text-destructive`}>
+            <Undo2 size={12} /> Returned by QA
+          </span>
+          <span className="text-muted-foreground">Hidden from students. Edit it to fix it: it goes back to QA.</span>
+        </div>
+        {r.review_reason && <p className="mt-1.5 whitespace-pre-wrap text-foreground">{r.review_reason}</p>}
+        <div className="mt-1 flex flex-wrap items-center gap-3 text-muted-foreground">
+          {r.review_reviewer && <span>{r.review_reviewer}</span>}
+          {r.review_report_drive_id && (
+            <button type="button" onClick={openReport} disabled={opening} className="inline-flex items-center gap-1 font-semibold text-primary hover:underline disabled:opacity-60">
+              {opening ? <Loader2 size={12} className="animate-spin" /> : <FileText size={12} />} Report PDF
+            </button>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  const sent = Boolean(r.review_sent_at);
+  return (
+    <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
+      <span className={`${chip} bg-amber-500/15 text-amber-700 dark:text-amber-300`}>
+        <Clock size={12} /> Pending approval
+      </span>
+      {sent ? (
+        <span className="text-muted-foreground">Waiting for QA · hidden from students</span>
+      ) : (
+        <>
+          <span className="text-destructive">Not sent to QA yet{r.review_send_error ? `: ${r.review_send_error}` : ""}</span>
+          <button
+            type="button"
+            onClick={resend}
+            disabled={sending}
+            className="inline-flex items-center gap-1 rounded-full border border-border bg-background px-2.5 py-1 font-semibold hover:bg-muted disabled:opacity-60"
+          >
+            {sending ? <Loader2 size={12} className="animate-spin" /> : <Send size={12} />} Send to QA
+          </button>
+        </>
       )}
     </div>
   );
@@ -390,6 +495,36 @@ function SummaryDialog({
   const [phase, setPhase] = useState<DriveUploadPhase>("uploading");
   const [err, setErr] = useState<string | null>(null);
 
+  // For QA only: a note and extra PDFs that help QA check the summary (never shown to students, deleted on approval)
+  const extrasQuery = useQuery({
+    queryKey: ["aqua-qa-extras", editing?.id ?? ""],
+    enabled: Boolean(editing?.id),
+    queryFn: async () => {
+      const { data } = await (supabase.from as any)("committee_resource_qa_extras")
+        .select("note, files")
+        .eq("resource_id", editing!.id)
+        .maybeSingle();
+      return { note: String(data?.note ?? ""), files: (Array.isArray(data?.files) ? data.files : []) as QaExtraFile[] };
+    },
+  });
+  const [qaNote, setQaNote] = useState<string | null>(null);
+  const [keptExtras, setKeptExtras] = useState<QaExtraFile[] | null>(null);
+  const [newExtras, setNewExtras] = useState<File[]>([]);
+  const savedNote = extrasQuery.data?.note ?? "";
+  const savedExtras = extrasQuery.data?.files ?? [];
+  const note = qaNote ?? savedNote;
+  const kept = keptExtras ?? savedExtras;
+  const extrasChanged = note.trim() !== savedNote.trim() || kept.length !== savedExtras.length || newExtras.length > 0;
+  const contentChanged =
+    !editing ||
+    title.trim() !== editing.title ||
+    (description.trim() || null) !== (editing.description || null) ||
+    (kind !== "pdf" && (url.trim() || null) !== (editing.url || null)) ||
+    kind !== editing.kind ||
+    Boolean(file);
+  // attachments travel with a review: new summaries, ones waiting for QA or returned, and ones being changed now
+  const showExtras = !editing || (editing.review_status ?? "published") !== "published" || contentChanged;
+
   const kinds = [
     { k: "pdf" as const, label: "PDF", icon: <FileText size={18} /> },
     { k: "video" as const, label: "Video", icon: <Video size={18} /> },
@@ -430,9 +565,12 @@ function SummaryDialog({
         url: kind === "pdf" ? null : url.trim() || null,
       };
       const query = (supabase.from("committee_resources") as any);
-      const { error } = editing
-        ? await query.update({ ...base, ...driveFields }).eq("id", editing.id)
-        : await query.insert({ ...base, ...driveFields, category_id: categoryId, parent_resource_id: null, sort_order: nextOrder });
+      const { data: saved, error } = editing
+        ? await query.update({ ...base, ...driveFields }).eq("id", editing.id).select("id, review_status, review_sent_at").maybeSingle()
+        : await query
+            .insert({ ...base, ...driveFields, category_id: categoryId, parent_resource_id: null, sort_order: nextOrder })
+            .select("id, review_status, review_sent_at")
+            .single();
       if (error) {
         if (drive?.fileId) await removeDriveFile(drive.fileId);
         throw new Error(explainAquaError(error));
@@ -442,18 +580,47 @@ function SummaryDialog({
         const { count } = await supabase.from("committee_resources").select("id", { count: "exact", head: true }).eq("drive_file_id", editing.drive_file_id);
         if ((count ?? 0) === 0) await removeDriveFile(editing.drive_file_id);
       }
-      toast.success(editing ? "Updated" : "Summary added");
-      if (!editing) {
-        autoNotify({
-          data: {
-            kind: "on_committee_resource",
-            title_en: "New AQUA summary",
-            body_en: title.trim(),
-            title_ar: "ملخص جديد من أكوا",
-            body_ar: title.trim(),
-            url: window.location.pathname,
-          },
-        }).catch(() => undefined);
+      // The attachments for QA: upload the new PDFs to the private folder, then save the note and the list.
+      if (saved?.id && showExtras && extrasChanged) {
+        const uploaded: QaExtraFile[] = [];
+        for (const [i, extra] of newExtras.entries()) {
+          setPct(0);
+          setPhase("uploading");
+          toast.message(`Uploading attachment ${i + 1} of ${newExtras.length} for QA`);
+          const up = await uploadFileToDrive(extra, {
+            categoryId,
+            fileName: extra.name,
+            privateQa: true,
+            onProgress: setPct,
+            onPhase: setPhase,
+          });
+          uploaded.push({ drive_file_id: up.fileId, name: extra.name, size: extra.size });
+        }
+        const { error: extrasError } = await (supabase.from as any)("committee_resource_qa_extras").upsert(
+          { resource_id: saved.id, note: note.trim().slice(0, 4000), files: [...kept, ...uploaded], updated_at: new Date().toISOString() },
+          { onConflict: "resource_id" },
+        );
+        if (extrasError) {
+          for (const f of uploaded) await removeDriveFile(f.drive_file_id);
+          throw new Error(`The summary is saved, but the attachments for QA were not: ${extrasError.message}`);
+        }
+        // the attachments taken off the list are not needed any more
+        const keptIds = new Set(kept.map((f) => f.drive_file_id));
+        for (const f of savedExtras) if (!keptIds.has(f.drive_file_id)) await removeDriveFile(f.drive_file_id);
+      }
+
+      // A new or changed summary waits for QA (the database marks it pending): send it to Final approval now
+      // (again, if only its attachments changed). Students are told about it when QA approves it.
+      if (saved?.review_status === "pending" && (!saved.review_sent_at || (showExtras && extrasChanged))) {
+        setPhase("finalizing");
+        const sent = await sendAquaToQa({ data: { resourceId: saved.id } }).catch((e: unknown) => ({
+          ok: false as const,
+          error: e instanceof Error ? e.message : "Could not reach QA.",
+        }));
+        if (sent.ok) toast.success(editing ? "Saved and sent to QA again" : "Sent to QA for approval");
+        else toast.warning(`Saved, but not sent to QA yet: ${sent.error}. Use “Send to QA” on the summary.`);
+      } else {
+        toast.success(editing ? "Updated" : "Summary added");
       }
       onSaved();
     } catch (e) {
@@ -528,7 +695,73 @@ function SummaryDialog({
           </p>
         </div>
       )}
+      {showExtras && (
+        <div className="space-y-2 rounded-xl border border-dashed border-amber-500/40 bg-amber-500/5 p-3">
+          <div>
+            <p className="text-sm font-bold">For QA only (optional)</p>
+            <p className="text-[11px] text-muted-foreground">
+              A note and extra PDFs to help QA check it. Students never see them, and they are deleted once QA approves.
+            </p>
+          </div>
+          <textarea
+            className={`${inputCls} min-h-[60px]`}
+            value={note}
+            maxLength={4000}
+            onChange={(e) => setQaNote(e.target.value)}
+            placeholder="e.g. Pages 3–5 follow the lecture slides; the source book is attached"
+          />
+          {(kept.length > 0 || newExtras.length > 0) && (
+            <ul className="space-y-1 text-xs">
+              {kept.map((f) => (
+                <li key={f.drive_file_id} className="flex items-center gap-2 rounded-md bg-background px-2 py-1.5">
+                  <FileText size={13} className="shrink-0 text-primary" />
+                  <span className="min-w-0 flex-1 truncate">{f.name}</span>
+                  <button type="button" aria-label={`Remove ${f.name}`} onClick={() => setKeptExtras(kept.filter((x) => x !== f))} className="text-muted-foreground hover:text-destructive">
+                    <Trash2 size={13} />
+                  </button>
+                </li>
+              ))}
+              {newExtras.map((f, i) => (
+                <li key={`${f.name}-${i}`} className="flex items-center gap-2 rounded-md bg-background px-2 py-1.5">
+                  <Upload size={13} className="shrink-0 text-primary" />
+                  <span className="min-w-0 flex-1 truncate">{f.name}</span>
+                  <span className="text-muted-foreground">{fmtSize(f.size)}</span>
+                  <button type="button" aria-label={`Remove ${f.name}`} onClick={() => setNewExtras(newExtras.filter((_, j) => j !== i))} className="text-muted-foreground hover:text-destructive">
+                    <Trash2 size={13} />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          {kept.length + newExtras.length < MAX_QA_EXTRAS && (
+            <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-dashed border-border bg-background px-3 py-2 text-xs text-muted-foreground hover:border-primary/50">
+              <Plus size={14} className="text-primary" />
+              Add a PDF for QA ({kept.length + newExtras.length}/{MAX_QA_EXTRAS})
+              <input
+                type="file"
+                multiple
+                className="hidden"
+                accept="application/pdf,.pdf"
+                onChange={(e) => {
+                  const picked = Array.from(e.target.files ?? []);
+                  e.target.value = "";
+                  const tooBig = picked.find((f) => f.size > 80 * 1024 * 1024);
+                  if (tooBig) toast.error(`${tooBig.name} is over 80 MB`);
+                  const ok = picked.filter((f) => f.size <= 80 * 1024 * 1024);
+                  setNewExtras([...newExtras, ...ok].slice(0, MAX_QA_EXTRAS - kept.length));
+                }}
+              />
+            </label>
+          )}
+        </div>
+      )}
+
       {err && <p className="text-sm text-destructive">{err}</p>}
+      <p className="text-xs text-muted-foreground">
+        {editing
+          ? "Changing it sends it to QA again: students cannot see it until QA approves."
+          : "It goes to QA for approval. Students see it once QA approves it."}
+      </p>
 
       <button
         type="button"

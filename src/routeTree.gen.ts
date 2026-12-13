@@ -80,7 +80,9 @@ import { Route as AdminTransferRouteImport } from './routes/admin.transfer'
 import { Route as AdminUniversitiesRouteImport } from './routes/admin.universities'
 import { Route as AdminUsersRouteImport } from './routes/admin.users'
 import { Route as AdminVisionProBatchRouteImport } from './routes/admin.vision-pro-batch'
+import { Route as ApiAquaReviewReportRouteImport } from './routes/api/aqua-review-report'
 import { Route as ApiCommitteeDriveUploadRouteImport } from './routes/api/committee-drive-upload'
+import { Route as ApiQaDecisionRouteImport } from './routes/api/qa-decision'
 import { Route as ApiQaPdfRouteImport } from './routes/api/qa-pdf'
 import { Route as ApiQaPublishRouteImport } from './routes/api/qa-publish'
 import { Route as ApiQuestionApprovalImportRouteImport } from './routes/api/question-approval-import'
@@ -512,9 +514,19 @@ const AdminVisionProBatchRoute = AdminVisionProBatchRouteImport.update({
   path: '/admin/vision-pro-batch',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAquaReviewReportRoute = ApiAquaReviewReportRouteImport.update({
+  id: '/api/aqua-review-report',
+  path: '/api/aqua-review-report',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiCommitteeDriveUploadRoute = ApiCommitteeDriveUploadRouteImport.update({
   id: '/api/committee-drive-upload',
   path: '/api/committee-drive-upload',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiQaDecisionRoute = ApiQaDecisionRouteImport.update({
+  id: '/api/qa-decision',
+  path: '/api/qa-decision',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiQaPdfRoute = ApiQaPdfRouteImport.update({
@@ -965,7 +977,9 @@ export interface FileRoutesByFullPath {
   '/admin/universities': typeof AdminUniversitiesRoute
   '/admin/users': typeof AdminUsersRoute
   '/admin/vision-pro-batch': typeof AdminVisionProBatchRoute
+  '/api/aqua-review-report': typeof ApiAquaReviewReportRoute
   '/api/committee-drive-upload': typeof ApiCommitteeDriveUploadRoute
+  '/api/qa-decision': typeof ApiQaDecisionRoute
   '/api/qa-pdf': typeof ApiQaPdfRoute
   '/api/qa-publish': typeof ApiQaPublishRoute
   '/api/question-approval-import': typeof ApiQuestionApprovalImportRoute
@@ -1105,7 +1119,9 @@ export interface FileRoutesByTo {
   '/admin/universities': typeof AdminUniversitiesRoute
   '/admin/users': typeof AdminUsersRoute
   '/admin/vision-pro-batch': typeof AdminVisionProBatchRoute
+  '/api/aqua-review-report': typeof ApiAquaReviewReportRoute
   '/api/committee-drive-upload': typeof ApiCommitteeDriveUploadRoute
+  '/api/qa-decision': typeof ApiQaDecisionRoute
   '/api/qa-pdf': typeof ApiQaPdfRoute
   '/api/qa-publish': typeof ApiQaPublishRoute
   '/api/question-approval-import': typeof ApiQuestionApprovalImportRoute
@@ -1248,7 +1264,9 @@ export interface FileRoutesById {
   '/admin/universities': typeof AdminUniversitiesRoute
   '/admin/users': typeof AdminUsersRoute
   '/admin/vision-pro-batch': typeof AdminVisionProBatchRoute
+  '/api/aqua-review-report': typeof ApiAquaReviewReportRoute
   '/api/committee-drive-upload': typeof ApiCommitteeDriveUploadRoute
+  '/api/qa-decision': typeof ApiQaDecisionRoute
   '/api/qa-pdf': typeof ApiQaPdfRoute
   '/api/qa-publish': typeof ApiQaPublishRoute
   '/api/question-approval-import': typeof ApiQuestionApprovalImportRoute
@@ -1397,7 +1415,9 @@ export interface FileRouteTypes {
     | '/admin/universities'
     | '/admin/users'
     | '/admin/vision-pro-batch'
+    | '/api/aqua-review-report'
     | '/api/committee-drive-upload'
+    | '/api/qa-decision'
     | '/api/qa-pdf'
     | '/api/qa-publish'
     | '/api/question-approval-import'
@@ -1537,7 +1557,9 @@ export interface FileRouteTypes {
     | '/admin/universities'
     | '/admin/users'
     | '/admin/vision-pro-batch'
+    | '/api/aqua-review-report'
     | '/api/committee-drive-upload'
+    | '/api/qa-decision'
     | '/api/qa-pdf'
     | '/api/qa-publish'
     | '/api/question-approval-import'
@@ -1679,7 +1701,9 @@ export interface FileRouteTypes {
     | '/admin/universities'
     | '/admin/users'
     | '/admin/vision-pro-batch'
+    | '/api/aqua-review-report'
     | '/api/committee-drive-upload'
+    | '/api/qa-decision'
     | '/api/qa-pdf'
     | '/api/qa-publish'
     | '/api/question-approval-import'
@@ -1827,7 +1851,9 @@ export interface RootRouteChildren {
   AdminUniversitiesRoute: typeof AdminUniversitiesRoute
   AdminUsersRoute: typeof AdminUsersRoute
   AdminVisionProBatchRoute: typeof AdminVisionProBatchRoute
+  ApiAquaReviewReportRoute: typeof ApiAquaReviewReportRoute
   ApiCommitteeDriveUploadRoute: typeof ApiCommitteeDriveUploadRoute
+  ApiQaDecisionRoute: typeof ApiQaDecisionRoute
   ApiQaPdfRoute: typeof ApiQaPdfRoute
   ApiQaPublishRoute: typeof ApiQaPublishRoute
   ApiQuestionApprovalImportRoute: typeof ApiQuestionApprovalImportRoute
@@ -2370,11 +2396,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminVisionProBatchRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/aqua-review-report': {
+      id: '/api/aqua-review-report'
+      path: '/api/aqua-review-report'
+      fullPath: '/api/aqua-review-report'
+      preLoaderRoute: typeof ApiAquaReviewReportRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/committee-drive-upload': {
       id: '/api/committee-drive-upload'
       path: '/api/committee-drive-upload'
       fullPath: '/api/committee-drive-upload'
       preLoaderRoute: typeof ApiCommitteeDriveUploadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/qa-decision': {
+      id: '/api/qa-decision'
+      path: '/api/qa-decision'
+      fullPath: '/api/qa-decision'
+      preLoaderRoute: typeof ApiQaDecisionRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/qa-pdf': {
@@ -3156,7 +3196,9 @@ const rootRouteChildren: RootRouteChildren = {
   AdminUniversitiesRoute: AdminUniversitiesRoute,
   AdminUsersRoute: AdminUsersRoute,
   AdminVisionProBatchRoute: AdminVisionProBatchRoute,
+  ApiAquaReviewReportRoute: ApiAquaReviewReportRoute,
   ApiCommitteeDriveUploadRoute: ApiCommitteeDriveUploadRoute,
+  ApiQaDecisionRoute: ApiQaDecisionRoute,
   ApiQaPdfRoute: ApiQaPdfRoute,
   ApiQaPublishRoute: ApiQaPublishRoute,
   ApiQuestionApprovalImportRoute: ApiQuestionApprovalImportRoute,
