@@ -8,6 +8,9 @@ import { z } from "zod";
  *   { resource_id, revision, decision: "approved" | "returned", reason?, reviewer?, report?: { drive_file_id, name } }
  *   -> { ok: true, applied: boolean, status }
  *
+ * Approved: students see the summary. Returned: the summary is removed from the website (status "removed");
+ * the panel keeps it, with its files, in the member's "My returned requests".
+ *
  * A decision applies only to the revision QA looked at: if the summary was changed after it was sent,
  * the old decision is ignored (applied: false) and the new revision waits for its own review.
  * Sending the same decision twice is harmless.
@@ -70,6 +73,20 @@ export const Route = createFileRoute("/api/qa-decision")({
           return Response.json({ ok: true, applied: false, status: row.review_status });
         }
 
+        if (target === "returned") {
+          // A returned summary leaves the website: it lives on in the member's "My returned requests" in the panel.
+          // Its Drive files (the summary and the attachments for QA) stay, so the member can still open them there;
+          // the panel deletes them when the member clears the request.
+          const { error: delError } = await db
+            .from("committee_resources")
+            .delete()
+            .eq("id", d.resource_id)
+            .eq("review_revision", d.revision)
+            .eq("review_status", "pending");
+          if (delError) return jsonError(delError.message, 500);
+          return Response.json({ ok: true, applied: true, status: "removed" });
+        }
+
         const now = new Date().toISOString();
         const { error: upError } = await db
           .from("committee_resources")
@@ -77,9 +94,9 @@ export const Route = createFileRoute("/api/qa-decision")({
             review_status: target,
             review_decided_at: now,
             review_reviewer: d.reviewer.trim() || null,
-            review_reason: target === "returned" ? d.reason.trim().slice(0, 2000) : null,
-            review_report_drive_id: target === "returned" ? (d.report?.drive_file_id ?? null) : null,
-            review_report_name: target === "returned" ? (d.report?.name ?? null) : null,
+            review_reason: null,
+            review_report_drive_id: null,
+            review_report_name: null,
           })
           .eq("id", d.resource_id)
           .eq("review_revision", d.revision)

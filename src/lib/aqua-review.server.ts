@@ -32,6 +32,9 @@ export type ReviewSubmission = {
   subject_name: string;
   page_path: string;
   submitted_by_name: string;
+  /** the website account that sent it: the panel links it to the member's panel account */
+  submitted_by_id: string | null;
+  submitted_by_email: string;
   submitted_at: string | null;
   /** only for QA: the member's note and extra PDFs (private Drive files); never shown to students */
   member_note: string;
@@ -120,6 +123,8 @@ export async function buildSubmission(db: Db, resourceId: string): Promise<Revie
     subject_name: String(subject?.name ?? ""),
     page_path: year?.year_number && subject?.id ? `/committee/${year.year_number}/${subject.id}` : "/committee",
     submitted_by_name: name,
+    submitted_by_id: r.review_submitted_by ?? null,
+    submitted_by_email: String(p.email ?? ""),
     submitted_at: r.review_submitted_at ?? null,
     member_note: extras.note,
     extra_files: extras.files,

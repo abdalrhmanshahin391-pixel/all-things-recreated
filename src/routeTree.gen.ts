@@ -82,6 +82,7 @@ import { Route as AdminUsersRouteImport } from './routes/admin.users'
 import { Route as AdminVisionProBatchRouteImport } from './routes/admin.vision-pro-batch'
 import { Route as ApiAquaReviewReportRouteImport } from './routes/api/aqua-review-report'
 import { Route as ApiCommitteeDriveUploadRouteImport } from './routes/api/committee-drive-upload'
+import { Route as ApiQaCommitteeMembersRouteImport } from './routes/api/qa-committee-members'
 import { Route as ApiQaDecisionRouteImport } from './routes/api/qa-decision'
 import { Route as ApiQaPdfRouteImport } from './routes/api/qa-pdf'
 import { Route as ApiQaPublishRouteImport } from './routes/api/qa-publish'
@@ -522,6 +523,11 @@ const ApiAquaReviewReportRoute = ApiAquaReviewReportRouteImport.update({
 const ApiCommitteeDriveUploadRoute = ApiCommitteeDriveUploadRouteImport.update({
   id: '/api/committee-drive-upload',
   path: '/api/committee-drive-upload',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiQaCommitteeMembersRoute = ApiQaCommitteeMembersRouteImport.update({
+  id: '/api/qa-committee-members',
+  path: '/api/qa-committee-members',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiQaDecisionRoute = ApiQaDecisionRouteImport.update({
@@ -979,6 +985,7 @@ export interface FileRoutesByFullPath {
   '/admin/vision-pro-batch': typeof AdminVisionProBatchRoute
   '/api/aqua-review-report': typeof ApiAquaReviewReportRoute
   '/api/committee-drive-upload': typeof ApiCommitteeDriveUploadRoute
+  '/api/qa-committee-members': typeof ApiQaCommitteeMembersRoute
   '/api/qa-decision': typeof ApiQaDecisionRoute
   '/api/qa-pdf': typeof ApiQaPdfRoute
   '/api/qa-publish': typeof ApiQaPublishRoute
@@ -1121,6 +1128,7 @@ export interface FileRoutesByTo {
   '/admin/vision-pro-batch': typeof AdminVisionProBatchRoute
   '/api/aqua-review-report': typeof ApiAquaReviewReportRoute
   '/api/committee-drive-upload': typeof ApiCommitteeDriveUploadRoute
+  '/api/qa-committee-members': typeof ApiQaCommitteeMembersRoute
   '/api/qa-decision': typeof ApiQaDecisionRoute
   '/api/qa-pdf': typeof ApiQaPdfRoute
   '/api/qa-publish': typeof ApiQaPublishRoute
@@ -1266,6 +1274,7 @@ export interface FileRoutesById {
   '/admin/vision-pro-batch': typeof AdminVisionProBatchRoute
   '/api/aqua-review-report': typeof ApiAquaReviewReportRoute
   '/api/committee-drive-upload': typeof ApiCommitteeDriveUploadRoute
+  '/api/qa-committee-members': typeof ApiQaCommitteeMembersRoute
   '/api/qa-decision': typeof ApiQaDecisionRoute
   '/api/qa-pdf': typeof ApiQaPdfRoute
   '/api/qa-publish': typeof ApiQaPublishRoute
@@ -1417,6 +1426,7 @@ export interface FileRouteTypes {
     | '/admin/vision-pro-batch'
     | '/api/aqua-review-report'
     | '/api/committee-drive-upload'
+    | '/api/qa-committee-members'
     | '/api/qa-decision'
     | '/api/qa-pdf'
     | '/api/qa-publish'
@@ -1559,6 +1569,7 @@ export interface FileRouteTypes {
     | '/admin/vision-pro-batch'
     | '/api/aqua-review-report'
     | '/api/committee-drive-upload'
+    | '/api/qa-committee-members'
     | '/api/qa-decision'
     | '/api/qa-pdf'
     | '/api/qa-publish'
@@ -1703,6 +1714,7 @@ export interface FileRouteTypes {
     | '/admin/vision-pro-batch'
     | '/api/aqua-review-report'
     | '/api/committee-drive-upload'
+    | '/api/qa-committee-members'
     | '/api/qa-decision'
     | '/api/qa-pdf'
     | '/api/qa-publish'
@@ -1853,6 +1865,7 @@ export interface RootRouteChildren {
   AdminVisionProBatchRoute: typeof AdminVisionProBatchRoute
   ApiAquaReviewReportRoute: typeof ApiAquaReviewReportRoute
   ApiCommitteeDriveUploadRoute: typeof ApiCommitteeDriveUploadRoute
+  ApiQaCommitteeMembersRoute: typeof ApiQaCommitteeMembersRoute
   ApiQaDecisionRoute: typeof ApiQaDecisionRoute
   ApiQaPdfRoute: typeof ApiQaPdfRoute
   ApiQaPublishRoute: typeof ApiQaPublishRoute
@@ -2408,6 +2421,13 @@ declare module '@tanstack/react-router' {
       path: '/api/committee-drive-upload'
       fullPath: '/api/committee-drive-upload'
       preLoaderRoute: typeof ApiCommitteeDriveUploadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/qa-committee-members': {
+      id: '/api/qa-committee-members'
+      path: '/api/qa-committee-members'
+      fullPath: '/api/qa-committee-members'
+      preLoaderRoute: typeof ApiQaCommitteeMembersRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/qa-decision': {
@@ -3198,6 +3218,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminVisionProBatchRoute: AdminVisionProBatchRoute,
   ApiAquaReviewReportRoute: ApiAquaReviewReportRoute,
   ApiCommitteeDriveUploadRoute: ApiCommitteeDriveUploadRoute,
+  ApiQaCommitteeMembersRoute: ApiQaCommitteeMembersRoute,
   ApiQaDecisionRoute: ApiQaDecisionRoute,
   ApiQaPdfRoute: ApiQaPdfRoute,
   ApiQaPublishRoute: ApiQaPublishRoute,
