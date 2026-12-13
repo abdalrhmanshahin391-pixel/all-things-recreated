@@ -9,6 +9,23 @@ import { mcpPlugin } from "@lovable.dev/mcp-js/stacks/tanstack/vite";
 import { loadEnv } from "vite";
 import path from "node:path";
 
+// Windows: Vite hands plugins config.root with forward slashes, but mcp-js compares it
+// against path.resolve() output (backslashes) and throws. Normalize root for that plugin only.
+function windowsSafeMcpPlugin() {
+  const plugin = mcpPlugin();
+  if (process.platform !== "win32") return plugin;
+  const original = plugin.configResolved;
+  if (typeof original !== "function") return plugin;
+  plugin.configResolved = function (config) {
+    const patched = new Proxy(config, {
+      get: (target, key, receiver) =>
+        key === "root" ? path.resolve(target.root) : Reflect.get(target, key, receiver),
+    });
+    return original.call(this, patched);
+  };
+  return plugin;
+}
+
 // Load non-VITE_ env vars into process.env for server routes (never into the client bundle).
 Object.assign(process.env, loadEnv(process.env["NODE_ENV"] ?? "development", process.cwd(), ""));
 
@@ -18,7 +35,7 @@ export default defineConfig({
     // nitro/vite builds from this
     server: { entry: "server" },
   },
-  plugins: [mcpPlugin()],
+  plugins: [windowsSafeMcpPlugin()],
   // rehype-katex ships its own nested copy of katex; without deduping, the
   // mhchem extension (\ce{...} chemistry) would be loaded into a different
   // instance than the one that renders the math.
