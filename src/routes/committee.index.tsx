@@ -145,8 +145,8 @@ function CommitteePage() {
           <p className="mt-3 text-base md:text-lg text-muted-foreground max-w-2xl mx-auto">
             Pick your year to explore subjects, books and resources curated by senior students.
           </p>
-          <div className="mt-6 flex justify-center">
-            <VersionSwitch />
+          <div className="mt-7 flex justify-center">
+            <VersionSwitch variant="hero" />
           </div>
           {canManageYears && (
             <div className="mt-6 flex flex-wrap items-center justify-center gap-2">

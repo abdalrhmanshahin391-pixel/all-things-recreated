@@ -62,8 +62,7 @@ export function AquaHome() {
 
       <main className="relative z-10 mx-auto max-w-6xl px-6 pb-24 pt-16 md:px-10">
         <div className="pt-10 md:pt-12">
-          <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-            <VersionSwitch />
+          <div className="mb-6 flex flex-wrap items-center justify-end gap-3">
             {(isCommittee || isAdmin) && (
               <div className="flex flex-wrap items-center gap-2">
                 <span className="rounded-full bg-primary px-3 py-1 text-[10px] font-semibold uppercase tracking-widest text-primary-foreground">
@@ -94,6 +93,9 @@ export function AquaHome() {
             titleEn="AQUA Summaries"
             subtitle="Clear, high-yield summaries written by the AQUA team. The university's own books and files stay in the University version."
           />
+          <div className="mt-8 flex justify-center">
+            <VersionSwitch variant="hero" />
+          </div>
         </div>
 
         {aqua.state?.missingTable && canManage && (
