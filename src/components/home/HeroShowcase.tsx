@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { showcaseUrl, type ShowcaseKey } from "@/lib/showcase-media";
 import { SiteWordmark } from "@/components/brand/SiteWordmark";
-import { ArrowRight, BookOpenCheck, Check, FolderOpen, GraduationCap, PlayCircle } from "lucide-react";
+import { ArrowRight, BookOpenCheck, Check, FolderOpen, GraduationCap } from "lucide-react";
 
 /**
  * Landing hero for visitors who are not signed in: brand + promise on the left,
@@ -11,7 +11,6 @@ import { ArrowRight, BookOpenCheck, Check, FolderOpen, GraduationCap, PlayCircle
  */
 const TABS = [
   { key: "qbank", label: "Question bank", Icon: BookOpenCheck },
-  { key: "lectures", label: "Lectures", Icon: PlayCircle },
   { key: "resources", label: "Resources", Icon: FolderOpen },
 ] as const;
 

@@ -66,8 +66,6 @@ export const DEFAULT_LAYOUT: HubLayout = {
         t("/admin/courses-hub", "CoursesHub", "Library"),
         t("/admin/courses", "Courses Control", "BookOpen"),
         t("/admin/course-control", "Course Control New", "Rocket"),
-        t("/admin/lecture-centre", "Lecture Centre", "GraduationCap"),
-        t("/admin/lectures", "Lectures Syllabus", "Video"),
         t("/admin/questions", "Questions", "ListPlus"),
         t("/admin/question-generator", "Questions Generator", "Sparkles"),
         t("/admin/question-bank", "Question Bank", "Library"),
@@ -135,6 +133,9 @@ export const REMOVED_ADMIN_ROUTES = new Set([
   "/admin/patch-ipad-prox",
   "/admin/jarvis-batch-german-ipad",
   "/admin/question-requests",
+  // Lectures were taken off the site.
+  "/admin/lecture-centre",
+  "/admin/lectures",
 ]);
 
 export function isAllowedHubTile(tile: HubTile | null | undefined): boolean {

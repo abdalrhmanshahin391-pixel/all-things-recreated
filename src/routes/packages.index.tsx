@@ -22,7 +22,6 @@ import {
   Tag,
   Percent,
   BookOpen,
-  Video,
   Info,
   Package as PackageIcon,
 } from "lucide-react";
@@ -206,12 +205,6 @@ function PackagesPage() {
                     className="inline-flex items-center gap-2 rounded-xl bg-primary text-primary-foreground font-bold px-5 py-3 text-xs shadow hover:bg-primary/90 transition-all"
                   >
                     <BookOpen className="w-4 h-4" /> Browse Courses · استعراض الدورات
-                  </Link>
-                  <Link
-                    to="/lectures"
-                    className="inline-flex items-center gap-2 rounded-xl border border-border bg-card hover:bg-muted text-foreground font-bold px-5 py-3 text-xs transition-all"
-                  >
-                    <Video className="w-4 h-4" /> Browse Lectures · استعراض المحاضرات
                   </Link>
                 </div>
               </div>

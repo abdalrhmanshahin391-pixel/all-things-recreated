@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useRouterState } from "@tanstack/react-router";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
 
 /**
@@ -28,7 +29,11 @@ export function SantaSeason() {
     }
   }, []);
 
-  const on = theme === "santa" || preview === "santa";
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  // No snow while solving questions (study, session and exam modes, challenges and lecture quizzes): it would
+  // distract from the question and sit over the answers.
+  const solving = /^\/(courses|german|lectures)\/[^/]+\/(.+\/)?(run|challenge|exam|quiz)(\/|$)/.test(pathname);
+  const on = (theme === "santa" || preview === "santa") && !solving;
 
   // Lets CSS outside this layer join in (the snow on the logo).
   useEffect(() => {

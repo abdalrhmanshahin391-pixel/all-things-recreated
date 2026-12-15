@@ -246,6 +246,7 @@ function LinkCourseForm({
     const order = new Map(options.year.map((o, i) => [Number(o.value), i]));
     const groups = new Map<string, { label: string; rank: number; list: NonNullable<typeof courses> }>();
     for (const c of courses ?? []) {
+      if (c.kind === "lectures") continue; // lectures were taken off the site
       const label = yearLabel(c.year, options);
       const g = groups.get(label) ?? { label, rank: order.get(Number(c.year)) ?? 99, list: [] };
       g.list.push(c);

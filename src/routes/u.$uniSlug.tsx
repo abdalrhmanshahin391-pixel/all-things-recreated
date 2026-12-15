@@ -188,23 +188,6 @@ function UniversityHubPage() {
     ...universityTilesOptions(uni?.id ?? ""),
     enabled: !!uni && (!uni.is_closed || isAdmin),
   });
-  async function toggleLectures() {
-    if (!uni || toggling) return;
-    setToggling(true);
-    const next = !uni.lectures_visible;
-    const { error } = await supabase.from("universities").update({ lectures_visible: next }).eq("id", uni.id);
-    await (supabase.from as any)("university_tiles")
-      .update({ visible: next })
-      .eq("university_id", uni.id)
-      .eq("kind", "lectures");
-    setToggling(false);
-    if (error) {
-      alert(error.message);
-      return;
-    }
-    qc.invalidateQueries({ queryKey: ["university", uniSlug] });
-    qc.invalidateQueries({ queryKey: ["university-tiles", uni.id] });
-  }
 
   if (isLoading || authLoading || (!!uni && (!uni.is_closed || isAdmin) && tilesPending)) {
     return (
@@ -275,7 +258,8 @@ function UniversityHubPage() {
   const allTiles = (tiles && tiles.length ? tiles : fallbackTiles)
     .slice()
     .sort((a, b) => a.sort_order - b.sort_order);
-  const shownTiles = allTiles.filter((t) => t.visible || isAdmin);
+  // Lectures were taken off the site: their card never shows, not even to admins.
+  const shownTiles = allTiles.filter((t) => t.kind !== "lectures" && (t.visible || isAdmin));
   const gridCols =
     shownTiles.length >= 3 ? "md:grid-cols-3" : shownTiles.length === 2 ? "md:grid-cols-2" : "md:grid-cols-1";
 
@@ -338,18 +322,6 @@ function UniversityHubPage() {
               <div className="text-xs font-semibold uppercase tracking-widest text-primary inline-flex items-center gap-2">
                 <Sparkles size={14} /> Admin controls
               </div>
-              <button
-                onClick={toggleLectures}
-                disabled={toggling}
-                className={`inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider px-3 py-2 rounded-lg border-2 transition-all ${
-                  uni.lectures_visible
-                    ? "bg-emerald-50 border-emerald-300 text-emerald-700"
-                    : "bg-muted border-border text-muted-foreground"
-                }`}
-              >
-                {uni.lectures_visible ? <Eye size={14} /> : <EyeOff size={14} />}
-                Lectures {uni.lectures_visible ? "visible to users" : "hidden from users"}
-              </button>
               <Link
                 to="/admin/uni-tiles/$uniId"
                 params={{ uniId: uni.id }}
