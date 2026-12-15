@@ -160,24 +160,6 @@ function CommitteePage() {
             </div>
           )}
 
-          <div className="mt-7 flex justify-center">
-            <Link
-              to="/committee/team"
-              className="group inline-flex flex-col items-center rounded-2xl bg-[color:var(--primary-soft)]/60 px-7 py-3 leading-tight transition-all duration-300 hover:bg-primary hover:shadow-[0_22px_40px_-22px_rgba(15,27,61,0.65)]"
-            >
-              <span className="text-xs font-black uppercase tracking-[0.2em] text-primary transition-colors group-hover:text-[color:var(--gold)]">
-                Staff Team
-              </span>
-              <span
-                dir="rtl"
-                lang="ar"
-                className="mt-0.5 text-base font-bold text-foreground transition-colors group-hover:text-white"
-                style={{ fontFamily: "'Tajawal','Inter',system-ui,sans-serif" }}
-              >
-                لجنة الطب والجراحة
-              </span>
-            </Link>
-          </div>
         </header>
 
 
