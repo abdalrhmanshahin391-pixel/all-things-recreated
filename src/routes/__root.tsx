@@ -23,6 +23,7 @@ import { SeasonalTheme } from "@/components/SeasonalTheme";
 import { GoldenTheme } from "@/components/GoldenTheme";
 import { CommitteeTheme } from "@/components/CommitteeTheme";
 import { ThemeDecor } from "@/components/ThemeDecor";
+import { SantaSeason } from "@/components/SantaDecor";
 import { AnnouncementBar } from "@/components/AnnouncementBar";
 import { SiteFooter } from "@/components/SiteFooter";
 import { useCommitteeVersion } from "@/lib/committee-version";
@@ -288,6 +289,7 @@ function RootComponent() {
           <GoldenTheme />
           <CommitteeTheme />
           <ThemeDecor />
+          <SantaSeason />
           <PresenceTracker />
           <DeviceTracker />
           <OnboardingGate />

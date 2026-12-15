@@ -861,51 +861,51 @@ h1 { letter-spacing: -0.01em; }
   color: #6ee7b7 !important;
 }
 .dark .bg-foreground { color: var(--background); }
-.dark .bg-yellow-50 { background-color: color-mix(in srgb, #eab308 12%, transparent) !important; }
-.dark .bg-yellow-100 { background-color: color-mix(in srgb, #eab308 16%, transparent) !important; }
-.dark .bg-yellow-200 { background-color: color-mix(in srgb, #eab308 24%, transparent) !important; }
-.dark .bg-sky-50 { background-color: color-mix(in srgb, #0ea5e9 12%, transparent) !important; }
-.dark .bg-sky-100 { background-color: color-mix(in srgb, #0ea5e9 16%, transparent) !important; }
-.dark .bg-sky-200 { background-color: color-mix(in srgb, #0ea5e9 24%, transparent) !important; }
-.dark .bg-purple-50 { background-color: color-mix(in srgb, #a855f7 12%, transparent) !important; }
-.dark .bg-purple-100 { background-color: color-mix(in srgb, #a855f7 16%, transparent) !important; }
-.dark .bg-purple-200 { background-color: color-mix(in srgb, #a855f7 24%, transparent) !important; }
-.dark .bg-orange-50 { background-color: color-mix(in srgb, #f97316 12%, transparent) !important; }
-.dark .bg-orange-100 { background-color: color-mix(in srgb, #f97316 16%, transparent) !important; }
-.dark .bg-orange-200 { background-color: color-mix(in srgb, #f97316 24%, transparent) !important; }
-.dark .bg-cyan-50 { background-color: color-mix(in srgb, #06b6d4 12%, transparent) !important; }
-.dark .bg-cyan-100 { background-color: color-mix(in srgb, #06b6d4 16%, transparent) !important; }
-.dark .bg-cyan-200 { background-color: color-mix(in srgb, #06b6d4 24%, transparent) !important; }
-.dark .bg-rose-50 { background-color: color-mix(in srgb, #f43f5e 12%, transparent) !important; }
-.dark .bg-rose-100 { background-color: color-mix(in srgb, #f43f5e 16%, transparent) !important; }
-.dark .bg-rose-200 { background-color: color-mix(in srgb, #f43f5e 24%, transparent) !important; }
-.dark .bg-red-50 { background-color: color-mix(in srgb, #ef4444 12%, transparent) !important; }
-.dark .bg-red-100 { background-color: color-mix(in srgb, #ef4444 16%, transparent) !important; }
-.dark .bg-red-200 { background-color: color-mix(in srgb, #ef4444 24%, transparent) !important; }
-.dark .bg-violet-50 { background-color: color-mix(in srgb, #8b5cf6 12%, transparent) !important; }
-.dark .bg-violet-100 { background-color: color-mix(in srgb, #8b5cf6 16%, transparent) !important; }
-.dark .bg-violet-200 { background-color: color-mix(in srgb, #8b5cf6 24%, transparent) !important; }
-.dark .bg-indigo-50 { background-color: color-mix(in srgb, #6366f1 12%, transparent) !important; }
-.dark .bg-indigo-100 { background-color: color-mix(in srgb, #6366f1 16%, transparent) !important; }
-.dark .bg-indigo-200 { background-color: color-mix(in srgb, #6366f1 24%, transparent) !important; }
-.dark .bg-green-50 { background-color: color-mix(in srgb, #22c55e 12%, transparent) !important; }
-.dark .bg-green-100 { background-color: color-mix(in srgb, #22c55e 16%, transparent) !important; }
-.dark .bg-green-200 { background-color: color-mix(in srgb, #22c55e 24%, transparent) !important; }
-.dark .bg-blue-50 { background-color: color-mix(in srgb, #3b82f6 12%, transparent) !important; }
-.dark .bg-blue-100 { background-color: color-mix(in srgb, #3b82f6 16%, transparent) !important; }
-.dark .bg-blue-200 { background-color: color-mix(in srgb, #3b82f6 24%, transparent) !important; }
-.dark .bg-pink-50 { background-color: color-mix(in srgb, #ec4899 12%, transparent) !important; }
-.dark .bg-pink-100 { background-color: color-mix(in srgb, #ec4899 16%, transparent) !important; }
-.dark .bg-pink-200 { background-color: color-mix(in srgb, #ec4899 24%, transparent) !important; }
-.dark .bg-amber-50 { background-color: color-mix(in srgb, #f59e0b 12%, transparent) !important; }
-.dark .bg-amber-100 { background-color: color-mix(in srgb, #f59e0b 16%, transparent) !important; }
-.dark .bg-amber-200 { background-color: color-mix(in srgb, #f59e0b 24%, transparent) !important; }
-.dark .bg-teal-50 { background-color: color-mix(in srgb, #14b8a6 12%, transparent) !important; }
-.dark .bg-teal-100 { background-color: color-mix(in srgb, #14b8a6 16%, transparent) !important; }
-.dark .bg-teal-200 { background-color: color-mix(in srgb, #14b8a6 24%, transparent) !important; }
-.dark .bg-emerald-50 { background-color: color-mix(in srgb, #10b981 12%, transparent) !important; }
-.dark .bg-emerald-100 { background-color: color-mix(in srgb, #10b981 16%, transparent) !important; }
-.dark .bg-emerald-200 { background-color: color-mix(in srgb, #10b981 24%, transparent) !important; }
+.dark .bg-yellow-50 { background-color: color-mix(in srgb, #eab308 12%, transparent) !important; }
+.dark .bg-yellow-100 { background-color: color-mix(in srgb, #eab308 16%, transparent) !important; }
+.dark .bg-yellow-200 { background-color: color-mix(in srgb, #eab308 24%, transparent) !important; }
+.dark .bg-sky-50 { background-color: color-mix(in srgb, #0ea5e9 12%, transparent) !important; }
+.dark .bg-sky-100 { background-color: color-mix(in srgb, #0ea5e9 16%, transparent) !important; }
+.dark .bg-sky-200 { background-color: color-mix(in srgb, #0ea5e9 24%, transparent) !important; }
+.dark .bg-purple-50 { background-color: color-mix(in srgb, #a855f7 12%, transparent) !important; }
+.dark .bg-purple-100 { background-color: color-mix(in srgb, #a855f7 16%, transparent) !important; }
+.dark .bg-purple-200 { background-color: color-mix(in srgb, #a855f7 24%, transparent) !important; }
+.dark .bg-orange-50 { background-color: color-mix(in srgb, #f97316 12%, transparent) !important; }
+.dark .bg-orange-100 { background-color: color-mix(in srgb, #f97316 16%, transparent) !important; }
+.dark .bg-orange-200 { background-color: color-mix(in srgb, #f97316 24%, transparent) !important; }
+.dark .bg-cyan-50 { background-color: color-mix(in srgb, #06b6d4 12%, transparent) !important; }
+.dark .bg-cyan-100 { background-color: color-mix(in srgb, #06b6d4 16%, transparent) !important; }
+.dark .bg-cyan-200 { background-color: color-mix(in srgb, #06b6d4 24%, transparent) !important; }
+.dark .bg-rose-50 { background-color: color-mix(in srgb, #f43f5e 12%, transparent) !important; }
+.dark .bg-rose-100 { background-color: color-mix(in srgb, #f43f5e 16%, transparent) !important; }
+.dark .bg-rose-200 { background-color: color-mix(in srgb, #f43f5e 24%, transparent) !important; }
+.dark .bg-red-50 { background-color: color-mix(in srgb, #ef4444 12%, transparent) !important; }
+.dark .bg-red-100 { background-color: color-mix(in srgb, #ef4444 16%, transparent) !important; }
+.dark .bg-red-200 { background-color: color-mix(in srgb, #ef4444 24%, transparent) !important; }
+.dark .bg-violet-50 { background-color: color-mix(in srgb, #8b5cf6 12%, transparent) !important; }
+.dark .bg-violet-100 { background-color: color-mix(in srgb, #8b5cf6 16%, transparent) !important; }
+.dark .bg-violet-200 { background-color: color-mix(in srgb, #8b5cf6 24%, transparent) !important; }
+.dark .bg-indigo-50 { background-color: color-mix(in srgb, #6366f1 12%, transparent) !important; }
+.dark .bg-indigo-100 { background-color: color-mix(in srgb, #6366f1 16%, transparent) !important; }
+.dark .bg-indigo-200 { background-color: color-mix(in srgb, #6366f1 24%, transparent) !important; }
+.dark .bg-green-50 { background-color: color-mix(in srgb, #22c55e 12%, transparent) !important; }
+.dark .bg-green-100 { background-color: color-mix(in srgb, #22c55e 16%, transparent) !important; }
+.dark .bg-green-200 { background-color: color-mix(in srgb, #22c55e 24%, transparent) !important; }
+.dark .bg-blue-50 { background-color: color-mix(in srgb, #3b82f6 12%, transparent) !important; }
+.dark .bg-blue-100 { background-color: color-mix(in srgb, #3b82f6 16%, transparent) !important; }
+.dark .bg-blue-200 { background-color: color-mix(in srgb, #3b82f6 24%, transparent) !important; }
+.dark .bg-pink-50 { background-color: color-mix(in srgb, #ec4899 12%, transparent) !important; }
+.dark .bg-pink-100 { background-color: color-mix(in srgb, #ec4899 16%, transparent) !important; }
+.dark .bg-pink-200 { background-color: color-mix(in srgb, #ec4899 24%, transparent) !important; }
+.dark .bg-amber-50 { background-color: color-mix(in srgb, #f59e0b 12%, transparent) !important; }
+.dark .bg-amber-100 { background-color: color-mix(in srgb, #f59e0b 16%, transparent) !important; }
+.dark .bg-amber-200 { background-color: color-mix(in srgb, #f59e0b 24%, transparent) !important; }
+.dark .bg-teal-50 { background-color: color-mix(in srgb, #14b8a6 12%, transparent) !important; }
+.dark .bg-teal-100 { background-color: color-mix(in srgb, #14b8a6 16%, transparent) !important; }
+.dark .bg-teal-200 { background-color: color-mix(in srgb, #14b8a6 24%, transparent) !important; }
+.dark .bg-emerald-50 { background-color: color-mix(in srgb, #10b981 12%, transparent) !important; }
+.dark .bg-emerald-100 { background-color: color-mix(in srgb, #10b981 16%, transparent) !important; }
+.dark .bg-emerald-200 { background-color: color-mix(in srgb, #10b981 24%, transparent) !important; }
 
 
 
@@ -1498,6 +1498,183 @@ html.tab-hidden .decor-layer * {
   }
 }
 
+/* ---------- Santa season (snow + Santa over the normal design) ---------- */
+.santa-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  /* in front of the page so the snow is obvious, below dialogs and toasts */
+  z-index: 45;
+  contain: strict;
+}
+/* Each flake falls (outer), sways side to side (middle) and, for the crystals, turns (inner). */
+.santa-flake {
+  position: absolute;
+  top: 0;
+  animation: santa-fall linear infinite;
+  will-change: transform;
+}
+@keyframes santa-fall {
+  0% { transform: translate3d(0, -6vh, 0); }
+  100% { transform: translate3d(0, 106vh, 0); }
+}
+.santa-sway {
+  display: block;
+  animation: santa-sway ease-in-out infinite alternate;
+}
+@keyframes santa-sway {
+  from { transform: translateX(calc(var(--santa-sway, 20px) * -0.5)); }
+  to { transform: translateX(calc(var(--santa-sway, 20px) * 0.5)); }
+}
+.santa-crystal {
+  display: block;
+  line-height: 0;
+  animation: santa-spin linear infinite;
+  filter: drop-shadow(0 1px 2px rgba(80, 120, 170, 0.35));
+}
+@keyframes santa-spin {
+  to { transform: rotate(360deg); }
+}
+/* soft round flakes: a bright core fading out, with a faint icy rim so they show on the light pages */
+.santa-dot {
+  display: block;
+  border-radius: 9999px;
+  background: radial-gradient(circle, #ffffff 0%, #ffffff 38%, rgba(214, 230, 247, 0.9) 58%, rgba(190, 214, 240, 0) 72%);
+}
+.santa-dot-far {
+  box-shadow: 0 0 2px rgba(110, 150, 200, 0.55);
+}
+.santa-dot-mid {
+  box-shadow: 0 0 0 0.5px rgba(150, 185, 225, 0.55), 0 1px 4px rgba(70, 110, 165, 0.4);
+}
+.santa-dot-near {
+  filter: blur(0.8px);
+  box-shadow: 0 0 0 1px rgba(150, 185, 225, 0.5), 0 2px 8px rgba(70, 110, 165, 0.45);
+}
+
+/* the snowbank along the bottom of the screen */
+.santa-snowbank {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: clamp(20px, 3.2vw, 38px);
+  filter: drop-shadow(0 -2px 4px rgba(120, 150, 190, 0.25));
+}
+
+/* Santa's sleigh crossing the sky: a gentle arc, the sleigh bobbing, the reindeer galloping */
+.santa-sleigh {
+  position: absolute;
+  left: 0;
+  top: 13vh;
+  width: clamp(230px, 32vw, 420px);
+  aspect-ratio: 430 / 150;
+  animation: santa-fly 28s linear infinite;
+  animation-delay: 1.5s;
+  transform: translateX(-45vw);
+  filter: drop-shadow(0 10px 12px rgba(15, 27, 61, 0.28));
+}
+@keyframes santa-fly {
+  0% { transform: translateX(-45vw) translateY(40px) rotate(-4deg); }
+  14% { transform: translateX(12vw) translateY(0) rotate(-2deg); }
+  28% { transform: translateX(55vw) translateY(-18px) rotate(0deg); }
+  40% { transform: translateX(98vw) translateY(-6px) rotate(2deg); }
+  46%, 100% { transform: translateX(130vw) translateY(10px) rotate(3deg); }
+}
+.santa-sleigh-bob {
+  width: 100%;
+  height: 100%;
+  animation: santa-bob 1.4s ease-in-out infinite alternate;
+}
+@keyframes santa-bob {
+  from { transform: translateY(-3px); }
+  to { transform: translateY(3px); }
+}
+.santa-leg-front,
+.santa-leg-back {
+  transform-box: fill-box;
+  transform-origin: top center;
+  animation: santa-gallop 0.45s ease-in-out infinite alternate;
+}
+.santa-leg-back {
+  animation-delay: -0.22s;
+}
+@keyframes santa-gallop {
+  from { transform: rotate(-16deg); }
+  to { transform: rotate(16deg); }
+}
+.santa-rudolph {
+  animation: santa-glow 1.2s ease-in-out infinite alternate;
+}
+@keyframes santa-glow {
+  from { opacity: 0.45; }
+  to { opacity: 1; }
+}
+.santa-trail {
+  animation: santa-sparkle 0.8s ease-in-out infinite alternate;
+}
+@keyframes santa-sparkle {
+  from { opacity: 0.3; }
+  to { opacity: 1; }
+}
+
+/* Santa peeking up from behind the snowbank and waving */
+.santa-peek {
+  position: absolute;
+  left: 14px;
+  bottom: 0;
+  width: clamp(86px, 10vw, 140px);
+  aspect-ratio: 170 / 160;
+  animation: santa-peek 10s ease-in-out infinite;
+  filter: drop-shadow(0 6px 10px rgba(15, 27, 61, 0.25));
+}
+@keyframes santa-peek {
+  0%, 8% { transform: translateY(100%); }
+  18%, 72% { transform: translateY(8%); }
+  82%, 100% { transform: translateY(100%); }
+}
+.santa-wave {
+  transform-origin: 138px 128px;
+  animation: santa-wave 0.9s ease-in-out infinite alternate;
+}
+
+/* Snow resting on the logo icon (Santa season only) */
+.santa-logo-cap {
+  display: none;
+}
+html.santa-season .santa-logo-cap {
+  display: block;
+  position: absolute;
+  left: -4%;
+  right: -4%;
+  top: -2%;
+  height: 34%;
+  pointer-events: none;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 34' preserveAspectRatio='none'><defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%23ffffff'/><stop offset='1' stop-color='%23e3ecf6'/></linearGradient></defs><path d='M4 16 C4 6 12 3 22 4 C30 0 40 2 48 4 C58 0 70 1 78 4 C88 2 96 6 96 16 C96 20 92 21 90 20 L89 27 C88 30 86 30 85 27 L84 20 C76 22 70 20 64 21 L63 25 C62 27 61 27 60 25 L59 21 C50 22 42 20 34 22 L33 31 C32 34 30 34 29 31 L28 22 C22 22 16 21 12 22 L11 26 C10 28 9 28 8 26 L7 21 C5 20 4 19 4 16Z' fill='url(%23g)' stroke='%23c9d8ea' stroke-width='0.8'/></svg>");
+  filter: drop-shadow(0 1px 1.5px rgba(30, 60, 100, 0.35));
+}
+@keyframes santa-wave {
+  from { transform: rotate(-10deg); }
+  to { transform: rotate(14deg); }
+}
+@media (max-width: 640px) {
+  .santa-phone-hide { display: none; }
+}
+html.tab-hidden .santa-layer,
+html.tab-hidden .santa-layer * {
+  animation-play-state: paused !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .santa-flake { display: none; }
+  .santa-layer * { animation: none !important; }
+  .santa-sleigh { display: none; }
+  .santa-peek { transform: translateY(8%); }
+}
+
 /* ---------- Content protection ---------- */
 .protected-content,
 .protected-content * {
@@ -2013,7 +2190,7 @@ html[data-theme="warm"] .on-dark-panel {
   --gold-foreground: #13294B;
   --gold-ink: #D8A940;
 }
-/* Warm design: purple/indigo/violet accents that were hard-coded in older pages follow the navy + gold palette */
+/* Warm design: purple/indigo/violet accents that were hard-coded in older pages follow the navy + gold palette */
 html[data-theme="warm"] .text-indigo-300,
 html[data-theme="warm"] .text-indigo-400,
 html[data-theme="warm"] .text-indigo-500,
@@ -2041,7 +2218,7 @@ html[data-theme="warm"] .text-fuchsia-500,
 html[data-theme="warm"] .text-fuchsia-600,
 html[data-theme="warm"] .text-fuchsia-700,
 html[data-theme="warm"] .text-fuchsia-800,
-html[data-theme="warm"] .text-fuchsia-900 { color: var(--primary) !important; }
+html[data-theme="warm"] .text-fuchsia-900 { color: var(--primary) !important; }
 html[data-theme="warm"] .bg-indigo-400,
 html[data-theme="warm"] .bg-indigo-500,
 html[data-theme="warm"] .bg-indigo-600,
@@ -2061,7 +2238,7 @@ html[data-theme="warm"] .bg-fuchsia-400,
 html[data-theme="warm"] .bg-fuchsia-500,
 html[data-theme="warm"] .bg-fuchsia-600,
 html[data-theme="warm"] .bg-fuchsia-700,
-html[data-theme="warm"] .bg-fuchsia-800 { background-color: var(--primary) !important; }
+html[data-theme="warm"] .bg-fuchsia-800 { background-color: var(--primary) !important; }
 html[data-theme="warm"] .bg-indigo-50,
 html[data-theme="warm"] .bg-indigo-100,
 html[data-theme="warm"] .bg-indigo-200,
@@ -2073,7 +2250,7 @@ html[data-theme="warm"] .bg-purple-100,
 html[data-theme="warm"] .bg-purple-200,
 html[data-theme="warm"] .bg-fuchsia-50,
 html[data-theme="warm"] .bg-fuchsia-100,
-html[data-theme="warm"] .bg-fuchsia-200 { background-color: var(--primary-soft) !important; }
+html[data-theme="warm"] .bg-fuchsia-200 { background-color: var(--primary-soft) !important; }
 html[data-theme="warm"] .border-indigo-200,
 html[data-theme="warm"] .border-indigo-300,
 html[data-theme="warm"] .border-indigo-400,
@@ -2089,11 +2266,11 @@ html[data-theme="warm"] .border-purple-500,
 html[data-theme="warm"] .border-fuchsia-200,
 html[data-theme="warm"] .border-fuchsia-300,
 html[data-theme="warm"] .border-fuchsia-400,
-html[data-theme="warm"] .border-fuchsia-500 { border-color: color-mix(in srgb, var(--primary) 30%, transparent) !important; }
+html[data-theme="warm"] .border-fuchsia-500 { border-color: color-mix(in srgb, var(--primary) 30%, transparent) !important; }
 html[data-theme="warm"] [class*="from-indigo-"],
 html[data-theme="warm"] [class*="from-violet-"],
 html[data-theme="warm"] [class*="from-purple-"],
-html[data-theme="warm"] [class*="from-fuchsia-"] { --tw-gradient-from: var(--primary-deep) !important; --tw-gradient-via: var(--primary) !important; --tw-gradient-to: var(--primary) !important; }
+html[data-theme="warm"] [class*="from-fuchsia-"] { --tw-gradient-from: var(--primary-deep) !important; --tw-gradient-via: var(--primary) !important; --tw-gradient-to: var(--primary) !important; }
 html[data-theme="warm"] [class*="to-indigo-"],
 html[data-theme="warm"] [class*="via-indigo-"],
 html[data-theme="warm"] [class*="to-violet-"],
@@ -2101,8 +2278,8 @@ html[data-theme="warm"] [class*="via-violet-"],
 html[data-theme="warm"] [class*="to-purple-"],
 html[data-theme="warm"] [class*="via-purple-"],
 html[data-theme="warm"] [class*="to-fuchsia-"],
-html[data-theme="warm"] [class*="via-fuchsia-"] { --tw-gradient-to: var(--primary) !important; --tw-gradient-via: var(--primary) !important; }
-
+html[data-theme="warm"] [class*="via-fuchsia-"] { --tw-gradient-to: var(--primary) !important; --tw-gradient-via: var(--primary) !important; }
+
 /* The "A" of the hero wordmark: brushed steel on the left leg, polished gold on the right, like the logo ribbon */
 .logo-a {
   display: inline-block;

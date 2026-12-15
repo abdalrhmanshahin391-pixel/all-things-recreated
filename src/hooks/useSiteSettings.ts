@@ -15,7 +15,8 @@ export type SiteTheme =
   | "andalus"
   | "desert-night"
   | "emerald-library"
-  | "academy";
+  | "academy"
+  | "santa";
 
 export type SiteSettings = {
   site_name: string;

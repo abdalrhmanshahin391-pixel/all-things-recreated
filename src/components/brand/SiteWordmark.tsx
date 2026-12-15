@@ -57,14 +57,18 @@ function BrandLockup({
   return (
     <span className={`select-none inline-flex items-center ${className ?? ""}`} style={{ gap: size * 0.4 }}>
       {showEmblem && (
-        <img
-          src="/favicon.png"
-          alt=""
-          width={emblem}
-          height={emblem}
-          className="shrink-0 object-contain"
-          style={{ width: emblem, height: emblem, borderRadius: "22%", boxShadow: "0 6px 14px -8px rgba(11,27,54,0.65)" }}
-        />
+        <span className="santa-logo-icon relative inline-block shrink-0" style={{ width: emblem, height: emblem }}>
+          <img
+            src="/favicon.png"
+            alt=""
+            width={emblem}
+            height={emblem}
+            className="shrink-0 object-contain"
+            style={{ width: emblem, height: emblem, borderRadius: "22%", boxShadow: "0 6px 14px -8px rgba(11,27,54,0.65)" }}
+          />
+          {/* Snow resting on the tile; only shown in the Santa season (see .santa-season in styles.css). */}
+          <span aria-hidden className="santa-logo-cap" />
+        </span>
       )}
       <span className="inline-flex flex-col" style={{ gap: size * 0.16 }}>
         <span

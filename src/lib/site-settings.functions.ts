@@ -59,6 +59,7 @@ export const updateSiteSettings = createServerFn({ method: "POST" })
         "desert-night",
         "emerald-library",
         "academy",
+        "santa",
       ];
       if (!allowed.includes(data.theme)) throw new Error("Unknown theme");
     }

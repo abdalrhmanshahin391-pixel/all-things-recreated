@@ -41,21 +41,10 @@ export const Route = createFileRoute("/admin/theme")({
   component: AdminTheme,
 });
 
+// The site keeps one design; a theme here only adds decorations on top of it.
 const THEMES: { id: SiteTheme; name: string; note: string; colors: [string, string] }[] = [
-  { id: "default", name: "Default", note: "The everyday green brand", colors: ["#58cc02", "#1cb0f6"] },
-  { id: "ramadan", name: "Ramadan", note: "Emerald night, gold lanterns overhead", colors: ["#0f4d33", "#d8a13a"] },
-  { id: "eid", name: "Eid", note: "Black royal night, moon & mosque", colors: ["#0f0c06", "#d4af37"] },
-  { id: "christmas", name: "Christmas", note: "Red & pine green, snow and Santa", colors: ["#c62828", "#2e7d32"] },
-  { id: "summer", name: "Summer", note: "Sun orange & sea blue", colors: ["#ff9f1c", "#2ec4f1"] },
-  { id: "winter", name: "Winter", note: "Icy blue & frost", colors: ["#3f72af", "#a8d0e6"] },
-  { id: "fireworks", name: "Fireworks", note: "Night sky with celebration bursts", colors: ["#120a2a", "#ff4d6d"] },
-  { id: "stars", name: "Stars", note: "Drifting starfield & shooting stars", colors: ["#0b1030", "#8ab6ff"] },
-  { id: "golden-age", name: "Golden Age", note: "Bayt al-Hikma — ink, brass & geometry", colors: ["#12224a", "#c9a227"] },
-  { id: "parchment", name: "Parchment", note: "Aged manuscript, sepia ink & rubrication", colors: ["#8c2f1f", "#c9a227"] },
-  { id: "andalus", name: "Andalus", note: "Alhambra turquoise & terracotta zellij", colors: ["#1f8a93", "#c1552e"] },
-  { id: "desert-night", name: "Desert Night", note: "Indigo sky, amber moon over dunes", colors: ["#221a4d", "#e0a04a"] },
-  { id: "academy", name: "Academy", note: "Bright, calm product look — white space & aqua accent", colors: ["#0e7490", "#f5c518"] },
-  { id: "emerald-library", name: "Emerald Library", note: "Green leather, aged brass & gold dust", colors: ["#14452f", "#b99a53"] },
+  { id: "default", name: "Default", note: "The everyday AquaQBank look, no decorations", colors: ["#0f1b3d", "#d9a02b"] },
+  { id: "santa", name: "Santa", note: "Same design with falling snow, Santa's sleigh and a waving Santa", colors: ["#d42a2a", "#9cc8ee"] },
 ];
 
 function AdminTheme() {
@@ -111,31 +100,17 @@ function AdminTheme() {
 
   async function pick(theme: SiteTheme) {
     setSaving(theme);
-    // Apply immediately so the whole site re-skins on click.
-    const root = document.documentElement;
-    const previous = root.getAttribute("data-theme");
-    if (theme === "default") root.removeAttribute("data-theme");
-    else root.setAttribute("data-theme", theme);
-    try {
-      localStorage.setItem("ysmu-theme", theme);
-    } catch {
-      /* ignore */
-    }
+    // The site's colours stay as they are (data-theme is fixed by SeasonalTheme); the pick only turns the
+    // decorations (SantaSeason) on or off, which read the saved setting.
     try {
       await updateFn({ data: { theme } });
       queryClient.setQueryData(["site-settings"], (old: any) =>
         old ? { ...old, theme } : old,
       );
       await queryClient.invalidateQueries({ queryKey: ["site-settings"] });
-      // The root loader carries the theme into a head script that can replay
-      // stale data and snap the skin back — refresh it so the pick sticks.
       await router.invalidate();
-      if (theme === "default") root.removeAttribute("data-theme");
-      else root.setAttribute("data-theme", theme);
-      toast.success(`Theme switched to ${theme === "default" ? "Default" : theme}`);
+      toast.success(`Theme switched to ${THEMES.find((t) => t.id === theme)?.name ?? theme}`);
     } catch (e: any) {
-      if (previous) root.setAttribute("data-theme", previous);
-      else root.removeAttribute("data-theme");
       toast.error(e?.message || "Could not change the theme");
     } finally {
       setSaving(null);
@@ -152,7 +127,7 @@ function AdminTheme() {
         </Link>
         <h1 className="mt-6 text-3xl font-black tracking-tight text-foreground">Theme</h1>
         <p className="mt-2 text-muted-foreground">
-          Pick a season — colours, buttons and highlights across the whole website change instantly for every visitor.
+          Pick a season — its decorations appear on top of the normal design, on every page, for every visitor.
         </p>
 
         <section className="mt-10">
