@@ -448,6 +448,15 @@ function SubjectPage() {
               <section className="space-y-3 w-full min-w-0">
                 {canManage && activeCategoryId && (
                   <div className="flex flex-wrap justify-end gap-2">
+                    {isAdmin && (
+                      <button
+                        onClick={() => downloadSectionZip(activeCategoryId, categories.find((c) => c.id === activeCategoryId)?.name ?? "section")}
+                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-black uppercase tracking-wider bg-card border border-border hover:bg-muted"
+                        title="Admin only: download this whole section, with its folders and files, as one .zip"
+                      >
+                        <Download size={14} /> Download section
+                      </button>
+                    )}
                     <button
                       onClick={() => setBulkOpen(true)}
                       className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-black uppercase tracking-wider bg-card border border-border hover:bg-muted"
@@ -1238,6 +1247,29 @@ function CategoryForm({
 }
 
 // ============== RESOURCE FORM ==============
+/** Admin only: the whole section as one .zip (folders, files, links). The server checks the admin role again. */
+async function downloadSectionZip(categoryId: string, name: string) {
+  const id = toast.loading(`Preparing "${name}"… big sections can take a few minutes.`);
+  try {
+    const { data } = await supabase.auth.getSession();
+    const res = await fetch(`/api/committee-section-zip?category=${encodeURIComponent(categoryId)}`, {
+      headers: { Authorization: `Bearer ${data.session?.access_token ?? ""}` },
+    });
+    if (!res.ok) throw new Error((await res.json().catch(() => null))?.error ?? `Download failed (${res.status})`);
+    const blob = await res.blob();
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `${name.replace(/[\\/:*?"<>|]+/g, "_")}.zip`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60_000);
+    toast.success(`"${name}" downloaded`, { id });
+  } catch (e) {
+    toast.error((e as Error).message, { id });
+  }
+}
+
 function cleanTitleFromFilename(name: string) {
   return name.replace(/\.pdf$/i, "").replace(/^[\s\d._-]+/, "").replace(/[_-]+/g, " ").trim();
 }

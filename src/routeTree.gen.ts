@@ -82,6 +82,7 @@ import { Route as AdminUsersRouteImport } from './routes/admin.users'
 import { Route as AdminVisionProBatchRouteImport } from './routes/admin.vision-pro-batch'
 import { Route as ApiAquaReviewReportRouteImport } from './routes/api/aqua-review-report'
 import { Route as ApiCommitteeDriveUploadRouteImport } from './routes/api/committee-drive-upload'
+import { Route as ApiCommitteeSectionZipRouteImport } from './routes/api/committee-section-zip'
 import { Route as ApiQaCommitteeMembersRouteImport } from './routes/api/qa-committee-members'
 import { Route as ApiQaDecisionRouteImport } from './routes/api/qa-decision'
 import { Route as ApiQaPdfRouteImport } from './routes/api/qa-pdf'
@@ -523,6 +524,11 @@ const ApiAquaReviewReportRoute = ApiAquaReviewReportRouteImport.update({
 const ApiCommitteeDriveUploadRoute = ApiCommitteeDriveUploadRouteImport.update({
   id: '/api/committee-drive-upload',
   path: '/api/committee-drive-upload',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiCommitteeSectionZipRoute = ApiCommitteeSectionZipRouteImport.update({
+  id: '/api/committee-section-zip',
+  path: '/api/committee-section-zip',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiQaCommitteeMembersRoute = ApiQaCommitteeMembersRouteImport.update({
@@ -985,6 +991,7 @@ export interface FileRoutesByFullPath {
   '/admin/vision-pro-batch': typeof AdminVisionProBatchRoute
   '/api/aqua-review-report': typeof ApiAquaReviewReportRoute
   '/api/committee-drive-upload': typeof ApiCommitteeDriveUploadRoute
+  '/api/committee-section-zip': typeof ApiCommitteeSectionZipRoute
   '/api/qa-committee-members': typeof ApiQaCommitteeMembersRoute
   '/api/qa-decision': typeof ApiQaDecisionRoute
   '/api/qa-pdf': typeof ApiQaPdfRoute
@@ -1128,6 +1135,7 @@ export interface FileRoutesByTo {
   '/admin/vision-pro-batch': typeof AdminVisionProBatchRoute
   '/api/aqua-review-report': typeof ApiAquaReviewReportRoute
   '/api/committee-drive-upload': typeof ApiCommitteeDriveUploadRoute
+  '/api/committee-section-zip': typeof ApiCommitteeSectionZipRoute
   '/api/qa-committee-members': typeof ApiQaCommitteeMembersRoute
   '/api/qa-decision': typeof ApiQaDecisionRoute
   '/api/qa-pdf': typeof ApiQaPdfRoute
@@ -1274,6 +1282,7 @@ export interface FileRoutesById {
   '/admin/vision-pro-batch': typeof AdminVisionProBatchRoute
   '/api/aqua-review-report': typeof ApiAquaReviewReportRoute
   '/api/committee-drive-upload': typeof ApiCommitteeDriveUploadRoute
+  '/api/committee-section-zip': typeof ApiCommitteeSectionZipRoute
   '/api/qa-committee-members': typeof ApiQaCommitteeMembersRoute
   '/api/qa-decision': typeof ApiQaDecisionRoute
   '/api/qa-pdf': typeof ApiQaPdfRoute
@@ -1426,6 +1435,7 @@ export interface FileRouteTypes {
     | '/admin/vision-pro-batch'
     | '/api/aqua-review-report'
     | '/api/committee-drive-upload'
+    | '/api/committee-section-zip'
     | '/api/qa-committee-members'
     | '/api/qa-decision'
     | '/api/qa-pdf'
@@ -1569,6 +1579,7 @@ export interface FileRouteTypes {
     | '/admin/vision-pro-batch'
     | '/api/aqua-review-report'
     | '/api/committee-drive-upload'
+    | '/api/committee-section-zip'
     | '/api/qa-committee-members'
     | '/api/qa-decision'
     | '/api/qa-pdf'
@@ -1714,6 +1725,7 @@ export interface FileRouteTypes {
     | '/admin/vision-pro-batch'
     | '/api/aqua-review-report'
     | '/api/committee-drive-upload'
+    | '/api/committee-section-zip'
     | '/api/qa-committee-members'
     | '/api/qa-decision'
     | '/api/qa-pdf'
@@ -1865,6 +1877,7 @@ export interface RootRouteChildren {
   AdminVisionProBatchRoute: typeof AdminVisionProBatchRoute
   ApiAquaReviewReportRoute: typeof ApiAquaReviewReportRoute
   ApiCommitteeDriveUploadRoute: typeof ApiCommitteeDriveUploadRoute
+  ApiCommitteeSectionZipRoute: typeof ApiCommitteeSectionZipRoute
   ApiQaCommitteeMembersRoute: typeof ApiQaCommitteeMembersRoute
   ApiQaDecisionRoute: typeof ApiQaDecisionRoute
   ApiQaPdfRoute: typeof ApiQaPdfRoute
@@ -2421,6 +2434,13 @@ declare module '@tanstack/react-router' {
       path: '/api/committee-drive-upload'
       fullPath: '/api/committee-drive-upload'
       preLoaderRoute: typeof ApiCommitteeDriveUploadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/committee-section-zip': {
+      id: '/api/committee-section-zip'
+      path: '/api/committee-section-zip'
+      fullPath: '/api/committee-section-zip'
+      preLoaderRoute: typeof ApiCommitteeSectionZipRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/qa-committee-members': {
@@ -3218,6 +3238,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminVisionProBatchRoute: AdminVisionProBatchRoute,
   ApiAquaReviewReportRoute: ApiAquaReviewReportRoute,
   ApiCommitteeDriveUploadRoute: ApiCommitteeDriveUploadRoute,
+  ApiCommitteeSectionZipRoute: ApiCommitteeSectionZipRoute,
   ApiQaCommitteeMembersRoute: ApiQaCommitteeMembersRoute,
   ApiQaDecisionRoute: ApiQaDecisionRoute,
   ApiQaPdfRoute: ApiQaPdfRoute,
