@@ -11,8 +11,8 @@
  * refund/cancellation policy, acceptable use, IP, liability, and contact.
  */
 
-export const SELLER_NAME = "Abdalrhman Omar Ahmad Shahin";
-export const SELLER_NAME_AR = "عبدالرحمن عمر أحمد شاهين";
+export const SELLER_NAME = "AquaQBank Team";
+export const SELLER_NAME_AR = "فريق AquaQBank";
 export const SELLER_COUNTRY = "Jordan";
 export const SELLER_COUNTRY_AR = "الأردن";
 export const SUPPORT_EMAIL = "aquaqbank@gmail.com";
@@ -20,7 +20,7 @@ export const LEGAL_UPDATED = "9 August 2026";
 
 export const TERMS_EN = `Last updated: ${LEGAL_UPDATED}
 
-These Terms of Service ("Terms") are a binding agreement between you ("you", "the user", "the subscriber") and ${SELLER_NAME}, an individual trader established in ${SELLER_COUNTRY}, operating the website AquaQBank at aquaqbank.com ("AquaQBank", "we", "us", "our"). By creating an account, ticking the acceptance box at sign-up, purchasing access, or otherwise using AquaQBank, you confirm that you have read, understood and agree to be bound by these Terms and by our Privacy Policy and Refund Policy, which form part of this agreement. If you do not agree, do not create an account and do not purchase access.
+These Terms of Service ("Terms") are a binding agreement between you ("you", "the user", "the subscriber") and ${SELLER_NAME}, based in ${SELLER_COUNTRY}, operating the website AquaQBank at aquaqbank.com ("AquaQBank", "we", "us", "our"). By creating an account, ticking the acceptance box at sign-up, purchasing access, or otherwise using AquaQBank, you confirm that you have read, understood and agree to be bound by these Terms and by our Privacy Policy and Refund Policy, which form part of this agreement. If you do not agree, do not create an account and do not purchase access.
 
 1. WHO WE ARE
 1.1 Seller and operator: ${SELLER_NAME}, ${SELLER_COUNTRY}.
@@ -233,7 +233,7 @@ Contact: ${SELLER_NAME}, ${SELLER_COUNTRY} — ${SUPPORT_EMAIL}`;
 
 export const TERMS_AR = `آخر تحديث: ${LEGAL_UPDATED}
 
-هذه الشروط والأحكام ("الشروط") اتفاقية ملزمة بينك ("المستخدم") وبين ${SELLER_NAME_AR}، تاجر فرد مقيم في الأردن، ومشغّل موقع AquaQBank على aquaqbank.com ("المنصة", "نحن"). بإنشائك حساباً أو تعليمك مربع الموافقة عند التسجيل أو شرائك اشتراكاً أو استخدامك المنصة، فإنك تقر بأنك قرأت هذه الشروط وسياسة الخصوصية وسياسة الاسترداد ووافقت عليها. إن لم توافق، فلا تُنشئ حساباً ولا تشترِ.
+هذه الشروط والأحكام ("الشروط") اتفاقية ملزمة بينك ("المستخدم") وبين ${SELLER_NAME_AR} في الأردن، مشغّل موقع AquaQBank على aquaqbank.com ("المنصة", "نحن"). بإنشائك حساباً أو تعليمك مربع الموافقة عند التسجيل أو شرائك اشتراكاً أو استخدامك المنصة، فإنك تقر بأنك قرأت هذه الشروط وسياسة الخصوصية وسياسة الاسترداد ووافقت عليها. إن لم توافق، فلا تُنشئ حساباً ولا تشترِ.
 
 1. من نحن
 1.1 البائع والمشغّل: ${SELLER_NAME_AR} – الأردن.

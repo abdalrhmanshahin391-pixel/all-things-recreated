@@ -81,6 +81,7 @@ function AdminSupport() {
 function InboxTab() {
   const [rows, setRows] = useState<SupportRequest[] | null>(null);
   const [status, setStatus] = useState("all");
+  const [cat, setCat] = useState("all");
   const [q, setQ] = useState("");
   const [openId, setOpenId] = useState<string | null>(null);
 
@@ -112,6 +113,7 @@ function InboxTab() {
   const list = rows.filter(
     (r) =>
       (status === "all" || r.status === status) &&
+      (cat === "all" || (cat === "other" ? !["exam_recall", "question_report"].includes(r.category) : r.category === cat)) &&
       (!term ||
         [r.name, r.email, r.subject, r.message, String(r.ticket_no)].some((v) =>
           (v ?? "").toLowerCase().includes(term),
@@ -130,6 +132,12 @@ function InboxTab() {
           {SUPPORT_STATUSES.map((s) => (
             <option key={s} value={s}>{s.replace("_", " ")}</option>
           ))}
+        </select>
+        <select className={`${input} w-48`} value={cat} onChange={(e) => setCat(e.target.value)}>
+          <option value="all">All types</option>
+          <option value="exam_recall">Exam recalls (student questions)</option>
+          <option value="question_report">Question reports</option>
+          <option value="other">Other requests</option>
         </select>
         <span className="text-sm text-muted-foreground">{list.length} request{list.length === 1 ? "" : "s"}</span>
       </div>
@@ -155,7 +163,7 @@ function InboxTab() {
 
             {openId === r.id && (
               <div className="mt-4 border-t border-border pt-4">
-                <p className="whitespace-pre-line text-sm text-foreground">{r.message}</p>
+                <p className="whitespace-pre-line text-sm text-foreground">{r.message?.replace(/\n*__RECALL__:.*$/s, "")}</p>
                 <div className="mt-4 grid gap-3 md:grid-cols-2">
                   <label className="block">
                     <span className={labelCls}>Status</span>
