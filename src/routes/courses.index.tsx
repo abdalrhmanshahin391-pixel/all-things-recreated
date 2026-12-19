@@ -1,3 +1,5 @@
+import { ExamRecallModal, type RecallYearGroup } from "@/components/ExamRecallModal";
+import { capitalizeFirst } from "@/lib/text";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -188,6 +190,20 @@ function CoursesPage() {
     });
   }, [courses, options]);
 
+  const recallGroups = useMemo<RecallYearGroup[]>(
+    () =>
+      byYear.map(([year, list]) => {
+        const custom = options.year.find((o) => Number(o.value) === year);
+        const label = isAllYearsCourse(year, options)
+          ? custom?.label || "For all years"
+          : isZeroCourse(year, options)
+            ? custom?.label || "Zero Course"
+            : custom?.label || t("cms.coursesPage.yearHeading", { ordinal: ordinal(year) });
+        return { year, label, courses: list.map((c) => ({ id: c.id, title: capitalizeFirst(c.title) })) };
+      }),
+    [byYear, options, t],
+  );
+
   return (
     <div className="min-h-screen bg-background text-foreground">
       <SiteHeader />
@@ -207,6 +223,9 @@ function CoursesPage() {
             <p className="mt-6 max-w-xl text-base leading-relaxed text-muted-foreground md:text-lg">
               {t("cms.coursesPage.subtitle")}
             </p>
+            <div className="mt-10 max-w-3xl">
+              <ExamRecallModal groups={recallGroups} />
+            </div>
           </div>
         </section>
 

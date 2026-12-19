@@ -1,4 +1,3 @@
-import { ExamRecallModal } from "@/components/ExamRecallModal";
 import { capitalizeFirst } from "@/lib/text";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
@@ -609,9 +608,6 @@ function CourseDetailPage() {
           <div className="mt-6 flex flex-wrap gap-2">
             <StatPill icon={<BookOpen className="w-3.5 h-3.5" />} label="Topics" value={String(totalSubjectsCount || course.subjects_count || 0)} />
             <StatPill icon={<FileText className="w-3.5 h-3.5" />} label="Questions" value={String(totalQuestionsCount || (course.questions_count_mid + course.questions_count_final))} />
-          </div>
-          <div className="mt-4">
-            <ExamRecallModal courseId={courseId} courseTitle={course.title} />
           </div>
         </section>
 
