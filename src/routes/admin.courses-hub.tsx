@@ -1,3 +1,4 @@
+import { EmptyCourseCopy } from "@/components/admin/EmptyCourseCopy";
 import { PaymentsCheck } from "@/components/admin/PaymentsCheck";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -1424,6 +1425,7 @@ function EditCourseModal({
           <button onClick={onDelete} className="inline-flex items-center gap-2 rounded-md bg-red-500/10 hover:bg-red-500/20 text-red-400 text-sm font-semibold px-4 py-2 transition-colors">
             <Trash2 size={14} /> Delete course
           </button>
+          {(course.kind ?? "questions") === "questions" && <EmptyCourseCopy course={course} onCreated={onSaved} />}
           <div className="flex items-center gap-2">
             <button onClick={() => save()} disabled={saving || uploading} className="inline-flex items-center gap-2 rounded-md bg-white/10 hover:bg-white/20 text-white text-sm font-semibold px-4 py-2 transition-colors disabled:opacity-50">
               <Save size={14} /> Save

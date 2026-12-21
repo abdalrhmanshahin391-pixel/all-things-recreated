@@ -1,3 +1,4 @@
+import { EmptyCourseCopy } from "@/components/admin/EmptyCourseCopy";
 import { PaymentsCheck } from "@/components/admin/PaymentsCheck";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { guardRedirect } from "@/lib/guard-redirect";
@@ -1400,6 +1401,7 @@ function EditCourseModal({
           >
             <Trash2 size={14} /> Delete course
           </button>
+          {(course.kind ?? "questions") === "questions" && <EmptyCourseCopy course={course} onCreated={onSaved} />}
           <div className="flex items-center gap-2">
             <button
               onClick={() => save()}
