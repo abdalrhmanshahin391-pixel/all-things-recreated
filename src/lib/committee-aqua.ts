@@ -101,10 +101,12 @@ export const aquaTreeQuery = queryOptions({
 export const aquaCountsQuery = queryOptions({
   queryKey: ["committee-aqua-counts"],
   queryFn: async (): Promise<Record<string, number>> => {
-    const { data: cats } = await supabase.from("committee_categories").select("id, subject_id").eq("section", AQUA_SECTION);
+    const { data: cats, error: catsError } = await supabase.from("committee_categories").select("id, subject_id").eq("section", AQUA_SECTION);
+    if (catsError) throw catsError;
     const byCat = new Map<string, string>(((cats ?? []) as { id: string; subject_id: string }[]).map((c) => [c.id, c.subject_id]));
     if (!byCat.size) return {};
-    const { data: res } = await supabase.from("committee_resources").select("category_id").in("category_id", [...byCat.keys()]);
+    const { data: res, error: resError } = await supabase.from("committee_resources").select("category_id").in("category_id", [...byCat.keys()]);
+    if (resError) throw resError;
     const out: Record<string, number> = {};
     for (const r of (res ?? []) as { category_id: string }[]) {
       const subject = byCat.get(r.category_id);
@@ -146,17 +148,20 @@ export function aquaSubjectQuery(subjectId: string) {
   return queryOptions({
     queryKey: ["committee-aqua-subject", subjectId],
     queryFn: async () => {
-      const { data: cats } = await supabase
+      // a failed request must not look like an empty subject
+      const { data: cats, error: catsError } = await supabase
         .from("committee_categories")
         .select("id, subject_id, name, sort_order")
         .eq("subject_id", subjectId)
         .eq("section", AQUA_SECTION)
         .order("sort_order");
+      if (catsError) throw catsError;
       const categories = (cats ?? []) as { id: string; subject_id: string; name: string; sort_order: number }[];
       const ids = categories.map((c) => c.id);
-      const { data: res } = ids.length
+      const { data: res, error: resError } = ids.length
         ? await supabase.from("committee_resources").select("*").in("category_id", ids).order("sort_order")
-        : { data: [] as AquaResource[] };
+        : { data: [] as AquaResource[], error: null };
+      if (resError) throw resError;
       return {
         categories,
         resources: ((res ?? []) as unknown as AquaResource[]).filter((r) => r.kind !== "folder"),

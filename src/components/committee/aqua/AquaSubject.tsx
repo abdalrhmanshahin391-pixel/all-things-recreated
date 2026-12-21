@@ -45,7 +45,7 @@ export function AquaSubjectPage({ year, subject }: { year: string; subject: stri
   const aqua = useAquaOpen();
   const { data: info, isLoading: infoLoading } = useQuery(aquaSubjectInfoQuery(subject));
   const { data: yearData } = useQuery(committeeYearQuery(year));
-  const { data, isLoading } = useQuery(aquaSubjectQuery(subject));
+  const { data, isLoading, isError, isFetching, refetch } = useQuery(aquaSubjectQuery(subject));
   const [dialog, setDialog] = useState<{ editing: AquaResource | null } | null>(null);
 
   const resources = useMemo(() => (data?.resources ?? []).slice().sort(bySort), [data]);
@@ -222,6 +222,19 @@ export function AquaSubjectPage({ year, subject }: { year: string; subject: stri
               {Array.from({ length: 4 }).map((_, i) => (
                 <div key={i} className="h-20 animate-pulse rounded-2xl bg-card" />
               ))}
+            </div>
+          ) : isError && !data ? (
+            <div className="rounded-3xl border border-dashed border-border bg-card py-16 text-center">
+              <p className="font-semibold">Could not load the summaries</p>
+              <p className="mt-1 text-sm text-muted-foreground">Check your connection and that you are signed in, then try again.</p>
+              <button
+                type="button"
+                disabled={isFetching}
+                onClick={() => void refetch()}
+                className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-60"
+              >
+                {isFetching && <Loader2 size={14} className="animate-spin" />} Try again
+              </button>
             </div>
           ) : resources.length === 0 ? (
             <div className="rounded-3xl border border-dashed border-border bg-card py-16 text-center">
