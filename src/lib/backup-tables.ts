@@ -35,6 +35,7 @@ export const BACKUP_TABLES = [
   "subjects",
   "questions",
   "question_options",
+  "question_translations",
   "committee_years",
   "committee_semesters",
   "committee_modules",

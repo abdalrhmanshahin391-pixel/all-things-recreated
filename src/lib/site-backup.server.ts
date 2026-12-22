@@ -132,6 +132,8 @@ async function writeRows(
 export async function importTableRows(admin: any, table: string, rows: any[]): Promise<ImportTableResult> {
   const failed: Array<{ id: string | null; error: string }> = [];
   if (!rows.length) return { table, attempted: 0, written: 0, failed };
+  // stem_hash is worked out by the database, which rejects any row that tries to set it
+  if (table === "questions") rows = rows.map(({ stem_hash: _hash, ...row }) => row);
 
   const parentCol = SELF_PARENT_COLUMNS[table];
   let written = 0;

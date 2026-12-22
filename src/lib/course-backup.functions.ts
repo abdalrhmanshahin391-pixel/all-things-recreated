@@ -14,6 +14,7 @@ export type BackupQuestion = {
   stem: string;
   explanation: string | null;
   answer_mode?: "single" | "multiple";
+  image_url?: string | null;
   sort_order: number;
   options: BackupOption[];
 };
@@ -35,6 +36,17 @@ export type CourseBackup = {
   course: { id: string; title: string };
   subject_groups: BackupGroup[];
 };
+
+/** Reads every page of a query; one request returns at most 1000 rows. */
+async function readAll(page: (from: number, to: number) => PromiseLike<{ data: any[] | null; error: { message: string } | null }>) {
+  const rows: any[] = [];
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await page(from, from + 999);
+    if (error) throw new Error(error.message);
+    rows.push(...(data ?? []));
+    if (!data || data.length < 1000) return rows;
+  }
+}
 
 async function assertAdmin(ctx: { supabase: any; userId: string }) {
   const { data, error } = await ctx.supabase.rpc("has_role", {
@@ -79,24 +91,22 @@ export const exportCourseBackup = createServerFn({ method: "POST" })
     // Chunk to handle thousands
     for (let i = 0; i < subjectIds.length; i += 200) {
       const chunk = subjectIds.slice(i, i + 200);
-      const { data: qs } = await supabaseAdmin
+      questions.push(...(await readAll((from, to) => supabaseAdmin
         .from("questions")
-        .select("id,subject_id,stem,explanation,answer_mode,sort_order")
+        .select("id,subject_id,stem,explanation,answer_mode,sort_order,image_url")
         .in("subject_id", chunk)
-        .order("sort_order");
-      if (qs) questions.push(...qs);
+        .order("sort_order").order("id").range(from, to))));
     }
 
     const qIds = questions.map((q) => q.id);
     const options: any[] = [];
-    for (let i = 0; i < qIds.length; i += 500) {
-      const chunk = qIds.slice(i, i + 500);
-      const { data: os } = await supabaseAdmin
+    for (let i = 0; i < qIds.length; i += 200) {
+      const chunk = qIds.slice(i, i + 200);
+      options.push(...(await readAll((from, to) => supabaseAdmin
         .from("question_options")
         .select("question_id,label,text,is_correct,sort_order")
         .in("question_id", chunk)
-        .order("sort_order");
-      if (os) options.push(...os);
+        .order("sort_order").order("id").range(from, to))));
     }
 
     const optsByQ = new Map<string, BackupOption[]>();
@@ -113,6 +123,7 @@ export const exportCourseBackup = createServerFn({ method: "POST" })
         stem: q.stem,
         explanation: q.explanation,
         answer_mode: q.answer_mode ?? "single",
+        image_url: q.image_url ?? null,
         sort_order: q.sort_order,
         options: optsByQ.get(q.id) ?? [],
       });
@@ -210,9 +221,10 @@ export const importCourseBackup = createServerFn({ method: "POST" })
         }
 
         // Existing question stems for this subject (for de-dup)
-        const { data: existingQs } = await supabaseAdmin
-          .from("questions").select("id,stem").eq("subject_id", subjectRow.id);
-        const stems = new Set((existingQs ?? []).map((q: any) => norm(q.stem)));
+        const subjectId = subjectRow.id;
+        const existingQs = await readAll((from, to) => supabaseAdmin
+          .from("questions").select("id,stem").eq("subject_id", subjectId).order("id").range(from, to));
+        const stems = new Set(existingQs.map((q: any) => norm(q.stem)));
 
         for (const q of s.questions ?? []) {
           if (stems.has(norm(q.stem))) { questionsSkipped++; continue; }
@@ -223,6 +235,7 @@ export const importCourseBackup = createServerFn({ method: "POST" })
               stem: q.stem,
               explanation: q.explanation,
               answer_mode: q.answer_mode ?? "single",
+              image_url: q.image_url ?? null,
               sort_order: q.sort_order ?? 0,
             })
             .select("id").single();

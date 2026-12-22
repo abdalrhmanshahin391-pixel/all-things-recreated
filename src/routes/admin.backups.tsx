@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { SiteHeader } from "@/components/SiteHeader";
+import { QuestionCoursesBackup } from "@/components/admin/QuestionCoursesBackup";
 import { useAuth } from "@/hooks/useAuth";
 import {
   exportSiteBackup,
@@ -310,6 +311,8 @@ function BackupsPage() {
           (years, semesters, subjects, folders and files), site text, announcements, support,
           and every account with the courses they own.
         </p>
+
+        <QuestionCoursesBackup />
 
         {/* Export */}
         <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm mb-4">
