@@ -238,7 +238,8 @@ function RootComponent() {
   useState(() => {
     if (boot?.settings) queryClient.setQueryData(["site-settings"], normalizeSettings(boot.settings));
     if (boot?.content?.length) applySiteContentOverrides(boot.content, { notify: false });
-    if (boot?.nav) {
+    // Empty means the server could not read the menu: leave it unset so the browser asks for it.
+    if (boot?.nav?.length) {
       const nav = boot.nav as Array<{ placement?: string }>;
       queryClient.setQueryData(["site-nav", "header"], nav.filter((n) => n.placement === "header"));
       queryClient.setQueryData(["site-nav", "hero"], nav.filter((n) => n.placement === "hero"));

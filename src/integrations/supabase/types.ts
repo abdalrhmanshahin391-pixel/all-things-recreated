@@ -5576,6 +5576,7 @@ export type Database = {
           name: string
           ordered: boolean
           sort_order: number
+          special_label: string | null
           updated_at: string
         }
         Insert: {
@@ -5586,6 +5587,7 @@ export type Database = {
           name: string
           ordered?: boolean
           sort_order?: number
+          special_label?: string | null
           updated_at?: string
         }
         Update: {
@@ -5596,6 +5598,7 @@ export type Database = {
           name?: string
           ordered?: boolean
           sort_order?: number
+          special_label?: string | null
           updated_at?: string
         }
         Relationships: [

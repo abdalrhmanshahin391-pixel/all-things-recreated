@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { supabase } from "@/integrations/supabase/client";
+import { withTimeLimit } from "@/lib/time-limit";
 
 const SEMESTER_KEY_PREFIX = "course_semester_";
 
@@ -111,7 +112,8 @@ export async function persistCourseSemester(courseId: string, semester: number |
 
   // 1. Server function (bypasses RLS)
   try {
-    await saveCourseSemesterFn({ data: { courseId, semester: norm } });
+    // Never hold the Save button on a slow server: fall through to the direct write below.
+    await withTimeLimit(saveCourseSemesterFn({ data: { courseId, semester: norm } }), 8_000);
     return;
   } catch (serverErr) {
     console.warn("saveCourseSemesterFn server error, attempting client fallback:", serverErr);

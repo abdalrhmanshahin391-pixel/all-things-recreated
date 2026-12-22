@@ -145,10 +145,12 @@ export function canSee(item: NavItem, opts: { signedIn: boolean; isAdmin: boolea
 }
 
 async function fetchNav(placement: string): Promise<NavItem[]> {
-  const { data } = await (supabase.from as any)("site_nav_items")
+  const { data, error } = await (supabase.from as any)("site_nav_items")
     .select("*")
     .eq("placement", placement)
     .order("sort_order", { ascending: true });
+  // A failed read is not an empty menu; returning [] here would show the built-in links.
+  if (error) throw error;
   return (data ?? []) as NavItem[];
 }
 

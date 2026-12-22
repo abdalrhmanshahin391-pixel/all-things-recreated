@@ -11,6 +11,8 @@ export type CoursePageSubject = {
   question_count: number;
   access_level: SubjectAccess;
   ordered: boolean;
+  /** Set on a special topic: the label shown beside its name. */
+  special_label: string | null;
 };
 export type CoursePageData<C = any> = { course: C; groups: CoursePageGroup[]; subjects: CoursePageSubject[] } | null;
 
@@ -25,6 +27,7 @@ function toSubject(row: any, count: number): CoursePageSubject {
     sort_order: row.sort_order,
     access_level: (row.access_level ?? "paid") as SubjectAccess,
     ordered: Boolean(row.ordered),
+    special_label: row.special_label ?? null,
     question_count: count,
   };
 }
@@ -41,7 +44,7 @@ async function fetchCoursePageLegacy(courseId: string): Promise<CoursePageData> 
   let subjects: CoursePageSubject[] = [];
   if (groups.length) {
     const { data: s } = await (supabase.from as any)("subjects")
-      .select("id,group_id,name,sort_order,access_level,ordered")
+      .select("*")
       .in("group_id", groups.map((x) => x.id))
       .order("sort_order");
     const rows = (s ?? []) as any[];

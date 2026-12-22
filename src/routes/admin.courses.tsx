@@ -1,3 +1,4 @@
+import { withTimeLimit, PADDLE_PRICE_WARNING } from "@/lib/time-limit";
 import { EmptyCourseCopy } from "@/components/admin/EmptyCourseCopy";
 import { PaymentsCheck } from "@/components/admin/PaymentsCheck";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
@@ -1068,23 +1069,25 @@ function EditCourseModal({
     let finalPaddlePriceId = paddlePriceId.trim() || null;
 
     const priceChanged = Number(price) !== Number(course.price);
-    const titleChanged = title.trim() !== course.title.trim();
-    if (Number(price) > 0 && (!finalPaddlePriceId || priceChanged || titleChanged)) {
+    let paddleFailed = false;
+    // A new name alone needs nothing from Paddle: the product is matched by course id.
+    if (Number(price) > 0 && (!finalPaddlePriceId || priceChanged)) {
       try {
-        const res = await syncPaddleCoursePrice({
+        const res = await withTimeLimit(syncPaddleCoursePrice({
           data: {
             courseId: course.id,
             title: title.trim(),
             price: Number(price),
             environment: "live",
           },
-        });
+        }));
         if (res.paddlePriceId) {
           finalPaddlePriceId = res.paddlePriceId;
           setPaddlePriceId(finalPaddlePriceId || "");
         }
       } catch (err) {
         console.warn("Auto-sync on save failed:", err);
+        paddleFailed = true;
       }
     }
 
@@ -1131,7 +1134,7 @@ function EditCourseModal({
 
     const effectiveSem = hasSemesterSupport(year, options) ? (Number(semester) || null) : null;
     try {
-      await persistCourseSemester(course.id, effectiveSem);
+      if (effectiveSem !== (course.semester ?? null)) await persistCourseSemester(course.id, effectiveSem);
     } catch (e) {
       console.warn("persistCourseSemester failed:", e);
     }
@@ -1145,7 +1148,8 @@ function EditCourseModal({
       );
       return;
     }
-    toast.success("Course updated successfully");
+    if (paddleFailed) toast.warning(PADDLE_PRICE_WARNING, { duration: 10000 });
+    else toast.success("Course updated successfully");
     onSaved();
   }
 

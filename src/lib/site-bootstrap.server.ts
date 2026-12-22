@@ -20,13 +20,22 @@ const EMPTY: BootstrapData = { settings: null, content: [], nav: [] };
  * which is the single biggest backend saving as traffic grows.
  */
 const CACHE_TTL_MS = 60_000;
-let cached: { at: number; data: BootstrapData } | null = null;
+/** After a failed read, try again this soon instead of keeping the gap for a minute. */
+const RETRY_AFTER_MS = 5_000;
+/** A read that hangs must not hold the whole page back. */
+const READ_TIMEOUT_MS = 8_000;
+let cached: { until: number; data: BootstrapData } | null = null;
+/** Last successful answer per table; survives failures and cache clearing. */
+let lastGood: BootstrapData = EMPTY;
 let inFlight: Promise<BootstrapData> | null = null;
 
-async function load(): Promise<BootstrapData> {
+async function load(): Promise<{ data: BootstrapData; ok: boolean }> {
   const url = process.env["SUPABASE_URL"];
   const key = process.env["SUPABASE_PUBLISHABLE_KEY"];
-  if (!url || !key) return EMPTY;
+  if (!url || !key) {
+    console.error("[site-bootstrap] database address or key is missing on the server");
+    return { data: lastGood, ok: false };
+  }
 
   const client = createClient(url, key, {
     auth: { persistSession: false },
@@ -37,7 +46,7 @@ async function load(): Promise<BootstrapData> {
           headers.delete("Authorization");
         }
         headers.set("apikey", key);
-        return fetch(input, { ...init, headers });
+        return fetch(input, { ...init, headers, signal: init?.signal ?? AbortSignal.timeout(READ_TIMEOUT_MS) });
       },
     },
   });
@@ -48,11 +57,16 @@ async function load(): Promise<BootstrapData> {
     (client.from as any)("site_nav_items").select("*").order("sort_order", { ascending: true }),
   ]);
 
-  return {
-    settings: (settingsRes.data as BootstrapSettings | null) ?? null,
-    content: (contentRes.data ?? []) as BootstrapData["content"],
-    nav: (navRes.data ?? []) as BootstrapData["nav"],
+  // The client reports failures in `error` instead of throwing. A failed table
+  // keeps its last good answer; it must never look like an empty one.
+  const failed = [settingsRes.error, contentRes.error, navRes.error].filter(Boolean);
+  for (const e of failed) console.error("[site-bootstrap] read failed:", e.message);
+  lastGood = {
+    settings: settingsRes.error ? lastGood.settings : ((settingsRes.data as BootstrapSettings | null) ?? null),
+    content: contentRes.error ? lastGood.content : ((contentRes.data ?? []) as BootstrapData["content"]),
+    nav: navRes.error ? lastGood.nav : ((navRes.data ?? []) as BootstrapData["nav"]),
   };
+  return { data: lastGood, ok: failed.length === 0 };
 }
 
 /** Drop the cache so the very next render sees a just-saved settings change. */
@@ -61,16 +75,15 @@ export function invalidateSiteBootstrapCache() {
 }
 
 export async function loadSiteBootstrap(): Promise<BootstrapData> {
-  const now = Date.now();
-  if (cached && now - cached.at < CACHE_TTL_MS) return cached.data;
+  if (cached && Date.now() < cached.until) return cached.data;
   // Collapse concurrent misses into a single database round-trip.
   if (!inFlight) {
     inFlight = load()
-      .then((data) => {
-        cached = { at: Date.now(), data };
+      .catch(() => ({ data: lastGood, ok: false }))
+      .then(({ data, ok }) => {
+        cached = { until: Date.now() + (ok ? CACHE_TTL_MS : RETRY_AFTER_MS), data };
         return data;
       })
-      .catch(() => cached?.data ?? EMPTY)
       .finally(() => {
         inFlight = null;
       });

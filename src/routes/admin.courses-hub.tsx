@@ -1,3 +1,4 @@
+import { withTimeLimit, PADDLE_PRICE_WARNING } from "@/lib/time-limit";
 import { EmptyCourseCopy } from "@/components/admin/EmptyCourseCopy";
 import { PaymentsCheck } from "@/components/admin/PaymentsCheck";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
@@ -354,19 +355,18 @@ function CoursesHubPage() {
   async function saveControl(row: Course) {
     setSaving(row.id);
     let effectivePaddlePriceId = row.paddle_price_id;
+    let paddleFailed = false;
     const orig = courses.find((c) => c.id === row.id);
     const priceChanged = orig && Number(orig.price) !== Number(row.price);
-    const titleChanged = orig && orig.title.trim() !== row.title.trim();
 
     if (
       Number(row.price ?? 0) > 0 &&
       (!effectivePaddlePriceId ||
         !effectivePaddlePriceId.startsWith("pri_") ||
-        priceChanged ||
-        titleChanged)
+        priceChanged)
     ) {
       try {
-        const syncRes = await syncPaddleCoursePrice({
+        const syncRes = await withTimeLimit(syncPaddleCoursePrice({
           data: {
             courseId: row.id,
             title: row.title,
@@ -374,12 +374,13 @@ function CoursesHubPage() {
             currency: row.currency ?? "usd",
             environment: "live",
           },
-        });
+        }));
         if (syncRes.paddlePriceId) {
           effectivePaddlePriceId = syncRes.paddlePriceId;
         }
       } catch (err) {
         console.warn("Auto-sync on saveControl failed:", err);
+        paddleFailed = true;
       }
     }
 
@@ -407,7 +408,8 @@ function CoursesHubPage() {
     if (error) toast.error(error.message);
     else {
       setDirty((d) => ({ ...d, [row.id]: false }));
-      toast.success(`Saved — ${row.title}`);
+      if (paddleFailed) toast.warning(PADDLE_PRICE_WARNING, { duration: 10000 });
+      else toast.success(`Saved — ${row.title}`);
     }
   }
 
@@ -1198,30 +1200,31 @@ function EditCourseModal({
     setError(null);
     let effectivePaddlePriceId = paddlePriceId.trim() || null;
     const priceChanged = Number(price) !== Number(course.price);
-    const titleChanged = title.trim() !== course.title.trim();
+    let paddleFailed = false;
 
     if (
       Number(price) > 0 &&
       (!effectivePaddlePriceId ||
         !effectivePaddlePriceId.startsWith("pri_") ||
-        priceChanged ||
-        titleChanged)
+        priceChanged)
     ) {
+      // A new name alone needs nothing from Paddle: the product is matched by course id.
       try {
-        const syncRes = await syncPaddleCoursePrice({
+        const syncRes = await withTimeLimit(syncPaddleCoursePrice({
           data: {
             courseId: course.id,
             title: title.trim(),
             price: Number(price),
             environment: "live",
           },
-        });
+        }));
         if (syncRes.paddlePriceId) {
           effectivePaddlePriceId = syncRes.paddlePriceId;
           setPaddlePriceId(effectivePaddlePriceId || "");
         }
       } catch (err) {
         console.warn("Auto-sync on save failed in courses-hub:", err);
+        paddleFailed = true;
       }
     }
 
@@ -1266,7 +1269,7 @@ function EditCourseModal({
 
     const effectiveSem = hasSemesterSupport(year, options) ? (Number(semester) || null) : null;
     try {
-      await persistCourseSemester(course.id, effectiveSem);
+      if (effectiveSem !== (course.semester ?? null)) await persistCourseSemester(course.id, effectiveSem);
     } catch (e) {
       console.warn("persistCourseSemester failed in courses-hub:", e);
     }
@@ -1276,7 +1279,8 @@ function EditCourseModal({
       setError(error.message);
       return;
     }
-    toast.success("Course saved");
+    if (paddleFailed) toast.warning(PADDLE_PRICE_WARNING, { duration: 10000 });
+    else toast.success("Course saved");
     onSaved();
   }
 

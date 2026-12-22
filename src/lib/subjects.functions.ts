@@ -243,6 +243,65 @@ export const moveToCourse = createServerFn({ method: "POST" })
     return { name: subject.name as string, courseTitle: course.title as string };
   });
 
+/**
+ * Admin: rename a section or a topic, and set or clear a topic's special label. Only the fields that are sent change.
+ * Import tools find a topic by its name inside its section (and a section inside its course), so two of the same name are refused.
+ */
+export const editSectionOrTopic = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: { type: "section" | "topic"; id: string; name?: string; specialLabel?: string | null }) => {
+    if (!data?.id) throw new Error("id required");
+    if (data.type !== "section" && data.type !== "topic") throw new Error("type required");
+    const name = data.name === undefined ? undefined : String(data.name).replace(/\s+/g, " ").trim();
+    if (name !== undefined && (!name || name.length > 200)) throw new Error("Write a name of up to 200 characters.");
+    let specialLabel = data.specialLabel;
+    if (specialLabel !== undefined) {
+      if (data.type !== "topic") throw new Error("Only a topic can be special.");
+      specialLabel = specialLabel === null ? null : String(specialLabel).replace(/\s+/g, " ").trim();
+      if (specialLabel !== null && (!specialLabel || specialLabel.length > 24)) throw new Error("Write a label of up to 24 characters.");
+    }
+    if (name === undefined && specialLabel === undefined) throw new Error("Nothing to change.");
+    return { type: data.type, id: data.id, name, specialLabel };
+  })
+  .handler(async ({ data, context }) => {
+    const { data: isAdmin, error: roleErr } = await context.supabase.rpc("has_role", {
+      _user_id: context.userId,
+      _role: "admin",
+    });
+    if (roleErr) throw roleErr;
+    if (!isAdmin) throw new Error("Forbidden");
+
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const db = supabaseAdmin as any;
+    const table = data.type === "section" ? "subject_groups" : "subjects";
+    const parent = data.type === "section" ? "course_id" : "group_id";
+
+    const { data: row, error: readErr } = await db.from(table).select(`id, ${parent}`).eq("id", data.id).maybeSingle();
+    if (readErr) throw new Error(readErr.message);
+    if (!row) throw new Error(`That ${data.type} was not found. Reload the page.`);
+
+    const patch: Record<string, string | null> = {};
+    if (data.name !== undefined) {
+      const { data: siblings, error } = await db.from(table).select("id, name").eq(parent, row[parent]).neq("id", data.id);
+      if (error) throw new Error(error.message);
+      const wanted = data.name.toLowerCase();
+      if ((siblings ?? []).some((s: any) => String(s.name).trim().toLowerCase() === wanted)) {
+        throw new Error(data.type === "section" ? "This course already has a section with that name." : "This section already has a topic with that name.");
+      }
+      patch.name = data.name;
+    }
+    if (data.specialLabel !== undefined) patch.special_label = data.specialLabel;
+
+    const { error } = await db.from(table).update(patch).eq("id", data.id);
+    if (error) {
+      if (/special_label/.test(error.message ?? "") && ["PGRST204", "42703"].includes(error.code)) {
+        throw new Error("Special topics are not installed yet. In Lovable, run the SQL from supabase/migrations/20261222120000_special_topics.sql, then try again.");
+      }
+      throw new Error(error.message);
+    }
+    return { ok: true };
+  });
+
 /** Admin: put the sections of one course in a new order. `groupIds` is every section, first to last. */
 export const reorderSections = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])

@@ -26,7 +26,7 @@ import {
   Sparkles,
   Flag,
   XCircle,
-  ArrowRight, Clock, ArrowUp, ArrowDown, FolderInput, Merge } from "lucide-react";
+  ArrowRight, Clock, ArrowUp, ArrowDown, FolderInput, Merge, Pencil, Star } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useServerFn } from "@tanstack/react-start";
 import { reorderSections, reorderSubjects, setSubjectAccess, setSubjectOrdered, type SubjectAccess } from "@/lib/subjects.functions";
@@ -40,6 +40,7 @@ import { ProtectionNotice } from "@/components/protect/ProtectionNotice";
 import { exportSectionQuestionsForNotebookLmServerFn } from "@/lib/course-export.functions";
 import { NotebookLmExportModal } from "@/components/course/NotebookLmExportModal";
 import { MergeSubjectDialog } from "@/components/course/MergeSubjectDialog";
+import { EditTopicDialog, SpecialBadge, type EditSource } from "@/components/course/EditTopicDialog";
 import { MoveToCourseDialog, type MoveSource } from "@/components/course/MoveToCourseDialog";
 
 export const Route = createFileRoute("/courses/$courseId/")({
@@ -121,6 +122,7 @@ type Subject = {
   question_count: number;
   access_level: SubjectAccess;
   ordered: boolean;
+  special_label: string | null;
 };
 
 function CourseDetailPage() {
@@ -162,6 +164,7 @@ function CourseDetailPage() {
   const [mergeSource, setMergeSource] = useState<Subject | null>(null);
   const queryClient = useQueryClient();
   const [moveSource, setMoveSource] = useState<MoveSource | null>(null);
+  const [editSource, setEditSource] = useState<EditSource | null>(null);
 
   const exportForNotebookLm = useServerFn(exportSectionQuestionsForNotebookLmServerFn);
   const [notebookModalOpen, setNotebookModalOpen] = useState(false);
@@ -456,6 +459,13 @@ function CourseDetailPage() {
     } finally {
       setSavingSections(false);
     }
+  };
+
+  /** Admin: show a saved name or label at once, then read the page again. */
+  const handleEdited = (saved: EditSource) => {
+    if (saved.type === "section") setGroups((cur) => cur.map((g) => (g.id === saved.id ? { ...g, name: saved.name } : g)));
+    else setSubjects((cur) => cur.map((s) => (s.id === saved.id ? { ...s, name: saved.name, special_label: saved.specialLabel } : s)));
+    void pageQuery.refetch();
   };
 
   const handleToggleOrdered = async (subjectId: string, next: boolean) => {
@@ -808,13 +818,26 @@ function CourseDetailPage() {
                           <GroupIcon className="h-5 w-5" strokeWidth={1.8} />
                         </div>
                         <div className="text-left min-w-0">
-                          <div className="truncate text-base font-semibold text-foreground md:text-lg" style={{ fontFamily: "var(--font-heading)" }}>{group.name}</div>
+                          <div className={`${isAdmin ? "break-words sm:truncate" : "truncate"} text-base font-semibold text-foreground md:text-lg`} style={{ fontFamily: "var(--font-heading)" }}>{group.name}</div>
                           <div className="text-xs text-muted-foreground">
                             {selectedCount} of {items.length} topics selected
                           </div>
                         </div>
                       </div>
                       <div className="flex items-center gap-2 sm:gap-3">
+                        {isAdmin && <button
+                          type="button"
+                          title="Rename this section"
+                          aria-label={`Rename section ${group.name}`}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setEditSource({ type: "section", id: group.id, name: group.name, specialLabel: null });
+                          }}
+                          className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-border px-2.5 py-1 text-xs font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground sm:px-3"
+                        >
+                          <Pencil className="h-3.5 w-3.5" />
+                          <span className="hidden sm:inline">Rename</span>
+                        </button>}
                         {isAdmin && <button
                           type="button"
                           title="Copy section questions for NotebookLM (without answers)"
@@ -875,10 +898,11 @@ function CourseDetailPage() {
                               key={s.id}
                               className="subject-row"
                               data-locked={sLocked}
+                              data-special={s.special_label ? "true" : undefined}
                               data-tour={isTourSubject ? "tour-subject" : undefined}
                             >
                               <span className="text-[11px] font-bold text-muted-foreground tabular-nums w-6">
-                                {String(idx + 1).padStart(2, "0")}
+                                {s.special_label ? <Star className="h-4 w-4 fill-accent text-accent" aria-hidden /> : String(idx + 1).padStart(2, "0")}
                               </span>
                               {isAdmin && (
                                 <span className="inline-flex flex-col shrink-0" onClick={(e) => e.stopPropagation()}>
@@ -921,8 +945,9 @@ function CourseDetailPage() {
                                 onClick={() => toggleSubject(s)}
                                 className="flex-1 text-left min-w-[10rem]"
                               >
-                                <div className="flex min-w-0 items-center gap-2">
-                                  <div className="font-semibold text-foreground truncate">{s.name}</div>
+                                <div className={`flex min-w-0 items-center gap-x-2 gap-y-1 ${s.special_label ? "flex-wrap" : ""}`}>
+                                  <div className={`font-semibold text-foreground ${s.special_label ? "min-w-0 break-words" : "truncate"}`}>{s.name}</div>
+                                  {s.special_label && <SpecialBadge label={s.special_label} />}
                                   {challengeSubjects.has(s.id) && <ChallengeTag />}
                                 </div>
                                 <div className="text-xs text-muted-foreground">
@@ -983,6 +1008,14 @@ function CourseDetailPage() {
                                     }`}
                                   >
                                     In order
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={(e) => { e.stopPropagation(); setEditSource({ type: "topic", id: s.id, name: s.name, specialLabel: s.special_label }); }}
+                                    title="Rename this topic or make it special"
+                                    className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider rounded-full px-2 py-1 border bg-card text-muted-foreground border-border hover:border-indigo-300 transition-colors"
+                                  >
+                                    <Pencil className="h-3 w-3" /> Edit
                                   </button>
                                   <button
                                     type="button"
@@ -1226,6 +1259,9 @@ function CourseDetailPage() {
               void pageQuery.refetch();
             }}
           />
+        )}
+        {isAdmin && (
+          <EditTopicDialog source={editSource} onClose={() => setEditSource(null)} onSaved={handleEdited} />
         )}
         {isAdmin && (
           <MoveToCourseDialog

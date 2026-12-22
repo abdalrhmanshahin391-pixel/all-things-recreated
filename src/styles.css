@@ -582,6 +582,13 @@ h1 { letter-spacing: -0.01em; }
   transform: translateY(-1px);
   box-shadow: var(--shadow-card);
 }
+/* A topic the admin marked as special (a section test, for example). */
+.subject-row[data-special="true"],
+.dark .subject-row[data-special="true"] {
+  padding-block: 14px;
+  background: color-mix(in oklab, var(--accent) 12%, var(--card));
+  border-color: color-mix(in oklab, var(--accent) 65%, var(--border));
+}
 .subject-row[data-locked="true"] {
   background: color-mix(in oklab, var(--muted) 60%, var(--card));
   opacity: 0.9;
