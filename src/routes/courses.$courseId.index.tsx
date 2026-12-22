@@ -818,7 +818,11 @@ function CourseDetailPage() {
                           <GroupIcon className="h-5 w-5" strokeWidth={1.8} />
                         </div>
                         <div className="text-left min-w-0">
-                          <div className={`${isAdmin ? "break-words sm:truncate" : "truncate"} text-base font-semibold text-foreground md:text-lg`} style={{ fontFamily: "var(--font-heading)" }}>{group.name}</div>
+                          <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+                            <div className={`${isAdmin ? "break-words sm:truncate" : "truncate"} min-w-0 max-w-full text-base font-semibold text-foreground md:text-lg`} style={{ fontFamily: "var(--font-heading)" }}>{group.name}</div>
+                            {/* Also on the section, so the challenge is visible while the section is closed. */}
+                            {items.some((s) => challengeSubjects.has(s.id)) && <ChallengeTag />}
+                          </div>
                           <div className="text-xs text-muted-foreground">
                             {selectedCount} of {items.length} topics selected
                           </div>
