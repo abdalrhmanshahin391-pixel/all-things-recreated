@@ -2,7 +2,7 @@ import { capitalizeFirst } from "@/lib/text";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { coursePageKey, fetchCoursePage, fetchPoolCounts, poolCountsKey } from "@/lib/course-page";
 import { SiteHeader } from "@/components/SiteHeader";
 import { ChallengeAdminCard } from "@/components/challenge/ChallengeAdminCard";
@@ -25,7 +25,7 @@ import {
   Sparkles,
   Flag,
   XCircle,
-  ArrowRight, Clock, ArrowUp, ArrowDown, Merge } from "lucide-react";
+  ArrowRight, Clock, ArrowUp, ArrowDown, FolderInput, Merge } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useServerFn } from "@tanstack/react-start";
 import { reorderSubjects, setSubjectAccess, setSubjectOrdered, type SubjectAccess } from "@/lib/subjects.functions";
@@ -39,6 +39,7 @@ import { ProtectionNotice } from "@/components/protect/ProtectionNotice";
 import { exportSectionQuestionsForNotebookLmServerFn } from "@/lib/course-export.functions";
 import { NotebookLmExportModal } from "@/components/course/NotebookLmExportModal";
 import { MergeSubjectDialog } from "@/components/course/MergeSubjectDialog";
+import { MoveToCourseDialog, type MoveSource } from "@/components/course/MoveToCourseDialog";
 
 export const Route = createFileRoute("/courses/$courseId/")({
   loader: async ({ params }) => {
@@ -156,6 +157,8 @@ function CourseDetailPage() {
   const [adminSelected, setAdminSelected] = useState<Set<string>>(new Set());
   const [adminBusy, setAdminBusy] = useState(false);
   const [mergeSource, setMergeSource] = useState<Subject | null>(null);
+  const queryClient = useQueryClient();
+  const [moveSource, setMoveSource] = useState<MoveSource | null>(null);
 
   const exportForNotebookLm = useServerFn(exportSectionQuestionsForNotebookLmServerFn);
   const [notebookModalOpen, setNotebookModalOpen] = useState(false);
@@ -779,6 +782,26 @@ function CourseDetailPage() {
                           <Sparkles className="h-3.5 w-3.5" />
                           <span>NotebookLM</span>
                         </button>}
+                        {isAdmin && <button
+                          type="button"
+                          title="Move this whole section to another course"
+                          aria-label={`Move section ${group.name} to another course`}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setMoveSource({
+                              type: "section",
+                              id: group.id,
+                              name: group.name,
+                              sectionName: group.name,
+                              topicCount: items.length,
+                              questionCount: items.reduce((n, s) => n + s.question_count, 0),
+                            });
+                          }}
+                          className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-border px-3 py-1 text-xs font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                        >
+                          <FolderInput className="h-3.5 w-3.5" />
+                          <span className="hidden sm:inline">Move</span>
+                        </button>}
                         <span className="hidden text-xs font-medium text-muted-foreground sm:inline-flex">
                           {items.length} {items.length === 1 ? "topic" : "topics"}
                         </span>
@@ -920,6 +943,17 @@ function CourseDetailPage() {
                                     className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider rounded-full px-2 py-1 border bg-card text-muted-foreground border-border hover:border-indigo-300 transition-colors"
                                   >
                                     <Merge className="h-3 w-3" /> Merge
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      setMoveSource({ type: "topic", id: s.id, name: s.name, sectionName: group.name, topicCount: 1, questionCount: s.question_count });
+                                    }}
+                                    title="Move this topic to another course"
+                                    className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider rounded-full px-2 py-1 border bg-card text-muted-foreground border-border hover:border-indigo-300 transition-colors"
+                                  >
+                                    <FolderInput className="h-3 w-3" /> Move
                                   </button>
                                 </div>
                               ) : sLocked ? (
@@ -1141,6 +1175,19 @@ function CourseDetailPage() {
             onDone={() => {
               setAdminSelected(new Set());
               setSelected(new Set());
+              void pageQuery.refetch();
+            }}
+          />
+        )}
+        {isAdmin && (
+          <MoveToCourseDialog
+            source={moveSource}
+            courseId={courseId}
+            onClose={() => setMoveSource(null)}
+            onDone={(targetCourseId) => {
+              setAdminSelected(new Set());
+              setSelected(new Set());
+              void queryClient.invalidateQueries({ queryKey: coursePageKey(targetCourseId) });
               void pageQuery.refetch();
             }}
           />

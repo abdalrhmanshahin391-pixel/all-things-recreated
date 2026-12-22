@@ -150,6 +150,99 @@ export const mergeSubjects = createServerFn({ method: "POST" })
     return { ok: true, moved: toMove.length, skipped, deleted, fromName: from.name as string, intoName: into.name as string };
   });
 
+/**
+ * Admin: move a whole section, or one topic, to another Questions course.
+ * Only the parent changes, so questions, answers, pictures, flags and students' results stay attached.
+ * A topic goes to an existing section of the target course (`targetGroupId`) or to a new one (`newGroupName`).
+ */
+export const moveToCourse = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(
+    (data: { groupId?: string; subjectId?: string; targetCourseId: string; targetGroupId?: string; newGroupName?: string }) => {
+      if (!data?.targetCourseId) throw new Error("Choose a course.");
+      if (Boolean(data.groupId) === Boolean(data.subjectId)) throw new Error("Choose one section or one topic to move.");
+      const newGroupName = data.newGroupName?.trim().slice(0, 200) ?? "";
+      if (data.subjectId && !data.targetGroupId && !newGroupName) throw new Error("Choose a section in the other course.");
+      return { ...data, newGroupName };
+    },
+  )
+  .handler(async ({ data, context }) => {
+    const { data: isAdmin, error: roleErr } = await context.supabase.rpc("has_role", {
+      _user_id: context.userId,
+      _role: "admin",
+    });
+    if (roleErr) throw roleErr;
+    if (!isAdmin) throw new Error("Forbidden");
+
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const db = supabaseAdmin as any;
+
+    const { data: course, error: courseErr } = await db.from("courses").select("id, title, kind").eq("id", data.targetCourseId).maybeSingle();
+    if (courseErr) throw courseErr;
+    if (!course) throw new Error("That course was not found. Reload the page.");
+    if ((course.kind ?? "questions") !== "questions") throw new Error("Questions can only move to a Questions course.");
+
+    const nextOrder = async (table: "subject_groups" | "subjects", column: "course_id" | "group_id", id: string) => {
+      const { data: last, error } = await db
+        .from(table)
+        .select("sort_order")
+        .eq(column, id)
+        .order("sort_order", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      if (error) throw error;
+      return (last?.sort_order ?? 0) + 1;
+    };
+
+    if (data.groupId) {
+      const { data: group, error } = await db.from("subject_groups").select("id, name, course_id").eq("id", data.groupId).maybeSingle();
+      if (error) throw error;
+      if (!group) throw new Error("That section was not found. Reload the page.");
+      if (group.course_id === course.id) throw new Error("The section is already in this course.");
+      const sort_order = await nextOrder("subject_groups", "course_id", course.id);
+      const { error: moveErr } = await db.from("subject_groups").update({ course_id: course.id, sort_order }).eq("id", group.id);
+      if (moveErr) throw moveErr;
+      return { name: group.name as string, courseTitle: course.title as string };
+    }
+
+    const { data: subject, error: subErr } = await db
+      .from("subjects")
+      .select("id, name, subject_groups(course_id)")
+      .eq("id", data.subjectId)
+      .maybeSingle();
+    if (subErr) throw subErr;
+    if (!subject) throw new Error("That topic was not found. Reload the page.");
+    if (subject.subject_groups?.course_id === course.id) throw new Error("The topic is already in this course.");
+
+    let groupId = data.targetGroupId;
+    let createdGroupId: string | null = null;
+    if (groupId) {
+      const { data: group, error } = await db.from("subject_groups").select("id").eq("id", groupId).eq("course_id", course.id).maybeSingle();
+      if (error) throw error;
+      if (!group) throw new Error("That section is not in the chosen course. Choose it again.");
+    } else {
+      const sort_order = await nextOrder("subject_groups", "course_id", course.id);
+      const { data: created, error } = await db
+        .from("subject_groups")
+        .insert({ course_id: course.id, name: data.newGroupName, sort_order })
+        .select("id")
+        .single();
+      if (error) throw error;
+      groupId = createdGroupId = created.id as string;
+    }
+
+    try {
+      const sort_order = await nextOrder("subjects", "group_id", groupId!);
+      const { error: moveErr } = await db.from("subjects").update({ group_id: groupId, sort_order }).eq("id", subject.id);
+      if (moveErr) throw moveErr;
+    } catch (e) {
+      // do not leave behind the empty section made for this move
+      if (createdGroupId) await db.from("subject_groups").delete().eq("id", createdGroupId);
+      throw e;
+    }
+    return { name: subject.name as string, courseTitle: course.title as string };
+  });
+
 /** Admin: put the subjects (topics) of one section in a new order. `subjectIds` is the whole section, first to last. */
 export const reorderSubjects = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])

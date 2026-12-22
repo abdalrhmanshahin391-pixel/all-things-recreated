@@ -1,0 +1,184 @@
+import { useEffect, useState } from "react";
+import { FolderInput, Loader2 } from "lucide-react";
+import { toast } from "sonner";
+import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { supabase } from "@/integrations/supabase/client";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { getYearSortPriority, useCourseOptions, yearLabel } from "@/lib/course-options";
+import { moveToCourse } from "@/lib/subjects.functions";
+
+export type MoveSource = {
+  type: "section" | "topic";
+  id: string;
+  name: string;
+  /** Section the topic is in now; used as the suggested name of a new section. */
+  sectionName: string;
+  topicCount: number;
+  questionCount: number;
+};
+
+type CourseRow = { id: string; title: string; year: number | null; published: boolean | null; kind: string | null };
+
+const NEW_SECTION = "__new__";
+const fieldClass = "mt-1 w-full rounded-md border border-border bg-card px-3 py-2 text-base font-normal sm:text-sm";
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+
+/** Admin: move a whole section, or one topic, to another Questions course. */
+export function MoveToCourseDialog({
+  source,
+  courseId,
+  onClose,
+  onDone,
+}: {
+  source: MoveSource | null;
+  courseId: string;
+  onClose: () => void;
+  onDone: (targetCourseId: string) => void;
+}) {
+  const move = useServerFn(moveToCourse);
+  const options = useCourseOptions();
+  const [targetId, setTargetId] = useState("");
+  const [sectionId, setSectionId] = useState("");
+  const [newSection, setNewSection] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    setTargetId("");
+    setSectionId("");
+    setNewSection(source?.sectionName ?? "");
+    setBusy(false);
+  }, [source?.id, source?.sectionName]);
+
+  const courses = useQuery({
+    queryKey: ["move-target-courses"],
+    enabled: !!source,
+    queryFn: async () => {
+      const { data, error } = await (supabase.from("courses") as any).select("id,title,year,published,kind").order("year").order("title");
+      if (error) throw error;
+      return ((data ?? []) as CourseRow[]).filter((c) => (c.kind ?? "questions") === "questions");
+    },
+  });
+  const isTopic = source?.type === "topic";
+  const sections = useQuery({
+    queryKey: ["move-target-sections", targetId],
+    enabled: isTopic && !!targetId,
+    staleTime: 0,
+    queryFn: async () => {
+      const { data, error } = await (supabase.from as any)("subject_groups").select("id,name").eq("course_id", targetId).order("sort_order");
+      if (error) throw error;
+      return (data ?? []) as { id: string; name: string }[];
+    },
+  });
+
+  const choices = (courses.data ?? []).filter((c) => c.id !== courseId);
+  const years = [...new Set(choices.map((c) => c.year ?? 0))].sort((a, b) => getYearSortPriority(a, options) - getYearSortPriority(b, options));
+  const target = choices.find((c) => c.id === targetId) ?? null;
+  const ready = !!target && (!isTopic || (sectionId === NEW_SECTION ? !!newSection.trim() : !!sectionId));
+
+  async function run() {
+    if (!source || !target || !ready || busy) return;
+    setBusy(true);
+    try {
+      const res = await move({
+        data: isTopic
+          ? {
+              subjectId: source.id,
+              targetCourseId: target.id,
+              ...(sectionId === NEW_SECTION ? { newGroupName: newSection.trim() } : { targetGroupId: sectionId }),
+            }
+          : { groupId: source.id, targetCourseId: target.id },
+      });
+      toast.success(`"${res.name}" moved to "${res.courseTitle}".`);
+      onDone(target.id);
+      onClose();
+    } catch (e: any) {
+      toast.error(e?.message ?? "Could not move it");
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Dialog open={!!source} onOpenChange={(o) => !o && !busy && onClose()}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <FolderInput className="h-5 w-5" /> Move {isTopic ? "topic" : "section"} to another course
+          </DialogTitle>
+          <DialogDescription>
+            <b>{source?.name}</b>: {isTopic ? "" : `${plural(source?.topicCount ?? 0, "topic")}, `}
+            {plural(source?.questionCount ?? 0, "question")}. It leaves this course and goes to the end of the other one.
+          </DialogDescription>
+        </DialogHeader>
+
+        <label className="block text-sm font-semibold">
+          Move to
+          <select
+            value={targetId}
+            onChange={(e) => {
+              setTargetId(e.target.value);
+              setSectionId("");
+            }}
+            disabled={busy || courses.isLoading}
+            className={fieldClass}
+          >
+            <option value="">{courses.isLoading ? "Loading courses…" : "Choose a course…"}</option>
+            {years.map((y) => (
+              <optgroup key={y} label={yearLabel(y, options)}>
+                {choices
+                  .filter((c) => (c.year ?? 0) === y)
+                  .map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.title}
+                      {c.published ? "" : " (hidden)"}
+                    </option>
+                  ))}
+              </optgroup>
+            ))}
+          </select>
+        </label>
+        {courses.isError && <p className="text-sm text-destructive">Could not load the courses. Close this and try again.</p>}
+
+        {isTopic && target && (
+          <label className="block text-sm font-semibold">
+            Section in {target.title}
+            <select value={sectionId} onChange={(e) => setSectionId(e.target.value)} disabled={busy || sections.isLoading} className={fieldClass}>
+              <option value="">{sections.isLoading ? "Loading sections…" : "Choose a section…"}</option>
+              {(sections.data ?? []).map((g) => (
+                <option key={g.id} value={g.id}>
+                  {g.name}
+                </option>
+              ))}
+              <option value={NEW_SECTION}>+ New section</option>
+            </select>
+          </label>
+        )}
+        {isTopic && target && sections.isError && <p className="text-sm text-destructive">Could not load the sections of this course.</p>}
+        {isTopic && target && sectionId === NEW_SECTION && (
+          <label className="block text-sm font-semibold">
+            Name of the new section
+            <input value={newSection} maxLength={200} onChange={(e) => setNewSection(e.target.value)} disabled={busy} className={fieldClass} />
+          </label>
+        )}
+
+        {target && (
+          <p className="text-sm text-muted-foreground">
+            Students will need access to <b>{target.title}</b> to open these questions.
+            {target.published ? "" : " That course is hidden, so students will not see them until you publish it."} Their earlier answers and flags are kept.
+          </p>
+        )}
+
+        <DialogFooter>
+          <Button variant="outline" onClick={onClose} disabled={busy}>
+            Cancel
+          </Button>
+          <Button onClick={run} disabled={!ready || busy}>
+            {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+            Move
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
