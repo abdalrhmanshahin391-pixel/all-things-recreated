@@ -56,7 +56,7 @@ export function ChallengeGate({ courseId, subjects, children }: { courseId: stri
       <div className="w-full max-w-xl rounded-2xl border border-border bg-card shadow-xl overflow-hidden">
         <div className="px-6 py-4 border-b border-border bg-gradient-to-r from-amber-500/15 to-transparent flex items-center gap-3">
           <div className="grid h-10 w-10 place-items-center rounded-xl bg-amber-500/20 text-amber-600"><Trophy size={20} /></div>
-          <h1 className="text-lg font-black">Challenge · تحدي</h1>
+          <h1 className="text-lg font-black">Course challenge</h1>
         </div>
         <div className="p-6 space-y-4">{body}</div>
       </div>
@@ -66,16 +66,15 @@ export function ChallengeGate({ courseId, subjects, children }: { courseId: stri
   if (decision.kind === "mixed") {
     return dialog(
       <>
-        <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-4 text-sm grid gap-2 md:grid-cols-2">
+        <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-4 text-sm">
           <p className="flex gap-2"><ShieldAlert size={16} className="mt-0.5 shrink-0 text-amber-600" />The challenge group can't be combined with other groups. Take the challenge (or ignore it) first, or pick the other groups without it.</p>
-          <p dir="rtl" className="flex gap-2"><ShieldAlert size={16} className="mt-0.5 shrink-0 text-amber-600" />لا يمكن دمج مجموعة التحدي مع مجموعات أخرى. أكمل التحدي (أو تجاهله) أولاً، أو اختر المجموعات الأخرى بدونها.</p>
         </div>
         <div className="flex flex-wrap gap-3 justify-end">
           <button onClick={() => navigate({ to: "/courses/$courseId", params: { courseId } })} className="px-5 py-2.5 rounded-xl border border-border text-sm font-semibold hover:bg-muted">
-            Back to the course · رجوع للكورس
+            Back to the course
           </button>
           <button onClick={() => navigate({ to: "/courses/$courseId/challenge", params: { courseId } })} className="px-5 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-bold hover:bg-primary/90">
-            Go to the challenge · اذهب للتحدي
+            Go to the challenge
           </button>
         </div>
       </>,
@@ -87,11 +86,10 @@ export function ChallengeGate({ courseId, subjects, children }: { courseId: stri
     if (!noticeSeen) {
       return dialog(
         <>
-          <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-4 text-sm grid gap-2 md:grid-cols-2">
+          <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-4 text-sm">
             <p className="flex gap-2"><ShieldAlert size={16} className="mt-0.5 shrink-0 text-amber-600" />All the questions will be added except the challenge questions. Complete the challenge first (or ignore it); after that its questions are added like the rest.</p>
-            <p dir="rtl" className="flex gap-2"><ShieldAlert size={16} className="mt-0.5 shrink-0 text-amber-600" />ستُضاف كل الأسئلة ما عدا أسئلة التحدي. أكمل التحدي أولاً (أو تجاهله)، وبعدها تُضاف أسئلته مثل باقي الأسئلة.</p>
           </div>
-          <p className="text-xs text-muted-foreground">This message is shown only once. · تظهر هذه الرسالة مرة واحدة فقط.</p>
+          <p className="text-xs text-muted-foreground">This message is shown only once.</p>
           <div className="flex flex-wrap gap-3 justify-end">
             <button
               onClick={() => {
@@ -100,7 +98,7 @@ export function ChallengeGate({ courseId, subjects, children }: { courseId: stri
               }}
               className="px-5 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-bold hover:bg-primary/90"
             >
-              OK, continue · حسناً، تابع
+              OK, continue
             </button>
           </div>
         </>,

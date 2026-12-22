@@ -1,12 +1,16 @@
 import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { Loader2, ShieldAlert, Timer, Trophy } from "lucide-react";
+import { Gauge, ListChecks, Loader2, MonitorCheck, Timer, Trophy, UserRound, Zap } from "lucide-react";
 import { declineChallengeServerFn, joinChallengeServerFn } from "@/lib/challenge.functions";
-import { CHALLENGE_COPY, validateDisplayName } from "@/lib/challenge";
+import { formatDuration, validateDisplayName } from "@/lib/challenge";
+
+const secondary = "min-h-11 rounded-xl border border-border px-5 py-2.5 text-sm font-semibold hover:bg-muted disabled:opacity-50";
+const primary =
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-6 py-2.5 text-sm font-bold text-primary-foreground hover:bg-primary/90 disabled:opacity-50";
 
 /**
- * The explanation (Arabic and English) shown before a student's one attempt at the challenge, with the
- * choice to join (and pick a leaderboard name) or ignore it for good.
+ * The explanation shown before a student's one attempt at the challenge, with the choice to join (and pick a
+ * leaderboard name) or ignore it for good.
  */
 export function ChallengeIntro({
   courseId,
@@ -28,9 +32,10 @@ export function ChallengeIntro({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const copy = CHALLENGE_COPY;
-  const en = copy.intro.en(total, secondsPerQuestion);
-  const ar = copy.intro.ar(total, secondsPerQuestion);
+  const go = (next: typeof step) => {
+    setError(null);
+    setStep(next);
+  };
 
   async function ignore() {
     setBusy(true);
@@ -47,7 +52,7 @@ export function ChallengeIntro({
   async function start() {
     const checked = validateDisplayName(name);
     if (!checked.ok) {
-      setError(`${checked.en} / ${checked.ar}`);
+      setError(checked.error);
       return;
     }
     setBusy(true);
@@ -61,99 +66,114 @@ export function ChallengeIntro({
     }
   }
 
+  const facts = [
+    { icon: ListChecks, value: String(total), label: total === 1 ? "question" : "questions" },
+    { icon: Timer, value: `${secondsPerQuestion}s`, label: "for each one" },
+    { icon: Gauge, value: formatDuration(total * secondsPerQuestion * 1000), label: "at most" },
+  ];
+  const rules = [
+    { icon: Zap, title: "Be right, then be fast", text: "A correct answer earns 500 points, plus up to 500 more for speed. Wrong or missed answers earn 0." },
+    { icon: MonitorCheck, title: "Stay on this page", text: "If you leave or switch tabs, the question you were on is marked wrong. You can't go back to a question." },
+    { icon: UserRound, title: "Play under a nickname", text: "You choose the name shown on the leaderboard. Your real name is never shown." },
+    { icon: Trophy, title: "See everything at the end", text: "Your rank, the right answers and the explanations open when you finish." },
+  ];
+
+  const errorLine = error && <p role="alert" className="text-sm font-medium text-destructive">{error}</p>;
+
   return (
-    <div className="w-full max-w-3xl mx-auto rounded-2xl border border-border bg-card shadow-xl overflow-hidden">
-      <div className="px-6 py-5 border-b border-border bg-gradient-to-r from-amber-500/15 to-transparent flex items-center gap-3">
-        <div className="grid h-11 w-11 place-items-center rounded-xl bg-amber-500/20 text-amber-600">
-          <Trophy size={22} />
-        </div>
-        <div className="flex flex-wrap items-baseline gap-x-3">
-          <h1 className="text-xl font-black">{copy.title.en}</h1>
-          <span dir="rtl" className="text-xl font-black">{copy.title.ar}</span>
-        </div>
-      </div>
-
+    <div className="mx-auto w-full max-w-2xl overflow-hidden rounded-3xl border border-border bg-card shadow-[var(--shadow-card)]">
       {step === "intro" && (
-        <div className="p-6 space-y-5">
-          <div className="grid gap-5 md:grid-cols-2">
-            <ul className="space-y-2 text-sm leading-relaxed">
-              {en.map((line) => (
-                <li key={line} className="flex gap-2"><Timer size={14} className="mt-1 shrink-0 text-amber-600" />{line}</li>
-              ))}
-            </ul>
-            <ul dir="rtl" className="space-y-2 text-sm leading-relaxed">
-              {ar.map((line) => (
-                <li key={line} className="flex gap-2"><Timer size={14} className="mt-1 shrink-0 text-amber-600" />{line}</li>
-              ))}
-            </ul>
+        <>
+          <div className="px-6 pt-7 sm:px-8">
+            <div className="flex items-center gap-2 text-sm font-semibold text-muted-foreground">
+              <Trophy size={16} className="text-amber-500" /> Course challenge
+            </div>
+            <h1 className="mt-2 text-3xl font-semibold leading-tight" style={{ fontFamily: "var(--font-heading)" }}>
+              One attempt. Make it count.
+            </h1>
           </div>
 
-          <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-4 text-sm grid gap-2 md:grid-cols-2">
-            <p className="flex gap-2"><ShieldAlert size={16} className="mt-0.5 shrink-0 text-amber-600" />{copy.warning.en}</p>
-            <p dir="rtl" className="flex gap-2"><ShieldAlert size={16} className="mt-0.5 shrink-0 text-amber-600" />{copy.warning.ar}</p>
-          </div>
+          <dl className="mx-6 mt-6 grid grid-cols-3 divide-x divide-border rounded-2xl border border-border sm:mx-8">
+            {facts.map(({ icon: Icon, value, label }) => (
+              <div key={label} className="flex flex-col-reverse px-3 py-4 text-center">
+                <dt className="mt-0.5 flex items-center justify-center gap-1 text-xs text-muted-foreground"><Icon size={12} className="hidden sm:block" /> {label}</dt>
+                <dd className="whitespace-nowrap text-lg font-bold tabular-nums sm:text-2xl">{value}</dd>
+              </div>
+            ))}
+          </dl>
 
-          <div className="flex flex-wrap gap-3 justify-end">
-            <button
-              onClick={() => { setError(null); setStep("confirm"); }}
-              className="px-5 py-2.5 rounded-xl border border-border text-sm font-semibold hover:bg-muted"
-            >
-              {copy.ignore.en} · <span dir="rtl">{copy.ignore.ar}</span>
-            </button>
-            <button
-              onClick={() => { setError(null); setStep("name"); }}
-              className="px-5 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-bold hover:bg-primary/90"
-            >
-              {copy.join.en} · <span dir="rtl">{copy.join.ar}</span>
-            </button>
+          <ul className="grid gap-5 px-6 py-6 sm:grid-cols-2 sm:px-8">
+            {rules.map(({ icon: Icon, title, text }) => (
+              <li key={title} className="flex gap-3">
+                <Icon size={18} className="mt-0.5 shrink-0 text-primary" />
+                <div>
+                  <p className="text-sm font-bold">{title}</p>
+                  <p className="mt-0.5 text-sm leading-relaxed text-muted-foreground">{text}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+
+          <div className="border-t border-border bg-muted/40 px-6 py-5 sm:px-8">
+            <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+              <button onClick={() => go("confirm")} className={secondary}>Ignore challenge</button>
+              <button onClick={() => go("name")} className={primary}>Join the challenge</button>
+            </div>
           </div>
-        </div>
+        </>
       )}
 
       {step === "name" && (
-        <div className="p-6 space-y-4">
-          <h2 className="font-bold">
-            {copy.chooseName.en} · <span dir="rtl">{copy.chooseName.ar}</span>
-          </h2>
-          <input
-            autoFocus
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            maxLength={20}
-            placeholder="e.g. Dr. Fox / مثال: الطبيب الصغير"
-            className="w-full rounded-xl border border-border bg-background px-4 py-3 text-base outline-none focus:border-primary"
-            onKeyDown={(e) => { if (e.key === "Enter" && !busy) void start(); }}
-          />
-          <p className="text-xs text-muted-foreground">
-            2–20 characters · 2–20 حرفًا. Shown on the leaderboard instead of your real name · يظهر في لوحة الترتيب بدل اسمك الحقيقي.
-          </p>
-          {error && <p className="text-sm text-destructive">{error}</p>}
-          <div className="flex flex-wrap gap-3 justify-end">
-            <button onClick={() => { setError(null); setStep("intro"); }} disabled={busy} className="px-5 py-2.5 rounded-xl border border-border text-sm font-semibold hover:bg-muted disabled:opacity-50">
-              Back · رجوع
-            </button>
-            <button onClick={() => void start()} disabled={busy} className="px-5 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-bold hover:bg-primary/90 disabled:opacity-50 inline-flex items-center gap-2">
-              {busy && <Loader2 size={14} className="animate-spin" />}
-              {copy.start.en} · <span dir="rtl">{copy.start.ar}</span>
+        <form
+          className="space-y-4 p-6 sm:p-8"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (!busy) void start();
+          }}
+        >
+          <h1 className="text-2xl font-semibold" style={{ fontFamily: "var(--font-heading)" }}>Choose your leaderboard name</h1>
+          <div>
+            <label htmlFor="challenge-name" className="text-sm font-semibold">Nickname</label>
+            <input
+              id="challenge-name"
+              autoFocus
+              autoComplete="off"
+              dir="auto"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              maxLength={20}
+              placeholder="Dr. Fox"
+              aria-describedby="challenge-name-hint"
+              className="mt-1.5 w-full rounded-xl border border-border bg-background px-4 py-3 text-base outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+            />
+            <p id="challenge-name-hint" className="mt-1.5 text-xs text-muted-foreground">2 to 20 characters. Everyone in the challenge can see it.</p>
+          </div>
+          {errorLine}
+          <p className="rounded-xl bg-muted/60 p-3 text-sm">The first question's timer begins as soon as you press Start.</p>
+          <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+            <button type="button" onClick={() => go("intro")} disabled={busy} className={secondary}>Back</button>
+            <button type="submit" disabled={busy} className={primary}>
+              {busy && <Loader2 size={14} className="animate-spin" />} Start
             </button>
           </div>
-        </div>
+        </form>
       )}
 
       {step === "confirm" && (
-        <div className="p-6 space-y-4">
-          <div className="rounded-xl border border-destructive/40 bg-destructive/5 p-4 text-sm grid gap-2 md:grid-cols-2">
-            <p>{copy.confirmIgnore.en}</p>
-            <p dir="rtl">{copy.confirmIgnore.ar}</p>
-          </div>
-          {error && <p className="text-sm text-destructive">{error}</p>}
-          <div className="flex flex-wrap gap-3 justify-end">
-            <button onClick={() => { setError(null); setStep("intro"); }} disabled={busy} className="px-5 py-2.5 rounded-xl border border-border text-sm font-semibold hover:bg-muted disabled:opacity-50">
-              Cancel · إلغاء
-            </button>
-            <button onClick={() => void ignore()} disabled={busy} className="px-5 py-2.5 rounded-xl bg-destructive text-destructive-foreground text-sm font-bold hover:bg-destructive/90 disabled:opacity-50 inline-flex items-center gap-2">
-              {busy && <Loader2 size={14} className="animate-spin" />}
-              {copy.ignore.en} · <span dir="rtl">{copy.ignore.ar}</span>
+        <div className="space-y-4 p-6 sm:p-8">
+          <h1 className="text-2xl font-semibold" style={{ fontFamily: "var(--font-heading)" }}>Ignore this challenge?</h1>
+          <p className="text-sm leading-relaxed text-muted-foreground">
+            Its questions become normal practice questions for you, and you will not be able to join this challenge later.
+          </p>
+          {errorLine}
+          <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+            <button onClick={() => go("intro")} disabled={busy} className={secondary}>Go back</button>
+            <button
+              onClick={() => void ignore()}
+              disabled={busy}
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-destructive px-6 py-2.5 text-sm font-bold text-destructive-foreground hover:bg-destructive/90 disabled:opacity-50"
+            >
+              {busy && <Loader2 size={14} className="animate-spin" />} Ignore challenge
             </button>
           </div>
         </div>

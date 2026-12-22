@@ -6,9 +6,10 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { coursePageKey, fetchCoursePage, fetchPoolCounts, poolCountsKey } from "@/lib/course-page";
 import { SiteHeader } from "@/components/SiteHeader";
 import { ChallengeAdminCard } from "@/components/challenge/ChallengeAdminCard";
+import { ChallengeDashboard } from "@/components/challenge/ChallengeDashboard";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { ChallengeBanner, ChallengeTag } from "@/components/challenge/ChallengeBanner";
-import { challengeIsVisible, useChallengeStatus } from "@/components/challenge/useChallengeStatus";
+import { challengeIsVisible, useChallengeStatusState } from "@/components/challenge/useChallengeStatus";
 import { restrictedSubjectIds } from "@/lib/challenge";
 import {
   BookOpen,
@@ -127,7 +128,7 @@ function CourseDetailPage() {
   const navigate = useNavigate();
   const { user, isAdmin } = useAuth();
   // Challenge mode: the banner and the "Challenge" tag on the groups it draws from share one lookup.
-  const challengeStatus = useChallengeStatus(courseId);
+  const { status: challengeStatus, refresh: refreshChallenge } = useChallengeStatusState(courseId);
   const challengeSubjects = useMemo(
     () => new Set(challengeIsVisible(challengeStatus) ? challengeStatus.subjectIds : []),
     [challengeStatus],
@@ -343,18 +344,14 @@ function CourseDetailPage() {
       const picked = [...next];
       if (restricted.has(s.id) && picked.some((id) => !restricted.has(id))) {
         toast.info(
-          isArabic
-            ? "لا يمكن دمج مجموعة التحدي مع مجموعات أخرى، لذلك تم تحديدها وحدها."
-            : "The challenge group can't be combined with other groups, so it is selected on its own.",
+          "The challenge group can't be combined with other groups, so it is selected on its own.",
         );
         setSelected(new Set([s.id]));
         return;
       }
       if (!restricted.has(s.id) && picked.some((id) => restricted.has(id))) {
         toast.info(
-          isArabic
-            ? "تمت إزالة مجموعة التحدي من اختيارك لأنها لا تُدمج مع مجموعات أخرى."
-            : "The challenge group was removed from your selection: it can't be combined with other groups.",
+          "The challenge group was removed from your selection: it can't be combined with other groups.",
         );
         setSelected(new Set([...picked.filter((id) => !restricted.has(id)), s.id]));
         return;
@@ -730,9 +727,9 @@ function CourseDetailPage() {
             <ChallengeBanner courseId={courseId} status={challengeStatus} onShowDashboard={isAdmin ? () => setChallengeDashOpen(true) : undefined} />
             {isAdmin && (
               <Dialog open={challengeDashOpen} onOpenChange={setChallengeDashOpen}>
-                <DialogContent className="max-h-[90vh] max-w-2xl overflow-y-auto">
+                <DialogContent aria-describedby={undefined} className="block h-[100dvh] max-w-5xl overflow-y-auto p-0 sm:h-[88vh]">
                   <DialogTitle className="sr-only">Challenge dashboard</DialogTitle>
-                  <ChallengeAdminCard courseId={courseId} />
+                  <ChallengeDashboard courseId={courseId} onSaved={refreshChallenge} />
                 </DialogContent>
               </Dialog>
             )}
@@ -1029,7 +1026,7 @@ function CourseDetailPage() {
 
           {/* RIGHT — session panel */}
           <aside className="lg:sticky lg:top-24 self-start">
-            {isAdmin && <ChallengeAdminCard courseId={courseId} />}
+            {isAdmin && <ChallengeAdminCard on={challengeStatus?.state === "preview"} onOpen={() => setChallengeDashOpen(true)} />}
             <div className="overflow-hidden rounded-3xl border border-border bg-card shadow-[var(--shadow-card)]">
               <div className="flex items-center justify-between gap-2 px-5 pt-5">
                 <span className="text-xl font-semibold text-foreground" style={{ fontFamily: "var(--font-heading)" }}>

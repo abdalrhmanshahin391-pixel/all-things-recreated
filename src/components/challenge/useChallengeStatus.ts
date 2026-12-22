@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useAuth } from "@/hooks/useAuth";
 import { getChallengeStatusServerFn } from "@/lib/challenge.functions";
@@ -8,11 +8,18 @@ import type { ChallengeStatus } from "@/lib/challenge";
  * The signed-in person's challenge state for a course. `status` is null until known, or when there is nothing
  * to show; `loaded` tells apart "still checking" from "nothing to show".
  */
-export function useChallengeStatusState(courseId: string): { status: ChallengeStatus | null; loaded: boolean } {
+export function useChallengeStatusState(courseId: string): {
+  status: ChallengeStatus | null;
+  loaded: boolean;
+  /** Looks the state up again, for example after an admin changed the settings. */
+  refresh: () => void;
+} {
   const { user, loading } = useAuth();
   const statusFn = useServerFn(getChallengeStatusServerFn);
   const [status, setStatus] = useState<ChallengeStatus | null>(null);
   const [loaded, setLoaded] = useState(false);
+  const [version, setVersion] = useState(0);
+  const refresh = useCallback(() => setVersion((v) => v + 1), []);
 
   useEffect(() => {
     if (loading) return;
@@ -29,13 +36,9 @@ export function useChallengeStatusState(courseId: string): { status: ChallengeSt
     return () => {
       cancelled = true;
     };
-  }, [loading, user, courseId, statusFn]);
+  }, [loading, user, courseId, statusFn, version]);
 
-  return { status, loaded };
-}
-
-export function useChallengeStatus(courseId: string): ChallengeStatus | null {
-  return useChallengeStatusState(courseId).status;
+  return { status, loaded, refresh };
 }
 
 /** Whether the challenge should be visible to this person (it is hidden once they chose to ignore it). */

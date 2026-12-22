@@ -3,7 +3,7 @@ import { getRequest } from "@tanstack/react-start/server";
 import * as core from "@/lib/challenge.core";
 import type { ChallengeResults, ChallengeStatus } from "@/lib/challenge";
 
-export type { ChallengeAdminData, ChallengeAdminSubject } from "@/lib/challenge.core";
+export type { ChallengeAdminData, ChallengeAdminSubject, ChallengeQuestionStat } from "@/lib/challenge.core";
 
 /**
  * Challenge mode server functions. They only identify the caller and then hand over to challenge.core.ts,
@@ -106,6 +106,13 @@ export const adminGetChallengeServerFn = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const { db } = await adminOnly();
     return core.adminGet(db, data.courseId);
+  });
+
+export const adminChallengeQuestionStatsServerFn = createServerFn({ method: "POST" })
+  .inputValidator(needCourse)
+  .handler(async ({ data }) => {
+    const { db } = await adminOnly();
+    return core.adminQuestionStats(db, data.courseId);
   });
 
 export const adminSaveChallengeServerFn = createServerFn({ method: "POST" })

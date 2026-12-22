@@ -3,6 +3,7 @@ import { stripSourceCitation } from "@/lib/aqua-mcq-forge.explanation";
 import {
   CHALLENGE_GRACE_MS,
   CHALLENGE_LEAVE_GRACE_MS,
+  CHALLENGE_MAX_POINTS,
   challengePoints,
   validateDisplayName,
   type ChallengeQuestion,
@@ -26,6 +27,22 @@ const chunk = <T,>(list: T[], size: number): T[][] => {
   for (let i = 0; i < list.length; i += size) out.push(list.slice(i, i + size));
   return out;
 };
+
+/**
+ * Reads every row of a query. The database returns at most 1000 rows per request, and a failed read must stop
+ * the action: treating it as "no rows" could finish a run early or mark a right answer wrong.
+ */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+async function readAll(page: (from: number, to: number) => PromiseLike<{ data: any[] | null; error?: any }>): Promise<any[]> {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const out: any[] = [];
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await page(from, from + 999);
+    if (error) throw friendlyDbError(error);
+    out.push(...(data ?? []));
+    if (!data || data.length < 1000) return out;
+  }
+}
 
 export const MISSING_TABLES_MESSAGE =
   "The challenge database tables are not installed yet. In Lovable, run the SQL from supabase/migrations/20261003180000_challenge_mode.sql, then reload this page.";
@@ -53,7 +70,8 @@ export async function getConfig(db: Db, courseId: string) {
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 async function getParticipant(db: Db, courseId: string, userId: string): Promise<null | Record<string, any>> {
-  const { data } = await db.from("challenge_participants").select("*").eq("course_id", courseId).eq("user_id", userId).maybeSingle();
+  const { data, error } = await db.from("challenge_participants").select("*").eq("course_id", courseId).eq("user_id", userId).maybeSingle();
+  if (error) throw friendlyDbError(error);
   return data ?? null;
 }
 
@@ -79,20 +97,26 @@ export async function hasCourseAccess(db: Db, userId: string, courseId: string):
 async function liveQueue(db: Db, questionIds: string[]): Promise<string[]> {
   const have = new Set<string>();
   for (const part of chunk(questionIds, 100)) {
-    const { data } = await db.from("questions").select("id").in("id", part);
+    const { data, error } = await db.from("questions").select("id").in("id", part);
+    if (error) throw friendlyDbError(error);
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     (data ?? []).forEach((r: any) => have.add(r.id));
   }
   return questionIds.filter((id) => have.has(id));
 }
 
-async function finishIfDone(db: Db, participantId: string, queueLength: number, nowMs: number) {
-  const { data: answers } = await db
-    .from("challenge_answers")
-    .select("points, is_correct, elapsed_ms")
-    .eq("participant_id", participantId);
-  const list = answers ?? [];
-  const done = list.length >= queueLength;
+async function finishIfDone(db: Db, participantId: string, queue: string[], nowMs: number) {
+  const list = await readAll((from, to) =>
+    db
+      .from("challenge_answers")
+      .select("question_id, points, is_correct, elapsed_ms")
+      .eq("participant_id", participantId)
+      .order("question_id")
+      .range(from, to),
+  );
+  // Compared by id, so an answered question that was deleted later does not end the run one question early.
+  const answered = new Set(list.map((a) => a.question_id));
+  const done = queue.every((id) => answered.has(id));
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const patch: Record<string, any> = {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -107,9 +131,10 @@ async function finishIfDone(db: Db, participantId: string, queueLength: number, 
   if (done) {
     patch.status = "finished";
     patch.finished_at = new Date(nowMs).toISOString();
-    patch.total_questions = queueLength;
+    patch.total_questions = Math.max(queue.length, list.length);
   }
-  await db.from("challenge_participants").update(patch).eq("id", participantId);
+  const { error } = await db.from("challenge_participants").update(patch).eq("id", participantId);
+  if (error) throw friendlyDbError(error);
   return { answered: list.length, finished: done };
 }
 
@@ -120,7 +145,7 @@ async function recordAnswer(
   questionId: string,
   optionIds: string[],
   rawElapsedMs: number,
-  queueLength: number,
+  queue: string[],
   nowMs: number,
   forfeit = false,
 ) {
@@ -129,7 +154,8 @@ async function recordAnswer(
   // so leaving never looks faster than answering.
   const timedOut = forfeit || rawElapsedMs > limitMs + CHALLENGE_GRACE_MS;
   const elapsed = forfeit ? limitMs : Math.min(Math.max(rawElapsedMs, 0), limitMs);
-  const { data: opts } = await db.from("question_options").select("id, is_correct").eq("question_id", questionId);
+  const { data: opts, error: optsError } = await db.from("question_options").select("id, is_correct").eq("question_id", questionId);
+  if (optsError) throw friendlyDbError(optsError);
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const valid = new Set((opts ?? []).map((o: any) => o.id));
   const chosen = [...new Set(optionIds)].filter((id) => valid.has(id));
@@ -150,7 +176,7 @@ async function recordAnswer(
     if (error.code === "23505") throw new Error("That question was already answered.");
     throw new Error(error.message);
   }
-  return finishIfDone(db, participantId, queueLength, nowMs);
+  return finishIfDone(db, participantId, queue, nowMs);
 }
 
 // ------------------------------------------------------------------ student side
@@ -188,7 +214,7 @@ export async function join(db: Db, who: { userId: string; isAdmin: boolean }, co
   if (!(await hasCourseAccess(db, who.userId, courseId))) throw new Error("You don't have access to this course.");
 
   const checked = validateDisplayName(displayName);
-  if (!checked.ok) throw new Error(checked.en);
+  if (!checked.ok) throw new Error(checked.error);
 
   const existing = await getParticipant(db, courseId, who.userId);
   if (existing) {
@@ -227,9 +253,10 @@ export async function nextQuestion(
   const limitMs = cfg.seconds_per_question * 1000;
   const queue = await liveQueue(db, cfg.question_ids);
 
-  const { data: answeredRows } = await db.from("challenge_answers").select("question_id").eq("participant_id", part.id);
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const answered = new Set<string>((answeredRows ?? []).map((r: any) => r.question_id));
+  const answeredRows = await readAll((from, to) =>
+    db.from("challenge_answers").select("question_id").eq("participant_id", part.id).order("question_id").range(from, to),
+  );
+  const answered = new Set<string>(answeredRows.map((r) => r.question_id));
 
   // Coming back to a question that was already on screen means the student left it (closed or reloaded the
   // page, or switched away): it is skipped and marked wrong, and the next question is served.
@@ -237,7 +264,7 @@ export async function nextQuestion(
   if (part.current_question_id && part.current_served_at && !answered.has(part.current_question_id)) {
     const elapsed = nowMs - new Date(part.current_served_at).getTime();
     if (elapsed > CHALLENGE_LEAVE_GRACE_MS) {
-      await recordAnswer(db, part.id, cfg.seconds_per_question, part.current_question_id, [], elapsed, queue.length, nowMs, true);
+      await recordAnswer(db, part.id, cfg.seconds_per_question, part.current_question_id, [], elapsed, queue, nowMs, true);
       answered.add(part.current_question_id);
       part.current_question_id = null;
       part.current_served_at = null;
@@ -247,17 +274,18 @@ export async function nextQuestion(
 
   const nextId = queue.find((id) => !answered.has(id));
   if (!nextId) {
-    await finishIfDone(db, part.id, queue.length, nowMs);
+    await finishIfDone(db, part.id, queue, nowMs);
     return { done: true, forfeited };
   }
 
   let servedAt = part.current_question_id === nextId && part.current_served_at ? new Date(part.current_served_at).getTime() : 0;
   if (!servedAt) {
     servedAt = nowMs;
-    await db
+    const { error } = await db
       .from("challenge_participants")
       .update({ current_question_id: nextId, current_served_at: new Date(servedAt).toISOString() })
       .eq("id", part.id);
+    if (error) throw friendlyDbError(error);
   }
 
   const { data: q } = await db
@@ -305,7 +333,7 @@ export async function submitAnswer(
   }
   const queue = await liveQueue(db, cfg.question_ids);
   const elapsed = nowMs - new Date(part.current_served_at).getTime();
-  const res = await recordAnswer(db, part.id, cfg.seconds_per_question, questionId, optionIds, elapsed, queue.length, nowMs);
+  const res = await recordAnswer(db, part.id, cfg.seconds_per_question, questionId, optionIds, elapsed, queue, nowMs);
   // Deliberately no verdict here: right answers are revealed only when the challenge is finished.
   return { answered: res.answered, total: queue.length, finished: res.finished };
 }
@@ -337,25 +365,32 @@ export async function getResults(db: Db, userId: string, courseId: string): Prom
   const part = await getParticipant(db, courseId, userId);
   if (!cfg || !part || part.status !== "finished") throw new Error("Finish the challenge to see the results.");
 
-  const { data: finished } = await db
-    .from("challenge_participants")
-    .select("user_id, display_name, score, correct_count, total_questions, total_time_ms, finished_at")
-    .eq("course_id", courseId)
-    .eq("status", "finished");
-  const board = rankRows(finished ?? [], userId);
+  const finished = await readAll((from, to) =>
+    db
+      .from("challenge_participants")
+      .select("id, user_id, display_name, score, correct_count, total_questions, total_time_ms, finished_at")
+      .eq("course_id", courseId)
+      .eq("status", "finished")
+      .order("id")
+      .range(from, to),
+  );
+  const board = rankRows(finished, userId);
   const me = board.find((r) => r.isMe)!;
 
   const queue = await liveQueue(db, cfg.question_ids);
-  const { data: myAnswers } = await db.from("challenge_answers").select("*").eq("participant_id", part.id);
+  const myAnswers = await readAll((from, to) =>
+    db.from("challenge_answers").select("*").eq("participant_id", part.id).order("question_id").range(from, to),
+  );
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const byQuestion = new Map<string, any>((myAnswers ?? []).map((a: any) => [a.question_id, a]));
+  const byQuestion = new Map<string, any>(myAnswers.map((a) => [a.question_id, a]));
 
   const review: ChallengeReviewItem[] = [];
   for (const ids of chunk(queue, 50)) {
-    const { data: qs } = await db
+    const { data: qs, error } = await db
       .from("questions")
       .select("id, stem, explanation, image_url, question_options(id, label, text, is_correct, sort_order)")
       .in("id", ids);
+    if (error) throw friendlyDbError(error);
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const qMap = new Map<string, any>((qs ?? []).map((q: any) => [q.id, q]));
     for (const id of ids) {
@@ -383,7 +418,7 @@ export async function getResults(db: Db, userId: string, courseId: string): Prom
     }
   }
 
-  return { me, leaderboard: board.slice(0, 100), review, maxScore: queue.length * 1000 };
+  return { me, players: board.length, leaderboard: board.slice(0, 100), review, maxScore: me.total * CHALLENGE_MAX_POINTS };
 }
 
 // ------------------------------------------------------------------ admin side
@@ -415,17 +450,26 @@ export async function adminGet(db: Db, courseId: string): Promise<ChallengeAdmin
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       .in("group_id", (groups as any[]).map((g) => g.id))
       .order("sort_order");
-    for (const s of subs ?? []) {
-      const { count } = await db.from("questions").select("id", { count: "exact", head: true }).eq("subject_id", s.id);
-      subjects.push({ id: s.id, name: s.name, section: groupName.get(s.group_id) ?? "", count: count ?? 0 });
+    for (const part of chunk((subs ?? []) as { id: string; name: string; group_id: string }[], 15)) {
+      subjects.push(
+        ...(await Promise.all(
+          part.map(async (s) => {
+            const { count } = await db.from("questions").select("id", { count: "exact", head: true }).eq("subject_id", s.id);
+            return { id: s.id, name: s.name, section: groupName.get(s.group_id) ?? "", count: count ?? 0 };
+          }),
+        )),
+      );
     }
   }
 
-  const { data: parts } = await db
-    .from("challenge_participants")
-    .select("id, status, display_name, score, correct_count, total_questions, total_time_ms, finished_at, user_id")
-    .eq("course_id", courseId);
-  const list = parts ?? [];
+  const list = await readAll((from, to) =>
+    db
+      .from("challenge_participants")
+      .select("id, status, display_name, score, correct_count, total_questions, total_time_ms, finished_at, user_id")
+      .eq("course_id", courseId)
+      .order("id")
+      .range(from, to),
+  );
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const finished = list.filter((p: any) => p.status === "finished");
   const board = rankRows(finished, null);
@@ -474,6 +518,74 @@ export async function adminGet(db: Db, courseId: string): Promise<ChallengeAdmin
     },
     participants,
   };
+}
+
+export type ChallengeQuestionStat = {
+  id: string;
+  stem: string;
+  topic: string;
+  answered: number;
+  correct: number;
+  /** Ran out of time, or the student left the page. */
+  missed: number;
+  avgMs: number;
+};
+
+/** How every question of the set did across all players, hardest first. */
+export async function adminQuestionStats(db: Db, courseId: string): Promise<ChallengeQuestionStat[]> {
+  const cfg = await getConfig(db, courseId);
+  const ids = cfg?.question_ids ?? [];
+  if (!ids.length) return [];
+
+  const players = await readAll((from, to) =>
+    db
+      .from("challenge_participants")
+      .select("id")
+      .eq("course_id", courseId)
+      .in("status", ["active", "finished"])
+      .order("id")
+      .range(from, to),
+  );
+  const totals = new Map(ids.map((id) => [id, { answered: 0, correct: 0, missed: 0, ms: 0 }]));
+  for (const part of chunk(players.map((p) => p.id as string), 100)) {
+    const rows = await readAll((from, to) =>
+      db
+        .from("challenge_answers")
+        .select("participant_id, question_id, is_correct, timed_out, elapsed_ms")
+        .in("participant_id", part)
+        .order("participant_id")
+        .order("question_id")
+        .range(from, to),
+    );
+    for (const r of rows) {
+      const t = totals.get(r.question_id);
+      if (!t) continue;
+      t.answered += 1;
+      t.ms += r.elapsed_ms;
+      if (r.is_correct) t.correct += 1;
+      if (r.timed_out) t.missed += 1;
+    }
+  }
+
+  const out: ChallengeQuestionStat[] = [];
+  for (const part of chunk(ids, 100)) {
+    const { data, error } = await db.from("questions").select("id, stem, subjects(name)").in("id", part);
+    if (error) throw friendlyDbError(error);
+    for (const q of data ?? []) {
+      const t = totals.get(q.id)!;
+      out.push({
+        id: q.id,
+        stem: String(q.stem ?? "").replace(/\s+/g, " ").slice(0, 220),
+        topic: q.subjects?.name ?? "",
+        answered: t.answered,
+        correct: t.correct,
+        missed: t.missed,
+        avgMs: t.answered ? Math.round(t.ms / t.answered) : 0,
+      });
+    }
+  }
+  const rate = (q: ChallengeQuestionStat) => (q.answered ? q.correct / q.answered : 2); // unanswered questions go last
+  return out.sort((a, b) => rate(a) - rate(b) || b.answered - a.answered);
 }
 
 export async function adminSave(
