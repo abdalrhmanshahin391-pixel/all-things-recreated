@@ -28,7 +28,7 @@ import {
   ArrowRight, Clock, ArrowUp, ArrowDown, FolderInput, Merge } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useServerFn } from "@tanstack/react-start";
-import { reorderSubjects, setSubjectAccess, setSubjectOrdered, type SubjectAccess } from "@/lib/subjects.functions";
+import { reorderSections, reorderSubjects, setSubjectAccess, setSubjectOrdered, type SubjectAccess } from "@/lib/subjects.functions";
 import { AdminBackupControls } from "@/components/course/AdminBackupControls";
 import { CourseSessionGuide, LiveTourButtonTrigger } from "@/components/course/CourseSessionGuide";
 import { LiveCourseTour } from "@/components/course/LiveCourseTour";
@@ -141,6 +141,8 @@ function CourseDetailPage() {
   const updateAccess = useServerFn(setSubjectAccess);
   const updateOrdered = useServerFn(setSubjectOrdered);
   const reorderFn = useServerFn(reorderSubjects);
+  const reorderSectionsFn = useServerFn(reorderSections);
+  const [savingSections, setSavingSections] = useState(false);
 
   const [course, setCourse] = useState<Course | null>(null);
   const [groups, setGroups] = useState<Group[]>([]);
@@ -227,7 +229,8 @@ function CourseDetailPage() {
     setCourse(c as Course | null);
     const gs = pageData?.groups ?? [];
     setGroups(gs);
-    setOpenGroups(Object.fromEntries(gs.map((x) => [x.id, false])));
+    // a refresh (after a move, for example) keeps the open sections open
+    setOpenGroups((prev) => Object.fromEntries(gs.map((x) => [x.id, prev[x.id] ?? false])));
     setSubjects(pageData?.subjects ?? []);
     setLoading(false);
   }, [pageData, pageQuery.isPending, courseId]);
@@ -435,6 +438,26 @@ function CourseDetailPage() {
     } catch (e: any) {
       setSubjects(prev);
       toast.error(e?.message ?? "Could not change the order");
+    }
+  };
+
+  /** Admin: move a whole section one place up or down in the course. */
+  const handleMoveSection = async (groupId: string, direction: -1 | 1) => {
+    const from = groups.findIndex((g) => g.id === groupId);
+    const to = from + direction;
+    if (savingSections || from < 0 || to < 0 || to >= groups.length) return;
+    const prev = groups;
+    const next = [...groups];
+    [next[from], next[to]] = [next[to], next[from]];
+    setGroups(next.map((g, i) => ({ ...g, sort_order: i + 1 })));
+    setSavingSections(true);
+    try {
+      await reorderSectionsFn({ data: { courseId, groupIds: next.map((g) => g.id) } });
+    } catch (e: any) {
+      setGroups(prev);
+      toast.error(e?.message ?? "Could not change the order of the sections");
+    } finally {
+      setSavingSections(false);
     }
   };
 
@@ -752,14 +775,39 @@ function CourseDetailPage() {
                 const GroupIcon = [Stethoscope, Pill, Heart, BookOpen][gi % 4];
                 return (
                   <div key={group.id}>
+                    <div className="flex items-center gap-1.5">
+                    {isAdmin && groups.length > 1 && (
+                      <span className="flex shrink-0 flex-col gap-1">
+                        <button
+                          type="button"
+                          aria-label={`Move section ${group.name} up`}
+                          title="Move this section up"
+                          disabled={gi === 0 || savingSections}
+                          onClick={() => handleMoveSection(group.id, -1)}
+                          className="grid h-8 w-8 touch-manipulation place-items-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-25"
+                        >
+                          <ArrowUp className="h-4 w-4" />
+                        </button>
+                        <button
+                          type="button"
+                          aria-label={`Move section ${group.name} down`}
+                          title="Move this section down"
+                          disabled={gi === groups.length - 1 || savingSections}
+                          onClick={() => handleMoveSection(group.id, 1)}
+                          className="grid h-8 w-8 touch-manipulation place-items-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-25"
+                        >
+                          <ArrowDown className="h-4 w-4" />
+                        </button>
+                      </span>
+                    )}
                     <button
                       type="button"
                       onClick={() => setOpenGroups((p) => ({ ...p, [group.id]: !p[group.id] }))}
-                      className="group flex w-full items-center justify-between gap-3 rounded-2xl border border-border bg-card px-4 py-3.5 shadow-[var(--shadow-card)] transition-all duration-200 hover:border-primary/35"
+                      className="group flex min-w-0 flex-1 items-center justify-between gap-3 rounded-2xl border border-border bg-card px-4 py-3.5 shadow-[var(--shadow-card)] transition-all duration-200 hover:border-primary/35"
                       aria-expanded={open}
                     >
                       <div className="flex items-center gap-3 min-w-0">
-                        <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[color:var(--primary-soft)] text-primary">
+                        <div className={`${isAdmin ? "hidden sm:grid" : "grid"} h-10 w-10 shrink-0 place-items-center rounded-xl bg-[color:var(--primary-soft)] text-primary`}>
                           <GroupIcon className="h-5 w-5" strokeWidth={1.8} />
                         </div>
                         <div className="text-left min-w-0">
@@ -773,6 +821,7 @@ function CourseDetailPage() {
                         {isAdmin && <button
                           type="button"
                           title="Copy section questions for NotebookLM (without answers)"
+                          aria-label={`Copy the questions of ${group.name} for NotebookLM`}
                           onClick={(e) => {
                             e.stopPropagation();
                             handleOpenNotebookLm(group);
@@ -780,7 +829,7 @@ function CourseDetailPage() {
                           className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-border px-3 py-1 text-xs font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                         >
                           <Sparkles className="h-3.5 w-3.5" />
-                          <span>NotebookLM</span>
+                          <span className="hidden sm:inline">NotebookLM</span>
                         </button>}
                         {isAdmin && <button
                           type="button"
@@ -792,6 +841,7 @@ function CourseDetailPage() {
                               type: "section",
                               id: group.id,
                               name: group.name,
+                              sectionId: group.id,
                               sectionName: group.name,
                               topicCount: items.length,
                               questionCount: items.reduce((n, s) => n + s.question_count, 0),
@@ -802,7 +852,7 @@ function CourseDetailPage() {
                           <FolderInput className="h-3.5 w-3.5" />
                           <span className="hidden sm:inline">Move</span>
                         </button>}
-                        <span className="hidden text-xs font-medium text-muted-foreground sm:inline-flex">
+                        <span className={`hidden text-xs font-medium text-muted-foreground ${isAdmin ? "" : "sm:inline-flex"}`}>
                           {items.length} {items.length === 1 ? "topic" : "topics"}
                         </span>
                         {open
@@ -810,6 +860,7 @@ function CourseDetailPage() {
                           : <ChevronRight className="w-4 h-4 text-muted-foreground" />}
                       </div>
                     </button>
+                    </div>
 
                     {open && (
                       <div className="mt-2 space-y-1.5">
@@ -948,9 +999,9 @@ function CourseDetailPage() {
                                     type="button"
                                     onClick={(e) => {
                                       e.stopPropagation();
-                                      setMoveSource({ type: "topic", id: s.id, name: s.name, sectionName: group.name, topicCount: 1, questionCount: s.question_count });
+                                      setMoveSource({ type: "topic", id: s.id, name: s.name, sectionId: group.id, sectionName: group.name, topicCount: 1, questionCount: s.question_count });
                                     }}
-                                    title="Move this topic to another course"
+                                    title="Move this topic to another section or course"
                                     className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider rounded-full px-2 py-1 border bg-card text-muted-foreground border-border hover:border-indigo-300 transition-colors"
                                   >
                                     <FolderInput className="h-3 w-3" /> Move

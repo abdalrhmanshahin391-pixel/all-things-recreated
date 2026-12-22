@@ -151,9 +151,9 @@ export const mergeSubjects = createServerFn({ method: "POST" })
   });
 
 /**
- * Admin: move a whole section, or one topic, to another Questions course.
+ * Admin: move a whole section to another Questions course, or one topic to another section of any Questions course.
  * Only the parent changes, so questions, answers, pictures, flags and students' results stay attached.
- * A topic goes to an existing section of the target course (`targetGroupId`) or to a new one (`newGroupName`).
+ * A topic goes to an existing section of the target course (which may be its own course) (`targetGroupId`) or to a new one (`newGroupName`).
  */
 export const moveToCourse = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -207,12 +207,12 @@ export const moveToCourse = createServerFn({ method: "POST" })
 
     const { data: subject, error: subErr } = await db
       .from("subjects")
-      .select("id, name, subject_groups(course_id)")
+      .select("id, name, group_id")
       .eq("id", data.subjectId)
       .maybeSingle();
     if (subErr) throw subErr;
     if (!subject) throw new Error("That topic was not found. Reload the page.");
-    if (subject.subject_groups?.course_id === course.id) throw new Error("The topic is already in this course.");
+    if (data.targetGroupId && subject.group_id === data.targetGroupId) throw new Error("The topic is already in this section.");
 
     let groupId = data.targetGroupId;
     let createdGroupId: string | null = null;
@@ -241,6 +241,36 @@ export const moveToCourse = createServerFn({ method: "POST" })
       throw e;
     }
     return { name: subject.name as string, courseTitle: course.title as string };
+  });
+
+/** Admin: put the sections of one course in a new order. `groupIds` is every section, first to last. */
+export const reorderSections = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: { courseId: string; groupIds: string[] }) => {
+    if (!data?.courseId) throw new Error("courseId required");
+    if (!Array.isArray(data.groupIds) || !data.groupIds.length || data.groupIds.length > 500) throw new Error("groupIds required");
+    return data;
+  })
+  .handler(async ({ data, context }) => {
+    const { data: isAdmin, error: roleErr } = await context.supabase.rpc("has_role", {
+      _user_id: context.userId,
+      _role: "admin",
+    });
+    if (roleErr) throw roleErr;
+    if (!isAdmin) throw new Error("Forbidden");
+
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const db = supabaseAdmin as any;
+    const { data: rows, error: readErr } = await db.from("subject_groups").select("id").eq("course_id", data.courseId);
+    if (readErr) throw readErr;
+    const inCourse = new Set((rows ?? []).map((r: any) => r.id as string));
+    const ids = [...new Set(data.groupIds)].filter((id) => inCourse.has(id));
+    if (ids.length !== inCourse.size) throw new Error("The list does not match the sections of this course. Reload the page.");
+    for (let i = 0; i < ids.length; i++) {
+      const { error } = await db.from("subject_groups").update({ sort_order: i + 1 }).eq("id", ids[i]);
+      if (error) throw error;
+    }
+    return { ok: true };
   });
 
 /** Admin: put the subjects (topics) of one section in a new order. `subjectIds` is the whole section, first to last. */

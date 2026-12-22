@@ -13,7 +13,8 @@ export type MoveSource = {
   type: "section" | "topic";
   id: string;
   name: string;
-  /** Section the topic is in now; used as the suggested name of a new section. */
+  /** Section the topic is in now; its name is suggested for a new section in another course. */
+  sectionId: string;
   sectionName: string;
   topicCount: number;
   questionCount: number;
@@ -25,7 +26,7 @@ const NEW_SECTION = "__new__";
 const fieldClass = "mt-1 w-full rounded-md border border-border bg-card px-3 py-2 text-base font-normal sm:text-sm";
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
-/** Admin: move a whole section, or one topic, to another Questions course. */
+/** Admin: move a whole section to another Questions course, or one topic to another section of this course or another. */
 export function MoveToCourseDialog({
   source,
   courseId,
@@ -45,11 +46,12 @@ export function MoveToCourseDialog({
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    setTargetId("");
+    // a topic usually moves inside its own course, so that course is chosen first
+    setTargetId(source?.type === "topic" ? courseId : "");
     setSectionId("");
-    setNewSection(source?.sectionName ?? "");
+    setNewSection("");
     setBusy(false);
-  }, [source?.id, source?.sectionName]);
+  }, [source?.id, source?.type, courseId]);
 
   const courses = useQuery({
     queryKey: ["move-target-courses"],
@@ -72,9 +74,10 @@ export function MoveToCourseDialog({
     },
   });
 
-  const choices = (courses.data ?? []).filter((c) => c.id !== courseId);
+  const choices = (courses.data ?? []).filter((c) => isTopic || c.id !== courseId);
   const years = [...new Set(choices.map((c) => c.year ?? 0))].sort((a, b) => getYearSortPriority(a, options) - getYearSortPriority(b, options));
   const target = choices.find((c) => c.id === targetId) ?? null;
+  const sameCourse = targetId === courseId;
   const ready = !!target && (!isTopic || (sectionId === NEW_SECTION ? !!newSection.trim() : !!sectionId));
 
   async function run() {
@@ -90,7 +93,7 @@ export function MoveToCourseDialog({
             }
           : { groupId: source.id, targetCourseId: target.id },
       });
-      toast.success(`"${res.name}" moved to "${res.courseTitle}".`);
+      toast.success(sameCourse ? `"${res.name}" moved to its new section.` : `"${res.name}" moved to "${res.courseTitle}".`);
       onDone(target.id);
       onClose();
     } catch (e: any) {
@@ -104,16 +107,16 @@ export function MoveToCourseDialog({
       <DialogContent className="max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <FolderInput className="h-5 w-5" /> Move {isTopic ? "topic" : "section"} to another course
+            <FolderInput className="h-5 w-5" /> {isTopic ? "Move topic" : "Move section to another course"}
           </DialogTitle>
           <DialogDescription>
             <b>{source?.name}</b>: {isTopic ? "" : `${plural(source?.topicCount ?? 0, "topic")}, `}
-            {plural(source?.questionCount ?? 0, "question")}. It leaves this course and goes to the end of the other one.
+            {plural(source?.questionCount ?? 0, "question")}. {isTopic ? "It goes to the end of the section you choose." : "It leaves this course and goes to the end of the other one."}
           </DialogDescription>
         </DialogHeader>
 
         <label className="block text-sm font-semibold">
-          Move to
+          {isTopic ? "Course" : "Move to"}
           <select
             value={targetId}
             onChange={(e) => {
@@ -131,6 +134,7 @@ export function MoveToCourseDialog({
                   .map((c) => (
                     <option key={c.id} value={c.id}>
                       {c.title}
+                      {c.id === courseId ? " (this course)" : ""}
                       {c.published ? "" : " (hidden)"}
                     </option>
                   ))}
@@ -143,9 +147,12 @@ export function MoveToCourseDialog({
         {isTopic && target && (
           <label className="block text-sm font-semibold">
             Section in {target.title}
-            <select value={sectionId} onChange={(e) => setSectionId(e.target.value)} disabled={busy || sections.isLoading} className={fieldClass}>
+            <select value={sectionId} onChange={(e) => {
+                setSectionId(e.target.value);
+                if (e.target.value === NEW_SECTION && !newSection && !sameCourse) setNewSection(source?.sectionName ?? "");
+              }} disabled={busy || sections.isLoading} className={fieldClass}>
               <option value="">{sections.isLoading ? "Loading sections…" : "Choose a section…"}</option>
-              {(sections.data ?? []).map((g) => (
+              {(sections.data ?? []).filter((g) => g.id !== source?.sectionId).map((g) => (
                 <option key={g.id} value={g.id}>
                   {g.name}
                 </option>
@@ -162,7 +169,7 @@ export function MoveToCourseDialog({
           </label>
         )}
 
-        {target && (
+        {target && !sameCourse && (
           <p className="text-sm text-muted-foreground">
             Students will need access to <b>{target.title}</b> to open these questions.
             {target.published ? "" : " That course is hidden, so students will not see them until you publish it."} Their earlier answers and flags are kept.
