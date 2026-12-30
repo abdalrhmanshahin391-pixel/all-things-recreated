@@ -1,3 +1,4 @@
+import { Logo } from "@/components/brand/Logo";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
 
 export type BrandStyle =
@@ -30,66 +31,6 @@ const GOLD_FROM = "#b45309";
 const GOLD_MID = "#e0a90f";
 const GOLD_TO = "#fcd34d";
 
-
-const REDESIGN_LOCKUP = true;
-
-/** Emblem tile (it already carries the word ACADEMY) next to the name in a serif face with a gold Q. */
-function BrandLockup({
-  head,
-  accent,
-  tail,
-  size,
-  color,
-  className,
-  emblem: showEmblem = true,
-}: {
-  emblem?: boolean;
-  name: string;
-  head: string;
-  accent: string;
-  tail: string;
-  size: number;
-  color?: string;
-  className?: string;
-}) {
-  const emblem = Math.round(size * 1.55);
-  const ink = color ?? "var(--foreground)";
-  return (
-    <span className={`select-none inline-flex items-center ${className ?? ""}`} style={{ gap: size * 0.4 }}>
-      {showEmblem && (
-        <span className="santa-logo-icon relative inline-block shrink-0" style={{ width: emblem, height: emblem }}>
-          <img
-            src="/favicon.png"
-            alt=""
-            width={emblem}
-            height={emblem}
-            className="shrink-0 object-contain"
-            style={{ width: emblem, height: emblem, borderRadius: "22%", boxShadow: "0 6px 14px -8px rgba(11,27,54,0.65)" }}
-          />
-          {/* Snow resting on the tile; only shown in the Santa season (see .santa-season in styles.css). */}
-          <span aria-hidden className="santa-logo-cap" />
-        </span>
-      )}
-      <span className="inline-flex flex-col" style={{ gap: size * 0.16 }}>
-        <span
-          style={{
-            fontFamily: "var(--font-heading)",
-            fontSize: size,
-            fontWeight: 650,
-            lineHeight: 1,
-            letterSpacing: "-0.015em",
-            whiteSpace: "nowrap",
-            color: ink,
-          }}
-        >
-          {head}
-          <span style={{ color: color ?? "var(--gold)" }}>{accent}</span>
-          <span style={{ color: color ?? "var(--wordmark-b)" }}>{tail}</span>
-        </span>
-      </span>
-    </span>
-  );
-}
 /** Splits a name into [head, accent, tail] around the first capital "Q" (falls back gracefully). */
 function splitName(name: string) {
   const i = name.indexOf("Q", 1);
@@ -107,9 +48,9 @@ export function SiteWordmark({
   emblem = true,
 }: {
   size?: number;
-  /** false = draw the style chosen in the admin (the original wordmark) instead of the emblem lockup. */
+  /** false = draw the style chosen in the admin (the original wordmark) instead of the logo. */
   lockup?: boolean;
-  /** false = the name alone, without the emblem tile. */
+  /** false = the name alone, without the mark. */
   emblem?: boolean;
   /** Force a name instead of the saved one (used by the admin previews). */
   name?: string;
@@ -125,9 +66,17 @@ export function SiteWordmark({
   const [head, accent, tail] = splitName(name);
   const mono = !!color;
 
-  // Redesign: one refined lockup (emblem + serif wordmark + ACADEMY rule) replaces the admin-selectable styles.
-  if (REDESIGN_LOCKUP && lockup) {
-    return <BrandLockup name={name} head={head} accent={accent} tail={tail} size={size} color={color} className={className} emblem={emblem} />;
+  // One logo on the whole site, in place of the styles that could be chosen in the admin.
+  if (lockup) {
+    return (
+      <Logo
+        size={size}
+        color={color ?? "var(--foreground)"}
+        name={name}
+        mark={emblem}
+        className={className}
+      />
+    );
   }
 
   const base: React.CSSProperties = {

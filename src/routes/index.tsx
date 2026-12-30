@@ -13,7 +13,6 @@ import { FrontPage } from "@/components/home/front/FrontPage";
 import { AcademyHome } from "@/components/home/academy/AcademyHome";
 import { EventEntryButtons } from "@/components/events/EventButtons";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
-import ogImage from "@/assets/aquaqbank-og-gold.jpg.asset.json";
 
 const homeSectionsQuery = queryOptions({
   queryKey: ["home-sections"],
@@ -41,12 +40,15 @@ export const Route = createFileRoute("/")({
       { property: "og:type", content: "website" },
       { property: "og:url", content: "https://aquaqbank.com/" },
 
-      { property: "og:image", content: `https://aquaqbank.com${ogImage.url}` },
+      { property: "og:image", content: "https://aquaqbank.com/aquaqbank-og.png" },
       { property: "og:image:width", content: "1200" },
       { property: "og:image:height", content: "630" },
-      { property: "og:image:alt", content: "AquaQBank Academy — gold A emblem logo" },
+      {
+        property: "og:image:alt",
+        content: "The AquaQBank logo: a drop of water in the shape of a Q",
+      },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:image", content: `https://aquaqbank.com${ogImage.url}` },
+      { name: "twitter:image", content: "https://aquaqbank.com/aquaqbank-og.png" },
     ],
     links: [{ rel: "canonical", href: "https://aquaqbank.com/" }],
     scripts: [

@@ -89,14 +89,8 @@
 
 /* ---- The mark and the bar: no strip, they stand on the photograph ------------------------------ */
 .fp-logo {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
   color: var(--fp-ink);
   font-size: 22px;
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: -0.045em;
 }
 .fp-bar {
   position: relative;
@@ -566,7 +560,7 @@
     height: 100%;
     min-height: 200px;
   }
-  .fp-unis > li:first-child .fp-uni {
+  .fp-unis > li:first-child .fp-uni[data-photo] {
     min-height: 420px;
   }
   .fp-unis[data-count="1"] .fp-uni[data-photo] {
@@ -685,7 +679,7 @@
     gap: 16px;
     margin-top: 36px;
   }
-  .fp-unis > li:first-child .fp-uni {
+  .fp-unis > li:first-child .fp-uni[data-photo] {
     min-height: 500px;
   }
   .fp-uni b {

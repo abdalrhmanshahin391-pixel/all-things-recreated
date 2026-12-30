@@ -1647,23 +1647,6 @@ html.tab-hidden .decor-layer * {
   animation: santa-wave 0.9s ease-in-out infinite alternate;
 }
 
-/* Snow resting on the logo icon (Santa season only) */
-.santa-logo-cap {
-  display: none;
-}
-html.santa-season .santa-logo-cap {
-  display: block;
-  position: absolute;
-  left: -4%;
-  right: -4%;
-  top: -2%;
-  height: 34%;
-  pointer-events: none;
-  background-repeat: no-repeat;
-  background-size: 100% 100%;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 34' preserveAspectRatio='none'><defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%23ffffff'/><stop offset='1' stop-color='%23e3ecf6'/></linearGradient></defs><path d='M4 16 C4 6 12 3 22 4 C30 0 40 2 48 4 C58 0 70 1 78 4 C88 2 96 6 96 16 C96 20 92 21 90 20 L89 27 C88 30 86 30 85 27 L84 20 C76 22 70 20 64 21 L63 25 C62 27 61 27 60 25 L59 21 C50 22 42 20 34 22 L33 31 C32 34 30 34 29 31 L28 22 C22 22 16 21 12 22 L11 26 C10 28 9 28 8 26 L7 21 C5 20 4 19 4 16Z' fill='url(%23g)' stroke='%23c9d8ea' stroke-width='0.8'/></svg>");
-  filter: drop-shadow(0 1px 1.5px rgba(30, 60, 100, 0.35));
-}
 @keyframes santa-wave {
   from { transform: rotate(-10deg); }
   to { transform: rotate(14deg); }

@@ -35,12 +35,6 @@ export function SantaSeason() {
   const solving = /^\/(courses|german|lectures)\/[^/]+\/(.+\/)?(run|challenge|exam|quiz)(\/|$)/.test(pathname);
   const on = (theme === "santa" || preview === "santa") && !solving;
 
-  // Lets CSS outside this layer join in (the snow on the logo).
-  useEffect(() => {
-    document.documentElement.classList.toggle("santa-season", on);
-    return () => document.documentElement.classList.remove("santa-season");
-  }, [on]);
-
   return on ? <SantaDecor /> : null;
 }
 

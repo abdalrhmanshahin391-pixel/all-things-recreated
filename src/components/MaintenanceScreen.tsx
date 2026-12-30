@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Wrench, RefreshCw, Mail, ShieldCheck, Database, Clock } from "lucide-react";
+import { Logo } from "@/components/brand/Logo";
 
 // Shown to every visitor while IS_MAINTENANCE_MODE is on. It must not depend on the database or on any
 // provider (the site settings, the language switch), because the database is what is offline.
@@ -17,17 +18,7 @@ export function MaintenanceScreen() {
     <div className="min-h-screen bg-background text-foreground flex flex-col justify-between selection:bg-primary/20">
       <header className="border-b border-border/60 bg-card/40 backdrop-blur-md sticky top-0 z-50">
         <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <img
-              src="/aquaqbank-official-logo.png"
-              alt="AquaQBank"
-              className="h-9 w-9 rounded-xl object-contain shadow-sm"
-              onError={(e) => {
-                (e.currentTarget as HTMLImageElement).src = "/favicon.png";
-              }}
-            />
-            <span className="text-lg font-black tracking-tight">AquaQBank</span>
-          </div>
+          <Logo size={22} />
 
           <div className="inline-flex items-center gap-2 rounded-full border border-amber-500/20 bg-amber-500/10 px-3.5 py-1 text-xs font-semibold text-amber-600 dark:text-amber-400">
             <span className="relative flex h-2 w-2">

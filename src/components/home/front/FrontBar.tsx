@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { Logo } from "@/components/home/front/Logo";
+import { Logo } from "@/components/brand/Logo";
 import { EventEntryButtons } from "@/components/events/EventButtons";
 import { useLang } from "@/components/LanguageProvider";
 import {
@@ -32,7 +32,7 @@ export function FrontBar() {
     <header className="fp-bar" data-open={open ? "" : undefined}>
       <div className="fp-wrap fp-bar-in">
         <Link to="/" aria-label="AquaQBank" onClick={close}>
-          <Logo />
+          <Logo className="fp-logo" />
         </Link>
         <nav className="fp-bar-nav" aria-label={ar ? "القائمة" : "Main"}>
           {links.map((l) => (
