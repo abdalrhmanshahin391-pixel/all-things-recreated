@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useLocation } from "@tanstack/react-router";
 import { Instagram } from "lucide-react";
 import { useLang } from "@/components/LanguageProvider";
 import { useAuth } from "@/hooks/useAuth";
@@ -19,6 +19,9 @@ export function SiteFooter() {
   const { user, isAdmin } = useAuth();
   const settings = useSiteSettings();
   const items = useNavItems("footer").filter((i) => canSee(i, { signedIn: !!user, isAdmin }));
+
+  // Nothing about payment on the home page for now; every other page keeps the refund policy.
+  const home = useLocation({ select: (l) => l.pathname === "/" });
 
   const columns: Col[] = [
     {
@@ -50,7 +53,9 @@ export function SiteFooter() {
       links: [
         { label: ar ? "شروط الاستخدام" : "Terms of Service", to: "/terms" },
         { label: ar ? "سياسة الخصوصية" : "Privacy Policy", to: "/privacy" },
-        { label: ar ? "سياسة الاسترداد" : "Refund Policy", to: "/refund-policy" },
+        ...(home
+          ? []
+          : [{ label: ar ? "سياسة الاسترداد" : "Refund Policy", to: "/refund-policy" }]),
       ],
     },
   ];

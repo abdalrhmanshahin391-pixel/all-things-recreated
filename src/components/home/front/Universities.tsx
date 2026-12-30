@@ -5,7 +5,7 @@ import { COPY } from "@/components/home/front/copy";
 import { UNIVERSITY_PHOTOS } from "@/components/home/front/photos";
 import { useHomeUniversities, type HomeUniversity } from "@/hooks/useHomeUniversities";
 
-/** Where a student starts: each university as a photograph of its own place. */
+/** Where a student starts: each university as a photograph of itself. One alone gets the whole width. */
 export function Universities() {
   const { lang } = useLang();
   const c = COPY[lang].universities;
@@ -21,7 +21,7 @@ export function Universities() {
         <ul className="fp-unis" data-count={Math.min(unis.length, 3)}>
           {unis.map((u) => (
             <li key={u.id}>
-              <Tile uni={u} />
+              <Tile uni={u} alone={unis.length === 1} />
             </li>
           ))}
         </ul>
@@ -30,7 +30,7 @@ export function Universities() {
   );
 }
 
-function Tile({ uni }: { uni: HomeUniversity }) {
+function Tile({ uni, alone }: { uni: HomeUniversity; alone: boolean }) {
   const { lang } = useLang();
   const ar = lang === "ar";
   const photo = UNIVERSITY_PHOTOS[uni.slug];
@@ -50,7 +50,7 @@ function Tile({ uni }: { uni: HomeUniversity }) {
       )}
       <span className="fp-uni-text">
         <span>
-          <b>{uni.short_name ?? uni.name}</b>
+          <b>{alone ? uni.name : (uni.short_name ?? uni.name)}</b>
           <small>{uni.is_closed ? closed : place}</small>
         </span>
         {!uni.is_closed && <ArrowRight size={24} strokeWidth={2.2} aria-hidden="true" />}

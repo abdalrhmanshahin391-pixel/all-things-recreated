@@ -6,11 +6,8 @@ import { NotificationsPrompt } from "@/components/NotificationsPrompt";
 import { SectionRenderer } from "@/components/pagebuilder/SectionRenderer";
 import { Closing } from "@/components/home/front/Closing";
 import { FrontBar } from "@/components/home/front/FrontBar";
-import { Library } from "@/components/home/front/Library";
 import { Makers } from "@/components/home/front/Makers";
 import { Opening } from "@/components/home/front/Opening";
-import { Packages } from "@/components/home/front/Packages";
-import { QuestionBank } from "@/components/home/front/QuestionBank";
 import { Universities } from "@/components/home/front/Universities";
 import { useAuth } from "@/hooks/useAuth";
 import "@/components/home/front/front.css";
@@ -30,10 +27,7 @@ export function FrontPage({ tree }: { tree?: SectionNode[] }) {
       <Opening signedIn={signedIn} bar={!signedIn && !loading ? <FrontBar /> : null} />
       <EventEntryButtons />
       {on("universities") && <Universities />}
-      {on("results") && <QuestionBank />}
-      {on("feature1") && <Library />}
       {on("feature2") && <Makers />}
-      {on("packages") && <Packages />}
       {added.map((node) => (
         <div key={node.id} className="fp-wrap fp-sec">
           <SectionRenderer node={node} />
