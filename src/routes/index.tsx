@@ -1,12 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { queryOptions } from "@tanstack/react-query";
+import { queryOptions, useQuery } from "@tanstack/react-query";
 import { IS_MAINTENANCE_MODE } from "@/config/maintenance";
 import { SiteHeader } from "@/components/SiteHeader";
 import { homeCoursesQuery } from "@/components/home/CoursesStrip";
 import { homePackagesQuery } from "@/components/home/PackagesStrip";
 import { fetchPageTreeBySlug } from "@/lib/site-structure";
 import { homeUniversitiesQuery } from "@/hooks/useHomeUniversities";
-import { HOME_FAQ } from "@/components/home/HomeFaq";
+import { FRONT_FAQ } from "@/components/home/front/copy";
 import { InstallAppBanner } from "@/components/InstallAppButton";
 import { NotificationsPrompt } from "@/components/NotificationsPrompt";
 import { FrontPage } from "@/components/home/front/FrontPage";
@@ -55,7 +55,7 @@ export const Route = createFileRoute("/")({
         children: JSON.stringify({
           "@context": "https://schema.org",
           "@type": "FAQPage",
-          mainEntity: HOME_FAQ.map((f) => ({
+          mainEntity: FRONT_FAQ.en.map((f) => ({
             "@type": "Question",
             name: f.q,
             acceptedAnswer: { "@type": "Answer", text: f.a },
@@ -69,6 +69,7 @@ export const Route = createFileRoute("/")({
 
 function Index() {
   const { theme } = useSiteSettings();
+  const { data: tree } = useQuery(homeSectionsQuery);
   if (theme === "academy") {
     return (
       <div className="bg-background text-foreground min-h-screen">
@@ -80,5 +81,5 @@ function Index() {
       </div>
     );
   }
-  return <FrontPage />;
+  return <FrontPage tree={tree} />;
 }

@@ -1,22 +1,21 @@
+import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import { useLang } from "@/components/LanguageProvider";
+import { COPY } from "@/components/home/front/copy";
 import { OPENING_PHOTO } from "@/components/home/front/photos";
 
-/** The same figures the team gives for AquaQBank on Uzywa's About page. */
-const FACTS = [
-  { value: "20,000+", en: "questions", ar: "سؤال" },
-  { value: "200", en: "sources", ar: "مصدر" },
-  { value: "400+", en: "students", ar: "طالب" },
-];
-
-/** The opening screen: the students' own city, one sentence, one button and three facts. */
-export function Opening({ signedIn }: { signedIn: boolean }) {
+/** The opening screen: a statue under an open sky, and the bar, the words and one button in that sky. */
+export function Opening({ bar, signedIn }: { bar: ReactNode; signedIn: boolean }) {
   const { lang } = useLang();
-  const ar = lang === "ar";
+  const c = COPY[lang].opening;
   const photo = OPENING_PHOTO;
   return (
-    <section className="fp-open" aria-labelledby="fp-open-title">
+    <section
+      className="fp-open"
+      data-photo={photo ? "" : undefined}
+      aria-labelledby="fp-open-title"
+    >
       {photo && (
         <img
           className="fp-open-photo"
@@ -24,32 +23,23 @@ export function Opening({ signedIn }: { signedIn: boolean }) {
           width={photo.width}
           height={photo.height}
           alt={photo.alt[lang]}
-          style={{ objectPosition: photo.focus }}
           fetchPriority="high"
         />
       )}
-      <div className="fp-open-shade" />
-      <div className="fp-wrap fp-open-in">
-        <h1 id="fp-open-title">
-          {ar ? "اعرف امتحانك قبل ما تقدّمه." : "Know your exam before you sit it."}
-        </h1>
-        <p>
-          {ar
-            ? "بنك أسئلة لطلاب الطب، مرتّب حسب الجامعة والسنة والمادة."
-            : "The question bank for medical students, sorted by university, year and course."}
-        </p>
-        <Link to={signedIn ? "/universities" : "/register"} className="fp-btn">
-          {signedIn ? (ar ? "الجامعات" : "Universities") : ar ? "ابدأ الآن" : "Get started"}
-          <ArrowRight size={18} strokeWidth={2.4} aria-hidden="true" />
-        </Link>
-        <dl className="fp-facts">
-          {FACTS.map((f) => (
-            <div key={f.value}>
-              <dt>{ar ? f.ar : f.en}</dt>
-              <dd>{f.value}</dd>
-            </div>
-          ))}
-        </dl>
+      {bar}
+      <div className="fp-wrap">
+        <div className="fp-open-in">
+          <h1 id="fp-open-title">
+            {c.title[0]}
+            <br />
+            {c.title[1]}
+          </h1>
+          <p>{c.text}</p>
+          <Link to={signedIn ? "/universities" : "/register"} className="fp-btn">
+            {signedIn ? c.buttonUser : c.button}
+            <ArrowRight size={18} strokeWidth={2.4} aria-hidden="true" />
+          </Link>
+        </div>
       </div>
     </section>
   );

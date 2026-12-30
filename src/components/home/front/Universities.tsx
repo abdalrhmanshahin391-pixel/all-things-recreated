@@ -1,25 +1,22 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import { useLang } from "@/components/LanguageProvider";
+import { COPY } from "@/components/home/front/copy";
 import { UNIVERSITY_PHOTOS } from "@/components/home/front/photos";
 import { useHomeUniversities, type HomeUniversity } from "@/hooks/useHomeUniversities";
 
 /** Where a student starts: each university as a photograph of its own place. */
 export function Universities() {
   const { lang } = useLang();
-  const ar = lang === "ar";
+  const c = COPY[lang].universities;
   const unis = useHomeUniversities();
   if (unis.length === 0) return null;
   return (
     <section className="fp-sec" aria-labelledby="fp-uni-title">
       <div className="fp-wrap">
         <div className="fp-head">
-          <h2 id="fp-uni-title">{ar ? "ابدأ من جامعتك." : "Start with your university."}</h2>
-          <p>
-            {ar
-              ? "لكل جامعة سنواتها وموادها وامتحاناتها."
-              : "Each one has its own years, courses and exams."}
-          </p>
+          <h2 id="fp-uni-title">{c.title}</h2>
+          <p>{c.text}</p>
         </div>
         <ul className="fp-unis" data-count={Math.min(unis.length, 3)}>
           {unis.map((u) => (
@@ -38,8 +35,7 @@ function Tile({ uni }: { uni: HomeUniversity }) {
   const ar = lang === "ar";
   const photo = UNIVERSITY_PHOTOS[uni.slug];
   const place = uni.home_tagline ?? [uni.city, uni.country].filter(Boolean).join(", ");
-  const closed =
-    (ar && uni.closed_note_ar) || uni.closed_note_en || (ar ? "قريبًا" : "Coming soon");
+  const closed = (ar && uni.closed_note_ar) || uni.closed_note_en || COPY[lang].universities.soon;
   const inner = (
     <>
       {photo && (

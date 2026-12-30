@@ -14,11 +14,11 @@ export type HomePhoto = {
   credit?: string;
 };
 
-/** Behind the opening screen. Best: a wide picture at dusk with room at the bottom. */
+/**
+ * The opening screen: a wide picture whose upper right is clear sky, shown whole. The sky goes on
+ * above it in the colours of `.fp-open[data-photo]` in front.css, taken from its top edge.
+ */
 export const OPENING_PHOTO: HomePhoto | null = null;
-
-/** Under the question bank. Best: a wide picture with a lot of clear sky, shown whole. */
-export const BANK_PHOTO: HomePhoto | null = null;
 
 /** One per university, by the slug in its address (/u/slug). */
 export const UNIVERSITY_PHOTOS: Record<string, HomePhoto | undefined> = {};
