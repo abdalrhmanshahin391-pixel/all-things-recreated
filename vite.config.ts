@@ -26,16 +26,46 @@ function windowsSafeMcpPlugin() {
   return plugin;
 }
 
+// Vercel only (it sets VERCEL while building): a look at every page without Lovable. The Lovable build
+// takes none of this.
+// - mcp-js imports "cloudflare:workers", which exists only on Cloudflare, and the build stops there.
+//   The package copes without it, so it gets an empty one.
+// - The server also reads the project's public address and key at run time, not only while building.
+function vercelOnly() {
+  if (!process.env["VERCEL"]) return { plugins: [], nitro: undefined };
+  const id = "\0no-cloudflare-workers";
+  const environment = Object.fromEntries(
+    ["SUPABASE_URL", "SUPABASE_PUBLISHABLE_KEY", "SUPABASE_PROJECT_ID"]
+      .filter((key) => process.env[key])
+      .map((key) => [key, process.env[key] as string]),
+  );
+  return {
+    plugins: [
+      {
+        name: "no-cloudflare-workers",
+        enforce: "pre" as const,
+        resolveId: (source: string) => (source === "cloudflare:workers" ? id : undefined),
+        load: (source: string) => (source === id ? "export const env = undefined;" : undefined),
+      },
+    ],
+    // The option is Nitro's own; the wrapper passes it on but does not list it in its types.
+    nitro: { vercel: { functions: { environment } } } as { preset?: string },
+  };
+}
+
 // Load non-VITE_ env vars into process.env for server routes (never into the client bundle).
 Object.assign(process.env, loadEnv(process.env["NODE_ENV"] ?? "development", process.cwd(), ""));
 
+const vercel = vercelOnly();
+
 export default defineConfig({
+  ...(vercel.nitro ? { nitro: vercel.nitro } : {}),
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this
     server: { entry: "server" },
   },
-  plugins: [windowsSafeMcpPlugin()],
+  plugins: [windowsSafeMcpPlugin(), ...vercel.plugins],
   // rehype-katex ships its own nested copy of katex; without deduping, the
   // mhchem extension (\ce{...} chemistry) would be loaded into a different
   // instance than the one that renders the math.
