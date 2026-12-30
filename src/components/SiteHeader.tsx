@@ -43,14 +43,20 @@ import {
   type NavItem,
 } from "@/lib/site-structure";
 
+const HOME_LOGIN_BTN =
+  "inline-flex items-center justify-center h-11 px-3 text-[15px] font-semibold text-foreground hover:text-muted-foreground transition-colors";
+const HOME_REGISTER_BTN =
+  "inline-flex items-center justify-center h-11 px-5 rounded-[10px] bg-primary text-[15px] font-bold text-primary-foreground hover:opacity-90 transition-opacity";
+
 /**
  * SiteHeader — institutional white top bar.
  * Variant prop is kept for backwards compatibility but no longer changes
  * appearance: the bar is the same on every page (white, 1px border, navy ink),
  * for a calmer, more authoritative feel.
+ * `home` is the home page's bar: one thin row on phones for visitors who are not signed in
+ * (Login stays in the row, Register is in the menu and is the page's first button).
  */
-export function SiteHeader(_props: { variant?: "dark" | "light" } = {}) {
-  void _props;
+export function SiteHeader({ home = false }: { variant?: "dark" | "light"; home?: boolean } = {}) {
   const [open, setOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   // Floats and shrinks into a glass pill once the page has been scrolled a little.
@@ -67,6 +73,8 @@ export function SiteHeader(_props: { variant?: "dark" | "light" } = {}) {
   const settings = useSiteSettings();
   const skin = resolveHeaderSkin(settings.header_style);
   const isLectureStaff = useLectureStaff();
+  const loginBtn = home ? HOME_LOGIN_BTN : skin.loginBtn;
+  const registerBtn = home ? HOME_REGISTER_BTN : skin.registerBtn;
 
 
   
@@ -163,10 +171,10 @@ export function SiteHeader(_props: { variant?: "dark" | "light" } = {}) {
     if (!user) {
       return (
         <div className={`${compact ? "flex" : "hidden lg:flex"} items-center gap-2 shrink-0`}>
-          <Link to="/login" className={skin.loginBtn}>
+          <Link to="/login" className={loginBtn}>
             {t("cms.header.login")}
           </Link>
-          <Link to="/register" className={skin.registerBtn}>
+          <Link to="/register" className={registerBtn}>
             {t("cms.header.register")}
           </Link>
         </div>
@@ -362,7 +370,7 @@ export function SiteHeader(_props: { variant?: "dark" | "light" } = {}) {
       >
       <div
         className={`mx-auto flex items-center px-4 transition-all duration-300 ease-out md:px-8 ${skin.inner} ${
-          scrolled ? "h-16" : "h-[84px]"
+          scrolled ? "h-16" : home ? "h-16 lg:h-[84px]" : "h-[84px]"
         } ${skin.rail ? "" : "justify-between"}`}
       >
         {/* Brand */}
@@ -408,6 +416,18 @@ export function SiteHeader(_props: { variant?: "dark" | "light" } = {}) {
             {lang === "ar" ? "EN" : "ع"}
           </button>
 
+          {home && !user && !authLoading && (
+            // On the narrowest phones the bar has no room for it; it is in the menu there.
+            <Link
+              to="/login"
+              className={`inline-flex h-10 items-center whitespace-nowrap px-2 text-[15px] font-semibold lg:hidden ${
+                lang === "ar" ? "max-[399px]:hidden" : "max-[349px]:hidden"
+              }`}
+            >
+              {t("cms.header.login")}
+            </Link>
+          )}
+
           {/* Desktop: account lives in the top bar */}
           <div className="hidden lg:flex items-center gap-3">
             <AccountBlock />
@@ -426,7 +446,7 @@ export function SiteHeader(_props: { variant?: "dark" | "light" } = {}) {
       </div>
 
       {/* Phone / iPad: account row under the bar, full-width so badges show fully */}
-      <div className="lg:hidden">
+      <div className={home && !user ? "hidden" : "lg:hidden"}>
         <div className={`mx-auto flex min-h-12 max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-1.5 md:px-8 ${scrolled ? "border-t border-border/60" : ""}`}>
           <AccountBlock compact />
           {user && (
