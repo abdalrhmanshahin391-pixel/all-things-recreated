@@ -23,6 +23,8 @@ export function Opening({ bar, signedIn }: { bar: ReactNode; signedIn: boolean }
         <img
           className="fp-open-photo"
           src={photo.src}
+          srcSet={photo.srcSet}
+          sizes="(min-width: 768px) 100vw, 130vw"
           width={photo.width}
           height={photo.height}
           alt={photo.alt[lang]}
