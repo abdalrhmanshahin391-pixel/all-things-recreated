@@ -525,6 +525,8 @@
   width: min(100%, (100svh - 96px) * 16 / 9);
   margin: 0 auto;
   overflow: hidden;
+  /* the clip is as light as the page, so the card needs an edge */
+  border: 1px solid var(--aq-line);
   border-radius: 24px;
 }
 .aq-home .aq-rec {
@@ -539,6 +541,10 @@
   height: auto;
   aspect-ratio: 16 / 9;
   object-fit: cover;
+  object-position: center top;
+}
+/* The question starts at the left edge of its clip. */
+.aq-home .aq-film video {
   object-position: left top;
 }
 .aq-home .aq-rec-toggle {
@@ -561,6 +567,10 @@
   }
   .aq-home .aq-rec video {
     aspect-ratio: 5 / 4;
+  }
+  /* wide enough for the whole line of the question */
+  .aq-home .aq-film video {
+    aspect-ratio: 4 / 3;
   }
 }
 @media (width >= 768px) {
@@ -645,6 +655,7 @@
 }
 .aq-home .aq-sheet i {
   display: grid;
+  flex: none;
   place-items: center;
   width: 26px;
   height: 26px;

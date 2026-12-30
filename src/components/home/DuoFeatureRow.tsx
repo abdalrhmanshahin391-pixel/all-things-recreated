@@ -50,7 +50,11 @@ function SubjectsClip() {
 /** How a question reaches students: its review trail. */
 const REVIEW_STEPS = [
   { Icon: PenLine, title: "Written by a senior", note: "From the real midterm and final material" },
-  { Icon: FileCheck2, title: "Reviewed by 3 seniors", note: "Answer, wording and explanation checked" },
+  {
+    Icon: FileCheck2,
+    title: "Reviewed by 3 seniors",
+    note: "Answer, wording and explanation checked",
+  },
   {
     Icon: BookOpenCheck,
     title: "Explained step by step",

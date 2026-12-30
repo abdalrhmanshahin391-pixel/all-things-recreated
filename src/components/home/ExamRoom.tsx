@@ -6,9 +6,24 @@ import labImg from "@/assets/academy-lab.jpg";
 import studyImg from "@/assets/academy-study.jpg";
 
 const CARDS = [
-  { img: studyImg, title: "Question Bank", note: "Exam-style MCQs with explanations", to: "/courses" as const },
-  { img: labImg, title: "Lecture Notes", note: "Summaries you can actually revise from", to: "/committee" as const },
-  { img: anatomyImg, title: "Past Papers", note: "Real papers, organised by year", to: "/committee" as const },
+  {
+    img: studyImg,
+    title: "Question Bank",
+    note: "Exam-style MCQs with explanations",
+    to: "/courses" as const,
+  },
+  {
+    img: labImg,
+    title: "Lecture Notes",
+    note: "Summaries you can actually revise from",
+    to: "/committee" as const,
+  },
+  {
+    img: anatomyImg,
+    title: "Past Papers",
+    note: "Real papers, organised by year",
+    to: "/committee" as const,
+  },
 ];
 
 /** The black room: what one cohort needs before an exam, as three coloured pictures. */

@@ -47,7 +47,9 @@ export function HeroShowcase({ signedIn = false }: { signedIn?: boolean }) {
 export function ShowcaseFilm() {
   const { lang } = useLang();
   const label =
-    lang === "ar" ? "تسجيل شاشة: حل سؤال في بنك الأسئلة" : "Screen recording: solving a question in the question bank";
+    lang === "ar"
+      ? "تسجيل شاشة: حل سؤال في بنك الأسئلة"
+      : "Screen recording: solving a question in the question bank";
   return (
     <section className="aq-film" aria-label={lang === "ar" ? "بنك الأسئلة" : "Question bank"}>
       <div className="aq-film-card">

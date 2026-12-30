@@ -33,7 +33,8 @@ export function UniversityStrip() {
           {unis.map((u, i) => {
             const soon = lang === "ar" ? "قريبًا" : "Coming soon";
             const badge = u.is_closed ? soon : u.home_badge ? BADGE_LABEL[u.home_badge] : null;
-            const closedNote = lang === "ar" ? u.closed_note_ar || u.closed_note_en : u.closed_note_en;
+            const closedNote =
+              lang === "ar" ? u.closed_note_ar || u.closed_note_en : u.closed_note_en;
             const tagline = u.home_tagline ?? [u.city, u.country].filter(Boolean).join(", ");
             const inner = (
               <>

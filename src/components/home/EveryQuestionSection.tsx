@@ -26,8 +26,8 @@ export function EveryQuestionSection() {
           <p className="aq-label aq-rise">Real results</p>
           <h2 className="aq-h2 aq-rise">Every question counts.</h2>
           <p className="aq-lead aq-rise">
-            Each question you answer builds on the last — closing gaps, sharpening recall and turning
-            revision into steady, measurable progress before the exam.
+            Each question you answer builds on the last — closing gaps, sharpening recall and
+            turning revision into steady, measurable progress before the exam.
           </p>
           <ul className="aq-ticks">
             {LINES.map((line) => (

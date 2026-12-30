@@ -27,7 +27,9 @@ export const homePackagesQuery = queryOptions({
   queryFn: async (): Promise<{ packages: Package[]; courseCounts: Record<string, number> }> => {
     const { data } = await supabase
       .from("packages")
-      .select("id, name, description, price, original_price, badge_text, image_url, currency, package_type, group_size")
+      .select(
+        "id, name, description, price, original_price, badge_text, image_url, currency, package_type, group_size",
+      )
       .eq("published", true)
       .order("sort_order", { ascending: true })
       .order("name", { ascending: true });
@@ -37,7 +39,10 @@ export const homePackagesQuery = queryOptions({
       const { data: rows } = await supabase
         .from("package_courses")
         .select("package_id")
-        .in("package_id", packages.map((p) => p.id));
+        .in(
+          "package_id",
+          packages.map((p) => p.id),
+        );
       for (const r of (rows ?? []) as Array<{ package_id: string }>) {
         courseCounts[r.package_id] = (courseCounts[r.package_id] ?? 0) + 1;
       }
@@ -80,7 +85,10 @@ export function PackagesStrip() {
             {t("cms.home.packages.title", "Study Packages & Bundles")}
           </h2>
           <p className="aq-lead first-letter:uppercase">
-            {t("cms.home.packages.subtitle", "Save big by bundling your subjects and lecture courses.")}
+            {t(
+              "cms.home.packages.subtitle",
+              "Save big by bundling your subjects and lecture courses.",
+            )}
           </p>
         </div>
 
@@ -93,7 +101,9 @@ export function PackagesStrip() {
             const perStudent = isGroup && p.group_size > 0 ? Number(p.price) / p.group_size : null;
             const hasDiscount = p.original_price && Number(p.original_price) > Number(p.price);
             const discountPct = hasDiscount
-              ? Math.round(((Number(p.original_price) - Number(p.price)) / Number(p.original_price)) * 100)
+              ? Math.round(
+                  ((Number(p.original_price) - Number(p.price)) / Number(p.original_price)) * 100,
+                )
               : 0;
 
             return (
@@ -101,7 +111,9 @@ export function PackagesStrip() {
                 key={p.id}
                 to="/packages"
                 className={`group relative flex flex-col overflow-hidden rounded-3xl border bg-card transition-all hover:-translate-y-1 hover:shadow-[0_28px_54px_-30px_rgba(18,17,23,0.5)] ${
-                  isBest ? "border-[color:var(--aq-blue-deep)] shadow-[0_0_0_1px_var(--aq-blue-deep)]" : "border-border"
+                  isBest
+                    ? "border-[color:var(--aq-blue-deep)] shadow-[0_0_0_1px_var(--aq-blue-deep)]"
+                    : "border-border"
                 }`}
               >
                 {/* Floating Badges */}
@@ -124,14 +136,18 @@ export function PackagesStrip() {
                 {/* Optional Cover image */}
                 {p.image_url && (
                   <div className="h-32 w-full overflow-hidden bg-muted/40 border-b border-border/60">
-                    <img src={p.image_url} alt={p.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+                    <img
+                      src={p.image_url}
+                      alt={p.name}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                    />
                   </div>
                 )}
 
                 <div className="flex flex-1 flex-col items-center p-6 text-center">
                   <div className="flex items-center justify-center gap-3 mb-5">
                     <span
-                      className="on-dark-panel grid h-14 w-14 place-items-center rounded-xl"
+                      className="on-dark-panel grid h-14 w-14 shrink-0 place-items-center rounded-xl"
                       style={{ background: "var(--aq-ink)", color: "#ffffff" }}
                     >
                       <PackageIcon size={24} strokeWidth={1.8} />
@@ -155,12 +171,12 @@ export function PackagesStrip() {
                     )}
                   </div>
 
-                  <h3 className="aq-uni-name first-letter:uppercase">
-                    {p.name}
-                  </h3>
+                  <h3 className="aq-uni-name first-letter:uppercase">{p.name}</h3>
 
                   {p.description && (
-                    <p className="mt-2 text-base text-muted-foreground line-clamp-2">{p.description}</p>
+                    <p className="mt-2 text-base text-muted-foreground line-clamp-2">
+                      {p.description}
+                    </p>
                   )}
 
                   {n > 0 && (
@@ -188,7 +204,9 @@ export function PackagesStrip() {
                     <p className="text-sm font-medium text-muted-foreground first-letter:uppercase">
                       {isGroup
                         ? t("cms.home.packages.groupPrice", { count: p.group_size })
-                        : t("cms.home.packages.totalInvestment", { defaultValue: isAr ? "السعر الإجمالي" : "Total investment" })}
+                        : t("cms.home.packages.totalInvestment", {
+                            defaultValue: isAr ? "السعر الإجمالي" : "Total investment",
+                          })}
                     </p>
                     <div className="flex items-baseline justify-center gap-2 mt-1">
                       <span className="text-[42px] font-bold leading-none tracking-[-0.045em] text-foreground">
@@ -197,7 +215,8 @@ export function PackagesStrip() {
                       </span>
                       {hasDiscount && (
                         <span className="text-base text-muted-foreground line-through">
-                          {sym}{Number(p.original_price).toFixed(0)}
+                          {sym}
+                          {Number(p.original_price).toFixed(0)}
                         </span>
                       )}
                       {hasDiscount && (
@@ -208,13 +227,16 @@ export function PackagesStrip() {
                     </div>
                     {perStudent !== null && (
                       <p className="mt-1 text-sm font-medium text-muted-foreground">
-                        ≈ {sym}{perStudent.toFixed(0)} {t("cms.home.packages.perStudent")}
+                        ≈ {sym}
+                        {perStudent.toFixed(0)} {t("cms.home.packages.perStudent")}
                       </p>
                     )}
                   </div>
 
                   <span className="aq-btn w-full!">
-                    {t("cms.home.packages.viewPackage", { defaultValue: isAr ? "عرض الباقة" : "View package" })}
+                    {t("cms.home.packages.viewPackage", {
+                      defaultValue: isAr ? "عرض الباقة" : "View package",
+                    })}
                     <ArrowRight size={18} strokeWidth={2.4} />
                   </span>
                 </div>

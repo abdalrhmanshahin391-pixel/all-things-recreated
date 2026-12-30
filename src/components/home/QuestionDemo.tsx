@@ -10,7 +10,11 @@ const OPTIONS: { key: string; text: string; correct?: boolean }[] = [
   { key: "A", text: "Blood supply entering at the posterior border" },
   { key: "B", text: "Nerve entrapment in the sulcus malleolaris" },
   { key: "C", text: "Thick muscular fascia over the lateral surface" },
-  { key: "D", text: "Absence of muscle covering the medial surface and anterior border", correct: true },
+  {
+    key: "D",
+    text: "Absence of muscle covering the medial surface and anterior border",
+    correct: true,
+  },
 ];
 
 const EXPLANATION =
@@ -29,8 +33,8 @@ export function QuestionDemo() {
           <span className="aq-q-try">Try it</span>
         </p>
         <p id="aq-q-stem" className="aq-q-stem">
-          A soccer player is struck on the front of his lower leg and feels severe, sharp pain over the shin.
-          Which feature best explains it?
+          A soccer player is struck on the front of his lower leg and feels severe, sharp pain over
+          the shin. Which feature best explains it?
         </p>
         <div role="group" aria-labelledby="aq-q-stem" className="aq-q-options">
           {OPTIONS.map((o) => {
@@ -55,7 +59,11 @@ export function QuestionDemo() {
                   )}
                 </span>
                 <span className="aq-q-text">{o.text}</span>
-                {state && <span className="aq-q-verdict">{state === "right" ? "Correct" : "Try again"}</span>}
+                {state && (
+                  <span className="aq-q-verdict">
+                    {state === "right" ? "Correct" : "Try again"}
+                  </span>
+                )}
               </button>
             );
           })}

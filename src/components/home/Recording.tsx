@@ -85,7 +85,13 @@ export function Recording({ name, label }: { name: ShowcaseKey; label: string })
         className="aq-rec-toggle"
         onClick={() => setWanted((w) => !w)}
         aria-label={
-          wanted ? (ar ? "إيقاف الفيديو" : "Pause the video") : ar ? "تشغيل الفيديو" : "Play the video"
+          wanted
+            ? ar
+              ? "إيقاف الفيديو"
+              : "Pause the video"
+            : ar
+              ? "تشغيل الفيديو"
+              : "Play the video"
         }
       >
         {wanted ? <Pause size={18} fill="currentColor" /> : <Play size={18} fill="currentColor" />}

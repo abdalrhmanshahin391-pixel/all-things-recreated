@@ -26,7 +26,6 @@ import { useSiteSettings } from "@/hooks/useSiteSettings";
 import ogImage from "@/assets/aquaqbank-og-gold.jpg.asset.json";
 import "@/components/home/home.css";
 
-
 const homeSectionsQuery = queryOptions({
   queryKey: ["home-sections"],
   queryFn: () => fetchPageTreeBySlug("home"),
@@ -75,7 +74,6 @@ export const Route = createFileRoute("/")({
         }),
       },
     ],
-
   }),
   component: Index,
 });
