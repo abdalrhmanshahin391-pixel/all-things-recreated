@@ -14,6 +14,12 @@ export const COPY = {
     universities: {
       title: "Built around your university.",
       text: "Its years, its courses, the way it asks. Open yours and everything is already in its place.",
+      facts: [
+        ["20,000+", "questions"],
+        ["200", "sources"],
+        ["400+", "students"],
+      ],
+      open: "See what is inside",
       soon: "Coming soon",
     },
     question: {
@@ -23,11 +29,6 @@ export const COPY = {
     makers: {
       title: "Written by students who sat where you sit.",
       text: "They sat the same midterms and finals, so they know what gets asked. Each question is written by one of them, then read by three more before it reaches you.",
-      facts: [
-        ["20,000+", "questions"],
-        ["200", "sources"],
-        ["400+", "students"],
-      ],
     },
     faq: { title: "Good to know." },
     end: {
@@ -46,6 +47,12 @@ export const COPY = {
     universities: {
       title: "مبنيّ حول جامعتك.",
       text: "سنواتها، وموادها، وطريقتها في السؤال. افتح جامعتك وتجد كل شيء في مكانه.",
+      facts: [
+        ["20,000+", "سؤال"],
+        ["200", "مصدر"],
+        ["400+", "طالب"],
+      ],
+      open: "شاهد ما بداخلها",
       soon: "قريبًا",
     },
     question: {
@@ -55,11 +62,6 @@ export const COPY = {
     makers: {
       title: "كتبها طلاب جلسوا في مقعدك.",
       text: "قدّموا نفس امتحانات النصف والنهائي، ويعرفون ما الذي يُسأل فعلًا. يكتب السؤال واحد منهم، ثم يراجعه ثلاثة آخرون قبل أن يصل إليك.",
-      facts: [
-        ["20,000+", "سؤال"],
-        ["200", "مصدر"],
-        ["400+", "طالب"],
-      ],
     },
     faq: { title: "يهمّك أن تعرف." },
     end: {
