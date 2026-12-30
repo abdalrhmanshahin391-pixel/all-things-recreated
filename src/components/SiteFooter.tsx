@@ -1,9 +1,10 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useLocation } from "@tanstack/react-router";
 import { Instagram } from "lucide-react";
 import { useLang } from "@/components/LanguageProvider";
 import { useAuth } from "@/hooks/useAuth";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
 import { useNavItems, canSee, navLabel, targetHref, isExternal } from "@/lib/site-structure";
+import { SiteWordmark } from "@/components/brand/SiteWordmark";
 import { MadeByLaith } from "@/components/MadeByLaith";
 
 type Col = { heading: string; links: { label: string; to: string }[] };
@@ -19,6 +20,9 @@ export function SiteFooter() {
   const { user, isAdmin } = useAuth();
   const settings = useSiteSettings();
   const items = useNavItems("footer").filter((i) => canSee(i, { signedIn: !!user, isAdmin }));
+
+  // Nothing about payment on the home page for now; every other page keeps the refund policy.
+  const home = useLocation({ select: (l) => l.pathname === "/" });
 
   const columns: Col[] = [
     {
@@ -50,7 +54,9 @@ export function SiteFooter() {
       links: [
         { label: ar ? "شروط الاستخدام" : "Terms of Service", to: "/terms" },
         { label: ar ? "سياسة الخصوصية" : "Privacy Policy", to: "/privacy" },
-        { label: ar ? "سياسة الاسترداد" : "Refund Policy", to: "/refund-policy" },
+        ...(home
+          ? []
+          : [{ label: ar ? "سياسة الاسترداد" : "Refund Policy", to: "/refund-policy" }]),
       ],
     },
   ];
@@ -61,7 +67,7 @@ export function SiteFooter() {
         <div className="grid gap-10 md:grid-cols-[minmax(0,1.1fr)_minmax(0,2fr)]">
           {/* Brand + mission */}
           <div className="min-w-0">
-            <div className="font-display text-2xl font-black lowercase">{settings.site_name}</div>
+            <SiteWordmark size={24} />
             <p className="mt-3 max-w-sm text-sm leading-relaxed text-muted-foreground">
               {settings.tagline}
             </p>

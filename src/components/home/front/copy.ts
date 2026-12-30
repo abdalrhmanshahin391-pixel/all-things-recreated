@@ -1,0 +1,111 @@
+/**
+ * Every word of the home page, in one place. Short, exact, and only what is true:
+ * the figures are the team's own (20,000+ questions, 200 sources, 400+ students).
+ * Nothing about payment for now (the user, 30 Dec 2026). `question` belongs to QuestionBank, which is off the page.
+ */
+export const COPY = {
+  en: {
+    opening: {
+      title: ["20,000 questions.", "One exam: yours."],
+      text: "Practise what your own university asks, with every answer explained by medical students who passed before you. The lectures and 200 sources are here too, by year and subject.",
+      button: "Start practising",
+      buttonUser: "Continue studying",
+    },
+    universities: {
+      title: "Built around your university.",
+      text: "Its years, its courses, the way it asks. Open yours and everything is already in its place.",
+      soon: "Coming soon",
+    },
+    question: {
+      title: "The explanation is the lesson.",
+      text: "A score tells you where you stand. The reasoning is what you carry into the exam hall. Try one from Anatomy.",
+    },
+    makers: {
+      title: "Written by students who sat where you sit.",
+      text: "They sat the same midterms and finals, so they know what gets asked. Each question is written by one of them, then read by three more before it reaches you.",
+      facts: [
+        ["20,000+", "questions"],
+        ["200", "sources"],
+        ["400+", "students"],
+      ],
+    },
+    faq: { title: "Good to know." },
+    end: {
+      title: "Your next exam starts with one question.",
+      button: "Create your account",
+      buttonUser: "Go to your university",
+    },
+  },
+  ar: {
+    opening: {
+      title: ["20,000 سؤال،", "لامتحانك وحده."],
+      text: "تدرّب على ما تسأله جامعتك فعلًا، مع شرح لكل إجابة كتبه طلاب طب اجتازوا الطريق قبلك. والمحاضرات و200 مصدر هنا أيضًا، مرتّبة حسب السنة والمادة.",
+      button: "ابدأ التدرّب",
+      buttonUser: "تابع دراستك",
+    },
+    universities: {
+      title: "مبنيّ حول جامعتك.",
+      text: "سنواتها، وموادها، وطريقتها في السؤال. افتح جامعتك وتجد كل شيء في مكانه.",
+      soon: "قريبًا",
+    },
+    question: {
+      title: "الشرح هو الدرس.",
+      text: "العلامة تخبرك أين أنت، أما المنطق خلف الإجابة فهو ما تدخل به قاعة الامتحان. جرّب سؤالًا من التشريح.",
+    },
+    makers: {
+      title: "كتبها طلاب جلسوا في مقعدك.",
+      text: "قدّموا نفس امتحانات النصف والنهائي، ويعرفون ما الذي يُسأل فعلًا. يكتب السؤال واحد منهم، ثم يراجعه ثلاثة آخرون قبل أن يصل إليك.",
+      facts: [
+        ["20,000+", "سؤال"],
+        ["200", "مصدر"],
+        ["400+", "طالب"],
+      ],
+    },
+    faq: { title: "يهمّك أن تعرف." },
+    end: {
+      title: "امتحانك القادم يبدأ بسؤال واحد.",
+      button: "أنشئ حسابك",
+      buttonUser: "إلى جامعتك",
+    },
+  },
+};
+
+/** The answers keep to what the site offers today. The English list is also sent to search engines. */
+export const FRONT_FAQ = {
+  en: [
+    {
+      q: "What is AquaQBank?",
+      a: "An online study academy for medical students. Question banks, lectures, committee notes and past exam-style questions sit in one place, arranged by university, year and course.",
+    },
+    {
+      q: "Which universities does it cover?",
+      a: "Yerevan State Medical University, in a space of its own with its years, courses and material. New universities are added over time.",
+    },
+    {
+      q: "Which subjects are inside?",
+      a: "The core preclinical and clinical subjects, such as anatomy, physiology, biochemistry, histology, microbiology, pathology and pharmacology.",
+    },
+    {
+      q: "Can I look around first?",
+      a: "Yes. Universities, courses and the study guides are open to everyone. You need an account to start studying.",
+    },
+  ],
+  ar: [
+    {
+      q: "ما هو AquaQBank؟",
+      a: "أكاديمية دراسة إلكترونية لطلاب الطب، تجمع بنوك الأسئلة والمحاضرات وملاحظات اللجان وأسئلة على نمط الامتحانات السابقة في مكان واحد، مرتّبة حسب الجامعة والسنة والمادة.",
+    },
+    {
+      q: "ما الجامعات الموجودة؟",
+      a: "جامعة يريفان الطبية الحكومية، ولها مساحتها الخاصة بسنواتها ودوراتها وموادها. وتُضاف جامعات جديدة مع الوقت.",
+    },
+    {
+      q: "ما المواد الموجودة؟",
+      a: "المواد الأساسية والسريرية، مثل التشريح ووظائف الأعضاء والكيمياء الحيوية والأنسجة والأحياء الدقيقة وعلم الأمراض وعلم الأدوية.",
+    },
+    {
+      q: "هل أستطيع أن أتصفّح أولًا؟",
+      a: "نعم. الجامعات والدورات وأدلة الدراسة مفتوحة للجميع. تحتاج حسابًا لبدء الدراسة.",
+    },
+  ],
+};

@@ -76,30 +76,15 @@ export function AboutHero({ ar, canManage }: { ar: boolean; canManage: boolean }
       />
 
       <div className="relative mx-auto max-w-4xl flex flex-col items-center justify-center px-4">
-        {/* Big AquaQBank Logo & Emblem */}
-        <div className="group flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-6">
-          {/* Gold AQ Book Emblem: lifts and glows when the mouse is over it */}
-          <div className="relative flex items-center justify-center">
-            <div className="absolute -inset-2 rounded-3xl bg-gradient-to-tr from-amber-500/25 via-primary/30 to-amber-300/35 opacity-60 blur-md transition-opacity duration-500 group-hover:opacity-100" />
-            <img
-              src="/favicon-192.png"
-              alt="AquaQBank Emblem"
-              className="relative h-20 w-20 rounded-2xl object-contain p-1 shadow-[0_18px_36px_-16px_rgba(11,27,54,0.7)] ring-2 ring-amber-400/30 transition-all duration-500 ease-out group-hover:-translate-y-1.5 group-hover:rotate-[-4deg] group-hover:scale-110 group-hover:ring-amber-400/70 sm:h-24 sm:w-24 sm:rounded-3xl md:h-28 md:w-28"
-            />
-          </div>
-
-          {/* Big Wordmark */}
-          <div className="flex flex-col items-center sm:items-start text-center sm:text-left select-none">
-            <div className="hidden md:block">
-              <SiteWordmark size={68} lockup={false} />
-            </div>
-            <div className="hidden sm:block md:hidden">
-              <SiteWordmark size={54} lockup={false} />
-            </div>
-            <div className="sm:hidden">
-              <SiteWordmark size={42} lockup={false} />
-            </div>
-          </div>
+        {/* The logo, large */}
+        <div className="hidden md:block">
+          <SiteWordmark size={72} />
+        </div>
+        <div className="hidden sm:block md:hidden">
+          <SiteWordmark size={56} />
+        </div>
+        <div className="sm:hidden">
+          <SiteWordmark size={42} />
         </div>
 
         {/* The Sentence Underneath */}
