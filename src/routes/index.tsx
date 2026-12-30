@@ -1,10 +1,10 @@
-import type { ReactElement } from "react";
+import { Fragment, type ReactElement } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { queryOptions, useQuery } from "@tanstack/react-query";
 import { IS_MAINTENANCE_MODE } from "@/config/maintenance";
 import { SiteHeader } from "@/components/SiteHeader";
-import { HeroShowcase } from "@/components/home/HeroShowcase";
+import { HeroShowcase, ShowcaseFilm } from "@/components/home/HeroShowcase";
 import { useAuth } from "@/hooks/useAuth";
 import { DuoFeatureRow } from "@/components/home/DuoFeatureRow";
 import { homeCoursesQuery } from "@/components/home/CoursesStrip";
@@ -12,18 +12,19 @@ import { PackagesStrip, homePackagesQuery } from "@/components/home/PackagesStri
 import { UniversityStrip } from "@/components/home/UniversityStrip";
 import { FooterCTA } from "@/components/home/FooterCTA";
 import { SectionRenderer } from "@/components/pagebuilder/SectionRenderer";
-import { fetchPageTreeBySlug, HOME_BUILTINS, type SectionNode } from "@/lib/site-structure";
+import { fetchPageTreeBySlug, type SectionNode } from "@/lib/site-structure";
 import { homeUniversitiesQuery } from "@/hooks/useHomeUniversities";
 import { HomeFaq, HOME_FAQ } from "@/components/home/HomeFaq";
-import { ExamPrepPanel } from "@/components/home/ExamPrepPanel";
-import { QuestionCountsSection } from "@/components/home/QuestionCountsSection";
+import { ExamRoom } from "@/components/home/ExamRoom";
+import { EveryQuestionSection } from "@/components/home/EveryQuestionSection";
+import { EthicsRoom } from "@/components/home/EthicsRoom";
 import { InstallAppBanner } from "@/components/InstallAppButton";
 import { NotificationsPrompt } from "@/components/NotificationsPrompt";
 import { AcademyHome } from "@/components/home/academy/AcademyHome";
-import { EthicsBands } from "@/components/about/EthicsBands";
 import { EventEntryButtons } from "@/components/events/EventButtons";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
 import ogImage from "@/assets/aquaqbank-og-gold.jpg.asset.json";
+import "@/components/home/home.css";
 
 
 const homeSectionsQuery = queryOptions({
@@ -79,6 +80,45 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
+/** The order of the page: the reasons are in the design notes, one new background per step. */
+const HOME_ORDER = [
+  "hero",
+  "feature1",
+  "results",
+  "feature2",
+  "exam_prep",
+  "universities",
+  "packages",
+  "ethics",
+  "footer_cta",
+] as const;
+type HomeKey = (typeof HOME_ORDER)[number];
+
+/**
+ * The built-in sections in the page's own order, without those switched off in the admin.
+ * A section added in the admin keeps its place after the built-in section it follows there.
+ */
+function arrangeHome(tree: SectionNode[] | undefined): Array<HomeKey | SectionNode> {
+  if (!tree || tree.length === 0) return [...HOME_ORDER];
+  const shown = new Set<HomeKey>();
+  const added = new Map<HomeKey | "top", SectionNode[]>();
+  let after: HomeKey | "top" = "top";
+  for (const node of tree) {
+    const key = HOME_ORDER.find((k) => k === node.builtin_key);
+    if (key) {
+      after = key;
+      if (node.visible !== false) shown.add(key);
+    } else if (!node.builtin_key && node.visible !== false) {
+      added.set(after, [...(added.get(after) ?? []), node]);
+    }
+  }
+  if (shown.has("feature1")) shown.add("ethics");
+  return [
+    ...(added.get("top") ?? []),
+    ...HOME_ORDER.flatMap((key) => [...(shown.has(key) ? [key] : []), ...(added.get(key) ?? [])]),
+  ];
+}
+
 function Index() {
   const { t } = useTranslation();
   const { theme } = useSiteSettings();
@@ -98,19 +138,25 @@ function Index() {
     );
   }
 
-  const builtins: Record<string, ReactElement> = {
-    hero: <HeroShowcase signedIn={!!user} />,
+  // The film shows and hides with the hero, the paintings with the first feature row, and the
+  // questions people ask with the closing call: they have no switch of their own in the admin.
+  const builtins: Record<HomeKey, ReactElement> = {
+    hero: (
+      <>
+        <HeroShowcase signedIn={!!user} />
+        <ShowcaseFilm />
+      </>
+    ),
     feature1: (
       <DuoFeatureRow
         eyebrow={t("cms.home.feature1.eyebrow")}
         title={t("cms.home.feature1.title")}
         body={t("cms.home.feature1.body")}
         variant="subjects"
-        accent="green"
       />
     ),
-    exam_prep: <ExamPrepPanel />,
-    results: <QuestionCountsSection />,
+    exam_prep: <ExamRoom />,
+    results: <EveryQuestionSection />,
     packages: <PackagesStrip />,
     feature2: (
       <DuoFeatureRow
@@ -118,58 +164,38 @@ function Index() {
         title={t("cms.home.feature2.title")}
         body={t("cms.home.feature2.body")}
         variant="notebook"
-        reverse
-        accent="blue"
       />
     ),
     universities: <UniversityStrip />,
-    footer_cta: <FooterCTA />,
+    ethics: <EthicsRoom />,
+    footer_cta: (
+      <>
+        <div className="aq-faq">
+          <HomeFaq />
+        </div>
+        <FooterCTA />
+      </>
+    ),
   };
 
-  const ordered: SectionNode[] | null = tree && tree.length > 0 ? tree : null;
-
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      <SiteHeader />
+    <div className="aq-home min-h-screen">
+      <SiteHeader home />
       <EventEntryButtons />
       <div className="relative z-10">
-      {ordered
-        ? ordered.map((node) =>
-            node.visible === false ? null : node.builtin_key ? (
-              <div key={node.id}>
-                {/* The FAQ always sits directly above the closing call to action. */}
-                {node.builtin_key === "footer_cta" && <HomeFaq />}
-                {builtins[node.builtin_key] ?? null}
-                {node.builtin_key === "feature1" && <HomeEthics />}
-              </div>
-            ) : (
-              <div key={node.id} className="mx-auto max-w-5xl px-4 md:px-8 py-14">
-                <SectionRenderer node={node} />
-              </div>
-            ),
-          )
-        : HOME_BUILTINS.map((b) => (
-            <div key={b.key}>
-              {b.key === "footer_cta" && <HomeFaq />}
-              {builtins[b.key]}
-              {b.key === "feature1" && <HomeEthics />}
+        {arrangeHome(tree).map((item) =>
+          typeof item === "string" ? (
+            <Fragment key={item}>{builtins[item]}</Fragment>
+          ) : (
+            <div key={item.id} className="mx-auto max-w-5xl px-5 md:px-9 py-14">
+              <SectionRenderer node={item} />
             </div>
-          ))}
+          ),
+        )}
       </div>
 
       <InstallAppBanner />
       <NotificationsPrompt />
     </div>
-  );
-}
-
-/** The two Golden-Age paintings and their ethics, shared with the About page. */
-function HomeEthics() {
-  return (
-    <section className="bg-background py-16 md:py-24">
-      <div className="mx-auto max-w-6xl px-4 md:px-8">
-        <EthicsBands />
-      </div>
-    </section>
   );
 }

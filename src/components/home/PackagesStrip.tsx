@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { queryOptions, useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { ArrowRight, Package as PackageIcon, Users, User, Sparkles, Check, Flame, Percent } from "lucide-react";
+import { ArrowRight, Package as PackageIcon, Users, User, Check, Flame } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
 type Package = {
@@ -70,25 +70,21 @@ export function PackagesStrip() {
   }
 
   return (
-    <section className="py-20 md:py-28 bg-muted relative overflow-hidden">
-      <div className="mx-auto max-w-6xl px-4 md:px-8 relative">
-        <div className="text-center mb-14">
-          <span
-            className="mb-4 inline-flex items-center gap-2 rounded-full border bg-card px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.18em]"
-            style={{ borderColor: "color-mix(in oklab, var(--gold) 45%, transparent)", color: "var(--primary)" }}
-          >
-            <Sparkles size={13} strokeWidth={2} style={{ color: "var(--gold-ink)" }} />
+    <section className="aq-sec aq-sec-grey">
+      <div className="aq-wrap">
+        <div className="aq-head">
+          <p className="aq-label first-letter:uppercase">
             {t("cms.home.packages.badge", "Packages · الباقات")}
-          </span>
-          <h2 className="font-display font-extrabold tracking-tight text-foreground first-letter:uppercase leading-[1.1]" style={{ fontSize: "clamp(1.75rem, 4vw, 2.75rem)" }}>
+          </p>
+          <h2 className="aq-h2 first-letter:uppercase">
             {t("cms.home.packages.title", "Study Packages & Bundles")}
           </h2>
-          <p className="mt-4 text-base text-muted-foreground max-w-2xl mx-auto">
+          <p className="aq-lead first-letter:uppercase">
             {t("cms.home.packages.subtitle", "Save big by bundling your subjects and lecture courses.")}
           </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 gap-[13px] sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
           {packages.map((p) => {
             const isGroup = p.package_type === "group" || p.group_size > 1;
             const sym = SYMBOL[p.currency] ?? `${p.currency} `;
@@ -104,22 +100,22 @@ export function PackagesStrip() {
               <Link
                 key={p.id}
                 to="/packages"
-                className={`group relative block overflow-hidden rounded-2xl border bg-card transition-all hover:-translate-y-1 hover:shadow-[0_28px_54px_-30px_rgba(15,27,61,0.5)] ${
-                  isBest ? "border-[color:var(--gold)] shadow-[0_0_0_1px_var(--gold)]" : "border-border"
+                className={`group relative flex flex-col overflow-hidden rounded-3xl border bg-card transition-all hover:-translate-y-1 hover:shadow-[0_28px_54px_-30px_rgba(18,17,23,0.5)] ${
+                  isBest ? "border-[color:var(--aq-blue-deep)] shadow-[0_0_0_1px_var(--aq-blue-deep)]" : "border-border"
                 }`}
               >
                 {/* Floating Badges */}
                 {p.badge_text ? (
                   <div
-                    className="absolute top-0 right-0 px-3.5 py-1.5 text-[10px] font-black uppercase tracking-[0.14em] text-white rounded-bl-2xl shadow flex items-center gap-1 z-10"
+                    className="absolute end-0 top-0 z-10 flex items-center gap-1.5 rounded-es-2xl px-4 py-2 text-sm font-bold text-white"
                     style={{ background: "var(--primary)" }}
                   >
                     <Flame size={12} /> {p.badge_text}
                   </div>
                 ) : isBest ? (
                   <div
-                    className="absolute top-0 right-0 z-10 rounded-bl-2xl px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em]"
-                    style={{ background: "var(--gold)", color: "var(--gold-foreground)" }}
+                    className="absolute end-0 top-0 z-10 rounded-es-2xl px-4 py-2 text-sm font-bold text-white"
+                    style={{ background: "var(--aq-blue-deep)" }}
                   >
                     {t("cms.home.packages.bestDeal", "Best Deal")}
                   </div>
@@ -132,97 +128,94 @@ export function PackagesStrip() {
                   </div>
                 )}
 
-                <div className="p-6 text-center flex flex-col items-center">
+                <div className="flex flex-1 flex-col items-center p-6 text-center">
                   <div className="flex items-center justify-center gap-3 mb-5">
                     <span
                       className="on-dark-panel grid h-14 w-14 place-items-center rounded-xl"
-                      style={{ background: "var(--navy)", color: "var(--gold)" }}
+                      style={{ background: "var(--aq-ink)", color: "#ffffff" }}
                     >
                       <PackageIcon size={24} strokeWidth={1.8} />
                     </span>
                     {isGroup ? (
                       <span
-                        className="inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-md"
-                        style={{ background: "color-mix(in oklab, var(--gold) 22%, white)", color: "var(--primary-deep)" }}
+                        className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-semibold"
+                        style={{ background: "var(--primary-soft)", color: "var(--primary-deep)" }}
                       >
-                        <Users size={11} strokeWidth={3} />
+                        <Users size={14} strokeWidth={2.4} />
                         {t("cms.home.packages.group")} · {p.group_size}
                       </span>
                     ) : (
                       <span
-                        className="inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-md"
+                        className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-semibold"
                         style={{ background: "var(--primary-soft)", color: "var(--primary-deep)" }}
                       >
-                        <User size={11} strokeWidth={3} />
+                        <User size={14} strokeWidth={2.4} />
                         {t("cms.home.packages.individual")}
                       </span>
                     )}
                   </div>
 
-                  <h3 className="font-display font-extrabold text-2xl text-foreground leading-tight first-letter:uppercase">
+                  <h3 className="aq-uni-name first-letter:uppercase">
                     {p.name}
                   </h3>
 
                   {p.description && (
-                    <p className="mt-2 text-sm text-muted-foreground line-clamp-2">{p.description}</p>
+                    <p className="mt-2 text-base text-muted-foreground line-clamp-2">{p.description}</p>
                   )}
 
                   {n > 0 && (
-                    <div className="mt-4 space-y-1.5 inline-flex flex-col items-center">
-                      <div className="flex items-center gap-2 text-sm font-bold text-foreground">
-                        <Check size={14} strokeWidth={3} style={{ color: "var(--primary)" }} />
+                    <div className="mb-6 mt-4 space-y-1.5 inline-flex flex-col items-center">
+                      <div className="flex items-center gap-2 text-base font-medium text-foreground">
+                        <Check size={16} strokeWidth={3} style={{ color: "var(--primary)" }} />
                         {n === 1
                           ? t("cms.home.packages.includesOne")
                           : t("cms.home.packages.includes", { count: n })}
                       </div>
-                      <div className="flex items-center gap-2 text-sm font-bold text-foreground">
-                        <Check size={14} strokeWidth={3} style={{ color: "var(--primary)" }} />
+                      <div className="flex items-center gap-2 text-base font-medium text-foreground">
+                        <Check size={16} strokeWidth={3} style={{ color: "var(--primary)" }} />
                         {t("cms.home.packages.lifetime")}
                       </div>
                       {isGroup && (
-                        <div className="flex items-center gap-2 text-sm font-bold text-foreground">
-                          <Check size={14} strokeWidth={3} style={{ color: "var(--primary)" }} />
+                        <div className="flex items-center gap-2 text-base font-medium text-foreground">
+                          <Check size={16} strokeWidth={3} style={{ color: "var(--primary)" }} />
                           {t("cms.home.packages.shareWith", { count: p.group_size })}
                         </div>
                       )}
                     </div>
                   )}
 
-                  <div className="mt-6 pt-5 border-t border-border w-full">
-                    <p className="text-[10px] font-black uppercase tracking-wider text-muted-foreground">
+                  <div className="mt-auto w-full border-t border-border pt-5">
+                    <p className="text-sm font-medium text-muted-foreground first-letter:uppercase">
                       {isGroup
                         ? t("cms.home.packages.groupPrice", { count: p.group_size })
                         : t("cms.home.packages.totalInvestment", { defaultValue: isAr ? "السعر الإجمالي" : "Total investment" })}
                     </p>
                     <div className="flex items-baseline justify-center gap-2 mt-1">
-                      <span className="font-display font-black text-4xl text-foreground">
+                      <span className="text-[42px] font-bold leading-none tracking-[-0.045em] text-foreground">
                         {sym}
                         {Number(p.price).toFixed(0)}
                       </span>
                       {hasDiscount && (
-                        <span className="text-sm text-muted-foreground line-through font-serif">
+                        <span className="text-base text-muted-foreground line-through">
                           {sym}{Number(p.original_price).toFixed(0)}
                         </span>
                       )}
                       {hasDiscount && (
-                        <span className="text-[11px] font-bold text-rose-500 bg-rose-500/10 px-1.5 py-0.5 rounded border border-rose-500/20">
+                        <span className="rounded-full bg-[color:var(--aq-wash)] px-2.5 py-1 text-sm font-bold text-[color:var(--aq-blue-text)]">
                           Save {discountPct}%
                         </span>
                       )}
                     </div>
                     {perStudent !== null && (
-                      <p className="text-xs font-bold mt-1 text-muted-foreground">
+                      <p className="mt-1 text-sm font-medium text-muted-foreground">
                         ≈ {sym}{perStudent.toFixed(0)} {t("cms.home.packages.perStudent")}
                       </p>
                     )}
                   </div>
 
-                  <span
-                    className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full py-3 text-sm font-bold"
-                    style={{ background: "var(--primary)", color: "var(--primary-foreground)" }}
-                  >
+                  <span className="aq-btn w-full!">
                     {t("cms.home.packages.viewPackage", { defaultValue: isAr ? "عرض الباقة" : "View package" })}
-                    <ArrowRight size={14} strokeWidth={3} />
+                    <ArrowRight size={18} strokeWidth={2.4} />
                   </span>
                 </div>
               </Link>
