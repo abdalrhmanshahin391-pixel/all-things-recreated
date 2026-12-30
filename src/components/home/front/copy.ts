@@ -7,7 +7,7 @@ export const COPY = {
   en: {
     opening: {
       title: ["20,000 questions.", "One exam: yours."],
-      text: "Practise what your own university asks, with every answer explained by medical students who passed before you.",
+      text: "Practise what your own university asks, with every answer explained by medical students who passed before you. The lectures and 200 sources are here too, by year and subject.",
       button: "Start practising",
       buttonUser: "Continue studying",
     },
@@ -39,7 +39,7 @@ export const COPY = {
   ar: {
     opening: {
       title: ["20,000 سؤال،", "لامتحانك وحده."],
-      text: "تدرّب على ما تسأله جامعتك فعلًا، مع شرح لكل إجابة كتبه طلاب طب اجتازوا الطريق قبلك.",
+      text: "تدرّب على ما تسأله جامعتك فعلًا، مع شرح لكل إجابة كتبه طلاب طب اجتازوا الطريق قبلك. والمحاضرات و200 مصدر هنا أيضًا، مرتّبة حسب السنة والمادة.",
       button: "ابدأ التدرّب",
       buttonUser: "تابع دراستك",
     },

@@ -205,7 +205,7 @@
 }
 /* On a phone the picture is a little wider than the screen, cut on its empty left side only. */
 .fp-open[data-photo] .fp-open-in {
-  padding-bottom: calc(118vw * 1281 / 1920 + 12px);
+  padding-bottom: calc(118vw * 1172 / 1920 + 12px);
 }
 .fp-open-photo {
   position: absolute;
@@ -214,6 +214,17 @@
   width: 118%;
   max-width: none;
   height: auto;
+  aspect-ratio: 1920 / 1172; /* the lowest part of the photograph is cut off, nothing is made smaller */
+  object-fit: cover;
+  object-position: top;
+}
+.fp-open-credit {
+  position: absolute;
+  right: var(--fp-side);
+  bottom: 12px;
+  color: #ffffff;
+  font-size: 13px;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 0.7);
 }
 
 /* ---- 2. The universities --------------------------------------------------------------------- */
@@ -539,7 +550,7 @@
     height: 84px;
   }
   .fp-open[data-photo] .fp-open-in {
-    padding-bottom: calc(100vw * 1281 / 1920 - 24px);
+    padding-bottom: calc(100vw * 1172 / 1920 - 24px);
   }
   .fp-open-photo {
     width: 100%;
@@ -589,14 +600,70 @@
   .fp-bar-menu {
     display: none;
   }
-  /* The words stand in the clear part of the sky, right of the statue, in both languages. */
+  /*
+   * The words stand in the middle of the photograph, right of the statue, in both languages. They are
+   * white, and the photograph darkens behind them like the end of the day. The bit of sky above it
+   * keeps the statue's hand clear of the bar.
+   */
   .fp-open[data-photo] {
-    min-height: calc(100vw * 1281 / 1920 + max(0px, 540px - 33vw));
+    --fp-sky: max(0px, 92px - 4.5vw);
+    display: flex;
+    flex-direction: column;
+    height: min(100vw * 1172 / 1920 + var(--fp-sky), 940px);
+    min-height: 640px;
+    color: #ffffff;
+  }
+  .fp-open[data-photo] > .fp-wrap {
+    display: grid;
+    flex: 1;
+    align-items: center;
+    width: 100%;
   }
   .fp-open[data-photo] .fp-open-in {
-    width: 53%;
+    width: 56%;
     margin-left: auto;
-    padding-block: 36px 0;
+    padding: 0 0 32px;
+  }
+  .fp-open[data-photo] h1 {
+    font-size: min(6.2vw, 78px);
+  }
+  .fp-open[data-photo] .fp-open-in > p {
+    margin-top: 20px;
+    font-size: 21px;
+  }
+  .fp-open[data-photo] .fp-btn {
+    min-height: 58px;
+    margin-top: 30px;
+    padding-inline: 32px;
+    font-size: 18px;
+  }
+  .fp-open[data-photo] :is(.fp-logo, .fp-bar-link) {
+    color: #ffffff;
+  }
+  .fp-open-photo {
+    height: calc(100% - var(--fp-sky));
+    aspect-ratio: auto;
+  }
+  .fp-open[data-photo]::before {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background:
+      linear-gradient(to bottom, rgb(8 22 38 / 0.5), rgb(8 22 38 / 0) 220px),
+      linear-gradient(
+        to right,
+        rgb(8 22 38 / 0) 6%,
+        rgb(8 22 38 / 0.07) 16%,
+        rgb(8 22 38 / 0.21) 27%,
+        rgb(8 22 38 / 0.39) 37%,
+        rgb(8 22 38 / 0.52) 46%,
+        rgb(8 22 38 / 0.6) 58%,
+        rgb(8 22 38 / 0.64)
+      );
+    content: "";
+  }
+  .fp-open[data-photo] > :is(.fp-wrap, .fp-open-credit) {
+    z-index: 2;
   }
   .fp-sec,
   .fp-pale + .fp-sec:not(.fp-pale) {

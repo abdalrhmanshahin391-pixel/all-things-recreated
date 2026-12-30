@@ -15,7 +15,8 @@ export type HomePhoto = {
 };
 
 /**
- * The opening screen: a wide picture whose upper right is clear sky, shown whole. The sky goes on
+ * The opening screen: a wide picture whose upper right is clear sky. Its lowest part (from 1172 of
+ * 1281 lines down) is cut off by front.css, so a mark that stands there needs `credit`. The sky goes on
  * above it in the colours of `.fp-open[data-photo]` in front.css, taken from its top edge.
  */
 export const OPENING_PHOTO: HomePhoto | null = null;

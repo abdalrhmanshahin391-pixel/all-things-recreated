@@ -5,7 +5,10 @@ import { useLang } from "@/components/LanguageProvider";
 import { COPY } from "@/components/home/front/copy";
 import { OPENING_PHOTO } from "@/components/home/front/photos";
 
-/** The opening screen: a statue under an open sky, and the bar, the words and one button in that sky. */
+/**
+ * The opening screen: a statue under an open sky, with the bar, the words and one button. On a phone
+ * the words stand in the sky above it; from 1024px they stand in the middle of the photograph.
+ */
 export function Opening({ bar, signedIn }: { bar: ReactNode; signedIn: boolean }) {
   const { lang } = useLang();
   const c = COPY[lang].opening;
@@ -41,6 +44,12 @@ export function Opening({ bar, signedIn }: { bar: ReactNode; signedIn: boolean }
           </Link>
         </div>
       </div>
+      {photo?.credit && (
+        <small className="fp-open-credit">
+          {lang === "ar" ? "تصوير: " : "Photo: "}
+          <bdi>{photo.credit}</bdi>
+        </small>
+      )}
     </section>
   );
 }
