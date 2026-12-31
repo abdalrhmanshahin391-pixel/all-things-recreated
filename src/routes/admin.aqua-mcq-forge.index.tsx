@@ -20,7 +20,6 @@ import {
   KeyRound,
   Minus,
 } from "lucide-react";
-import { SiteHeader } from "@/components/SiteHeader";
 import { useAuth } from "@/hooks/useAuth";
 import { guardRedirect } from "@/lib/guard-redirect";
 import { toast } from "sonner";
@@ -187,31 +186,23 @@ function AquaMcqForgeDashboard() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 pb-20">
-      <SiteHeader />
+    <div className="min-h-screen bg-muted text-foreground pb-20">
       <div className="mx-auto max-w-7xl px-4 py-8">
         {/* Top Breadcrumb & Action Bar */}
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-slate-200 pb-6">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-border pb-6">
           <div>
-            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">
-              <Link to="/admin" className="hover:text-indigo-600 transition">
-                Admin Hub
-              </Link>
-              <span>/</span>
-              <span>Question Authoring</span>
-            </div>
             <div className="flex items-center gap-3">
-              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-indigo-600 text-white shadow-md shadow-indigo-200">
+              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-md">
                 <Wand2 size={24} />
               </div>
               <div>
-                <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight flex items-center gap-2">
+                <h1 className="text-2xl sm:text-3xl font-bold text-foreground tracking-tight flex items-center gap-2">
                   Aqua MCQ Forge
-                  <Badge variant="outline" className="border-indigo-200 bg-indigo-50 text-indigo-700 text-xs py-0.5">
+                  <Badge variant="outline" className="border-primary/30 bg-primary/10 text-primary text-xs py-0.5">
                     AI Textbook Author
                   </Badge>
                 </h1>
-                <p className="text-sm text-slate-500">
+                <p className="text-sm text-muted-foreground">
                   Generate board-standard medical questions from textbook PDFs with 7-point validation & strict source fidelity.
                 </p>
               </div>
@@ -219,24 +210,18 @@ function AquaMcqForgeDashboard() {
           </div>
 
           <div className="flex items-center gap-2">
-            <Link to="/admin">
-              <Button variant="outline" size="sm" className="gap-2">
-                <ArrowLeft size={16} /> Back
-              </Button>
-            </Link>
-
             <Dialog open={keyModalOpen} onOpenChange={setKeyModalOpen}>
               <DialogTrigger asChild>
-                <Button variant="outline" size="sm" className="gap-2 border-slate-300">
-                  <KeyRound size={15} className="text-amber-600" />
+                <Button variant="outline" size="sm" className="gap-2 border-border">
+                  <KeyRound size={15} className="text-amber-700" />
                   API Keys
-                  {keyStatus.google && <span className="h-2 w-2 rounded-full bg-emerald-500" />}
+                  {keyStatus.google && <span className="h-2 w-2 rounded-full bg-emerald-600" />}
                 </Button>
               </DialogTrigger>
               <DialogContent className="max-w-md">
                 <DialogHeader>
-                  <DialogTitle className="flex items-center gap-2 text-lg font-bold">
-                    <KeyRound className="text-amber-600" size={20} />
+                  <DialogTitle className="flex items-center gap-2 text-lg font-semibold">
+                    <KeyRound className="text-amber-700" size={20} />
                     AI Studio API Keys
                   </DialogTitle>
                   <DialogDescription>
@@ -245,13 +230,13 @@ function AquaMcqForgeDashboard() {
                 </DialogHeader>
 
                 <div className="space-y-4 py-3">
-                  <div className="space-y-2 p-3 rounded-xl border border-slate-200 bg-slate-50">
+                  <div className="space-y-2 p-3 rounded-xl border border-border bg-muted">
                     <div className="flex justify-between items-center text-xs">
-                      <span className="font-bold text-slate-800">Google AI Studio API Key</span>
+                      <span className="font-semibold text-foreground">Google AI Studio API Key</span>
                       {keyStatus.google ? (
-                        <Badge className="bg-emerald-100 text-emerald-800 text-[10px] font-bold">Active</Badge>
+                        <Badge className="bg-emerald-50 text-emerald-700 text-xs font-semibold">Active</Badge>
                       ) : (
-                        <Badge variant="outline" className="text-slate-400 text-[10px]">Not Saved</Badge>
+                        <Badge variant="outline" className="text-muted-foreground text-xs">Not Saved</Badge>
                       )}
                     </div>
                     <div className="flex gap-2">
@@ -260,21 +245,21 @@ function AquaMcqForgeDashboard() {
                         placeholder="Paste AIzaSy... key"
                         value={keyInput.google}
                         onChange={(e) => setKeyInput({ ...keyInput, google: e.target.value })}
-                        className="text-xs font-mono h-8 bg-white"
+                        className="text-xs font-mono h-8 bg-card"
                       />
-                      <Button size="sm" onClick={() => handleSaveKey("google")} className="h-8 text-xs bg-slate-900 hover:bg-slate-800 text-white">
+                      <Button size="sm" onClick={() => handleSaveKey("google")} className="h-8 text-xs bg-foreground hover:bg-foreground/90 text-background">
                         Save
                       </Button>
                     </div>
                   </div>
 
-                  <div className="space-y-2 p-3 rounded-xl border border-slate-200 bg-slate-50">
+                  <div className="space-y-2 p-3 rounded-xl border border-border bg-muted">
                     <div className="flex justify-between items-center text-xs">
-                      <span className="font-bold text-slate-800">OpenAI API Key</span>
+                      <span className="font-semibold text-foreground">OpenAI API Key</span>
                       {keyStatus.openai ? (
-                        <Badge className="bg-emerald-100 text-emerald-800 text-[10px] font-bold">Active</Badge>
+                        <Badge className="bg-emerald-50 text-emerald-700 text-xs font-semibold">Active</Badge>
                       ) : (
-                        <Badge variant="outline" className="text-slate-400 text-[10px]">Not Saved</Badge>
+                        <Badge variant="outline" className="text-muted-foreground text-xs">Not Saved</Badge>
                       )}
                     </div>
                     <div className="flex gap-2">
@@ -283,9 +268,9 @@ function AquaMcqForgeDashboard() {
                         placeholder="Paste sk-... key"
                         value={keyInput.openai}
                         onChange={(e) => setKeyInput({ ...keyInput, openai: e.target.value })}
-                        className="text-xs font-mono h-8 bg-white"
+                        className="text-xs font-mono h-8 bg-card"
                       />
-                      <Button size="sm" onClick={() => handleSaveKey("openai")} className="h-8 text-xs bg-slate-900 hover:bg-slate-800 text-white">
+                      <Button size="sm" onClick={() => handleSaveKey("openai")} className="h-8 text-xs bg-foreground hover:bg-foreground/90 text-background">
                         Save
                       </Button>
                     </div>
@@ -296,14 +281,14 @@ function AquaMcqForgeDashboard() {
 
             <Dialog open={modalOpen} onOpenChange={setModalOpen}>
               <DialogTrigger asChild>
-                <Button size="sm" className="bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm gap-2">
+                <Button size="sm" className="bg-primary hover:bg-primary/90 text-primary-foreground gap-2">
                   <Plus size={16} /> New Generation Job
                 </Button>
               </DialogTrigger>
               <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
                 <DialogHeader>
-                  <DialogTitle className="flex items-center gap-2 text-xl font-bold">
-                    <Wand2 className="text-indigo-600" size={22} />
+                  <DialogTitle className="flex items-center gap-2 text-xl font-semibold">
+                    <Wand2 className="text-primary" size={22} />
                     Create MCQ Generation Job
                   </DialogTitle>
                   <DialogDescription>
@@ -314,7 +299,7 @@ function AquaMcqForgeDashboard() {
                 <div className="space-y-6 py-4">
                   {/* Job Name */}
                   <div className="space-y-1.5">
-                    <Label className="text-xs font-bold uppercase tracking-wider text-slate-600">Job Title</Label>
+                    <Label className="text-xs font-semibold first-letter:uppercase text-muted-foreground">Job Title</Label>
                     <Input
                       placeholder="e.g. Guyton Medical Physiology — Cardiovascular Chapter"
                       value={form.name}
@@ -325,7 +310,7 @@ function AquaMcqForgeDashboard() {
                   {/* Provider & Model */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-1.5">
-                      <Label className="text-xs font-bold uppercase tracking-wider text-slate-600">AI Provider</Label>
+                      <Label className="text-xs font-semibold first-letter:uppercase text-muted-foreground">AI Provider</Label>
                       <Select
                         value={form.provider}
                         onValueChange={(val: "google" | "openai") =>
@@ -347,7 +332,7 @@ function AquaMcqForgeDashboard() {
                     </div>
 
                     <div className="space-y-1.5">
-                      <Label className="text-xs font-bold uppercase tracking-wider text-slate-600">Model</Label>
+                      <Label className="text-xs font-semibold first-letter:uppercase text-muted-foreground">Model</Label>
                       <Select
                         value={form.model}
                         onValueChange={(val) => setForm({ ...form, model: val })}
@@ -394,41 +379,41 @@ function AquaMcqForgeDashboard() {
                     };
 
                     return (
-                      <div className="space-y-3 p-3.5 rounded-xl border border-slate-200 bg-slate-50">
+                      <div className="space-y-3 p-3.5 rounded-xl border border-border bg-muted">
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <Label className="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
-                            <ShieldCheck size={14} className="text-emerald-600" />
+                          <Label className="text-xs font-semibold first-letter:uppercase text-foreground flex items-center gap-1.5">
+                            <ShieldCheck size={14} className="text-emerald-700" />
                             <span>Source Fidelity System</span>
                           </Label>
                           <div className="flex items-center gap-1.5">
-                            <Badge className="bg-emerald-600 text-white font-mono text-[11px]">
+                            <Badge className="bg-emerald-600 text-primary-foreground font-mono text-xs">
                               🔒 {strictCount} Strict PDF ({strictPct}%)
                             </Badge>
-                            <Badge className="bg-blue-600 text-white font-mono text-[11px]">
+                            <Badge className="bg-primary text-primary-foreground font-mono text-xs">
                               🧠 {reasoningCount} AI Reasoning ({reasoningPct}%)
                             </Badge>
                           </div>
                         </div>
 
-                        <p className="text-[11px] text-slate-500 leading-relaxed">
+                        <p className="text-xs text-muted-foreground leading-relaxed">
                           Choose how many questions are authored strictly from your textbook PDF facts versus how many allow AI clinical reasoning &amp; synthesis.
                         </p>
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                           {/* Card 1: Strict PDF */}
-                          <div className={`p-2.5 rounded-lg border transition ${strictCount > 0 ? "border-emerald-500 bg-emerald-50/70" : "border-slate-200 bg-white"}`}>
+                          <div className={`p-2.5 rounded-lg border transition ${strictCount > 0 ? "border-emerald-200 bg-emerald-50" : "border-border bg-card"}`}>
                             <div className="flex items-center justify-between">
-                              <span className="font-bold text-emerald-950 flex items-center gap-1">
+                              <span className="font-semibold text-emerald-700 flex items-center gap-1">
                                 🔒 Strict Source Mode
                               </span>
-                              <span className="font-mono font-bold text-emerald-700 text-xs">{strictPct}%</span>
+                              <span className="font-mono font-semibold text-emerald-700 text-xs">{strictPct}%</span>
                             </div>
                             <div className="flex items-center gap-1.5 mt-2">
                               <Button
                                 type="button"
                                 size="icon"
                                 variant="outline"
-                                className="h-7 w-7 rounded-md border-emerald-300 text-emerald-700 hover:bg-emerald-100"
+                                className="h-7 w-7 rounded-md border-emerald-200 text-emerald-700 hover:bg-emerald-100"
                                 onClick={() => setStrict(strictCount - 1)}
                                 disabled={strictCount <= 0}
                               >
@@ -438,7 +423,7 @@ function AquaMcqForgeDashboard() {
                                 type="number"
                                 min={0}
                                 max={total}
-                                className="w-16 h-7 text-xs text-center font-bold border-emerald-300"
+                                className="w-16 h-7 text-xs text-center font-semibold border-emerald-200"
                                 value={strictCount}
                                 onChange={(e) => {
                                   const val = parseInt(e.target.value);
@@ -449,33 +434,33 @@ function AquaMcqForgeDashboard() {
                                 type="button"
                                 size="icon"
                                 variant="outline"
-                                className="h-7 w-7 rounded-md border-emerald-300 text-emerald-700 hover:bg-emerald-100"
+                                className="h-7 w-7 rounded-md border-emerald-200 text-emerald-700 hover:bg-emerald-100"
                                 onClick={() => setStrict(strictCount + 1)}
                                 disabled={strictCount >= total}
                               >
                                 <Plus size={12} />
                               </Button>
-                              <span className="text-[11px] text-slate-500 font-medium">questions</span>
+                              <span className="text-xs text-muted-foreground font-medium">questions</span>
                             </div>
-                            <div className="text-[11px] text-slate-500 mt-1.5">
+                            <div className="text-xs text-muted-foreground mt-1.5">
                               Zero outside claims. Model only uses direct facts from your textbook.
                             </div>
                           </div>
 
                           {/* Card 2: Source + AI Reasoning */}
-                          <div className={`p-2.5 rounded-lg border transition ${reasoningCount > 0 ? "border-blue-500 bg-blue-50/70" : "border-slate-200 bg-white"}`}>
+                          <div className={`p-2.5 rounded-lg border transition ${reasoningCount > 0 ? "border-primary bg-primary/10" : "border-border bg-card"}`}>
                             <div className="flex items-center justify-between">
-                              <span className="font-bold text-blue-950 flex items-center gap-1">
+                              <span className="font-semibold text-primary flex items-center gap-1">
                                 🧠 Source + AI Reasoning
                               </span>
-                              <span className="font-mono font-bold text-blue-700 text-xs">{reasoningPct}%</span>
+                              <span className="font-mono font-semibold text-primary text-xs">{reasoningPct}%</span>
                             </div>
                             <div className="flex items-center gap-1.5 mt-2">
                               <Button
                                 type="button"
                                 size="icon"
                                 variant="outline"
-                                className="h-7 w-7 rounded-md border-blue-300 text-blue-700 hover:bg-blue-100"
+                                className="h-7 w-7 rounded-md border-primary/30 text-primary hover:bg-primary/10"
                                 onClick={() => setReasoning(reasoningCount - 1)}
                                 disabled={reasoningCount <= 0}
                               >
@@ -485,7 +470,7 @@ function AquaMcqForgeDashboard() {
                                 type="number"
                                 min={0}
                                 max={total}
-                                className="w-16 h-7 text-xs text-center font-bold border-blue-300"
+                                className="w-16 h-7 text-xs text-center font-semibold border-primary/30"
                                 value={reasoningCount}
                                 onChange={(e) => {
                                   const val = parseInt(e.target.value);
@@ -496,15 +481,15 @@ function AquaMcqForgeDashboard() {
                                 type="button"
                                 size="icon"
                                 variant="outline"
-                                className="h-7 w-7 rounded-md border-blue-300 text-blue-700 hover:bg-blue-100"
+                                className="h-7 w-7 rounded-md border-primary/30 text-primary hover:bg-primary/10"
                                 onClick={() => setReasoning(reasoningCount + 1)}
                                 disabled={reasoningCount >= total}
                               >
                                 <Plus size={12} />
                               </Button>
-                              <span className="text-[11px] text-slate-500 font-medium">questions</span>
+                              <span className="text-xs text-muted-foreground font-medium">questions</span>
                             </div>
-                            <div className="text-[11px] text-slate-500 mt-1.5">
+                            <div className="text-xs text-muted-foreground mt-1.5">
                               Textbook remains authoritative, but AI adds clinical synthesis.
                             </div>
                           </div>
@@ -519,7 +504,7 @@ function AquaMcqForgeDashboard() {
                             step={1}
                             onValueChange={([val]) => setStrict(val)}
                           />
-                          <div className="flex justify-between text-[10px] text-slate-400 font-mono">
+                          <div className="flex justify-between text-xs text-muted-foreground font-mono">
                             <span>0% Strict (100% AI Reasoning)</span>
                             <span>50% / 50%</span>
                             <span>100% Strict PDF</span>
@@ -528,12 +513,12 @@ function AquaMcqForgeDashboard() {
 
                         {/* Quick Presets */}
                         <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-                          <span className="text-[10px] text-slate-400 font-medium mr-1">Presets:</span>
+                          <span className="text-xs text-muted-foreground font-medium mr-1">Presets:</span>
                           <Button
                             type="button"
                             size="sm"
                             variant="outline"
-                            className="h-5 px-1.5 text-[10px] font-bold border-slate-200 hover:bg-emerald-50 text-emerald-700"
+                            className="h-5 px-1.5 text-xs font-semibold border-border hover:bg-emerald-100 text-emerald-700"
                             onClick={() => setStrict(total)}
                           >
                             🔒 100% Strict PDF
@@ -542,7 +527,7 @@ function AquaMcqForgeDashboard() {
                             type="button"
                             size="sm"
                             variant="outline"
-                            className="h-5 px-1.5 text-[10px] font-bold border-slate-200 hover:bg-indigo-50 text-indigo-700"
+                            className="h-5 px-1.5 text-xs font-semibold border-border hover:bg-primary/10 text-primary"
                             onClick={() => setStrict(Math.round(total * 0.5))}
                           >
                             ⚖️ 50/50 Balanced
@@ -551,7 +536,7 @@ function AquaMcqForgeDashboard() {
                             type="button"
                             size="sm"
                             variant="outline"
-                            className="h-5 px-1.5 text-[10px] font-bold border-slate-200 hover:bg-blue-50 text-blue-700"
+                            className="h-5 px-1.5 text-xs font-semibold border-border hover:bg-primary/10 text-primary"
                             onClick={() => setStrict(0)}
                           >
                             🧠 100% AI Reasoning
@@ -562,12 +547,12 @@ function AquaMcqForgeDashboard() {
                   })()}
 
                   {/* Difficulty Distribution Sliders */}
-                  <div className="space-y-3 p-3.5 rounded-xl border border-slate-200 bg-slate-50">
+                  <div className="space-y-3 p-3.5 rounded-xl border border-border bg-muted">
                     <div className="flex items-center justify-between">
-                      <Label className="text-xs font-bold uppercase tracking-wider text-slate-700">
+                      <Label className="text-xs font-semibold first-letter:uppercase text-foreground">
                         Difficulty Ratio (Must equal 100%)
                       </Label>
-                      <span className="text-xs font-mono font-bold text-indigo-600">
+                      <span className="text-xs font-mono font-semibold text-primary">
                         Total: {form.difficultyEasy + form.difficultyMedium + form.difficultyHard}%
                       </span>
                     </div>
@@ -616,13 +601,13 @@ function AquaMcqForgeDashboard() {
                   </div>
 
                   {/* Question Type Distribution */}
-                  <div className="space-y-3 p-3.5 rounded-xl border border-slate-200 bg-slate-50">
+                  <div className="space-y-3 p-3.5 rounded-xl border border-border bg-muted">
                     <div className="flex items-center justify-between">
-                      <Label className="text-xs font-bold uppercase tracking-wider text-slate-700">
+                      <Label className="text-xs font-semibold first-letter:uppercase text-foreground">
                         Question Shape Split
                       </Label>
                       <div className="flex items-center gap-2">
-                        <Label htmlFor="ai-type" className="text-xs text-slate-600 cursor-pointer">
+                        <Label htmlFor="ai-type" className="text-xs text-muted-foreground cursor-pointer">
                           Let AI decide split
                         </Label>
                         <Switch
@@ -637,7 +622,7 @@ function AquaMcqForgeDashboard() {
                       <div className="grid grid-cols-2 gap-4 text-xs">
                         <div>
                           <div className="flex justify-between mb-1">
-                            <span className="font-semibold text-slate-700">Standard (Form A):</span>
+                            <span className="font-semibold text-foreground">Standard (Form A):</span>
                             <span>{form.typeStandard}%</span>
                           </div>
                           <Slider
@@ -650,7 +635,7 @@ function AquaMcqForgeDashboard() {
                         </div>
                         <div>
                           <div className="flex justify-between mb-1">
-                            <span className="font-semibold text-slate-700">Combined (Form B):</span>
+                            <span className="font-semibold text-foreground">Combined (Form B):</span>
                             <span>{form.typeCombined}%</span>
                           </div>
                           <Slider
@@ -668,7 +653,7 @@ function AquaMcqForgeDashboard() {
                   {/* Total Questions & Coverage Mode */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
                     <div className="space-y-1.5">
-                      <Label className="text-xs font-bold uppercase tracking-wider text-slate-600">
+                      <Label className="text-xs font-semibold first-letter:uppercase text-muted-foreground">
                         Total Questions
                       </Label>
                       <Input
@@ -691,7 +676,7 @@ function AquaMcqForgeDashboard() {
                           Full Chapter Coverage Mode
                         </Label>
                       </div>
-                      <p className="text-[11px] text-slate-500">
+                      <p className="text-xs text-muted-foreground">
                         Automatically authors questions until all major concepts are covered.
                       </p>
                     </div>
@@ -699,9 +684,9 @@ function AquaMcqForgeDashboard() {
 
                   {/* Images in questions & Duplication Threshold */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div className="p-3 rounded-lg border border-slate-200 space-y-2">
+                    <div className="p-3 rounded-lg border border-border space-y-2">
                       <div className="flex items-center justify-between">
-                        <Label htmlFor="include-img" className="text-xs font-bold cursor-pointer">
+                        <Label htmlFor="include-img" className="text-xs font-semibold cursor-pointer">
                           Include Image Questions
                         </Label>
                         <Switch
@@ -712,7 +697,7 @@ function AquaMcqForgeDashboard() {
                       </div>
                       {form.includeImages && (
                         <div>
-                          <Label className="text-[11px] text-slate-500">Number of image questions:</Label>
+                          <Label className="text-xs text-muted-foreground">Number of image questions:</Label>
                           <Input
                             type="number"
                             min={1}
@@ -725,10 +710,10 @@ function AquaMcqForgeDashboard() {
                       )}
                     </div>
 
-                    <div className="p-3 rounded-lg border border-slate-200 space-y-1.5">
+                    <div className="p-3 rounded-lg border border-border space-y-1.5">
                       <div className="flex justify-between items-center text-xs">
-                        <Label className="font-bold">Dedup Rejection Threshold</Label>
-                        <span className="font-mono text-indigo-600 font-bold">{form.dupThreshold}%</span>
+                        <Label className="font-semibold">Dedup Rejection Threshold</Label>
+                        <span className="font-mono text-primary font-semibold">{form.dupThreshold}%</span>
                       </div>
                       <Slider
                         value={[form.dupThreshold]}
@@ -737,7 +722,7 @@ function AquaMcqForgeDashboard() {
                         step={1}
                         onValueChange={([val]) => setForm({ ...form, dupThreshold: val })}
                       />
-                      <p className="text-[11px] text-slate-500">
+                      <p className="text-xs text-muted-foreground">
                         Auto-rejects if similarity to existing questions is ≥ {form.dupThreshold}%.
                       </p>
                     </div>
@@ -748,7 +733,7 @@ function AquaMcqForgeDashboard() {
                   <Button variant="outline" onClick={() => setModalOpen(false)}>
                     Cancel
                   </Button>
-                  <Button onClick={handleCreate} disabled={saving} className="bg-indigo-600 hover:bg-indigo-700 text-white gap-2">
+                  <Button onClick={handleCreate} disabled={saving} className="bg-primary hover:bg-primary/90 text-primary-foreground gap-2">
                     {saving && <Loader2 size={16} className="animate-spin" />}
                     Create & Open Studio
                   </Button>
@@ -761,23 +746,23 @@ function AquaMcqForgeDashboard() {
         {/* Jobs List Grid */}
         <div className="mt-8">
           {fetching ? (
-            <div className="flex items-center justify-center py-20 text-slate-500 gap-2">
+            <div className="flex items-center justify-center py-20 text-muted-foreground gap-2">
               <Loader2 className="animate-spin" size={20} />
               <span>Loading generation jobs...</span>
             </div>
           ) : jobs.length === 0 ? (
-            <Card className="border-dashed border-2 bg-white/70 py-16 text-center">
+            <Card className="border-dashed border bg-card py-16 text-center">
               <CardContent className="space-y-4">
-                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-3xl bg-indigo-50 text-indigo-600">
+                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 text-primary">
                   <Wand2 size={30} />
                 </div>
                 <div>
-                  <h3 className="text-lg font-bold text-slate-900">No MCQ generation jobs yet</h3>
-                  <p className="text-sm text-slate-500 max-w-md mx-auto mt-1">
+                  <h3 className="text-lg font-semibold text-foreground">No MCQ generation jobs yet</h3>
+                  <p className="text-sm text-muted-foreground max-w-md mx-auto mt-1">
                     Upload your first medical textbook PDF and create high-yield questions with verified explanations.
                   </p>
                 </div>
-                <Button onClick={() => setModalOpen(true)} className="bg-indigo-600 hover:bg-indigo-700 text-white gap-2">
+                <Button onClick={() => setModalOpen(true)} className="bg-primary hover:bg-primary/90 text-primary-foreground gap-2">
                   <Plus size={16} /> Create First Job
                 </Button>
               </CardContent>
@@ -787,7 +772,7 @@ function AquaMcqForgeDashboard() {
               {jobs.map((job) => (
                 <Card
                   key={job.id}
-                  className="bg-white border-slate-200/90 hover:border-indigo-300 transition-all shadow-sm hover:shadow-md flex flex-col justify-between"
+                  className="bg-card border-border hover:border-primary/30 transition-all hover:shadow-md flex flex-col justify-between"
                 >
                   <CardHeader className="pb-3">
                     <div className="flex items-start justify-between gap-2">
@@ -796,60 +781,60 @@ function AquaMcqForgeDashboard() {
                         className={
                           job.source_mode === "strict"
                             ? "bg-emerald-50 text-emerald-700 border-emerald-200 font-semibold"
-                            : "bg-blue-50 text-blue-700 border-blue-200 font-semibold"
+                            : "bg-primary/10 text-primary border-primary/30 font-semibold"
                         }
                       >
                         {job.source_mode === "strict" ? "🔒 Strict Source" : "🧠 Source + Reasoning"}
                       </Badge>
-                      <Badge variant="outline" className="text-[11px] font-mono capitalize">
+                      <Badge variant="outline" className="text-xs font-mono capitalize">
                         {job.provider}
                       </Badge>
                     </div>
-                    <CardTitle className="text-lg font-black text-slate-900 mt-2 line-clamp-1">
+                    <CardTitle className="text-lg font-bold text-foreground mt-2 line-clamp-1">
                       {job.name}
                     </CardTitle>
                     <CardDescription className="text-xs line-clamp-1">
-                      Model: <span className="font-semibold text-slate-700">{job.model}</span>
+                      Model: <span className="font-semibold text-foreground">{job.model}</span>
                     </CardDescription>
                   </CardHeader>
 
                   <CardContent className="space-y-4 pt-0">
                     {/* Stats pills */}
-                    <div className="grid grid-cols-4 gap-1.5 py-2 px-2.5 rounded-xl bg-slate-50 border border-slate-100 text-center text-xs">
+                    <div className="grid grid-cols-4 gap-1.5 py-2 px-2.5 rounded-xl bg-muted border border-border text-center text-xs">
                       <div>
-                        <div className="font-black text-slate-900">{job.total ?? 0}</div>
-                        <div className="text-[10px] text-slate-500">Total</div>
+                        <div className="font-bold text-foreground">{job.total ?? 0}</div>
+                        <div className="text-xs text-muted-foreground">Total</div>
                       </div>
                       <div>
-                        <div className="font-black text-amber-600">{job.pending ?? 0}</div>
-                        <div className="text-[10px] text-slate-500">Pending</div>
+                        <div className="font-bold text-amber-700">{job.pending ?? 0}</div>
+                        <div className="text-xs text-muted-foreground">Pending</div>
                       </div>
                       <div>
-                        <div className="font-black text-emerald-600">{job.approved ?? 0}</div>
-                        <div className="text-[10px] text-slate-500">Approved</div>
+                        <div className="font-bold text-emerald-700">{job.approved ?? 0}</div>
+                        <div className="text-xs text-muted-foreground">Approved</div>
                       </div>
                       <div>
-                        <div className="font-black text-indigo-600">{job.imported ?? 0}</div>
-                        <div className="text-[10px] text-slate-500">Imported</div>
+                        <div className="font-bold text-primary">{job.imported ?? 0}</div>
+                        <div className="text-xs text-muted-foreground">Imported</div>
                       </div>
                     </div>
 
                     {/* Progress / Status banner */}
-                    <div className="flex items-center justify-between text-xs text-slate-500">
+                    <div className="flex items-center justify-between text-xs text-muted-foreground">
                       <span>Sources: {job.sourcesCount || 0} PDF(s)</span>
-                      <span className="font-semibold capitalize text-slate-700">Status: {job.status}</span>
+                      <span className="font-semibold capitalize text-foreground">Status: {job.status}</span>
                     </div>
 
                     {/* Action buttons */}
-                    <div className="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+                    <div className="pt-2 border-t border-border flex items-center justify-between gap-2">
                       <Link to="/admin/aqua-mcq-forge/$jobId" params={{ jobId: job.id }} className="flex-1">
-                        <Button variant="default" size="sm" className="w-full bg-slate-900 hover:bg-slate-800 text-white text-xs gap-1.5">
+                        <Button variant="default" size="sm" className="w-full bg-foreground hover:bg-foreground/90 text-background text-xs gap-1.5">
                           <Sliders size={14} /> Open Studio
                         </Button>
                       </Link>
 
                       <Link to="/admin/aqua-mcq-forge/$jobId/review" params={{ jobId: job.id }}>
-                        <Button variant="outline" size="sm" className="text-xs text-indigo-600 border-indigo-200 hover:bg-indigo-50 gap-1">
+                        <Button variant="outline" size="sm" className="text-xs text-primary border-primary/30 hover:bg-primary/10 gap-1">
                           <CheckCheck size={14} /> Review
                         </Button>
                       </Link>
@@ -857,7 +842,7 @@ function AquaMcqForgeDashboard() {
                       <Button
                         variant="ghost"
                         size="icon"
-                        className="h-8 w-8 text-slate-400 hover:text-rose-600"
+                        className="h-8 w-8 text-muted-foreground hover:text-rose-700"
                         onClick={() => handleDelete(job.id, job.name)}
                       >
                         <Trash2 size={15} />

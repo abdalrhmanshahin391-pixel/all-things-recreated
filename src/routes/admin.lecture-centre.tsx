@@ -21,7 +21,6 @@ import {
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
-import { SiteHeader } from "@/components/SiteHeader";
 import { LectureStaffCard } from "@/components/lectures/LectureStaffCard";
 import { CourseMaterialsCard } from "@/components/lectures/CourseMaterialsCard";
 import { LectureQuestionsCard } from "@/components/lectures/LectureQuestionsCard";
@@ -136,7 +135,6 @@ function LectureCentrePage() {
   if (loading || !ready) {
     return (
       <div className="min-h-screen bg-background text-foreground">
-        <SiteHeader />
         <div className="flex items-center justify-center py-32 text-muted-foreground text-sm">
           <Loader2 className="w-4 h-4 animate-spin mr-2" /> Loading…
         </div>
@@ -146,7 +144,6 @@ function LectureCentrePage() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <SiteHeader />
       <main className="mx-auto max-w-5xl px-6 pt-28 pb-24">
         <div className="flex items-start justify-between gap-4">
           <div>
@@ -155,9 +152,6 @@ function LectureCentrePage() {
               Everything for a lecture course in one place: cover, material, topics, questions, staff and live classes.
             </p>
           </div>
-          <Link to="/admin" className="text-xs text-muted-foreground hover:text-foreground inline-flex items-center gap-1">
-            <ArrowLeft className="w-3 h-3" /> Admin
-          </Link>
         </div>
 
         {err && (
@@ -171,7 +165,7 @@ function LectureCentrePage() {
 
         <div className="mt-6 flex flex-wrap items-end gap-3">
           <div className="min-w-[240px]">
-            <label className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground mb-1.5 block">
+            <label className="text-xs font-semibold first-letter:uppercase text-muted-foreground mb-1.5 block">
               Lecture course
             </label>
             <select
@@ -447,7 +441,7 @@ function CourseSettings({
   }
 
   return (
-    <section className="rounded-lg border border-border bg-card p-5 shadow-[var(--shadow-card)] space-y-5">
+    <section className="rounded-lg border border-border bg-card p-5 space-y-5">
       <div>
         <div className="flex items-center gap-2 mb-1">
           <Settings2 className="text-primary" size={18} />
@@ -462,7 +456,7 @@ function CourseSettings({
 
       <div className="grid md:grid-cols-2 gap-4">
         <div className="space-y-2">
-          <div className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground flex items-center gap-1.5">
+          <div className="text-xs font-semibold first-letter:uppercase text-muted-foreground flex items-center gap-1.5">
             <ImageIcon size={12} /> Intro picture
           </div>
           {preview && <img src={preview} alt="" className="rounded-md border border-border w-full aspect-video object-cover" />}
@@ -474,7 +468,7 @@ function CourseSettings({
         </div>
 
         <div className="space-y-2">
-          <div className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground flex items-center gap-1.5">
+          <div className="text-xs font-semibold first-letter:uppercase text-muted-foreground flex items-center gap-1.5">
             <Video size={12} /> Intro video
           </div>
           <input
@@ -521,7 +515,7 @@ function CourseSettings({
         className="inline-flex items-center gap-1.5 rounded-md bg-primary text-primary-foreground px-4 py-2 text-sm font-semibold disabled:opacity-50"
       >
         {busy ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />} Save
-        {ok && !busy && <span className="text-[11px] font-normal">· saved</span>}
+        {ok && !busy && <span className="text-xs font-normal">· saved</span>}
       </button>
     </section>
   );

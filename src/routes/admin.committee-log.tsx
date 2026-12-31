@@ -5,7 +5,6 @@ import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, History, Search, Plus, Pencil, Trash2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
-import { SiteHeader } from "@/components/SiteHeader";
 
 export const Route = createFileRoute("/admin/committee-log")({
   head: () => ({
@@ -44,9 +43,9 @@ const TYPE_LABEL: Record<string, string> = {
 };
 
 function actionStyle(action: string) {
-  if (action === "added") return { cls: "bg-emerald-500/10 text-emerald-600", icon: <Plus size={12} /> };
-  if (action === "deleted") return { cls: "bg-rose-500/10 text-rose-600", icon: <Trash2 size={12} /> };
-  return { cls: "bg-amber-500/10 text-amber-600", icon: <Pencil size={12} /> };
+  if (action === "added") return { cls: "bg-emerald-50 text-emerald-700", icon: <Plus size={12} /> };
+  if (action === "deleted") return { cls: "bg-rose-50 text-rose-700", icon: <Trash2 size={12} /> };
+  return { cls: "bg-amber-50 text-amber-700", icon: <Pencil size={12} /> };
 }
 
 function CommitteeLogPage() {
@@ -96,16 +95,12 @@ function CommitteeLogPage() {
 
   return (
     <div className="min-h-screen bg-muted/40">
-      <SiteHeader />
       <main className="mx-auto max-w-4xl px-5 py-12">
-        <Link to="/admin" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
-          <ArrowLeft size={16} /> Administration Site
-        </Link>
         <div className="mt-4 flex items-center gap-3">
           <div className="grid h-10 w-10 place-items-center rounded-xl bg-primary/10 text-primary">
             <History size={20} />
           </div>
-          <h1 className="text-3xl font-black tracking-tight text-foreground">Committee log</h1>
+          <h1 className="text-3xl font-bold tracking-tight text-foreground">Committee log</h1>
         </div>
         <p className="mt-2 text-muted-foreground">
           Every add, edit and delete inside the committee library — years, semesters, modules,
@@ -144,7 +139,7 @@ function CommitteeLogPage() {
             const a = actionStyle(r.action);
             return (
               <div key={r.id} className="flex items-center gap-3 px-4 py-3">
-                <span className={`inline-flex items-center gap-1 rounded-full px-2 py-1 text-[11px] font-bold ${a.cls}`}>
+                <span className={`inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs font-semibold ${a.cls}`}>
                   {a.icon} {r.action}
                 </span>
                 <div className="min-w-0 flex-1">

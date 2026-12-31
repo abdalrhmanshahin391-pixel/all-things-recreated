@@ -3,7 +3,6 @@ import { guardRedirect } from "@/lib/guard-redirect";
 import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { HardDrive, Database, Server, TrendingUp, RefreshCw } from "lucide-react";
-import { SiteHeader } from "@/components/SiteHeader";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 
@@ -70,16 +69,16 @@ function CapacityPanel({ storageBytes, dbBytes, monthlyGrowth }: { storageBytes:
       </p>
 
       <div className="mt-4 grid md:grid-cols-2 gap-3">
-        <div className="rounded-xl border-2 border-border bg-muted/40 p-4">
-          <div className="text-xs font-black uppercase tracking-widest text-muted-foreground">File storage — no limit</div>
-          <div className="mt-2 text-2xl font-black text-foreground">{fmtBytes(storageBytes)}</div>
+        <div className="rounded-xl border border-border bg-muted/40 p-4">
+          <div className="text-xs font-bold first-letter:uppercase text-muted-foreground">File storage — no limit</div>
+          <div className="mt-2 text-2xl font-bold text-foreground">{fmtBytes(storageBytes)}</div>
           <p className="mt-1 text-xs text-muted-foreground">
             PDFs, books, images and videos. Cost scales with size and with how much users download.
           </p>
         </div>
-        <div className="rounded-xl border-2 border-border bg-muted/40 p-4">
-          <div className="text-xs font-black uppercase tracking-widest text-muted-foreground">Database disk — has a size</div>
-          <div className="mt-2 text-2xl font-black text-foreground">{fmtBytes(dbBytes)}</div>
+        <div className="rounded-xl border border-border bg-muted/40 p-4">
+          <div className="text-xs font-bold first-letter:uppercase text-muted-foreground">Database disk — has a size</div>
+          <div className="mt-2 text-2xl font-bold text-foreground">{fmtBytes(dbBytes)}</div>
           <p className="mt-1 text-xs text-muted-foreground">
             Grows only with records (users, courses, questions), never with uploaded files. Currently a small fraction of the
             database disk.
@@ -92,8 +91,8 @@ function CapacityPanel({ storageBytes, dbBytes, monthlyGrowth }: { storageBytes:
         database server.
       </p>
 
-      <div className="mt-5 rounded-xl border-2 border-border p-4">
-        <div className="text-xs font-black uppercase tracking-widest text-muted-foreground">Cost estimate</div>
+      <div className="mt-5 rounded-xl border border-border p-4">
+        <div className="text-xs font-bold first-letter:uppercase text-muted-foreground">Cost estimate</div>
         <ul className="mt-3 space-y-2 text-sm text-foreground">
           <li>Today: <strong>{fmtCredits(cost)}</strong> / month ({fmtMoney(cost)}) to store {fmtBytes(storageBytes)}.</li>
           <li>In 6 months at the current pace: <strong>{fmtCredits(in6)}</strong> / month ({fmtMoney(in6)}).</li>
@@ -138,12 +137,11 @@ function ServersPage() {
 
   return (
     <div className="min-h-screen bg-muted/40">
-      <SiteHeader />
       <main className="mx-auto max-w-6xl px-5 py-12">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="text-xs font-black uppercase tracking-widest text-muted-foreground">Admin · Infrastructure</p>
-            <h1 className="mt-2 text-3xl md:text-4xl font-black tracking-tight text-foreground flex items-center gap-3">
+            <p className="text-xs font-bold first-letter:uppercase text-muted-foreground">Admin · Infrastructure</p>
+            <h1 className="mt-2 text-3xl md:text-4xl font-bold tracking-tight text-foreground flex items-center gap-3">
               <Server className="h-8 w-8 text-primary" /> Servers &amp; Storage
             </h1>
             <p className="mt-2 text-muted-foreground">Everything the site is storing, and what it would take to outgrow it.</p>
@@ -151,14 +149,14 @@ function ServersPage() {
           <button
             onClick={() => refetch()}
             disabled={isFetching}
-            className="inline-flex items-center gap-2 rounded-xl border-2 border-border bg-card px-4 py-2 text-sm font-bold text-foreground disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-4 py-2 text-sm font-semibold text-foreground disabled:opacity-50"
           >
             <RefreshCw className={`h-4 w-4 ${isFetching ? "animate-spin" : ""}`} /> Refresh
           </button>
         </div>
 
         {error && (
-          <div className="mt-6 rounded-xl border-2 border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+          <div className="mt-6 rounded-xl border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive">
             {(error as Error).message}
           </div>
         )}
@@ -182,7 +180,7 @@ function ServersPage() {
                   const pct = storageBytes ? (Number(b.bytes) / storageBytes) * 100 : 0;
                   return (
                     <div key={b.bucket}>
-                      <div className="flex justify-between text-sm font-bold text-foreground">
+                      <div className="flex justify-between text-sm font-semibold text-foreground">
                         <span>{b.bucket}</span>
                         <span>{fmtBytes(Number(b.bytes))} · {pct.toFixed(1)}%</span>
                       </div>
@@ -203,7 +201,7 @@ function ServersPage() {
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="text-left text-xs uppercase tracking-widest text-muted-foreground">
+                    <tr className="text-left text-xs first-letter:uppercase text-muted-foreground">
                       <th className="py-2">File</th>
                       <th className="py-2">Bucket</th>
                       <th className="py-2 text-right">Size</th>
@@ -215,7 +213,7 @@ function ServersPage() {
                       <tr key={`${f.bucket}-${f.name}-${i}`} className="border-t border-border">
                         <td className="py-2 pr-3 max-w-[320px] truncate text-foreground">{f.name}</td>
                         <td className="py-2 pr-3 text-muted-foreground">{f.bucket}</td>
-                        <td className="py-2 text-right font-bold text-foreground">{fmtBytes(Number(f.bytes))}</td>
+                        <td className="py-2 text-right font-semibold text-foreground">{fmtBytes(Number(f.bytes))}</td>
                         <td className="py-2 text-right text-muted-foreground">{new Date(f.created_at).toLocaleDateString()}</td>
                       </tr>
                     ))}
@@ -241,9 +239,9 @@ function ServersPage() {
               <Panel title="Content inventory">
                 <div className="grid grid-cols-2 gap-3">
                   {Object.entries(data.content).map(([k, v]) => (
-                    <div key={k} className="rounded-xl border-2 border-border bg-muted/40 p-3">
-                      <div className="text-2xl font-black text-foreground">{Number(v).toLocaleString()}</div>
-                      <div className="text-xs uppercase tracking-widest text-muted-foreground">{k.replace(/_/g, " ")}</div>
+                    <div key={k} className="rounded-xl border border-border bg-muted/40 p-3">
+                      <div className="text-2xl font-bold text-foreground">{Number(v).toLocaleString()}</div>
+                      <div className="text-xs first-letter:uppercase text-muted-foreground">{k.replace(/_/g, " ")}</div>
                     </div>
                   ))}
                 </div>
@@ -272,11 +270,11 @@ function ServersPage() {
 
 function Stat({ icon, label, value, hint }: { icon: React.ReactNode; label: string; value: string; hint: string }) {
   return (
-    <div className="rounded-2xl border-2 border-border bg-card p-4" style={{ boxShadow: "0 4px 0 var(--border)" }}>
-      <div className="flex items-center gap-2 text-xs font-black uppercase tracking-widest text-muted-foreground">
+    <div className="rounded-2xl border border-border bg-card p-4">
+      <div className="flex items-center gap-2 text-xs font-bold first-letter:uppercase text-muted-foreground">
         {icon} {label}
       </div>
-      <div className="mt-3 text-3xl font-black text-foreground">{value}</div>
+      <div className="mt-3 text-3xl font-bold text-foreground">{value}</div>
       <div className="mt-1 text-xs text-muted-foreground">{hint}</div>
     </div>
   );
@@ -284,8 +282,8 @@ function Stat({ icon, label, value, hint }: { icon: React.ReactNode; label: stri
 
 function Panel({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="mt-5 rounded-2xl border-2 border-border bg-card p-5" style={{ boxShadow: "0 4px 0 var(--border)" }}>
-      <h2 className="mb-4 text-xs font-black uppercase tracking-widest text-muted-foreground">{title}</h2>
+    <section className="mt-5 rounded-2xl border border-border bg-card p-5">
+      <h2 className="mb-4 text-xs font-bold first-letter:uppercase text-muted-foreground">{title}</h2>
       {children}
     </section>
   );

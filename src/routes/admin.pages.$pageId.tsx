@@ -15,7 +15,6 @@ import {
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
-import { SiteHeader } from "@/components/SiteHeader";
 import { uploadSiteMedia } from "@/lib/site-media";
 import {
   BUILT_IN_ROUTES,
@@ -49,7 +48,7 @@ const BLOCK_KINDS: Array<{ kind: string; label: string }> = [
 ];
 
 const input =
-  "w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-indigo-400";
+  "w-full px-3 py-2 border border-border rounded-lg text-sm focus:outline-none focus:border-primary";
 
 /** Reorder by rewriting sequential sort_order values for the whole group. */
 async function reorder(table: string, ids: string[], id: string, dir: -1 | 1) {
@@ -111,47 +110,46 @@ function PageBuilder() {
   }
 
   return (
-    <div className="min-h-screen bg-[#FAFAF9] text-slate-900">
-      <SiteHeader />
+    <div className="min-h-screen bg-background text-foreground">
       <div className="max-w-4xl mx-auto px-6 pt-28 pb-32">
-        <Link to="/admin/pages" className="inline-flex items-center gap-1.5 text-sm font-bold text-slate-600 hover:text-indigo-600">
+        <Link to="/admin/pages" className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted-foreground hover:text-primary">
           <ArrowLeft size={14} /> All pages
         </Link>
 
         {!ready ? (
-          <div className="mt-10 flex items-center gap-2 text-sm text-slate-500">
+          <div className="mt-10 flex items-center gap-2 text-sm text-muted-foreground">
             <Loader2 className="w-4 h-4 animate-spin" /> Loading…
           </div>
         ) : !page ? (
-          <p className="mt-10 text-slate-500">This page no longer exists.</p>
+          <p className="mt-10 text-muted-foreground">This page no longer exists.</p>
         ) : (
           <>
-            <h1 className="mt-6 text-3xl font-black tracking-tight">{page.title_en}</h1>
+            <h1 className="mt-6 text-3xl font-bold tracking-tight">{page.title_en}</h1>
             {page.is_system ? (
-              <p className="mt-2 text-slate-600">
+              <p className="mt-2 text-muted-foreground">
                 This is a built-in page. Reorder or hide its sections, and add your own sections
                 between them.
               </p>
             ) : (
-              <div className="mt-5 rounded-2xl border border-slate-200 bg-white p-5 space-y-3">
+              <div className="mt-5 rounded-2xl border border-border bg-card p-5 space-y-3">
                 <div className="grid gap-3 md:grid-cols-2">
                   <label className="block">
-                    <span className="block text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-1">Title (English)</span>
+                    <span className="block text-xs font-semibold first-letter:uppercase text-muted-foreground mb-1">Title (English)</span>
                     <input className={input} value={page.title_en} onChange={(e) => patchPage({ title_en: e.target.value })} />
                   </label>
                   <label className="block">
-                    <span className="block text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-1">العنوان</span>
+                    <span className="block text-xs font-semibold first-letter:uppercase text-muted-foreground mb-1">العنوان</span>
                     <input dir="rtl" className={input} value={page.title_ar ?? ""} onChange={(e) => patchPage({ title_ar: e.target.value })} />
                   </label>
                 </div>
                 <div className="grid gap-3 md:grid-cols-2">
                   <label className="block">
-                    <span className="block text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-1">Web address</span>
+                    <span className="block text-xs font-semibold first-letter:uppercase text-muted-foreground mb-1">Web address</span>
                     <input className={input} value={page.slug} onChange={(e) => patchPage({ slug: e.target.value })} />
                   </label>
                   <label className="flex items-center gap-2 mt-6">
                     <input type="checkbox" checked={page.published} onChange={(e) => patchPage({ published: e.target.checked })} />
-                    <span className="text-sm font-bold">Published (visible to visitors)</span>
+                    <span className="text-sm font-semibold">Published (visible to visitors)</span>
                   </label>
                 </div>
               </div>
@@ -166,7 +164,7 @@ function PageBuilder() {
             <button
               type="button"
               onClick={() => addSection(null, tree.length)}
-              className="mt-5 inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-bold hover:bg-indigo-700"
+              className="mt-5 inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90"
             >
               <Plus size={15} /> Add section
             </button>
@@ -235,47 +233,47 @@ function SectionEditor({
   }
 
   return (
-    <div className={`rounded-2xl border bg-white ${depth === 0 ? "border-slate-200" : "border-slate-100"}`}>
+    <div className={`rounded-2xl border bg-card ${depth === 0 ? "border-border" : "border-border"}`}>
       <div className="flex items-center gap-2 px-4 py-3">
         <button type="button" onClick={() => setOpen((v) => !v)} className="flex-1 text-left">
-          <span className="font-black text-sm">
+          <span className="font-bold text-sm">
             {node.builtin_key ? `${node.builtin_key} (built-in)` : node.title_en || "Untitled section"}
           </span>
         </button>
-        <button type="button" onClick={() => patch({ visible: !node.visible })} className="p-2 rounded-lg hover:bg-slate-100 text-slate-500">
+        <button type="button" onClick={() => patch({ visible: !node.visible })} className="p-2 rounded-lg hover:bg-muted text-muted-foreground">
           {node.visible ? <Eye size={16} /> : <EyeOff size={16} />}
         </button>
-        <button type="button" onClick={() => move(-1)} className="p-2 rounded-lg hover:bg-slate-100 text-slate-500"><ArrowUp size={16} /></button>
-        <button type="button" onClick={() => move(1)} className="p-2 rounded-lg hover:bg-slate-100 text-slate-500"><ArrowDown size={16} /></button>
+        <button type="button" onClick={() => move(-1)} className="p-2 rounded-lg hover:bg-muted text-muted-foreground"><ArrowUp size={16} /></button>
+        <button type="button" onClick={() => move(1)} className="p-2 rounded-lg hover:bg-muted text-muted-foreground"><ArrowDown size={16} /></button>
         {!node.builtin_key && (
-          <button type="button" onClick={remove} className="p-2 rounded-lg hover:bg-rose-50 text-rose-500"><Trash2 size={16} /></button>
+          <button type="button" onClick={remove} className="p-2 rounded-lg hover:bg-rose-100 text-rose-700"><Trash2 size={16} /></button>
         )}
       </div>
 
       {open && !node.builtin_key && (
-        <div className="border-t border-slate-100 p-4 space-y-4">
+        <div className="border-t border-border p-4 space-y-4">
           <div className="grid gap-3 md:grid-cols-2">
             <label className="block">
-              <span className="block text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-1">Title (English)</span>
+              <span className="block text-xs font-semibold first-letter:uppercase text-muted-foreground mb-1">Title (English)</span>
               <input className={input} defaultValue={node.title_en ?? ""} onBlur={(e) => patch({ title_en: e.target.value })} />
             </label>
             <label className="block">
-              <span className="block text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-1">العنوان</span>
+              <span className="block text-xs font-semibold first-letter:uppercase text-muted-foreground mb-1">العنوان</span>
               <input dir="rtl" className={input} defaultValue={node.title_ar ?? ""} onBlur={(e) => patch({ title_ar: e.target.value })} />
             </label>
           </div>
           <div className="grid gap-3 md:grid-cols-2">
             <label className="block">
-              <span className="block text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-1">Intro (English)</span>
+              <span className="block text-xs font-semibold first-letter:uppercase text-muted-foreground mb-1">Intro (English)</span>
               <textarea rows={2} className={input} defaultValue={node.description_en ?? ""} onBlur={(e) => patch({ description_en: e.target.value })} />
             </label>
             <label className="block">
-              <span className="block text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-1">نص تعريفي</span>
+              <span className="block text-xs font-semibold first-letter:uppercase text-muted-foreground mb-1">نص تعريفي</span>
               <textarea dir="rtl" rows={2} className={input} defaultValue={node.description_ar ?? ""} onBlur={(e) => patch({ description_ar: e.target.value })} />
             </label>
           </div>
           <label className="block max-w-xs">
-            <span className="block text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-1">Layout</span>
+            <span className="block text-xs font-semibold first-letter:uppercase text-muted-foreground mb-1">Layout</span>
             <select className={input} value={node.layout} onChange={(e) => patch({ layout: e.target.value })}>
               <option value="stack">Stacked</option>
               <option value="grid">Two columns</option>
@@ -297,7 +295,7 @@ function SectionEditor({
                 key={k.kind}
                 type="button"
                 onClick={() => addBlock(k.kind)}
-                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50"
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-border text-xs font-semibold text-muted-foreground hover:bg-muted"
               >
                 <Plus size={12} /> {k.label}
               </button>
@@ -305,14 +303,14 @@ function SectionEditor({
             <button
               type="button"
               onClick={addChild}
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-bold"
+              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-foreground text-background text-xs font-semibold"
             >
               <Plus size={12} /> Sub-section
             </button>
           </div>
 
           {node.children.length > 0 && (
-            <div className="space-y-3 pl-3 border-l-2 border-slate-100">
+            <div className="space-y-3 pl-3 border-l-2 border-border">
               {node.children.map((c) => (
                 <SectionEditor key={c.id} node={c} depth={depth + 1} siblings={node.children} onChanged={onChanged} />
               ))}
@@ -370,14 +368,14 @@ function BlockEditor({
   }
 
   return (
-    <div className="rounded-xl border border-slate-200 p-3">
+    <div className="rounded-xl border border-border p-3">
       <div className="flex items-center gap-2">
-        <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400 flex-1">
+        <span className="text-xs font-semibold first-letter:uppercase text-muted-foreground flex-1">
           {BLOCK_KINDS.find((k) => k.kind === block.kind)?.label ?? block.kind}
         </span>
-        <button type="button" onClick={() => move(-1)} className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500"><ArrowUp size={14} /></button>
-        <button type="button" onClick={() => move(1)} className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500"><ArrowDown size={14} /></button>
-        <button type="button" onClick={remove} className="p-1.5 rounded-lg hover:bg-rose-50 text-rose-500"><Trash2 size={14} /></button>
+        <button type="button" onClick={() => move(-1)} className="p-1.5 rounded-lg hover:bg-muted text-muted-foreground"><ArrowUp size={14} /></button>
+        <button type="button" onClick={() => move(1)} className="p-1.5 rounded-lg hover:bg-muted text-muted-foreground"><ArrowDown size={14} /></button>
+        <button type="button" onClick={remove} className="p-1.5 rounded-lg hover:bg-rose-100 text-rose-700"><Trash2 size={14} /></button>
       </div>
 
       <div className="mt-2 space-y-2">
@@ -390,7 +388,7 @@ function BlockEditor({
 
         {(block.kind === "image" || block.kind === "file" || block.kind === "video") && (
           <div className="space-y-2">
-            <label className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-bold text-slate-600 cursor-pointer hover:bg-slate-50 w-fit">
+            <label className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-border text-xs font-semibold text-muted-foreground cursor-pointer hover:bg-muted w-fit">
               {uploading ? <Loader2 size={14} className="animate-spin" /> : <Upload size={14} />}
               {c.path ? "Replace file" : "Upload file"}
               <input
@@ -400,7 +398,7 @@ function BlockEditor({
                 onChange={(e) => e.target.files?.[0] && pickFile(e.target.files[0]!)}
               />
             </label>
-            {c.path && <p className="text-[11px] text-slate-500 break-all">{c.path}</p>}
+            {c.path && <p className="text-xs text-muted-foreground break-all">{c.path}</p>}
             {block.kind === "video" && (
               <input className={input} placeholder="…or paste a YouTube/Vimeo link" defaultValue={c.url ?? ""} onBlur={(e) => setContent({ url: e.target.value })} />
             )}
@@ -491,7 +489,7 @@ function CardsEditor({
   return (
     <div className="space-y-2">
       {items.map((item, i) => (
-        <div key={i} className="rounded-lg border border-slate-100 p-2 space-y-2">
+        <div key={i} className="rounded-lg border border-border p-2 space-y-2">
           <div className="grid gap-2 md:grid-cols-2">
             <input className={input} placeholder="Card title (English)" defaultValue={item.title_en ?? ""} onBlur={(e) => onChange(items.map((x, j) => (j === i ? { ...x, title_en: e.target.value } : x)))} />
             <input dir="rtl" className={input} placeholder="العنوان" defaultValue={item.title_ar ?? ""} onBlur={(e) => onChange(items.map((x, j) => (j === i ? { ...x, title_ar: e.target.value } : x)))} />
@@ -502,7 +500,7 @@ function CardsEditor({
             pages={pages}
             onChange={(k, v) => onChange(items.map((x, j) => (j === i ? { ...x, target_kind: k, target_value: v } : x)))}
           />
-          <button type="button" onClick={() => onChange(items.filter((_, j) => j !== i))} className="text-xs font-bold text-rose-500">
+          <button type="button" onClick={() => onChange(items.filter((_, j) => j !== i))} className="text-xs font-semibold text-rose-700">
             Remove card
           </button>
         </div>
@@ -510,7 +508,7 @@ function CardsEditor({
       <button
         type="button"
         onClick={() => onChange([...items, { title_en: "New card", target_kind: "route", target_value: "/" }])}
-        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-bold text-slate-600"
+        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-border text-xs font-semibold text-muted-foreground"
       >
         <Plus size={12} /> Add card
       </button>

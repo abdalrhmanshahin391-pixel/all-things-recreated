@@ -27,7 +27,6 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/useAuth";
-import { SiteHeader } from "@/components/SiteHeader";
 import {
   useCourseOptions,
   yearLabel,
@@ -77,10 +76,10 @@ const OVERVIEW_KEY = ["question-reports-overview"];
 const UNASSIGNED = "unassigned";
 
 const TYPE_META: Record<QuestionReportType, { en: string; ar: string; cls: string }> = {
-  wrong_answer: { en: "Wrong answer", ar: "إجابة خاطئة", cls: "bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/25" },
-  wrong_question: { en: "Flawed question", ar: "سؤال معيب", cls: "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/25" },
-  unclear: { en: "Unclear wording", ar: "صياغة غير واضحة", cls: "bg-violet-500/10 text-violet-700 dark:text-violet-300 border-violet-500/25" },
-  typo: { en: "Typo / translation", ar: "خطأ إملائي / ترجمة", cls: "bg-sky-500/10 text-sky-700 dark:text-sky-300 border-sky-500/25" },
+  wrong_answer: { en: "Wrong answer", ar: "إجابة خاطئة", cls: "bg-rose-50 text-rose-700 dark:text-rose-300 border-rose-200" },
+  wrong_question: { en: "Flawed question", ar: "سؤال معيب", cls: "bg-amber-50 text-amber-700 dark:text-amber-300 border-amber-200" },
+  unclear: { en: "Unclear wording", ar: "صياغة غير واضحة", cls: "bg-primary/10 text-primary dark:text-violet-300 border-primary/30" },
+  typo: { en: "Typo / translation", ar: "خطأ إملائي / ترجمة", cls: "bg-primary/10 text-primary dark:text-sky-300 border-primary/30" },
   other: { en: "Other", ar: "أخرى", cls: "bg-muted text-muted-foreground border-border" },
 };
 
@@ -287,20 +286,10 @@ function QuestionReportsPage() {
 
   return (
     <div className="min-h-screen bg-muted/40 text-foreground" dir={isArabic ? "rtl" : "ltr"}>
-      <SiteHeader />
       <main className="mx-auto max-w-6xl px-4 sm:px-6 pt-28 pb-24">
         {/* Header */}
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="min-w-0">
-            {isRealAdmin && (
-              <Link
-                to="/admin"
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground mb-2"
-              >
-                <ArrowLeft size={13} className={isArabic ? "rotate-180" : ""} />
-                {t("Administration", "لوحة الإدارة")}
-              </Link>
-            )}
             <h1 className="text-3xl font-semibold tracking-tight" style={{ fontFamily: "var(--font-heading)" }}>
               {t("Question reports", "بلاغات الأسئلة")}
             </h1>
@@ -315,7 +304,7 @@ function QuestionReportsPage() {
             <button
               type="button"
               onClick={() => go(level === "removals" ? {} : { view: "removals" })}
-              className={`inline-flex items-center gap-1.5 rounded-xl border-2 px-3.5 py-2 text-xs font-semibold transition-colors ${
+              className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors ${
                 level === "removals"
                   ? "border-primary bg-primary text-primary-foreground"
                   : "border-border bg-card hover:bg-muted"
@@ -324,7 +313,7 @@ function QuestionReportsPage() {
               <ShieldAlert size={14} />
               {t("Removal requests", "طلبات الحذف")}
               {pendingRemovals.length > 0 && (
-                <span className="rounded-full bg-rose-600 text-white px-1.5 min-w-5 text-[11px] leading-5 text-center">
+                <span className="rounded-full bg-rose-700 text-primary-foreground px-1.5 min-w-5 text-xs leading-5 text-center">
                   {pendingRemovals.length}
                 </span>
               )}
@@ -332,7 +321,7 @@ function QuestionReportsPage() {
             <button
               type="button"
               onClick={toggleLanguage}
-              className="inline-flex items-center gap-1.5 rounded-xl border-2 border-border bg-card px-3.5 py-2 text-xs font-semibold hover:bg-muted"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-card px-3.5 py-2 text-xs font-semibold hover:bg-muted"
             >
               <Languages size={14} className="text-primary" />
               {isArabic ? "English" : "عربي"}
@@ -342,7 +331,7 @@ function QuestionReportsPage() {
               onClick={() => refetch()}
               disabled={isFetching}
               aria-label={t("Refresh", "تحديث")}
-              className="inline-flex items-center justify-center rounded-xl border-2 border-border bg-card p-2 hover:bg-muted disabled:opacity-60"
+              className="inline-flex items-center justify-center rounded-xl border border-border bg-card p-2 hover:bg-muted disabled:opacity-60"
             >
               <RefreshCw size={15} className={isFetching ? "animate-spin" : ""} />
             </button>
@@ -350,7 +339,7 @@ function QuestionReportsPage() {
         </div>
 
         {/* Breadcrumb + scope stats */}
-        <div className="mt-8 rounded-2xl border-2 border-border bg-card px-4 py-3 sm:px-5 flex flex-wrap items-center justify-between gap-3">
+        <div className="mt-8 rounded-2xl border border-border bg-card px-4 py-3 sm:px-5 flex flex-wrap items-center justify-between gap-3">
           <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1 text-sm min-w-0">
             {crumbs.map((cr, i) => (
               <span key={i} className="inline-flex items-center gap-1 min-w-0">
@@ -385,7 +374,7 @@ function QuestionReportsPage() {
             <span className="text-sm">{t("Loading reports…", "جاري تحميل البلاغات…")}</span>
           </div>
         ) : error ? (
-          <div className="mt-10 rounded-2xl border-2 border-rose-500/30 bg-rose-500/5 p-6 text-sm text-rose-700 dark:text-rose-300">
+          <div className="mt-10 rounded-2xl border border-rose-200 bg-rose-50 p-6 text-sm text-rose-700 dark:text-rose-300">
             {t("Reports could not be loaded: ", "تعذّر تحميل البلاغات: ")}
             {(error as Error).message}
           </div>
@@ -521,7 +510,7 @@ function Stat({ value, label, tone }: { value: number; label: string; tone?: "al
     <span className="inline-flex items-baseline gap-1.5 whitespace-nowrap">
       <span
         className={`text-base font-semibold tabular-nums ${
-          tone === "alert" ? "text-rose-600 dark:text-rose-400" : tone === "ok" ? "text-emerald-600 dark:text-emerald-400" : "text-foreground"
+          tone === "alert" ? "text-rose-700 dark:text-rose-400" : tone === "ok" ? "text-emerald-700 dark:text-emerald-400" : "text-foreground"
         }`}
       >
         {value}
@@ -551,11 +540,11 @@ function ScopeCard({
     <button
       type="button"
       onClick={onClick}
-      className={`group relative text-start rounded-2xl border-2 bg-card p-5 transition-colors hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
-        hot ? "border-rose-500/40" : "border-border"
+      className={`group relative text-start rounded-2xl border bg-card p-5 transition-colors hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+        hot ? "border-rose-200" : "border-border"
       } ${muted && !hot ? "opacity-70" : ""}`}
     >
-      {hot && <span aria-hidden className="absolute inset-y-4 start-0 w-1 rounded-e-full bg-rose-500" />}
+      {hot && <span aria-hidden className="absolute inset-y-4 start-0 w-1 rounded-e-full bg-rose-700" />}
       <div className="flex items-start justify-between gap-3">
         <h2 className="text-lg font-semibold leading-snug text-foreground" style={{ fontFamily: "var(--font-heading)" }}>
           {title}
@@ -563,12 +552,12 @@ function ScopeCard({
         <div className="text-end shrink-0">
           <div
             className={`text-3xl font-semibold leading-none tabular-nums ${
-              hot ? "text-rose-600 dark:text-rose-400" : "text-muted-foreground/60"
+              hot ? "text-rose-700 dark:text-rose-400" : "text-muted-foreground/60"
             }`}
           >
             {tl.pendingQ}
           </div>
-          <div className="mt-1 text-[11px] text-muted-foreground">{t("pending", "معلّق")}</div>
+          <div className="mt-1 text-xs text-muted-foreground">{t("pending", "معلّق")}</div>
         </div>
       </div>
       <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
@@ -594,7 +583,7 @@ function ScopeCard({
 
 function Empty({ title, body }: { title: string; body: string }) {
   return (
-    <div className="mt-8 rounded-2xl border-2 border-dashed border-border bg-card/60 p-12 text-center">
+    <div className="mt-8 rounded-2xl border border-dashed border-border bg-card/60 p-12 text-center">
       <Inbox className="mx-auto w-9 h-9 text-muted-foreground/50 mb-3" />
       <h3 className="text-base font-semibold">{title}</h3>
       <p className="mt-1 text-sm text-muted-foreground max-w-sm mx-auto">{body}</p>
@@ -605,18 +594,18 @@ function Empty({ title, body }: { title: string; body: string }) {
 function StatusPill({ status, t }: { status: QuestionReportStatus; t: T }) {
   if (status === "pending")
     return (
-      <span className="inline-flex items-center gap-1 rounded-full border border-rose-500/25 bg-rose-500/10 px-2 py-0.5 text-[11px] font-semibold text-rose-700 dark:text-rose-300">
+      <span className="inline-flex items-center gap-1 rounded-full border border-rose-200 bg-rose-50 px-2 py-0.5 text-xs font-semibold text-rose-700 dark:text-rose-300">
         <Clock size={11} /> {t("Pending", "معلّق")}
       </span>
     );
   if (status === "reviewed")
     return (
-      <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
+      <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
         <CheckCircle2 size={11} /> {t("Reviewed", "تمت المراجعة")}
       </span>
     );
   return (
-    <span className="inline-flex items-center gap-1 rounded-full border border-border bg-muted px-2 py-0.5 text-[11px] font-semibold text-muted-foreground">
+    <span className="inline-flex items-center gap-1 rounded-full border border-border bg-muted px-2 py-0.5 text-xs font-semibold text-muted-foreground">
       <XCircle size={11} /> {t("Dismissed", "مستبعد")}
     </span>
   );
@@ -708,7 +697,7 @@ function QuestionList({
   return (
     <div className="mt-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="inline-flex flex-wrap rounded-xl border-2 border-border bg-card p-1" role="tablist">
+        <div className="inline-flex flex-wrap rounded-xl border border-border bg-card p-1" role="tablist">
           {tabs.map(([key, label]) => (
             <button
               key={key}
@@ -731,7 +720,7 @@ function QuestionList({
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder={t("Search question, subject, comment, email", "ابحث في السؤال، المادة، التعليق، البريد")}
-            className="w-full rounded-xl border-2 border-border bg-card py-2 ps-9 pe-3 text-sm focus:outline-none focus:border-primary"
+            className="w-full rounded-xl border border-border bg-card py-2 ps-9 pe-3 text-sm focus:outline-none focus:border-primary"
           />
         </div>
       </div>
@@ -754,12 +743,12 @@ function QuestionList({
             const removal = removalFor(g.questionId);
             const k = g.questionId;
             return (
-              <li key={k} className={`rounded-2xl border-2 bg-card ${g.pending ? "border-rose-500/30" : "border-border"}`}>
+              <li key={k} className={`rounded-2xl border bg-card ${g.pending ? "border-rose-200" : "border-border"}`}>
                 <div className="p-4 sm:p-5">
                   <div className="flex flex-wrap items-center gap-2 text-xs">
                     <span
                       className={`inline-flex items-center rounded-full px-2.5 py-0.5 font-semibold tabular-nums ${
-                        g.pending ? "bg-rose-600 text-white" : "bg-muted text-muted-foreground"
+                        g.pending ? "bg-rose-700 text-primary-foreground" : "bg-muted text-muted-foreground"
                       }`}
                     >
                       {g.reports.length === 1 ? t("1 report", "بلاغ واحد") : t(`${g.reports.length} reports`, `${g.reports.length} بلاغات`)}
@@ -775,12 +764,12 @@ function QuestionList({
                     })}
                     {g.subject && <span className="text-muted-foreground">{g.subject}</span>}
                     {!g.exists && (
-                      <span className="rounded-full border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 font-medium text-amber-700 dark:text-amber-300">
+                      <span className="rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 font-medium text-amber-700 dark:text-amber-300">
                         {t("Question no longer exists", "السؤال لم يعد موجوداً")}
                       </span>
                     )}
                     {removal && (
-                      <span className="rounded-full border border-rose-500/30 px-2 py-0.5 font-medium text-rose-700 dark:text-rose-300">
+                      <span className="rounded-full border border-rose-200 px-2 py-0.5 font-medium text-rose-700 dark:text-rose-300">
                         {t("Removal requested", "طُلب حذفه")}
                       </span>
                     )}
@@ -813,7 +802,7 @@ function QuestionList({
                           type="button"
                           disabled={busy === k}
                           onClick={() => setStatus(pendingIds, "reviewed", k)}
-                          className="inline-flex items-center gap-1.5 rounded-xl border-2 border-emerald-600/40 px-3 py-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/10 disabled:opacity-50"
+                          className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 px-3 py-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 disabled:opacity-50"
                         >
                           <CheckCircle2 size={13} /> {t("Mark reviewed", "تعليم كمُراجع")}
                         </button>
@@ -821,7 +810,7 @@ function QuestionList({
                           type="button"
                           disabled={busy === k}
                           onClick={() => setStatus(pendingIds, "dismissed", k)}
-                          className="inline-flex items-center gap-1.5 rounded-xl border-2 border-border px-3 py-1.5 text-xs font-semibold text-muted-foreground hover:bg-muted disabled:opacity-50"
+                          className="inline-flex items-center gap-1.5 rounded-xl border border-border px-3 py-1.5 text-xs font-semibold text-muted-foreground hover:bg-muted disabled:opacity-50"
                         >
                           <XCircle size={13} /> {t("Dismiss", "استبعاد")}
                         </button>
@@ -831,7 +820,7 @@ function QuestionList({
                         type="button"
                         disabled={busy === k}
                         onClick={() => setStatus(g.reports.map((r) => r.id), "pending", k)}
-                        className="inline-flex items-center gap-1.5 rounded-xl border-2 border-border px-3 py-1.5 text-xs font-semibold text-muted-foreground hover:bg-muted disabled:opacity-50"
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-border px-3 py-1.5 text-xs font-semibold text-muted-foreground hover:bg-muted disabled:opacity-50"
                       >
                         <Clock size={13} /> {t("Reopen", "إعادة فتح")}
                       </button>
@@ -894,7 +883,7 @@ function QuestionList({
                                   disabled={busy === r.id}
                                   onClick={() => removeReport(r.id)}
                                   aria-label={t("Delete report", "حذف البلاغ")}
-                                  className="rounded-lg p-1.5 text-muted-foreground hover:text-rose-600 hover:bg-rose-500/10"
+                                  className="rounded-lg p-1.5 text-muted-foreground hover:text-rose-700 hover:bg-rose-100"
                                 >
                                   <Trash2 size={13} />
                                 </button>
@@ -1160,7 +1149,7 @@ function QuestionEditor({
         <div className="flex-1 overflow-y-auto px-5 py-5 space-y-6">
           {/* What students said */}
           {group.reports.length > 0 && (
-            <section className="rounded-xl border border-rose-500/25 bg-rose-500/5 p-3.5">
+            <section className="rounded-xl border border-rose-200 bg-rose-50 p-3.5">
               <h3 className="flex items-center gap-1.5 text-xs font-semibold text-rose-700 dark:text-rose-300">
                 <AlertCircle size={14} />
                 {t(`What students reported (${group.reports.length})`, `ما أبلغ عنه الطلاب (${group.reports.length})`)}
@@ -1185,7 +1174,7 @@ function QuestionEditor({
               <span className="text-sm">{t("Loading question…", "جاري تحميل السؤال…")}</span>
             </div>
           ) : notFound || !q ? (
-            <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-5 text-sm">
+            <div className="rounded-xl border border-amber-200 bg-amber-50 p-5 text-sm">
               {t(
                 "This question is no longer in the question bank. Close its reports from the list.",
                 "هذا السؤال لم يعد موجوداً في بنك الأسئلة. أغلق بلاغاته من القائمة.",
@@ -1203,7 +1192,7 @@ function QuestionEditor({
                   rows={Math.min(10, Math.max(3, Math.ceil(stem.length / 70) + 1))}
                   value={stem}
                   onChange={(e) => setStem(e.target.value)}
-                  className="w-full rounded-xl border-2 border-border bg-card p-3 text-[15px] leading-relaxed focus:outline-none focus:border-primary"
+                  className="w-full rounded-xl border border-border bg-card p-3 text-[15px] leading-relaxed focus:outline-none focus:border-primary"
                 />
                 {q.image_url && (
                   <img src={q.image_url} alt="" className="mt-2 max-h-56 rounded-lg border border-border object-contain" />
@@ -1235,8 +1224,8 @@ function QuestionEditor({
                   {opts.map((o, i) => (
                     <li
                       key={o.key}
-                      className={`flex items-start gap-2 rounded-xl border-2 p-2 ${
-                        o.is_correct ? "border-emerald-500/60 bg-emerald-500/5" : "border-border bg-card"
+                      className={`flex items-start gap-2 rounded-xl border p-2 ${
+                        o.is_correct ? "border-emerald-200 bg-emerald-50" : "border-border bg-card"
                       }`}
                     >
                       <button
@@ -1245,7 +1234,7 @@ function QuestionEditor({
                         aria-pressed={o.is_correct}
                         aria-label={t(`Option ${String.fromCharCode(65 + i)} correct`, `الخيار ${String.fromCharCode(65 + i)} صحيح`)}
                         className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-sm font-semibold ${
-                          o.is_correct ? "bg-emerald-600 text-white" : "bg-muted text-muted-foreground hover:bg-muted/70"
+                          o.is_correct ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground hover:bg-muted/70"
                         }`}
                       >
                         {o.is_correct ? <Check size={15} /> : String.fromCharCode(65 + i)}
@@ -1270,7 +1259,7 @@ function QuestionEditor({
                           disabled={opts.length <= 2}
                           onClick={() => setOpts((prev) => prev.filter((_, j) => j !== i))}
                           aria-label={t("Remove option", "حذف الخيار")}
-                          className="rounded-md p-1.5 text-muted-foreground hover:bg-rose-500/10 hover:text-rose-600 disabled:opacity-30"
+                          className="rounded-md p-1.5 text-muted-foreground hover:bg-rose-100 hover:text-rose-700 disabled:opacity-30"
                         >
                           <Trash2 size={14} />
                         </button>
@@ -1282,7 +1271,7 @@ function QuestionEditor({
                   type="button"
                   disabled={opts.length >= 10}
                   onClick={() => setOpts((prev) => [...prev, { key: newKey(), id: null, text: "", is_correct: false }])}
-                  className="mt-2 inline-flex items-center gap-1.5 rounded-xl border-2 border-dashed border-border px-3 py-2 text-xs font-semibold text-muted-foreground hover:border-primary hover:text-foreground disabled:opacity-40"
+                  className="mt-2 inline-flex items-center gap-1.5 rounded-xl border border-dashed border-border px-3 py-2 text-xs font-semibold text-muted-foreground hover:border-primary hover:text-foreground disabled:opacity-40"
                 >
                   <Plus size={14} /> {t("Add option", "إضافة خيار")}
                 </button>
@@ -1298,7 +1287,7 @@ function QuestionEditor({
                   rows={Math.min(14, Math.max(4, Math.ceil(explanation.length / 70) + 1))}
                   value={explanation}
                   onChange={(e) => setExplanation(e.target.value)}
-                  className="w-full rounded-xl border-2 border-border bg-card p-3 text-sm leading-relaxed focus:outline-none focus:border-primary"
+                  className="w-full rounded-xl border border-border bg-card p-3 text-sm leading-relaxed focus:outline-none focus:border-primary"
                 />
               </section>
 
@@ -1320,7 +1309,7 @@ function QuestionEditor({
                         rows={3}
                         value={reason}
                         onChange={(e) => setReason(e.target.value)}
-                        className="w-full rounded-lg border-2 border-border bg-background p-2.5 text-sm focus:outline-none focus:border-primary"
+                        className="w-full rounded-lg border border-border bg-background p-2.5 text-sm focus:outline-none focus:border-primary"
                       />
                       <div className="flex justify-end gap-2">
                         <button type="button" onClick={() => setAsking(false)} className="rounded-lg px-3 py-1.5 text-xs font-semibold text-muted-foreground hover:bg-muted">
@@ -1330,7 +1319,7 @@ function QuestionEditor({
                           type="button"
                           disabled={!reason.trim() || sending}
                           onClick={sendRemoval}
-                          className="rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-500 disabled:opacity-50"
+                          className="rounded-lg bg-rose-700 px-3 py-1.5 text-xs font-semibold text-primary-foreground hover:bg-rose-800 disabled:opacity-50"
                         >
                           {sending ? t("Sending…", "جاري الإرسال…") : t("Send removal request", "إرسال طلب الحذف")}
                         </button>
@@ -1365,7 +1354,7 @@ function QuestionEditor({
                   type="button"
                   disabled={busy}
                   onClick={del}
-                  className="inline-flex items-center gap-1.5 rounded-xl border-2 border-rose-500/40 px-3 py-2 text-xs font-semibold text-rose-700 dark:text-rose-300 hover:bg-rose-600 hover:text-white hover:border-rose-600 disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 px-3 py-2 text-xs font-semibold text-rose-700 dark:text-rose-300 hover:bg-rose-800 hover:text-white hover:border-rose-200 disabled:opacity-50"
                 >
                   {deleting ? <Loader2 size={13} className="animate-spin" /> : <Trash2 size={13} />}
                   {t("Delete question", "حذف السؤال")}
@@ -1378,7 +1367,7 @@ function QuestionEditor({
                   type="button"
                   disabled={busy || !dirty || !!problem}
                   onClick={() => save(false)}
-                  className="inline-flex items-center gap-1.5 rounded-xl border-2 border-primary px-3.5 py-2 text-xs font-semibold text-primary hover:bg-primary/10 disabled:opacity-40"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-primary px-3.5 py-2 text-xs font-semibold text-primary hover:bg-primary/10 disabled:opacity-40"
                 >
                   {saving ? <Loader2 size={13} className="animate-spin" /> : <Check size={13} />}
                   {t("Save", "حفظ")}
@@ -1388,7 +1377,7 @@ function QuestionEditor({
                     type="button"
                     disabled={busy || !!problem}
                     onClick={() => save(true)}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-emerald-500 disabled:opacity-40"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-3.5 py-2 text-xs font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-40"
                   >
                     <CheckCircle2 size={13} />
                     {pendingIds.length === 1
@@ -1465,7 +1454,7 @@ function RemovalList({
           ? t("The QA team asks here for questions to be deleted. Open the question to check it, then approve or reject.", "هنا يطلب فريق QA حذف أسئلة. افتح السؤال لتتحقق منه، ثم وافق أو ارفض.")
           : t("Your requests to delete questions. An admin approves or rejects each one.", "طلباتك لحذف الأسئلة. يوافق الأدمن على كل طلب أو يرفضه.")}
       </p>
-      <div className="mt-4 inline-flex flex-wrap rounded-xl border-2 border-border bg-card p-1" role="tablist">
+      <div className="mt-4 inline-flex flex-wrap rounded-xl border border-border bg-card p-1" role="tablist">
         {tabs.map(([key, label]) => (
           <button
             key={key}
@@ -1485,14 +1474,14 @@ function RemovalList({
       ) : (
         <ul className="mt-4 space-y-3">
           {shown.map((r) => (
-            <li key={r.id} className="rounded-2xl border-2 border-border bg-card p-4 sm:p-5">
+            <li key={r.id} className="rounded-2xl border border-border bg-card p-4 sm:p-5">
               <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                 <span
                   className={`rounded-full border px-2 py-0.5 font-semibold ${
                     r.status === "pending"
-                      ? "border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300"
+                      ? "border-amber-200 bg-amber-50 text-amber-700 dark:text-amber-300"
                       : r.status === "approved"
-                        ? "border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-300"
+                        ? "border-rose-200 bg-rose-50 text-rose-700 dark:text-rose-300"
                         : "border-border bg-muted"
                   }`}
                 >
@@ -1519,7 +1508,7 @@ function RemovalList({
                   <button
                     type="button"
                     onClick={() => onOpen(r)}
-                    className="inline-flex items-center gap-1.5 rounded-xl border-2 border-border px-3 py-1.5 text-xs font-semibold hover:bg-muted"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-border px-3 py-1.5 text-xs font-semibold hover:bg-muted"
                   >
                     <Pencil size={13} /> {t("Open question", "فتح السؤال")}
                   </button>
@@ -1529,7 +1518,7 @@ function RemovalList({
                         type="button"
                         disabled={busy === r.id}
                         onClick={() => decide(r, true)}
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-rose-500 disabled:opacity-50"
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-rose-700 px-3 py-1.5 text-xs font-semibold text-primary-foreground hover:bg-rose-800 disabled:opacity-50"
                       >
                         <Trash2 size={13} /> {t("Approve and delete", "موافقة وحذف")}
                       </button>
@@ -1537,7 +1526,7 @@ function RemovalList({
                         type="button"
                         disabled={busy === r.id}
                         onClick={() => decide(r, false)}
-                        className="inline-flex items-center gap-1.5 rounded-xl border-2 border-border px-3 py-1.5 text-xs font-semibold text-muted-foreground hover:bg-muted disabled:opacity-50"
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-border px-3 py-1.5 text-xs font-semibold text-muted-foreground hover:bg-muted disabled:opacity-50"
                       >
                         <X size={13} /> {t("Reject", "رفض")}
                       </button>

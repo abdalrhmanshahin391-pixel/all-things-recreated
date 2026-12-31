@@ -4,7 +4,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { CheckCircle2, ListPlus, Plus, Save, X, FolderPlus, Sparkles, Upload, Loader2, ImageIcon, KeyRound, Film, Pencil, Trash2, ArrowRightLeft } from "lucide-react";
 import { toast } from "sonner";
-import { SiteHeader } from "@/components/SiteHeader";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { generateQuestionFromImage, generateQuestionsFromVideo, extractQuestionFromImage, insertExtractedQuestion } from "@/lib/jarvis.functions";
@@ -327,21 +326,20 @@ function AdminQuestionsPage() {
     } finally { setSaving(false); }
   }
 
-  if (loading || !user || !isAdmin) return <div className="min-h-screen bg-black" />;
+  if (loading || !user || !isAdmin) return <div className="min-h-screen bg-background" />;
 
   return (
-    <div className="min-h-screen bg-black text-white">
-      <SiteHeader />
+    <div className="min-h-screen bg-background text-foreground">
       <main className="mx-auto max-w-6xl px-6 pt-32 pb-20">
         <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="mb-3 text-xs font-bold tracking-[0.28em] text-amber-400 uppercase">Q add choice</p>
-            <h1 className="font-serif text-4xl md:text-5xl font-bold">Add quizzes</h1>
+            <p className="mb-3 text-xs font-semibold text-amber-700 first-letter:uppercase">Q add choice</p>
+            <h1 className="text-4xl md:text-5xl font-semibold">Add quizzes</h1>
           </div>
           <div className="flex items-center gap-2">
             <Link
               to="/admin/ai-keys"
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-3.5 py-2 text-xs font-bold text-white/70 hover:bg-white/5"
+              className="inline-flex items-center gap-1.5 rounded-full border border-border px-3.5 py-2 text-xs font-semibold text-muted-foreground hover:bg-muted"
             >
               <KeyRound className="w-3.5 h-3.5" /> AI keys
             </Link>
@@ -355,19 +353,19 @@ function AdminQuestionsPage() {
         {error && <Notice tone="error" text={error} onClose={() => setError(null)} />}
         {message && <Notice tone="success" text={message} onClose={() => setMessage(null)} />}
 
-        <section className="rounded-2xl border border-white/10 bg-zinc-900 p-6 mb-6">
+        <section className="rounded-2xl border border-border bg-card p-6 mb-6">
           <div className="flex items-center gap-2 mb-4">
-            <ListPlus className="w-5 h-5 text-amber-400" />
-            <h2 className="font-bold text-lg">Choose course, section & subject</h2>
+            <ListPlus className="w-5 h-5 text-amber-700" />
+            <h2 className="font-semibold text-lg">Choose course, section & subject</h2>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
             <label className="space-y-2">
-              <span className="text-xs font-bold uppercase tracking-widest text-white/50">University</span>
+              <span className="text-xs font-semibold first-letter:uppercase text-muted-foreground">University</span>
               <select
                 value={universityId}
                 onChange={(e) => setUniversityId(e.target.value)}
-                className="w-full rounded-lg border border-amber-400/40 bg-black/40 px-4 py-3 text-sm outline-none focus:border-amber-400"
+                className="w-full rounded-lg border border-amber-200 bg-card px-4 py-3 text-sm outline-none focus:border-primary"
               >
                 {universities.length === 0 && <option value="">No universities</option>}
                 {universities.map((u) => (
@@ -376,11 +374,11 @@ function AdminQuestionsPage() {
               </select>
             </label>
             <label className="space-y-2">
-              <span className="text-xs font-bold uppercase tracking-widest text-white/50">Course</span>
+              <span className="text-xs font-semibold first-letter:uppercase text-muted-foreground">Course</span>
               <select
                 value={courseId}
                 onChange={(e) => setCourseId(e.target.value)}
-                className="w-full rounded-lg border border-white/15 bg-black/40 px-4 py-3 text-sm outline-none focus:border-amber-400"
+                className="w-full rounded-lg border border-border bg-card px-4 py-3 text-sm outline-none focus:border-primary"
               >
                 {filteredCourses.length === 0 && <option value="">No courses in this university</option>}
                 {filteredCourses.map((c) => (
@@ -392,14 +390,14 @@ function AdminQuestionsPage() {
             </label>
 
             <label className="space-y-2">
-              <span className="flex items-center justify-between text-xs font-bold uppercase tracking-widest text-white/50">
+              <span className="flex items-center justify-between text-xs font-semibold first-letter:uppercase text-muted-foreground">
                 <span>Section (group)</span>
                 {groupId && (
                   <span className="flex items-center gap-1">
-                    <button type="button" onClick={renameGroup} title="Rename section" className="p-1 rounded-md hover:bg-white/10 text-white/60 hover:text-amber-300">
+                    <button type="button" onClick={renameGroup} title="Rename section" className="p-1 rounded-md hover:bg-muted text-muted-foreground hover:text-amber-700">
                       <Pencil className="w-3.5 h-3.5" />
                     </button>
-                    <button type="button" onClick={deleteGroup} title="Delete section" className="p-1 rounded-md hover:bg-white/10 text-white/60 hover:text-rose-400">
+                    <button type="button" onClick={deleteGroup} title="Delete section" className="p-1 rounded-md hover:bg-muted text-muted-foreground hover:text-rose-700">
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
                   </span>
@@ -408,7 +406,7 @@ function AdminQuestionsPage() {
               <select
                 value={groupId}
                 onChange={(e) => setGroupId(e.target.value)}
-                className="w-full rounded-lg border border-white/15 bg-black/40 px-4 py-3 text-sm outline-none focus:border-amber-400"
+                className="w-full rounded-lg border border-border bg-card px-4 py-3 text-sm outline-none focus:border-primary"
               >
                 {groups.length === 0 && <option value="">Create a section first</option>}
                 {groups.map((g) => (
@@ -417,17 +415,17 @@ function AdminQuestionsPage() {
               </select>
             </label>
             <label className="space-y-2">
-              <span className="flex items-center justify-between text-xs font-bold uppercase tracking-widest text-white/50">
+              <span className="flex items-center justify-between text-xs font-semibold first-letter:uppercase text-muted-foreground">
                 <span>Subject</span>
                 {subjectId && (
                   <span className="flex items-center gap-1">
-                    <button type="button" onClick={renameSubject} title="Rename subject" className="p-1 rounded-md hover:bg-white/10 text-white/60 hover:text-amber-300">
+                    <button type="button" onClick={renameSubject} title="Rename subject" className="p-1 rounded-md hover:bg-muted text-muted-foreground hover:text-amber-700">
                       <Pencil className="w-3.5 h-3.5" />
                     </button>
-                    <button type="button" onClick={moveSubject} title="Move to another section" className="p-1 rounded-md hover:bg-white/10 text-white/60 hover:text-sky-300">
+                    <button type="button" onClick={moveSubject} title="Move to another section" className="p-1 rounded-md hover:bg-muted text-muted-foreground hover:text-primary">
                       <ArrowRightLeft className="w-3.5 h-3.5" />
                     </button>
-                    <button type="button" onClick={deleteSubject} title="Delete subject" className="p-1 rounded-md hover:bg-white/10 text-white/60 hover:text-rose-400">
+                    <button type="button" onClick={deleteSubject} title="Delete subject" className="p-1 rounded-md hover:bg-muted text-muted-foreground hover:text-rose-700">
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
                   </span>
@@ -436,7 +434,7 @@ function AdminQuestionsPage() {
               <select
                 value={subjectId}
                 onChange={(e) => setSubjectId(e.target.value)}
-                className="w-full rounded-lg border border-white/15 bg-black/40 px-4 py-3 text-sm outline-none focus:border-amber-400"
+                className="w-full rounded-lg border border-border bg-card px-4 py-3 text-sm outline-none focus:border-primary"
               >
                 {subjects.length === 0 && <option value="">Create a subject first</option>}
                 {subjects.map((s) => (
@@ -451,12 +449,12 @@ function AdminQuestionsPage() {
               value={newGroup}
               onChange={(e) => setNewGroup(e.target.value)}
               placeholder={`New section${selectedCourse ? ` for ${selectedCourse.title}` : ""} (e.g. CARDIOPULMONARY)`}
-              className="flex-1 rounded-lg border border-white/15 bg-black/40 px-4 py-3 text-sm placeholder:text-white/30 outline-none focus:border-amber-400"
+              className="flex-1 rounded-lg border border-border bg-card px-4 py-3 text-sm placeholder:text-muted-foreground outline-none focus:border-primary"
             />
             <button
               type="submit"
               disabled={saving || !courseId || !newGroup.trim()}
-              className="inline-flex items-center justify-center gap-2 rounded-lg border border-amber-400 text-amber-300 px-5 py-3 text-sm font-bold hover:bg-amber-400/10 disabled:opacity-40"
+              className="inline-flex items-center justify-center gap-2 rounded-lg border border-amber-200 text-amber-700 px-5 py-3 text-sm font-semibold hover:bg-amber-100 disabled:opacity-40"
             >
               <FolderPlus className="w-4 h-4" /> Create section
             </button>
@@ -467,30 +465,30 @@ function AdminQuestionsPage() {
               value={newSubject}
               onChange={(e) => setNewSubject(e.target.value)}
               placeholder="New subject (e.g. Myocardial Infarction)"
-              className="flex-1 rounded-lg border border-white/15 bg-black/40 px-4 py-3 text-sm placeholder:text-white/30 outline-none focus:border-amber-400"
+              className="flex-1 rounded-lg border border-border bg-card px-4 py-3 text-sm placeholder:text-muted-foreground outline-none focus:border-primary"
             />
             <button
               type="submit"
               disabled={saving || !groupId || !newSubject.trim()}
-              className="inline-flex items-center justify-center gap-2 rounded-lg bg-amber-400 px-5 py-3 text-sm font-bold text-black hover:bg-amber-300 disabled:bg-zinc-700 disabled:text-white/40"
+              className="inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground hover:bg-primary/90 disabled:bg-muted disabled:text-primary-foreground/80"
             >
               <Plus className="w-4 h-4" /> Create subject
             </button>
           </form>
         </section>
 
-        <form onSubmit={addQuestion} className="rounded-2xl border border-white/10 bg-zinc-900 p-6">
+        <form onSubmit={addQuestion} className="rounded-2xl border border-border bg-card p-6">
           <div className="flex items-center gap-2 mb-5">
-            <Save className="w-5 h-5 text-emerald-400" />
-            <h2 className="font-bold text-lg">Question and choices</h2>
+            <Save className="w-5 h-5 text-emerald-700" />
+            <h2 className="font-semibold text-lg">Question and choices</h2>
           </div>
           <label className="block space-y-2 mb-4">
-            <span className="text-xs font-bold uppercase tracking-widest text-white/50">Question</span>
+            <span className="text-xs font-semibold first-letter:uppercase text-muted-foreground">Question</span>
             <textarea
               value={stem}
               onChange={(e) => setStem(e.target.value)}
               placeholder="Write the quiz question here"
-              className="min-h-32 w-full rounded-lg border border-white/15 bg-black/40 px-4 py-3 text-sm placeholder:text-white/30 outline-none focus:border-amber-400"
+              className="min-h-32 w-full rounded-lg border border-border bg-card px-4 py-3 text-sm placeholder:text-muted-foreground outline-none focus:border-primary"
             />
           </label>
 
@@ -499,10 +497,10 @@ function AdminQuestionsPage() {
           </div>
 
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <span className="text-xs font-bold uppercase tracking-widest text-white/50">
+            <span className="text-xs font-semibold first-letter:uppercase text-muted-foreground">
               {multi ? "Answers · tick every right one" : "Answers · pick the right one"}
             </span>
-            <label className="inline-flex items-center gap-2 text-xs text-white/70">
+            <label className="inline-flex items-center gap-2 text-xs text-muted-foreground">
               <input
                 type="checkbox"
                 checked={multi}
@@ -516,7 +514,7 @@ function AdminQuestionsPage() {
                     });
                   }
                 }}
-                className="accent-emerald-400"
+                className="accent-primary"
               />
               More than one answer
             </label>
@@ -524,13 +522,13 @@ function AdminQuestionsPage() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4">
             {choices.map((c, i) => (
-              <div key={i} className="rounded-xl border border-white/10 bg-black/30 p-3">
+              <div key={i} className="rounded-xl border border-border bg-muted p-3">
                 <div className="mb-2 flex items-center justify-between gap-2">
-                  <span className="text-xs font-bold uppercase tracking-widest text-white/50">
+                  <span className="text-xs font-semibold first-letter:uppercase text-muted-foreground">
                     Answer {LETTERS[i] ?? i + 1}
                   </span>
                   <div className="flex items-center gap-2">
-                    <label className="inline-flex items-center gap-2 text-xs text-white/60">
+                    <label className="inline-flex items-center gap-2 text-xs text-muted-foreground">
                       <input
                         type={multi ? "checkbox" : "radio"}
                         name={multi ? undefined : "correct-answer"}
@@ -542,7 +540,7 @@ function AdminQuestionsPage() {
                               : curr.map((x, j) => ({ ...x, is_correct: j === i })),
                           )
                         }
-                        className="accent-emerald-400"
+                        className="accent-primary"
                       />
                       Right
                     </label>
@@ -551,7 +549,7 @@ function AdminQuestionsPage() {
                       onClick={() => setChoices((curr) => curr.filter((_, j) => j !== i))}
                       disabled={choices.length <= 2}
                       title="Remove this answer"
-                      className="p-1 rounded-md text-white/40 hover:text-rose-400 hover:bg-white/10 disabled:opacity-25"
+                      className="p-1 rounded-md text-muted-foreground hover:text-rose-700 hover:bg-muted disabled:opacity-25"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -563,7 +561,7 @@ function AdminQuestionsPage() {
                     setChoices((curr) => curr.map((x, j) => (j === i ? { ...x, text: e.target.value } : x)))
                   }
                   placeholder={`Choice ${LETTERS[i] ?? i + 1}`}
-                  className="w-full rounded-lg border border-white/15 bg-black/40 px-4 py-3 text-sm placeholder:text-white/30 outline-none focus:border-amber-400"
+                  className="w-full rounded-lg border border-border bg-card px-4 py-3 text-sm placeholder:text-muted-foreground outline-none focus:border-primary"
                 />
               </div>
             ))}
@@ -573,7 +571,7 @@ function AdminQuestionsPage() {
             <button
               type="button"
               onClick={() => setChoices((curr) => [...curr, { text: "", is_correct: false }])}
-              className="mb-4 inline-flex items-center gap-1.5 rounded-lg border border-white/15 px-3 py-1.5 text-xs font-bold text-white/70 hover:bg-white/5"
+              className="mb-4 inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs font-semibold text-muted-foreground hover:bg-muted"
             >
               <Plus className="w-3.5 h-3.5" /> Add choice
             </button>
@@ -581,19 +579,19 @@ function AdminQuestionsPage() {
 
 
           <label className="block space-y-2 mb-5">
-            <span className="text-xs font-bold uppercase tracking-widest text-white/50">Explanation</span>
+            <span className="text-xs font-semibold first-letter:uppercase text-muted-foreground">Explanation</span>
             <textarea
               value={explanation}
               onChange={(e) => setExplanation(e.target.value)}
               placeholder="Optional explanation shown after answering"
-              className="min-h-24 w-full rounded-lg border border-white/15 bg-black/40 px-4 py-3 text-sm placeholder:text-white/30 outline-none focus:border-amber-400"
+              className="min-h-24 w-full rounded-lg border border-border bg-card px-4 py-3 text-sm placeholder:text-muted-foreground outline-none focus:border-primary"
             />
           </label>
 
           <button
             type="submit"
             disabled={saving || !subjectId}
-            className="w-full rounded-lg bg-emerald-500 px-5 py-3 text-sm font-bold text-black hover:bg-emerald-400 disabled:bg-zinc-700 disabled:text-white/40"
+            className="w-full rounded-lg bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground hover:bg-primary/90 disabled:bg-muted disabled:text-primary-foreground/80"
           >
             Save question
           </button>
@@ -611,8 +609,8 @@ function Notice({ tone, text, onClose }: { tone: "success" | "error"; text: stri
     <div
       className={`mb-6 flex items-start justify-between gap-3 rounded-lg border px-4 py-3 text-sm ${
         isSuccess
-          ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-300"
-          : "border-red-500/40 bg-red-500/10 text-red-300"
+          ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+          : "border-rose-200 bg-rose-50 text-rose-700"
       }`}
     >
       <span className="inline-flex items-center gap-2">
@@ -638,7 +636,7 @@ function JarvisButton({ subjectId, onCreated }: { subjectId: string; onCreated: 
         onClick={() => !disabled && setOpen(true)}
         disabled={disabled}
         title={disabled ? "Pick course, section & subject first" : "Generate question from image"}
-        className="relative inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold text-white bg-gradient-to-r from-indigo-500 via-violet-500 to-fuchsia-500 shadow-lg shadow-violet-500/30 hover:shadow-violet-500/50 hover:scale-[1.02] transition disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:scale-100"
+        className="relative inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-primary-foreground bg-primary shadow-lg hover:scale-[1.02] transition disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:scale-100"
       >
         <Sparkles className="w-4 h-4" /> Jarvis
       </button>
@@ -960,26 +958,26 @@ function JarvisModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 grid place-items-center bg-black/70 backdrop-blur-sm p-4"
+      className="fixed inset-0 z-50 grid place-items-center bg-black/50 backdrop-blur-sm p-4"
       onClick={() => canClose && onClose()}
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-3xl max-h-[92vh] overflow-y-auto rounded-3xl border border-white/10 bg-gradient-to-b from-zinc-900 to-black p-6 md:p-8 shadow-2xl shadow-violet-500/10"
+        className="w-full max-w-3xl max-h-[92vh] overflow-y-auto rounded-2xl border border-border bg-background p-6 md:p-8 shadow-2xl"
       >
         <div className="flex items-start justify-between mb-6">
           <div className="flex items-center gap-3">
-            <div className="grid place-items-center w-10 h-10 rounded-2xl bg-gradient-to-br from-indigo-500 via-violet-500 to-fuchsia-500 shadow-lg shadow-violet-500/40">
-              <Sparkles className="w-5 h-5 text-white" />
+            <div className="grid place-items-center w-10 h-10 rounded-2xl bg-primary shadow-lg">
+              <Sparkles className="w-5 h-5 text-foreground" />
             </div>
             <div>
-              <p className="text-[10px] font-bold tracking-[0.32em] text-violet-300 uppercase">Jarvis</p>
-              <h2 className="font-bold text-xl text-white">Batch generate questions</h2>
+              <p className="text-xs font-semibold text-primary first-letter:uppercase">Jarvis</p>
+              <h2 className="font-semibold text-xl text-foreground">Batch generate questions</h2>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="text-white/40 hover:text-white disabled:opacity-30"
+            className="text-muted-foreground hover:text-foreground disabled:opacity-30"
             disabled={!canClose}
           >
             <X className="w-5 h-5" />
@@ -996,7 +994,7 @@ function JarvisModal({
 
         {/* Provider */}
         <div className="mb-5">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-white/40 mb-2">Provider</p>
+          <p className="text-xs font-semibold first-letter:uppercase text-muted-foreground mb-2">Provider</p>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
             {providers.map((p) => (
               <button
@@ -1005,17 +1003,17 @@ function JarvisModal({
                 disabled={running}
                 className={`rounded-xl border px-3 py-2.5 text-left transition ${
                   provider === p.id
-                    ? "border-violet-400/60 bg-violet-500/10"
-                    : "border-white/10 bg-white/[0.02] hover:bg-white/[0.05]"
+                    ? "border-primary/30 bg-primary/10"
+                    : "border-border bg-muted hover:bg-muted"
                 } disabled:opacity-50`}
               >
-                <div className="text-sm font-bold text-white">{p.label}</div>
-                <div className="text-[10px] text-white/50 uppercase tracking-wider mt-0.5">{p.sub}</div>
+                <div className="text-sm font-semibold text-foreground">{p.label}</div>
+                <div className="text-xs text-muted-foreground first-letter:uppercase mt-0.5">{p.sub}</div>
               </button>
             ))}
           </div>
           {provider !== "lovable" && (
-            <Link to="/admin/ai-keys" className="mt-2 inline-block text-[11px] font-bold text-violet-300 hover:underline">
+            <Link to="/admin/ai-keys" className="mt-2 inline-block text-xs font-semibold text-primary hover:underline">
               Need a key? Add it in AI keys →
             </Link>
           )}
@@ -1023,7 +1021,7 @@ function JarvisModal({
 
         {/* Dropzone */}
         <div className="mb-5">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-white/40 mb-2">
+          <p className="text-xs font-semibold first-letter:uppercase text-muted-foreground mb-2">
             Question screenshots or videos — add as many as you want
           </p>
           <input
@@ -1044,27 +1042,27 @@ function JarvisModal({
               e.preventDefault();
               if (!running) addFiles(e.dataTransfer.files);
             }}
-            className={`rounded-2xl border-2 border-dashed border-white/15 bg-black/30 p-5 text-center transition ${
-              running ? "opacity-60" : "cursor-pointer hover:border-violet-400/60"
+            className={`rounded-2xl border border-dashed border-border bg-muted p-5 text-center transition ${
+              running ? "opacity-60" : "cursor-pointer hover:border-primary/30"
             }`}
           >
             {queue.length === 0 ? (
-              <div className="flex flex-col items-center gap-2 text-white/50 py-4">
+              <div className="flex flex-col items-center gap-2 text-muted-foreground py-4">
                 <div className="flex gap-2">
                   <ImageIcon className="w-8 h-8" />
                   <Film className="w-8 h-8" />
                 </div>
                 <div className="text-sm">
-                  <span className="font-bold text-white">Click to upload</span>, drag & drop, or paste — images or videos
+                  <span className="font-semibold text-foreground">Click to upload</span>, drag & drop, or paste — images or videos
                 </div>
-                <div className="text-[11px] text-white/40">Videos: pick "Whole" (Gemini, ≤20 MB) or "Frames" (any provider)</div>
+                <div className="text-xs text-muted-foreground">Videos: pick "Whole" (Gemini, ≤20 MB) or "Frames" (any provider)</div>
               </div>
             ) : (
               <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-2">
                 {queue.map((it, idx) => (
-                  <div key={it.id} className="relative group rounded-lg overflow-hidden border border-white/10 bg-black/40">
+                  <div key={it.id} className="relative group rounded-lg overflow-hidden border border-border bg-muted">
                     {it.kind === "video" ? (
-                      <div className="relative w-full h-24 bg-black grid place-items-center">
+                      <div className="relative w-full h-24 bg-background grid place-items-center">
                         <video
                           src={it.preview}
                           className="absolute inset-0 w-full h-full object-cover opacity-70"
@@ -1072,12 +1070,12 @@ function JarvisModal({
                           playsInline
                           preload="metadata"
                         />
-                        <Film className="relative w-7 h-7 text-white drop-shadow-lg" />
+                        <Film className="relative w-7 h-7 text-foreground" />
                       </div>
                     ) : (
                       <img src={it.preview} alt="" className="w-full h-24 object-cover" />
                     )}
-                    <div className="absolute top-1 left-1 text-[10px] font-bold px-1.5 py-0.5 rounded bg-black/70 text-white">
+                    <div className="absolute top-1 left-1 text-xs font-semibold px-1.5 py-0.5 rounded bg-muted text-foreground">
                       #{idx + 1}
                     </div>
                     <div className="absolute bottom-1 right-1">
@@ -1089,7 +1087,7 @@ function JarvisModal({
                           e.stopPropagation();
                           removeItem(it.id);
                         }}
-                        className="absolute top-1 right-1 w-5 h-5 grid place-items-center rounded-full bg-black/70 text-white/80 opacity-0 group-hover:opacity-100 hover:bg-red-500"
+                        className="absolute top-1 right-1 w-5 h-5 grid place-items-center rounded-full bg-muted text-foreground opacity-0 group-hover:opacity-100 hover:bg-rose-800"
                         title="Remove"
                       >
                         <X className="w-3 h-3" />
@@ -1097,19 +1095,19 @@ function JarvisModal({
                     )}
                     {it.kind === "video" && it.status === "pending" && !running && (
                       <div
-                        className="absolute inset-x-0 bottom-0 flex text-[9px] font-bold"
+                        className="absolute inset-x-0 bottom-0 flex text-xs font-semibold"
                         onClick={(e) => e.stopPropagation()}
                       >
                         <button
                           onClick={() => setItem(it.id, { videoMode: "whole" })}
-                          className={`flex-1 py-1 ${it.videoMode === "whole" ? "bg-violet-500 text-white" : "bg-black/70 text-white/60 hover:text-white"}`}
+                          className={`flex-1 py-1 ${it.videoMode === "whole" ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground hover:text-foreground"}`}
                           title="Send the whole video to Gemini in one call"
                         >
                           Whole
                         </button>
                         <button
                           onClick={() => setItem(it.id, { videoMode: "frames" })}
-                          className={`flex-1 py-1 ${it.videoMode === "frames" ? "bg-violet-500 text-white" : "bg-black/70 text-white/60 hover:text-white"}`}
+                          className={`flex-1 py-1 ${it.videoMode === "frames" ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground hover:text-foreground"}`}
                           title="Sample frames and process each with the selected provider"
                         >
                           Frames
@@ -1117,12 +1115,12 @@ function JarvisModal({
                       </div>
                     )}
                     {it.progressText && (
-                      <div className="absolute inset-x-0 bottom-0 bg-violet-700/90 text-white text-[9px] px-1 py-0.5 truncate">
+                      <div className="absolute inset-x-0 bottom-0 bg-primary text-foreground text-xs px-1 py-0.5 truncate">
                         {it.progressText}
                       </div>
                     )}
                     {it.status === "failed" && it.error && (
-                      <div className="absolute inset-x-0 bottom-0 bg-red-600/90 text-white text-[9px] px-1 py-0.5 truncate" title={it.error}>
+                      <div className="absolute inset-x-0 bottom-0 bg-rose-700 text-foreground text-xs px-1 py-0.5 truncate" title={it.error}>
                         {it.error}
                       </div>
                     )}
@@ -1134,7 +1132,7 @@ function JarvisModal({
                     inputRef.current?.click();
                   }}
                   disabled={running}
-                  className="h-24 rounded-lg border border-dashed border-white/15 text-white/50 hover:text-white hover:border-violet-400/60 grid place-items-center disabled:opacity-40"
+                  className="h-24 rounded-lg border border-dashed border-border text-muted-foreground hover:text-foreground hover:border-primary/30 grid place-items-center disabled:opacity-40"
                 >
                   <Plus className="w-5 h-5" />
                 </button>
@@ -1161,39 +1159,39 @@ function JarvisModal({
 
         {/* Hint */}
         <div className="mb-5">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-white/40 mb-2">Hint (optional)</p>
+          <p className="text-xs font-semibold first-letter:uppercase text-muted-foreground mb-2">Hint (optional)</p>
           <input
             value={hint}
             onChange={(e) => setHint(e.target.value)}
             disabled={running}
             placeholder="e.g. Translate explanation to English"
-            className="w-full rounded-xl border border-white/15 bg-black/40 px-4 py-3 text-sm placeholder:text-white/30 outline-none focus:border-violet-400 disabled:opacity-50"
+            className="w-full rounded-xl border border-border bg-card px-4 py-3 text-sm placeholder:text-muted-foreground outline-none focus:border-primary disabled:opacity-50"
           />
         </div>
 
         {/* Progress / ETA */}
         {(running || done) && (
-          <div className="mb-5 rounded-2xl border border-white/10 bg-white/[0.03] p-4">
-            <div className="flex items-center justify-between text-xs text-white/70 mb-2">
-              <span className="font-bold">
+          <div className="mb-5 rounded-2xl border border-border bg-card p-4">
+            <div className="flex items-center justify-between text-xs text-muted-foreground mb-2">
+              <span className="font-semibold">
                 {running
                   ? `Processing ${counts.added + counts.failed + 1} of ${counts.total}`
                   : `Done — ${counts.added}/${counts.total} added`}
               </span>
               {running && (
-                <span className="font-mono text-violet-300">~ {fmtEta(etaSec)} left</span>
+                <span className="font-mono text-primary">~ {fmtEta(etaSec)} left</span>
               )}
             </div>
-            <div className="h-2 rounded-full bg-white/10 overflow-hidden">
+            <div className="h-2 rounded-full bg-muted overflow-hidden">
               <div
-                className="h-full bg-gradient-to-r from-indigo-500 via-violet-500 to-fuchsia-500 transition-all"
+                className="h-full bg-primary transition-all"
                 style={{
                   width: `${counts.total === 0 ? 0 : ((counts.added + counts.failed) / counts.total) * 100}%`,
                 }}
               />
             </div>
             {done && (
-              <div className="mt-3 text-xs text-white/60">
+              <div className="mt-3 text-xs text-muted-foreground">
                 {counts.added} added · {counts.failed} failed · avg {(avgMs / 1000).toFixed(1)}s per shot
               </div>
             )}
@@ -1205,7 +1203,7 @@ function JarvisModal({
           <button
             onClick={runAll}
             disabled={running || queue.length === 0 || counts.pending + counts.failed === 0}
-            className="flex-1 inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-indigo-500 via-violet-500 to-fuchsia-500 px-5 py-3.5 text-sm font-bold text-white shadow-lg shadow-violet-500/30 hover:shadow-violet-500/50 disabled:opacity-40"
+            className="flex-1 inline-flex items-center justify-center gap-2 rounded-2xl bg-primary px-5 py-3.5 text-sm font-semibold text-primary-foreground shadow-lg disabled:opacity-40"
           >
             {running ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
             {running
@@ -1217,7 +1215,7 @@ function JarvisModal({
           {running && (
             <button
               onClick={() => abortRef.current?.abort()}
-              className="rounded-2xl border border-white/15 px-5 py-3.5 text-sm font-bold text-white/80 hover:bg-white/5"
+              className="rounded-2xl border border-border px-5 py-3.5 text-sm font-semibold text-foreground hover:bg-muted"
             >
               Cancel
             </button>
@@ -1225,7 +1223,7 @@ function JarvisModal({
           {done && !running && (
             <button
               onClick={onClose}
-              className="rounded-2xl border border-white/15 px-5 py-3.5 text-sm font-bold text-white/80 hover:bg-white/5"
+              className="rounded-2xl border border-border px-5 py-3.5 text-sm font-semibold text-foreground hover:bg-muted"
             >
               Close
             </button>
@@ -1247,15 +1245,15 @@ function Stat({
   tone: "neutral" | "info" | "success" | "danger";
 }) {
   const tones = {
-    neutral: "bg-white/5 text-white border-white/10",
-    info: "bg-indigo-500/15 text-indigo-200 border-indigo-400/30",
-    success: "bg-emerald-500/15 text-emerald-200 border-emerald-400/30",
-    danger: "bg-rose-500/15 text-rose-200 border-rose-400/30",
+    neutral: "bg-muted text-foreground border-border",
+    info: "bg-primary/10 text-primary border-primary/30",
+    success: "bg-emerald-50 text-emerald-700 border-emerald-200",
+    danger: "bg-rose-50 text-rose-700 border-rose-200",
   }[tone];
   return (
     <div className={`rounded-xl border px-3 py-2 ${tones}`}>
-      <div className="text-[9px] font-bold uppercase tracking-widest opacity-70">{label}</div>
-      <div className="text-xl font-bold tabular-nums">{value}</div>
+      <div className="text-xs font-semibold first-letter:uppercase opacity-70">{label}</div>
+      <div className="text-xl font-semibold tabular-nums">{value}</div>
     </div>
   );
 }
@@ -1263,24 +1261,24 @@ function Stat({
 function StatusBadge({ status, count }: { status: QueueItem["status"]; count?: number }) {
   if (status === "added")
     return (
-      <span className="inline-flex items-center gap-0.5 text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500 text-white">
+      <span className="inline-flex items-center gap-0.5 text-xs font-semibold px-1.5 py-0.5 rounded bg-primary text-primary-foreground">
         <CheckCircle2 className="w-3 h-3" /> {count && count > 1 ? `+${count}` : "Added"}
       </span>
     );
   if (status === "failed")
     return (
-      <span className="inline-flex items-center gap-0.5 text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-600 text-white">
+      <span className="inline-flex items-center gap-0.5 text-xs font-semibold px-1.5 py-0.5 rounded bg-rose-700 text-primary-foreground">
         <X className="w-3 h-3" /> Failed
       </span>
     );
   if (status === "processing")
     return (
-      <span className="inline-flex items-center gap-0.5 text-[10px] font-bold px-1.5 py-0.5 rounded bg-violet-500 text-white">
+      <span className="inline-flex items-center gap-0.5 text-xs font-semibold px-1.5 py-0.5 rounded bg-primary text-primary-foreground">
         <Loader2 className="w-3 h-3 animate-spin" /> …
       </span>
     );
   return (
-    <span className="inline-flex items-center gap-0.5 text-[10px] font-bold px-1.5 py-0.5 rounded bg-white/20 text-white">
+    <span className="inline-flex items-center gap-0.5 text-xs font-semibold px-1.5 py-0.5 rounded bg-card text-foreground">
       Pending
     </span>
   );
@@ -1350,24 +1348,24 @@ function FramesGallery({
   const fail = frames.filter((f) => f.status === "failed").length;
 
   return (
-    <div className="mb-5 rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+    <div className="mb-5 rounded-2xl border border-border bg-card p-4">
       <button
         onClick={onToggle}
         className="w-full flex items-center justify-between gap-2 text-left"
       >
         <div className="min-w-0">
-          <div className="text-[10px] font-bold uppercase tracking-widest text-white/40">
+          <div className="text-xs font-semibold first-letter:uppercase text-muted-foreground">
             Frames extracted from
           </div>
-          <div className="text-sm font-bold text-white truncate">{fileName}</div>
-          <div className="mt-1 flex gap-3 text-[11px] text-white/60">
-            <span className="text-emerald-300">{added} added</span>
-            <span className="text-amber-300">{dup} duplicates</span>
-            <span className="text-rose-300">{fail} failed</span>
+          <div className="text-sm font-semibold text-foreground truncate">{fileName}</div>
+          <div className="mt-1 flex gap-3 text-xs text-muted-foreground">
+            <span className="text-emerald-700">{added} added</span>
+            <span className="text-amber-700">{dup} duplicates</span>
+            <span className="text-rose-700">{fail} failed</span>
             <span>· {frames.length} total</span>
           </div>
         </div>
-        <span className="text-[11px] font-bold text-violet-300">
+        <span className="text-xs font-semibold text-primary">
           {open ? "Hide" : "Show"}
         </span>
       </button>
@@ -1377,22 +1375,22 @@ function FramesGallery({
           {frames.map((f, idx) => {
             const ring =
               f.status === "added"
-                ? "ring-emerald-400/60"
+                ? "ring-emerald-200"
                 : f.status === "duplicate"
-                  ? "ring-amber-400/60"
-                  : "ring-rose-500/60";
+                  ? "ring-amber-200"
+                  : "ring-rose-200";
             return (
               <button
                 key={idx}
                 onClick={() => setLightbox(f)}
-                className={`relative group rounded-lg overflow-hidden ring-2 ${ring} bg-black/40`}
+                className={`relative group rounded-lg overflow-hidden ring-2 ${ring} bg-muted`}
                 title={f.stemPreview || f.error || ""}
               >
                 <img src={f.dataUrl} alt="" className="w-full aspect-square object-cover" />
-                <div className="absolute top-1 left-1 text-[9px] font-bold px-1.5 py-0.5 rounded bg-black/70 text-white">
+                <div className="absolute top-1 left-1 text-xs font-semibold px-1.5 py-0.5 rounded bg-muted text-foreground">
                   {fmtTime(f.timeSec)}
                 </div>
-                <div className="absolute bottom-1 right-1 text-[9px] font-bold px-1.5 py-0.5 rounded text-white"
+                <div className="absolute bottom-1 right-1 text-xs font-semibold px-1.5 py-0.5 rounded text-foreground"
                   style={{
                     background:
                       f.status === "added"
@@ -1405,7 +1403,7 @@ function FramesGallery({
                   {f.status === "added" ? "✓" : f.status === "duplicate" ? "⊘" : "✗"}
                 </div>
                 {f.stemPreview && (
-                  <div className="absolute inset-x-0 bottom-0 bg-black/80 text-white text-[9px] px-1 py-0.5 truncate opacity-0 group-hover:opacity-100">
+                  <div className="absolute inset-x-0 bottom-0 bg-muted text-foreground text-xs px-1 py-0.5 truncate opacity-0 group-hover:opacity-100">
                     {f.stemPreview}
                   </div>
                 )}
@@ -1417,22 +1415,22 @@ function FramesGallery({
 
       {lightbox && (
         <div
-          className="fixed inset-0 z-[100] bg-black/90 grid place-items-center p-6"
+          className="fixed inset-0 z-[100] bg-black/50 grid place-items-center p-6"
           onClick={() => setLightbox(null)}
         >
           <button
             onClick={(e) => { e.stopPropagation(); setLightbox(null); }}
-            className="absolute top-4 right-4 w-10 h-10 grid place-items-center rounded-full bg-white/10 hover:bg-white/20 text-white"
+            className="absolute top-4 right-4 w-10 h-10 grid place-items-center rounded-full bg-muted hover:bg-muted text-foreground"
             aria-label="Close"
           >
             <X className="w-5 h-5" />
           </button>
           <div className="max-w-5xl w-full" onClick={(e) => e.stopPropagation()}>
             <img src={lightbox.dataUrl} alt="" className="w-full max-h-[80vh] object-contain rounded-xl" />
-            <div className="mt-3 text-center text-white/80 text-sm">
+            <div className="mt-3 text-center text-foreground text-sm">
               <span className="font-mono">{fmtTime(lightbox.timeSec)}</span>
               {lightbox.stemPreview && <span className="ml-3">{lightbox.stemPreview}</span>}
-              {lightbox.error && <span className="ml-3 text-rose-300">{lightbox.error}</span>}
+              {lightbox.error && <span className="ml-3 text-rose-700">{lightbox.error}</span>}
             </div>
           </div>
         </div>

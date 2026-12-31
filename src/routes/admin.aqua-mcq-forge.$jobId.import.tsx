@@ -11,7 +11,6 @@ import {
   ExternalLink,
   BookOpen,
 } from "lucide-react";
-import { SiteHeader } from "@/components/SiteHeader";
 import { useAuth } from "@/hooks/useAuth";
 import { guardRedirect } from "@/lib/guard-redirect";
 import { supabase } from "@/integrations/supabase/client";
@@ -151,53 +150,52 @@ function AquaMcqForgeImport() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 pb-20">
-      <SiteHeader />
+    <div className="min-h-screen bg-muted text-foreground pb-20">
       <div className="mx-auto max-w-4xl px-4 py-8">
-        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">
-          <Link to="/admin/aqua-mcq-forge/$jobId/review" params={{ jobId }} className="hover:text-indigo-600 transition flex items-center gap-1">
+        <div className="flex items-center gap-2 text-xs font-semibold first-letter:uppercase text-muted-foreground mb-1">
+          <Link to="/admin/aqua-mcq-forge/$jobId/review" params={{ jobId }} className="hover:text-primary transition flex items-center gap-1">
             <ArrowLeft size={13} /> Back to Review
           </Link>
           <span>/</span>
           <span>Import to Course</span>
         </div>
 
-        <div className="mt-4 border-b border-slate-200 pb-6">
-          <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight flex items-center gap-3">
-            <FolderInput className="text-indigo-600" size={28} />
+        <div className="mt-4 border-b border-border pb-6">
+          <h1 className="text-2xl sm:text-3xl font-bold text-foreground tracking-tight flex items-center gap-3">
+            <FolderInput className="text-primary" size={28} />
             Import Questions to Course
           </h1>
-          <p className="text-sm text-slate-500 mt-1">
+          <p className="text-sm text-muted-foreground mt-1">
             Push approved questions directly into your live AquaQBank course database with complete explanations.
           </p>
         </div>
 
         {/* Status card */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-6">
-          <Card className="bg-white border-slate-200 shadow-none">
+          <Card className="bg-card border-border shadow-none">
             <CardContent className="p-4 text-center">
-              <div className="text-2xl font-black text-emerald-600">{stats.approved ?? 0}</div>
-              <div className="text-xs font-bold text-slate-500 uppercase tracking-wider">Ready to Import</div>
+              <div className="text-2xl font-bold text-emerald-700">{stats.approved ?? 0}</div>
+              <div className="text-xs font-semibold text-muted-foreground first-letter:uppercase">Ready to Import</div>
             </CardContent>
           </Card>
-          <Card className="bg-white border-slate-200 shadow-none">
+          <Card className="bg-card border-border shadow-none">
             <CardContent className="p-4 text-center">
-              <div className="text-2xl font-black text-amber-600">{stats.pending ?? 0}</div>
-              <div className="text-xs font-bold text-slate-500 uppercase tracking-wider">Pending Approval</div>
+              <div className="text-2xl font-bold text-amber-700">{stats.pending ?? 0}</div>
+              <div className="text-xs font-semibold text-muted-foreground first-letter:uppercase">Pending Approval</div>
             </CardContent>
           </Card>
-          <Card className="bg-white border-slate-200 shadow-none">
+          <Card className="bg-card border-border shadow-none">
             <CardContent className="p-4 text-center">
-              <div className="text-2xl font-black text-indigo-600">{stats.imported ?? 0}</div>
-              <div className="text-xs font-bold text-slate-500 uppercase tracking-wider">Already Imported</div>
+              <div className="text-2xl font-bold text-primary">{stats.imported ?? 0}</div>
+              <div className="text-xs font-semibold text-muted-foreground first-letter:uppercase">Already Imported</div>
             </CardContent>
           </Card>
         </div>
 
         {/* Destination picker */}
-        <Card className="mt-6 bg-white border-slate-200 shadow-sm">
+        <Card className="mt-6 bg-card border-border">
           <CardHeader>
-            <CardTitle className="text-lg font-bold">Select Course Destination</CardTitle>
+            <CardTitle className="text-lg font-semibold">Select Course Destination</CardTitle>
             <CardDescription>
               Choose the University, Course, Section, and Subject where these questions will live.
             </CardDescription>
@@ -205,7 +203,7 @@ function AquaMcqForgeImport() {
           <CardContent className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <Label className="text-xs font-bold uppercase tracking-wider text-slate-600">University</Label>
+                <Label className="text-xs font-semibold first-letter:uppercase text-muted-foreground">University</Label>
                 <Select value={uniId} onValueChange={setUniId}>
                   <SelectTrigger>
                     <SelectValue placeholder="Select University" />
@@ -221,7 +219,7 @@ function AquaMcqForgeImport() {
               </div>
 
               <div className="space-y-1.5">
-                <Label className="text-xs font-bold uppercase tracking-wider text-slate-600">Course</Label>
+                <Label className="text-xs font-semibold first-letter:uppercase text-muted-foreground">Course</Label>
                 <Select value={courseId} onValueChange={setCourseId}>
                   <SelectTrigger>
                     <SelectValue placeholder="Select Course" />
@@ -237,7 +235,7 @@ function AquaMcqForgeImport() {
               </div>
 
               <div className="space-y-1.5">
-                <Label className="text-xs font-bold uppercase tracking-wider text-slate-600">Section (Subject Group)</Label>
+                <Label className="text-xs font-semibold first-letter:uppercase text-muted-foreground">Section (Subject Group)</Label>
                 <Select value={groupId} onValueChange={setGroupId}>
                   <SelectTrigger>
                     <SelectValue placeholder="Select Section" />
@@ -253,7 +251,7 @@ function AquaMcqForgeImport() {
               </div>
 
               <div className="space-y-1.5">
-                <Label className="text-xs font-bold uppercase tracking-wider text-slate-600">Subject / Topic</Label>
+                <Label className="text-xs font-semibold first-letter:uppercase text-muted-foreground">Subject / Topic</Label>
                 <Select value={subjectId} onValueChange={setSubjectId}>
                   <SelectTrigger>
                     <SelectValue placeholder="Select Subject" />
@@ -269,7 +267,7 @@ function AquaMcqForgeImport() {
               </div>
             </div>
 
-            <div className="pt-4 border-t border-slate-100 flex items-center justify-between">
+            <div className="pt-4 border-t border-border flex items-center justify-between">
               <Link to="/admin/aqua-mcq-forge/$jobId/review" params={{ jobId }}>
                 <Button variant="outline">Review Questions First</Button>
               </Link>
@@ -277,7 +275,7 @@ function AquaMcqForgeImport() {
               <Button
                 onClick={handleImport}
                 disabled={importing || (stats.approved ?? 0) === 0 || !subjectId}
-                className="bg-indigo-600 hover:bg-indigo-700 text-white font-bold gap-2"
+                className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold gap-2"
               >
                 {importing && <Loader2 size={16} className="animate-spin" />}
                 <FolderInput size={16} /> Import {stats.approved ?? 0} Approved Question(s)
@@ -288,24 +286,24 @@ function AquaMcqForgeImport() {
 
         {/* Results Card */}
         {importResult && (
-          <Card className="mt-6 border-emerald-200 bg-emerald-50/50 shadow-sm">
+          <Card className="mt-6 border-emerald-200 bg-emerald-50">
             <CardHeader className="pb-3">
-              <CardTitle className="text-base font-bold text-emerald-900 flex items-center gap-2">
-                <CheckCircle2 className="text-emerald-600" size={20} />
+              <CardTitle className="text-base font-semibold text-emerald-700 flex items-center gap-2">
+                <CheckCircle2 className="text-emerald-700" size={20} />
                 Import Summary
               </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-2 text-sm text-emerald-950">
+            <CardContent className="space-y-2 text-sm text-emerald-700">
               <div>
                 <strong>{importResult.inserted}</strong> question(s) successfully inserted into the course.
               </div>
               {importResult.skipped > 0 && <div>{importResult.skipped} duplicate question(s) skipped.</div>}
-              {importResult.failed > 0 && <div className="text-rose-600">{importResult.failed} failed.</div>}
+              {importResult.failed > 0 && <div className="text-rose-700">{importResult.failed} failed.</div>}
 
               {courseId && (
                 <div className="pt-2">
                   <a href={`/courses/${courseId}`} target="_blank" rel="noopener noreferrer">
-                    <Button size="sm" variant="outline" className="border-emerald-300 text-emerald-800 bg-white gap-1.5 text-xs">
+                    <Button size="sm" variant="outline" className="border-emerald-200 text-emerald-700 bg-card gap-1.5 text-xs">
                       <ExternalLink size={14} /> Open Course Questions Page
                     </Button>
                   </a>

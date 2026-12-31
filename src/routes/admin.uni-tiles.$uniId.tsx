@@ -5,7 +5,6 @@ import { ArrowLeft, ArrowUp, ArrowDown, Plus, Trash2, Eye, EyeOff, Loader2, Star
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
-import { SiteHeader } from "@/components/SiteHeader";
 import {
   BUILT_IN_TILE_LABEL,
   LOCK_COLOR_NAMES,
@@ -131,16 +130,15 @@ function AdminUniTiles() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <SiteHeader />
       <div className="max-w-4xl mx-auto px-6 pt-28 pb-24">
         <Link
           to="/admin/universities"
-          className="inline-flex items-center gap-1.5 text-sm font-bold text-muted-foreground hover:text-primary"
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted-foreground hover:text-primary"
         >
           <ArrowLeft size={14} /> Universities
         </Link>
 
-        <h1 className="mt-4 text-3xl font-black tracking-tight">
+        <h1 className="mt-4 text-3xl font-bold tracking-tight">
           Cards on {uni?.name ?? "this university"} page
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
@@ -161,14 +159,14 @@ function AdminUniTiles() {
         <div className="mt-6 flex flex-wrap gap-2">
           <button
             onClick={addCustom}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-bold uppercase tracking-wider text-primary-foreground"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-semibold first-letter:uppercase text-primary-foreground"
           >
             <Plus size={14} /> Add card
           </button>
           <button
             onClick={seedBuiltIns}
             disabled={busy}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-2 text-xs font-bold uppercase tracking-wider text-muted-foreground"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-2 text-xs font-semibold first-letter:uppercase text-muted-foreground"
           >
             {busy ? <Loader2 size={14} className="animate-spin" /> : <Plus size={14} />} Restore built-in cards
           </button>
@@ -218,7 +216,7 @@ function TileEditor({
   const Icon = tileIcon(tile.icon, tile.kind);
   const inputClass =
     "mt-0.5 w-full rounded-md border border-border bg-background px-2 py-1.5 text-sm text-foreground";
-  const labelClass = "text-[10px] font-bold uppercase tracking-wider text-muted-foreground";
+  const labelClass = "text-xs font-semibold first-letter:uppercase text-muted-foreground";
 
   return (
     <div className="rounded-2xl border border-border bg-card p-4">
@@ -227,8 +225,8 @@ function TileEditor({
           <Icon size={18} />
         </div>
         <div className="min-w-0 flex-1">
-          <div className="truncate text-sm font-bold">{tile.title_en || "Untitled card"}</div>
-          <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+          <div className="truncate text-sm font-semibold">{tile.title_en || "Untitled card"}</div>
+          <div className="text-xs font-semibold first-letter:uppercase text-muted-foreground">
             {BUILT_IN_TILE_LABEL[tile.kind]}
           </div>
         </div>
@@ -236,7 +234,7 @@ function TileEditor({
         <button
           onClick={() => onPatch(tile.id, { visible: !tile.visible })}
           title={tile.visible ? "Visible to users" : "Hidden from users"}
-          className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[11px] font-bold uppercase tracking-wider ${
+          className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold first-letter:uppercase ${
             tile.visible
               ? "border-primary/40 bg-primary/10 text-primary"
               : "border-border bg-muted text-muted-foreground"
@@ -249,9 +247,9 @@ function TileEditor({
         <button
           onClick={() => onPatch(tile.id, { highlighted: !tile.highlighted })}
           title="Gold highlighted style"
-          className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[11px] font-bold uppercase tracking-wider ${
+          className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold first-letter:uppercase ${
             tile.highlighted
-              ? "border-amber-400 bg-amber-100 text-amber-800"
+              ? "border-amber-200 bg-amber-50 text-amber-700"
               : "border-border bg-muted text-muted-foreground"
           }`}
         >
@@ -412,7 +410,7 @@ function TileEditor({
                     key={c}
                     type="button"
                     onClick={() => onPatch(tile.id, { lock_color: c })}
-                    className={`inline-flex items-center gap-1 rounded-full border-2 px-3 py-1 text-[10px] font-black uppercase tracking-wider ${lockChip(c)} ${
+                    className={`inline-flex items-center gap-1 rounded-full border px-3 py-1 text-xs font-bold first-letter:uppercase ${lockChip(c)} ${
                       (tile.lock_color ?? "amber") === c ? "ring-2 ring-offset-1 ring-primary" : "opacity-70"
                     }`}
                   >
@@ -420,7 +418,7 @@ function TileEditor({
                   </button>
                 ))}
               </div>
-              <p className="mt-1 text-[11px] text-muted-foreground">
+              <p className="mt-1 text-xs text-muted-foreground">
                 Gold cards always use a white badge for contrast.
               </p>
             </div>

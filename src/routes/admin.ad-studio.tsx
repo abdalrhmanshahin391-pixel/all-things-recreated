@@ -9,7 +9,6 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { guardRedirect } from "@/lib/guard-redirect";
-import { SiteHeader } from "@/components/SiteHeader";
 import { supabase } from "@/integrations/supabase/client";
 import { AdCanvas } from "@/components/admin/adstudio/AdCanvas";
 import { generateAdCopy, generateAdBackground, type AdCopyVariant } from "@/lib/ad-studio.functions";
@@ -32,10 +31,10 @@ export const Route = createFileRoute("/admin/ad-studio")({
   component: AdStudioPage,
 });
 
-const inputCls = "w-full rounded-lg border-2 border-border bg-background px-3 py-2 text-sm";
-const labelCls = "text-[10px] font-black uppercase tracking-widest text-muted-foreground";
-const btn = "inline-flex items-center gap-2 rounded-xl border-2 border-border bg-card px-3 py-2 text-xs font-bold hover:bg-muted disabled:opacity-50";
-const btnPrimary = "inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-black text-white disabled:opacity-50";
+const inputCls = "w-full rounded-lg border border-border bg-background px-3 py-2 text-sm";
+const labelCls = "text-xs font-bold first-letter:uppercase text-muted-foreground";
+const btn = "inline-flex items-center gap-2 rounded-xl border border-border bg-card px-3 py-2 text-xs font-semibold hover:bg-muted disabled:opacity-50";
+const btnPrimary = "inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold text-white disabled:opacity-50";
 
 type SavedAd = {
   id: string;
@@ -440,11 +439,10 @@ function AdStudioPage() {
 
   return (
     <div className="min-h-screen bg-muted/40">
-      <SiteHeader />
       <main className="mx-auto max-w-[1500px] px-4 py-8">
         <header className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="text-3xl font-black tracking-tight text-foreground">Ad Studio</h1>
+            <h1 className="text-3xl font-bold tracking-tight text-foreground">Ad Studio</h1>
             <p className="mt-1 text-sm text-muted-foreground">
               Posters for your Telegram channel — courses, packages, features, milestones, reminders.
             </p>
@@ -474,7 +472,7 @@ function AdStudioPage() {
         <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_480px]">
           {/* ---------------- preview ---------------- */}
           <div className="space-y-4">
-            <div className="rounded-2xl border-2 border-border bg-card p-4">
+            <div className="rounded-2xl border border-border bg-card p-4">
               <div className="mx-auto" style={{ width: "min(100%, 620px)" }}>
                 <div style={{ position: "relative", width: "100%", paddingTop: `${(size.h / size.w) * 100}%` }}>
                   <div
@@ -501,7 +499,7 @@ function AdStudioPage() {
             </div>
 
             {/* what is this ad + templates */}
-            <div className="rounded-2xl border-2 border-border bg-card p-4">
+            <div className="rounded-2xl border border-border bg-card p-4">
               <div className={labelCls}>1 · What is this ad?</div>
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {AD_KINDS.map((k) => (
@@ -509,7 +507,7 @@ function AdStudioPage() {
                     key={k.id}
                     onClick={() => { setKind(k.id); const first = TEMPLATES.find((t) => t.kind === k.id); if (first) applyTemplate(first.id); }}
                     title={k.hint}
-                    className={`rounded-lg px-2.5 py-1.5 text-[11px] font-bold ${kind === k.id ? "bg-foreground text-background" : "bg-muted text-muted-foreground"}`}
+                    className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold ${kind === k.id ? "bg-foreground text-background" : "bg-muted text-muted-foreground"}`}
                   >
                     {k.name}
                   </button>
@@ -522,12 +520,12 @@ function AdStudioPage() {
                   <button
                     key={t.id}
                     onClick={() => applyTemplate(t.id)}
-                    className={`rounded-xl border-2 p-3 text-left transition-transform hover:-translate-y-0.5 ${
+                    className={`rounded-xl border p-3 text-left transition-transform hover:-translate-y-0.5 ${
                       design.template === t.id ? "border-primary bg-primary/10" : "border-border bg-background"
                     }`}
                   >
-                    <div className="text-xs font-black text-foreground">{t.name}</div>
-                    <div className="text-[10px] text-muted-foreground">{t.hint}</div>
+                    <div className="text-xs font-bold text-foreground">{t.name}</div>
+                    <div className="text-xs text-muted-foreground">{t.hint}</div>
                   </button>
                 ))}
               </div>
@@ -536,16 +534,16 @@ function AdStudioPage() {
               <div className="mt-2 flex flex-wrap gap-2">
                 {THEMES.map((t) => (
                   <button key={t.id} title={t.name} onClick={() => setDesign((d) => t.apply(d))}
-                    className="flex items-center gap-1 rounded-lg border-2 border-border bg-background p-1.5">
+                    className="flex items-center gap-1 rounded-lg border border-border bg-background p-1.5">
                     {t.swatch.map((c) => <span key={c} className="h-5 w-5 rounded" style={{ background: c }} />)}
-                    <span className="px-1 text-[10px] font-bold">{t.name}</span>
+                    <span className="px-1 text-xs font-semibold">{t.name}</span>
                   </button>
                 ))}
               </div>
             </div>
 
             {/* caption */}
-            <div className="rounded-2xl border-2 border-border bg-card p-4">
+            <div className="rounded-2xl border border-border bg-card p-4">
               <div className="flex items-center justify-between">
                 <div className={labelCls}>Telegram caption</div>
                 <button className={btn} onClick={() => { navigator.clipboard.writeText(caption); toast.success("Caption copied"); }}>
@@ -557,12 +555,12 @@ function AdStudioPage() {
           </div>
 
           {/* ---------------- editor ---------------- */}
-          <div className="rounded-2xl border-2 border-border bg-card p-4">
+          <div className="rounded-2xl border border-border bg-card p-4">
             <div className="flex items-center justify-between gap-2">
               <div className="flex gap-1.5">
                 {(["simple", "advanced"] as const).map((m) => (
                   <button key={m} onClick={() => setMode(m)}
-                    className={`rounded-lg px-3 py-1.5 text-xs font-black capitalize ${mode === m ? "bg-foreground text-background" : "bg-muted text-muted-foreground"}`}>
+                    className={`rounded-lg px-3 py-1.5 text-xs font-bold capitalize ${mode === m ? "bg-foreground text-background" : "bg-muted text-muted-foreground"}`}>
                     {m}
                   </button>
                 ))}
@@ -571,7 +569,7 @@ function AdStudioPage() {
                 <div className="flex flex-wrap gap-1.5">
                   {(["content", "layers", "background", "style", "ai", "saved"] as const).map((k) => (
                     <button key={k} onClick={() => setTab(k)}
-                      className={`rounded-lg px-2.5 py-1 text-[11px] font-black capitalize ${tab === k ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"}`}>
+                      className={`rounded-lg px-2.5 py-1 text-xs font-bold capitalize ${tab === k ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"}`}>
                       {k}
                     </button>
                   ))}
@@ -671,10 +669,10 @@ function AdStudioPage() {
                   </button>
 
                   {variants.map((v, i) => (
-                    <div key={i} className="rounded-xl border-2 border-border bg-background p-3">
-                      <div className="text-xs font-black text-foreground">{v.headline_en}</div>
+                    <div key={i} className="rounded-xl border border-border bg-background p-3">
+                      <div className="text-xs font-bold text-foreground">{v.headline_en}</div>
                       <div className="text-xs text-muted-foreground">{v.subheadline_en}</div>
-                      <div className="mt-1 text-xs font-bold text-foreground" dir="rtl">{v.headline_ar}</div>
+                      <div className="mt-1 text-xs font-semibold text-foreground" dir="rtl">{v.headline_ar}</div>
                       <div className="mt-2 flex gap-2">
                         <button className={btn} onClick={() => applyVariant(v, "en")}>Use English</button>
                         <button className={btn} onClick={() => applyVariant(v, "ar")}>استخدم العربية</button>
@@ -690,9 +688,9 @@ function AdStudioPage() {
               {mode === "advanced" && tab === "saved" && (
                 <div className="grid grid-cols-2 gap-3">
                   {(saved ?? []).map((a) => (
-                    <div key={a.id} className="rounded-xl border-2 border-border bg-background p-3">
-                      <div className="text-xs font-black text-foreground truncate">{a.title}</div>
-                      <div className="text-[10px] text-muted-foreground">{new Date(a.updated_at).toLocaleString()}</div>
+                    <div key={a.id} className="rounded-xl border border-border bg-background p-3">
+                      <div className="text-xs font-bold text-foreground truncate">{a.title}</div>
+                      <div className="text-xs text-muted-foreground">{new Date(a.updated_at).toLocaleString()}</div>
                       <div className="mt-2 flex gap-2">
                         <button className={btn} onClick={() => openSaved(a)}>Open</button>
                         <button className={btn} onClick={() => deleteSaved(a)}><Trash2 size={12} /></button>
@@ -739,7 +737,7 @@ function Color({ label, value, onChange }: { label: string; value: string; onCha
     <label className="block">
       <span className={labelCls}>{label}</span>
       <div className="mt-1 flex items-center gap-2">
-        <input type="color" value={value} onChange={(e) => onChange(e.target.value)} className="h-8 w-10 rounded border-2 border-border bg-background" />
+        <input type="color" value={value} onChange={(e) => onChange(e.target.value)} className="h-8 w-10 rounded border border-border bg-background" />
         <input value={value} onChange={(e) => onChange(e.target.value)} className={inputCls} />
       </div>
     </label>
@@ -751,7 +749,7 @@ function AlignPicker({ value, onChange }: { value: string | undefined; onChange:
     <div className="flex gap-1">
       {(["auto", "left", "center", "right"] as const).map((a) => (
         <button key={a} onClick={() => onChange(a)}
-          className={`rounded-md px-2 py-1 text-[10px] font-bold capitalize ${(value ?? "auto") === a ? "bg-foreground text-background" : "bg-muted text-muted-foreground"}`}>
+          className={`rounded-md px-2 py-1 text-xs font-semibold capitalize ${(value ?? "auto") === a ? "bg-foreground text-background" : "bg-muted text-muted-foreground"}`}>
           {a}
         </button>
       ))}
@@ -787,10 +785,10 @@ function TextBlock({
   name, f, onPatch,
 }: { name: string; f: AdDesign["headline"]; onPatch: (p: Record<string, unknown>) => void }) {
   return (
-    <div className="rounded-xl border-2 border-border bg-background p-3 space-y-2">
+    <div className="rounded-xl border border-border bg-background p-3 space-y-2">
       <div className="flex items-center justify-between">
         <span className={labelCls}>{name}</span>
-        <label className="flex items-center gap-1 text-[10px] font-bold">
+        <label className="flex items-center gap-1 text-xs font-semibold">
           <input type="checkbox" checked={f.show} onChange={(e) => onPatch({ show: e.target.checked })} /> show
         </label>
       </div>
@@ -811,7 +809,7 @@ function TextBlock({
         <Color label="Colour" value={f.color} onChange={(v) => onPatch({ color: v })} />
         <Slider label="Tracking" value={f.letterSpacing ?? 0} min={-6} max={16} onChange={(v) => onPatch({ letterSpacing: v })} />
       </div>
-      <div className="flex flex-wrap gap-3 text-[10px] font-bold">
+      <div className="flex flex-wrap gap-3 text-xs font-semibold">
         <label className="flex items-center gap-1"><input type="checkbox" checked={!!f.uppercase} onChange={(e) => onPatch({ uppercase: e.target.checked })} /> UPPERCASE</label>
         <label className="flex items-center gap-1"><input type="checkbox" checked={!!f.underline} onChange={(e) => onPatch({ underline: e.target.checked })} /> underline</label>
         <label className="flex items-center gap-1"><input type="checkbox" checked={!!f.shadow} onChange={(e) => onPatch({ shadow: e.target.checked })} /> shadow</label>
@@ -826,12 +824,12 @@ function SourcePicker({ sources, onCourse, onPackage, onCoupon, onUniversity, on
   const [src, setSrc] = useState<"courses" | "packages" | "coupons" | "universities" | "announcements">("courses");
   const list: any[] = sources?.[src] ?? [];
   return (
-    <div className="rounded-xl border-2 border-border bg-background p-3">
+    <div className="rounded-xl border border-border bg-background p-3">
       <div className={labelCls}>Fill from the site</div>
       <div className="mt-2 flex flex-wrap gap-1.5">
         {(["courses", "packages", "coupons", "universities", "announcements"] as const).map((k) => (
           <button key={k} onClick={() => setSrc(k)}
-            className={`rounded-lg px-2.5 py-1 text-[11px] font-bold capitalize ${src === k ? "bg-foreground text-background" : "bg-muted text-muted-foreground"}`}>
+            className={`rounded-lg px-2.5 py-1 text-xs font-semibold capitalize ${src === k ? "bg-foreground text-background" : "bg-muted text-muted-foreground"}`}>
             {k}
           </button>
         ))}
@@ -852,7 +850,7 @@ function SourcePicker({ sources, onCourse, onPackage, onCoupon, onUniversity, on
             {item.title ?? item.name ?? item.code}
           </button>
         ))}
-        {list.length === 0 && <p className="text-[11px] text-muted-foreground">Nothing here yet.</p>}
+        {list.length === 0 && <p className="text-xs text-muted-foreground">Nothing here yet.</p>}
       </div>
     </div>
   );
@@ -869,7 +867,7 @@ function SimpleTab({
       <SourcePicker sources={sources} onCourse={onCourse} onPackage={onPackage} onCoupon={onCoupon}
         onUniversity={onUniversity} onAnnouncement={onAnnouncement} />
 
-      <div className="rounded-xl border-2 border-border bg-background p-3 space-y-2">
+      <div className="rounded-xl border border-border bg-background p-3 space-y-2">
         <div className={labelCls}>Words</div>
         <Row label="Small line on top"><input value={d.eyebrow.text} onChange={(e) => patchField("eyebrow", { text: e.target.value })} className={inputCls} /></Row>
         <Row label="Headline"><textarea rows={2} value={d.headline.text} onChange={(e) => patchField("headline", { text: e.target.value })} className={inputCls} /></Row>
@@ -886,23 +884,23 @@ function SimpleTab({
         </div>
       </div>
 
-      <div className="rounded-xl border-2 border-border bg-background p-3 space-y-2">
+      <div className="rounded-xl border border-border bg-background p-3 space-y-2">
         <div className="flex items-center justify-between">
           <span className={labelCls}>Tick list</span>
-          <label className="flex items-center gap-1 text-[10px] font-bold">
+          <label className="flex items-center gap-1 text-xs font-semibold">
             <input type="checkbox" checked={d.bulletsShow} onChange={(e) => patch({ bulletsShow: e.target.checked })} /> show
           </label>
         </div>
         <ListEditor items={d.bullets} onChange={(v: string[]) => patch({ bullets: v })} placeholder="What they get" />
       </div>
 
-      <div className="rounded-xl border-2 border-border bg-background p-3 space-y-2">
+      <div className="rounded-xl border border-border bg-background p-3 space-y-2">
         <div className={labelCls}>Background</div>
         <div className="grid grid-cols-5 gap-2">
           {GRADIENTS.slice(0, 10).map((g) => (
             <button key={g.name} title={g.name}
               onClick={() => patch({ bg: { ...d.bg, type: "gradient", from: g.from, to: g.to, angle: g.angle, image: null } })}
-              className="h-10 rounded-lg border-2 border-border"
+              className="h-10 rounded-lg border border-border"
               style={{ background: `linear-gradient(${g.angle}deg, ${g.from}, ${g.to})` }} />
           ))}
         </div>
@@ -943,10 +941,10 @@ function ContentTab({
       <TextBlock name="Subheadline" f={d.subheadline} onPatch={(p) => patchField("subheadline", p)} />
       <TextBlock name="Body" f={d.body} onPatch={(p) => patchField("body", p)} />
 
-      <div className="rounded-xl border-2 border-border bg-background p-3 space-y-2">
+      <div className="rounded-xl border border-border bg-background p-3 space-y-2">
         <div className="flex items-center justify-between">
           <span className={labelCls}>Tick list</span>
-          <label className="flex items-center gap-1 text-[10px] font-bold">
+          <label className="flex items-center gap-1 text-xs font-semibold">
             <input type="checkbox" checked={d.bulletsShow} onChange={(e) => patch({ bulletsShow: e.target.checked })} /> show
           </label>
         </div>
@@ -963,10 +961,10 @@ function ContentTab({
         <Color label="Text colour" value={d.bulletColor} onChange={(v: string) => patch({ bulletColor: v })} />
       </div>
 
-      <div className="rounded-xl border-2 border-border bg-background p-3 space-y-2">
+      <div className="rounded-xl border border-border bg-background p-3 space-y-2">
         <div className="flex items-center justify-between">
           <span className={labelCls}>Ribbon</span>
-          <label className="flex items-center gap-1 text-[10px] font-bold">
+          <label className="flex items-center gap-1 text-xs font-semibold">
             <input type="checkbox" checked={d.ribbon.show} onChange={(e) => patch({ ribbon: { ...d.ribbon, show: e.target.checked } })} /> show
           </label>
         </div>
@@ -977,10 +975,10 @@ function ContentTab({
         </div>
       </div>
 
-      <div className="rounded-xl border-2 border-border bg-background p-3 space-y-2">
+      <div className="rounded-xl border border-border bg-background p-3 space-y-2">
         <div className="flex items-center justify-between">
           <span className={labelCls}>Price</span>
-          <label className="flex items-center gap-1 text-[10px] font-bold">
+          <label className="flex items-center gap-1 text-xs font-semibold">
             <input type="checkbox" checked={d.price.show} onChange={(e) => patch({ price: { ...d.price, show: e.target.checked } })} /> show
           </label>
         </div>
@@ -995,10 +993,10 @@ function ContentTab({
         </div>
       </div>
 
-      <div className="rounded-xl border-2 border-border bg-background p-3 space-y-2">
+      <div className="rounded-xl border border-border bg-background p-3 space-y-2">
         <div className="flex items-center justify-between">
           <span className={labelCls}>Call to action</span>
-          <label className="flex items-center gap-1 text-[10px] font-bold">
+          <label className="flex items-center gap-1 text-xs font-semibold">
             <input type="checkbox" checked={d.cta.show} onChange={(e) => patch({ cta: { ...d.cta, show: e.target.checked } })} /> show
           </label>
         </div>
@@ -1013,10 +1011,10 @@ function ContentTab({
         </div>
       </div>
 
-      <div className="rounded-xl border-2 border-border bg-background p-3 space-y-2">
+      <div className="rounded-xl border border-border bg-background p-3 space-y-2">
         <div className="flex items-center justify-between">
           <span className={labelCls}>Footer line</span>
-          <label className="flex items-center gap-1 text-[10px] font-bold">
+          <label className="flex items-center gap-1 text-xs font-semibold">
             <input type="checkbox" checked={d.footer.show} onChange={(e) => patch({ footer: { ...d.footer, show: e.target.checked } })} /> show
           </label>
         </div>
@@ -1032,7 +1030,7 @@ function PlansEditor({ design: d, setDesign }: any) {
   return (
     <div className="space-y-3">
       {d.plans.map((p: any, i: number) => (
-        <div key={i} className="rounded-xl border-2 border-border bg-background p-3 space-y-2">
+        <div key={i} className="rounded-xl border border-border bg-background p-3 space-y-2">
           <div className="flex items-center justify-between">
             <span className={labelCls}>Card {i + 1}</span>
             <button className={btn} onClick={() => setDesign((cur: AdDesign) => ({ ...cur, plans: cur.plans.filter((_, j) => j !== i) }))}>
@@ -1052,7 +1050,7 @@ function PlansEditor({ design: d, setDesign }: any) {
             <Color label="Card colour" value={p.bg} onChange={(v) => setPlan(i, { bg: v })} />
             <Color label="Text" value={p.color} onChange={(v) => setPlan(i, { color: v })} />
           </div>
-          <label className="flex items-center gap-2 text-xs font-bold">
+          <label className="flex items-center gap-2 text-xs font-semibold">
             <input type="checkbox" checked={p.highlight} onChange={(e) => setPlan(i, { highlight: e.target.checked })} /> Highlight this card
           </label>
         </div>
@@ -1066,7 +1064,7 @@ function PlansEditor({ design: d, setDesign }: any) {
 
 function StatsEditor({ design: d, patch }: any) {
   return (
-    <div className="rounded-xl border-2 border-border bg-background p-3 space-y-2">
+    <div className="rounded-xl border border-border bg-background p-3 space-y-2">
       <div className={labelCls}>Numbers</div>
       {d.stats.map((s: any, i: number) => (
         <div key={i} className="grid grid-cols-[1fr_1fr_auto] gap-2">
@@ -1087,20 +1085,20 @@ function LayersTab({
     setDesign((cur: AdDesign) => ({ ...cur, devices: cur.devices.map((x, j) => (j === i ? { ...x, ...p } : x)) }));
   return (
     <div className="space-y-4">
-      <div className="rounded-xl border-2 border-border bg-background p-3">
+      <div className="rounded-xl border border-border bg-background p-3">
         <div className={labelCls}>Capture a page of your website</div>
         <div className="mt-2 flex items-center gap-2">
           <input value={capturePath} onChange={(e) => setCapturePath(e.target.value)} className={inputCls} placeholder="/ or /u/ysmu" />
         </div>
-        <p className="mt-1 text-[10px] text-muted-foreground">Pick a device below and press “Capture page” to put your site inside it.</p>
+        <p className="mt-1 text-xs text-muted-foreground">Pick a device below and press “Capture page” to put your site inside it.</p>
       </div>
 
       {d.devices.map((v: any, i: number) => (
-        <div key={i} className="rounded-xl border-2 border-border bg-background p-3 space-y-2">
+        <div key={i} className="rounded-xl border border-border bg-background p-3 space-y-2">
           <div className="flex items-center justify-between">
             <span className={labelCls}>Device {i + 1}</span>
             <div className="flex items-center gap-2">
-              <label className="flex items-center gap-1 text-[10px] font-bold">
+              <label className="flex items-center gap-1 text-xs font-semibold">
                 <input type="checkbox" checked={v.show} onChange={(e) => setDevice(i, { show: e.target.checked })} /> show
               </label>
               <button className={btn} onClick={() => setDesign((cur: AdDesign) => ({ ...cur, devices: cur.devices.filter((_, j) => j !== i) }))}>
@@ -1132,7 +1130,7 @@ function LayersTab({
             <Slider label="Scale" value={v.scale} min={30} max={220} onChange={(n: number) => setDevice(i, { scale: n })} />
             <Slider label="Rotate" value={v.rotate} min={-30} max={30} onChange={(n: number) => setDevice(i, { rotate: n })} />
           </div>
-          <div className="flex gap-4 text-[10px] font-bold">
+          <div className="flex gap-4 text-xs font-semibold">
             <label className="flex items-center gap-1"><input type="checkbox" checked={v.shadow} onChange={(e) => setDevice(i, { shadow: e.target.checked })} /> shadow</label>
             <label className="flex items-center gap-1"><input type="checkbox" checked={v.glow} onChange={(e) => setDevice(i, { glow: e.target.checked })} /> glow</label>
           </div>
@@ -1142,7 +1140,7 @@ function LayersTab({
         <Plus size={12} /> Add device
       </button>
 
-      <div className="rounded-xl border-2 border-border bg-background p-3 space-y-2">
+      <div className="rounded-xl border border-border bg-background p-3 space-y-2">
         <div className={labelCls}>Comparison cards</div>
         <PlansEditor design={d} setDesign={setDesign} />
         <div className="pt-2">
@@ -1169,7 +1167,7 @@ function BackgroundTab({
       <div className="flex flex-wrap gap-1.5">
         {(["gradient", "solid", "diagonal", "image"] as const).map((k) => (
           <button key={k} onClick={() => patch({ bg: { ...d.bg, type: k } })}
-            className={`rounded-lg px-2.5 py-1 text-[11px] font-bold capitalize ${d.bg.type === k ? "bg-foreground text-background" : "bg-muted text-muted-foreground"}`}>
+            className={`rounded-lg px-2.5 py-1 text-xs font-semibold capitalize ${d.bg.type === k ? "bg-foreground text-background" : "bg-muted text-muted-foreground"}`}>
             {k}
           </button>
         ))}
@@ -1183,7 +1181,7 @@ function BackgroundTab({
               key={g.name}
               title={g.name}
               onClick={() => patch({ bg: { ...d.bg, type: "gradient", from: g.from, to: g.to, angle: g.angle } })}
-              className="h-12 rounded-lg border-2 border-border"
+              className="h-12 rounded-lg border border-border"
               style={{ background: `linear-gradient(${g.angle}deg, ${g.from}, ${g.to})` }}
             />
           ))}
@@ -1206,7 +1204,7 @@ function BackgroundTab({
         </select>
       </Row>
 
-      <div className="rounded-xl border-2 border-border bg-background p-3 space-y-2">
+      <div className="rounded-xl border border-border bg-background p-3 space-y-2">
         <div className={labelCls}>Image background</div>
         <div className="flex flex-wrap gap-2">
           <label className={`${btn} cursor-pointer`}>
@@ -1216,12 +1214,12 @@ function BackgroundTab({
           <button className={btn} disabled={busy === "capture"} onClick={onCapture}><Camera size={13} /> Capture page</button>
         </div>
         <input value={capturePath} onChange={(e) => setCapturePath(e.target.value)} className={inputCls} placeholder="/ or /u/ysmu" />
-        <div className="text-[11px] text-muted-foreground">Or reuse a course image:</div>
+        <div className="text-xs text-muted-foreground">Or reuse a course image:</div>
         <div className="max-h-32 overflow-y-auto space-y-1">
           {(courses as any[]).filter((c) => c.image_url).map((c) => (
             <button key={c.id}
               onClick={() => patch({ bg: { ...d.bg, type: "image", image: `course:${c.image_url}`, overlay: Math.max(d.bg.overlay, 0.4) } })}
-              className="w-full truncate rounded-lg border border-border bg-card px-2 py-1 text-left text-[11px] font-semibold hover:bg-muted">
+              className="w-full truncate rounded-lg border border-border bg-card px-2 py-1 text-left text-xs font-semibold hover:bg-muted">
               {c.title}
             </button>
           ))}
@@ -1236,13 +1234,13 @@ function BackgroundTab({
         <Slider label="Zoom" value={d.bg.zoom} min={100} max={200} onChange={(v: number) => patch({ bg: { ...d.bg, zoom: v } })} />
       </div>
 
-      <div className="rounded-xl border-2 border-border bg-background p-3 space-y-2">
+      <div className="rounded-xl border border-border bg-background p-3 space-y-2">
         <div className={labelCls}>Generate a background with AI</div>
         <textarea rows={3} value={bgPrompt} onChange={(e) => setBgPrompt(e.target.value)} className={inputCls} />
         <button className={btnPrimary} style={{ background: BRAND.navy }} disabled={busy === "ai-bg"} onClick={onAi}>
           {busy === "ai-bg" ? <RefreshCw size={14} className="animate-spin" /> : <Sparkles size={14} />} Generate background
         </button>
-        <p className="text-[10px] text-muted-foreground">
+        <p className="text-xs text-muted-foreground">
           <ImageIcon size={10} className="inline" /> The AI only draws artwork — your text stays sharp and editable on top.
         </p>
       </div>
@@ -1300,23 +1298,23 @@ function StyleTab({ design: d, patch }: any) {
       <Slider label="Corner radius" value={d.radius} min={0} max={120} onChange={(v: number) => patch({ radius: v })} />
       <Color label="Accent" value={d.accent} onChange={(v) => patch({ accent: v })} />
 
-      <div className="rounded-xl border-2 border-border bg-background p-3 space-y-2">
-        <label className="flex items-center gap-2 text-xs font-bold">
+      <div className="rounded-xl border border-border bg-background p-3 space-y-2">
+        <label className="flex items-center gap-2 text-xs font-semibold">
           <input type="checkbox" checked={d.frame} onChange={(e) => patch({ frame: e.target.checked })} /> Show frame
         </label>
         <Color label="Frame colour" value={d.frameColor} onChange={(v) => patch({ frameColor: v })} />
       </div>
 
-      <div className="rounded-xl border-2 border-border bg-background p-3 space-y-2">
-        <label className="flex items-center gap-2 text-xs font-bold">
+      <div className="rounded-xl border border-border bg-background p-3 space-y-2">
+        <label className="flex items-center gap-2 text-xs font-semibold">
           <input type="checkbox" checked={d.card} onChange={(e) => patch({ card: e.target.checked })} /> Text panel behind the words
         </label>
         <Color label="Panel colour" value={d.cardColor} onChange={(v) => patch({ cardColor: v })} />
         <Slider label="Panel opacity" value={Math.round(d.cardOpacity * 100)} min={0} max={95} onChange={(v: number) => patch({ cardOpacity: v / 100 })} />
       </div>
 
-      <div className="rounded-xl border-2 border-border bg-background p-3 space-y-2">
-        <label className="flex items-center gap-2 text-xs font-bold">
+      <div className="rounded-xl border border-border bg-background p-3 space-y-2">
+        <label className="flex items-center gap-2 text-xs font-semibold">
           <input type="checkbox" checked={d.logo.show} onChange={(e) => patch({ logo: { ...d.logo, show: e.target.checked } })} /> Brand mark
         </label>
         <input value={d.logo.text} onChange={(e) => patch({ logo: { ...d.logo, text: e.target.value } })} className={inputCls} />

@@ -3,7 +3,6 @@ import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Plus, Trash2, Upload, Users, MessageSquare, LayoutList } from "lucide-react";
 import { toast } from "sonner";
-import { SiteHeader } from "@/components/SiteHeader";
 import { useAuth } from "@/hooks/useAuth";
 import { guardRedirect } from "@/lib/guard-redirect";
 import { supabase } from "@/integrations/supabase/client";
@@ -100,15 +99,14 @@ function EditEventPage() {
 
   return (
     <div className="min-h-screen bg-muted/40 text-foreground">
-      <SiteHeader />
       <main className="mx-auto max-w-4xl space-y-6 px-5 pt-28 pb-20">
-        <Link to="/admin/events" className="inline-flex items-center gap-2 text-sm font-bold text-muted-foreground hover:text-foreground">
+        <Link to="/admin/events" className="inline-flex items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-foreground">
           <ArrowLeft size={15} /> All events
         </Link>
 
         {draft && (
           <section className={card}>
-            <h2 className="mb-4 text-xl font-black">Event details</h2>
+            <h2 className="mb-4 text-xl font-bold">Event details</h2>
             <div className="grid gap-3 sm:grid-cols-2">
               <Field label="Title (English)">
                 <input className={input} value={draft.title_en} onChange={(e) => setDraft({ ...draft, title_en: e.target.value })} />
@@ -163,20 +161,20 @@ function EditEventPage() {
               <Field label="Page switch">
                 <button
                   onClick={() => setDraft({ ...draft, enabled: !draft.enabled })}
-                  className={`rounded-lg px-4 py-2 text-sm font-black ${draft.enabled ? "bg-primary text-primary-foreground" : "border border-border text-muted-foreground"}`}
+                  className={`rounded-lg px-4 py-2 text-sm font-bold ${draft.enabled ? "bg-primary text-primary-foreground" : "border border-border text-muted-foreground"}`}
                 >
                   {draft.enabled ? "On" : "Off"}
                 </button>
               </Field>
             </div>
-            <button onClick={saveEvent} className="mt-4 rounded-lg bg-primary px-5 py-2.5 text-sm font-black text-primary-foreground">
+            <button onClick={saveEvent} className="mt-4 rounded-lg bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground">
               Save
             </button>
           </section>
         )}
 
         <section className={card}>
-          <h2 className="mb-4 inline-flex items-center gap-2 text-xl font-black">
+          <h2 className="mb-4 inline-flex items-center gap-2 text-xl font-bold">
             <LayoutList size={18} /> Information sections
           </h2>
           <div className="space-y-4">
@@ -200,13 +198,13 @@ function EditEventPage() {
               </div>
             ))}
           </div>
-          <button onClick={() => addRow("event_sections", { sort_order: (parts?.sections.length ?? 0) + 1 })} className="mt-4 inline-flex items-center gap-2 rounded-lg border border-border px-4 py-2 text-sm font-bold">
+          <button onClick={() => addRow("event_sections", { sort_order: (parts?.sections.length ?? 0) + 1 })} className="mt-4 inline-flex items-center gap-2 rounded-lg border border-border px-4 py-2 text-sm font-semibold">
             <Plus size={15} /> Add section
           </button>
         </section>
 
         <section className={card}>
-          <h2 className="mb-4 inline-flex items-center gap-2 text-xl font-black">
+          <h2 className="mb-4 inline-flex items-center gap-2 text-xl font-bold">
             <Users size={18} /> Event team
           </h2>
           <div className="space-y-4">
@@ -228,7 +226,7 @@ function EditEventPage() {
                   <label className="inline-flex items-center gap-2 text-sm">
                     <input type="checkbox" defaultChecked={m.is_head} onChange={(e) => patchRow("event_members", m.id, { is_head: e.target.checked })} /> Head of the event
                   </label>
-                  <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-border px-3 py-1.5 text-xs font-bold">
+                  <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-border px-3 py-1.5 text-xs font-semibold">
                     <Upload size={13} /> Photo
                     <input
                       type="file"
@@ -254,13 +252,13 @@ function EditEventPage() {
               </div>
             ))}
           </div>
-          <button onClick={() => addRow("event_members", { sort_order: (parts?.members.length ?? 0) + 1 })} className="mt-4 inline-flex items-center gap-2 rounded-lg border border-border px-4 py-2 text-sm font-bold">
+          <button onClick={() => addRow("event_members", { sort_order: (parts?.members.length ?? 0) + 1 })} className="mt-4 inline-flex items-center gap-2 rounded-lg border border-border px-4 py-2 text-sm font-semibold">
             <Plus size={15} /> Add person
           </button>
         </section>
 
         <section className={card}>
-          <h2 className="mb-4 inline-flex items-center gap-2 text-xl font-black">
+          <h2 className="mb-4 inline-flex items-center gap-2 text-xl font-bold">
             <MessageSquare size={18} /> Join the group / contact us
           </h2>
           <div className="space-y-4">
@@ -279,7 +277,7 @@ function EditEventPage() {
                   <input className={`${input} sm:col-span-2`} defaultValue={c.link} placeholder="Link (Telegram, WhatsApp, form…)" onBlur={(e) => patchRow("event_contacts", c.id, { link: e.target.value })} />
                 </div>
                 <div className="mt-3 flex flex-wrap items-center gap-3">
-                  <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-border px-3 py-1.5 text-xs font-bold">
+                  <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-border px-3 py-1.5 text-xs font-semibold">
                     <Upload size={13} /> QR image
                     <input
                       type="file"
@@ -308,7 +306,7 @@ function EditEventPage() {
               </div>
             ))}
           </div>
-          <button onClick={() => addRow("event_contacts", { sort_order: (parts?.contacts.length ?? 0) + 1 })} className="mt-4 inline-flex items-center gap-2 rounded-lg border border-border px-4 py-2 text-sm font-bold">
+          <button onClick={() => addRow("event_contacts", { sort_order: (parts?.contacts.length ?? 0) + 1 })} className="mt-4 inline-flex items-center gap-2 rounded-lg border border-border px-4 py-2 text-sm font-semibold">
             <Plus size={15} /> Add group / contact
           </button>
         </section>
@@ -320,7 +318,7 @@ function EditEventPage() {
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="block">
-      <span className="mb-1.5 block text-[11px] font-bold uppercase tracking-widest text-muted-foreground">{label}</span>
+      <span className="mb-1.5 block text-xs font-semibold first-letter:uppercase text-muted-foreground">{label}</span>
       {children}
     </label>
   );

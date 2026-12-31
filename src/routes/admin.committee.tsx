@@ -4,7 +4,6 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { Plus, Trash2, ArrowLeft, Upload, Save, Link2, Video } from "lucide-react";
 import { toast } from "sonner";
-import { SiteHeader } from "@/components/SiteHeader";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { ExistingFilePicker } from "@/components/committee/ExistingFilePicker";
@@ -66,22 +65,20 @@ function AdminCommittee() {
 
   if (!isAdmin) {
     return (
-      <div className="min-h-screen bg-[#FAFAF9]">
-        <SiteHeader variant="light" />
+      <div className="min-h-screen bg-background">
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#FAFAF9] text-slate-900">
-      <SiteHeader variant="light" />
+    <div className="min-h-screen bg-background text-foreground">
       <main className="pt-28 pb-24 px-6 md:px-10 max-w-7xl mx-auto">
         <div className="flex items-center gap-3 mb-8">
-          <Link to="/" className="text-sm text-slate-500 hover:text-slate-900 inline-flex items-center gap-1">
+          <Link to="/" className="text-sm text-muted-foreground hover:text-foreground inline-flex items-center gap-1">
             <ArrowLeft size={16} /> Home
           </Link>
-          <span className="text-slate-300">/</span>
-          <h1 className="text-3xl font-black">Committee Admin</h1>
+          <span className="text-muted-foreground">/</span>
+          <h1 className="text-3xl font-bold">Committee Admin</h1>
         </div>
 
         <div className="grid lg:grid-cols-4 gap-4">
@@ -110,9 +107,9 @@ function AdminCommittee() {
 
 function Section({ title, action, children }: { title: string; action?: React.ReactNode; children: React.ReactNode }) {
   return (
-    <div className="rounded-2xl bg-white border border-slate-200 p-4 flex flex-col gap-3 min-h-[500px]">
+    <div className="rounded-2xl bg-card border border-border p-4 flex flex-col gap-3 min-h-[500px]">
       <div className="flex items-center justify-between">
-        <h2 className="font-black text-sm uppercase tracking-widest text-slate-700">{title}</h2>
+        <h2 className="font-bold text-sm first-letter:uppercase text-foreground">{title}</h2>
         {action}
       </div>
       <div className="space-y-2 overflow-y-auto flex-1">{children}</div>
@@ -143,18 +140,18 @@ function YearsPanel({ yearId, onSelect }: { yearId: string | null; onSelect: (id
             key={y.id}
             onClick={() => onSelect(y.id)}
             className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left transition-colors ${
-              yearId === y.id ? "bg-indigo-50 ring-2 ring-indigo-300" : "hover:bg-slate-50"
+              yearId === y.id ? "bg-primary/10 ring-2 ring-primary/30" : "hover:bg-muted"
             }`}
           >
             <span className={`grid place-items-center h-9 w-9 rounded-lg bg-gradient-to-br ${c.from} ${c.to} text-white`}>
               <Icon size={16} />
             </span>
             <span className="flex-1">
-              <span className="block font-bold text-sm">{y.display_name}</span>
-              <span className="block text-xs text-slate-500">Year {y.year_number}</span>
+              <span className="block font-semibold text-sm">{y.display_name}</span>
+              <span className="block text-xs text-muted-foreground">Year {y.year_number}</span>
             </span>
             <span
-              className="text-xs text-slate-400 hover:text-indigo-600 cursor-pointer"
+              className="text-xs text-muted-foreground hover:text-primary cursor-pointer"
               onClick={(e) => { e.stopPropagation(); setEditing(y); }}
             >
               edit
@@ -229,19 +226,19 @@ function SubjectsPanel({ yearId, subjectId, onSelect }: { yearId: string | null;
     <Section
       title="Subjects"
       action={yearId ? (
-        <button onClick={() => setAdding(true)} className="inline-flex items-center gap-1 text-xs font-bold text-indigo-600 hover:text-indigo-800">
+        <button onClick={() => setAdding(true)} className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:text-primary">
           <Plus size={14} /> Add
         </button>
       ) : null}
     >
-      {!yearId && <p className="text-xs text-slate-400">Pick a year first.</p>}
+      {!yearId && <p className="text-xs text-muted-foreground">Pick a year first.</p>}
       {subjects?.map((s) => {
         const Icon = iconOf(s.icon_key);
         const c = colorOf(s.color_key);
         return (
           <div
             key={s.id}
-            className={`flex items-center gap-2 px-3 py-2 rounded-xl ${subjectId === s.id ? "bg-indigo-50 ring-2 ring-indigo-300" : "hover:bg-slate-50"}`}
+            className={`flex items-center gap-2 px-3 py-2 rounded-xl ${subjectId === s.id ? "bg-primary/10 ring-2 ring-primary/30" : "hover:bg-muted"}`}
           >
             <button onClick={() => onSelect(s.id)} className="flex items-center gap-2 flex-1 text-left">
               <span className={`grid place-items-center h-8 w-8 rounded-lg bg-gradient-to-br ${c.from} ${c.to} text-white`}>
@@ -249,8 +246,8 @@ function SubjectsPanel({ yearId, subjectId, onSelect }: { yearId: string | null;
               </span>
               <span className="font-semibold text-sm flex-1">{s.name}</span>
             </button>
-            <button onClick={() => setEditing(s)} className="text-xs text-slate-400 hover:text-indigo-600">edit</button>
-            <button onClick={() => del(s.id)} className="text-slate-400 hover:text-red-600"><Trash2 size={14} /></button>
+            <button onClick={() => setEditing(s)} className="text-xs text-muted-foreground hover:text-primary">edit</button>
+            <button onClick={() => del(s.id)} className="text-muted-foreground hover:text-rose-700"><Trash2 size={14} /></button>
           </div>
         );
       })}
@@ -341,19 +338,19 @@ function CategoriesPanel({ subjectId, categoryId, onSelect }: { subjectId: strin
     <Section
       title="Categories"
       action={subjectId ? (
-        <button onClick={() => setAdding(true)} className="inline-flex items-center gap-1 text-xs font-bold text-indigo-600 hover:text-indigo-800">
+        <button onClick={() => setAdding(true)} className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:text-primary">
           <Plus size={14} /> Add
         </button>
       ) : null}
     >
-      {!subjectId && <p className="text-xs text-slate-400">Pick a subject first.</p>}
+      {!subjectId && <p className="text-xs text-muted-foreground">Pick a subject first.</p>}
       {cats?.map((c) => (
         <div
           key={c.id}
-          className={`flex items-center gap-2 px-3 py-2 rounded-xl ${categoryId === c.id ? "bg-indigo-50 ring-2 ring-indigo-300" : "hover:bg-slate-50"}`}
+          className={`flex items-center gap-2 px-3 py-2 rounded-xl ${categoryId === c.id ? "bg-primary/10 ring-2 ring-primary/30" : "hover:bg-muted"}`}
         >
           <button onClick={() => onSelect(c.id)} className="font-semibold text-sm flex-1 text-left">{c.name}</button>
-          <button onClick={() => del(c.id)} className="text-slate-400 hover:text-red-600"><Trash2 size={14} /></button>
+          <button onClick={() => del(c.id)} className="text-muted-foreground hover:text-rose-700"><Trash2 size={14} /></button>
         </div>
       ))}
       {adding && (
@@ -397,24 +394,24 @@ function ResourcesPanel({ categoryId }: { categoryId: string | null }) {
       title="Resources"
       action={categoryId ? (
         <div className="flex items-center gap-3">
-        <button onClick={() => setLinking(true)} className="inline-flex items-center gap-1 text-xs font-bold text-indigo-600 hover:text-indigo-800">
+        <button onClick={() => setLinking(true)} className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:text-primary">
           <Link2 size={14} /> Existing
         </button>
-        <button onClick={() => setAdding(true)} className="inline-flex items-center gap-1 text-xs font-bold text-indigo-600 hover:text-indigo-800">
+        <button onClick={() => setAdding(true)} className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:text-primary">
           <Plus size={14} /> Add
         </button>
         </div>
       ) : null}
     >
-      {!categoryId && <p className="text-xs text-slate-400">Pick a category first.</p>}
+      {!categoryId && <p className="text-xs text-muted-foreground">Pick a category first.</p>}
       {top.map((r) => (
-        <div key={r.id} className="px-3 py-2 rounded-xl hover:bg-slate-50 flex items-center gap-2">
-          <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400 w-14 flex items-center gap-1">
+        <div key={r.id} className="px-3 py-2 rounded-xl hover:bg-muted flex items-center gap-2">
+          <span className="text-xs font-semibold first-letter:uppercase text-muted-foreground w-14 flex items-center gap-1">
             {r.kind === "video" ? <Video size={12} /> : null}
             {r.kind}
           </span>
           <span className="font-semibold text-sm flex-1 truncate">{r.title}</span>
-          <button onClick={() => del(r.id)} className="text-slate-400 hover:text-red-600"><Trash2 size={14} /></button>
+          <button onClick={() => del(r.id)} className="text-muted-foreground hover:text-rose-700"><Trash2 size={14} /></button>
         </div>
       ))}
       {adding && categoryId && (
@@ -492,7 +489,7 @@ function ResourceEditor({ categoryId, folders, onSaved }: { categoryId: string; 
             <button
               key={k}
               onClick={() => setKind(k)}
-              className={`px-3 py-1.5 rounded-lg text-sm font-bold ${kind === k ? "bg-indigo-600 text-white" : "bg-slate-100 text-slate-700"}`}
+              className={`px-3 py-1.5 rounded-lg text-sm font-semibold ${kind === k ? "bg-primary text-primary-foreground" : "bg-muted text-foreground"}`}
             >
               {k === "video" ? "Video" : k.toUpperCase()}
             </button>
@@ -504,7 +501,7 @@ function ResourceEditor({ categoryId, folders, onSaved }: { categoryId: string; 
       {(kind === "link" || kind === "video") && <Field label={kind === "video" ? "Video URL (optional if uploading)" : "URL"}><input className="input" value={url} onChange={(e) => setUrl(e.target.value)} placeholder={kind === "video" ? "YouTube, Drive, or any video link" : "https://..."} /></Field>}
       {(kind === "pdf" || kind === "video") && (
         <Field label={kind === "video" ? "Video file" : "PDF file"}>
-          <label className="flex items-center gap-2 px-3 py-2 border-2 border-dashed border-slate-300 rounded-xl cursor-pointer hover:bg-slate-50">
+          <label className="flex items-center gap-2 px-3 py-2 border border-dashed border-border rounded-xl cursor-pointer hover:bg-muted">
             <Upload size={16} />
             <span className="text-sm">{file ? file.name : "Click to upload"}</span>
             <input type="file" accept={kind === "video" ? "video/*" : "application/pdf,*"} className="hidden" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
@@ -528,7 +525,7 @@ function ResourceEditor({ categoryId, folders, onSaved }: { categoryId: string; 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="block">
-      <span className="block text-xs font-bold uppercase tracking-widest text-slate-500 mb-1">{label}</span>
+      <span className="block text-xs font-semibold first-letter:uppercase text-muted-foreground mb-1">{label}</span>
       {children}
     </label>
   );
@@ -548,7 +545,7 @@ function PickGrid({
   renderSwatch?: boolean;
 }) {
   return (
-    <div className="grid grid-cols-6 gap-1.5 max-h-32 overflow-y-auto p-1 border border-slate-200 rounded-xl">
+    <div className="grid grid-cols-6 gap-1.5 max-h-32 overflow-y-auto p-1 border border-border rounded-xl">
       {options.map((o) => {
         const Icon = renderIcon ? iconOf(o) : null;
         const c = renderSwatch ? colorOf(o) : null;
@@ -558,7 +555,7 @@ function PickGrid({
             key={o}
             onClick={() => onChange(o)}
             title={o}
-            className={`h-10 grid place-items-center rounded-lg text-[10px] font-semibold ${active ? "ring-2 ring-indigo-500" : ""} ${c ? `bg-gradient-to-br ${c.from} ${c.to} text-white` : "bg-slate-100 text-slate-700 hover:bg-slate-200"}`}
+            className={`h-10 grid place-items-center rounded-lg text-xs font-semibold ${active ? "ring-2 ring-primary/30" : ""} ${c ? `bg-gradient-to-br ${c.from} ${c.to} text-white` : "bg-muted text-foreground hover:bg-muted"}`}
           >
             {Icon ? <Icon size={16} /> : c ? "" : o.slice(0, 3)}
           </button>
@@ -601,11 +598,11 @@ function MembersPanel() {
   }
 
   return (
-    <div className="rounded-2xl bg-white border border-slate-200 p-5">
+    <div className="rounded-2xl bg-card border border-border p-5">
       <div className="flex items-center justify-between mb-4">
         <div>
-          <h2 className="font-black text-lg">عضو في اللجنة — Committee members</h2>
-          <p className="text-xs text-slate-500 mt-0.5">These users can add and remove subjects, folders, files and books.</p>
+          <h2 className="font-bold text-lg">عضو في اللجنة — Committee members</h2>
+          <p className="text-xs text-muted-foreground mt-0.5">These users can add and remove subjects, folders, files and books.</p>
         </div>
       </div>
       <div className="flex gap-2 mb-4">
@@ -620,17 +617,17 @@ function MembersPanel() {
       </div>
       <div className="space-y-2">
         {(members ?? []).length === 0 ? (
-          <p className="text-sm text-slate-400 text-center py-6">No committee members yet.</p>
+          <p className="text-sm text-muted-foreground text-center py-6">No committee members yet.</p>
         ) : members?.map((m) => (
-          <div key={m.user_id} className="flex items-center gap-3 px-3 py-2.5 rounded-xl bg-slate-50">
-            <span className="grid place-items-center h-8 w-8 rounded-full bg-gradient-to-br from-indigo-500 via-pink-500 to-orange-500 text-white text-xs font-black">
+          <div key={m.user_id} className="flex items-center gap-3 px-3 py-2.5 rounded-xl bg-muted">
+            <span className="grid place-items-center h-8 w-8 rounded-full bg-primary text-primary-foreground text-xs font-bold">
               {(m.full_name || m.username).charAt(0).toUpperCase()}
             </span>
             <div className="flex-1 min-w-0">
-              <div className="font-bold text-sm truncate">{m.full_name || m.username}</div>
-              <div className="text-xs text-slate-500 truncate">@{m.username} · {m.email}</div>
+              <div className="font-semibold text-sm truncate">{m.full_name || m.username}</div>
+              <div className="text-xs text-muted-foreground truncate">@{m.username} · {m.email}</div>
             </div>
-            <button onClick={() => revoke(m.username)} className="text-slate-400 hover:text-red-600">
+            <button onClick={() => revoke(m.username)} className="text-muted-foreground hover:text-rose-700">
               <Trash2 size={14} />
             </button>
           </div>
@@ -650,9 +647,9 @@ function MembersPanel() {
 function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
   return (
 
-    <div className="fixed inset-0 z-50 bg-black/40 grid place-items-center p-4" onClick={onClose}>
-      <div className="bg-white rounded-2xl p-6 w-full max-w-md max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
-        <h3 className="font-black text-lg mb-4">{title}</h3>
+    <div className="fixed inset-0 z-50 bg-black/50 grid place-items-center p-4" onClick={onClose}>
+      <div className="bg-card rounded-2xl p-6 w-full max-w-md max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+        <h3 className="font-bold text-lg mb-4">{title}</h3>
         {children}
       </div>
       <style>{`

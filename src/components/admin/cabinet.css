@@ -1,0 +1,422 @@
+/*
+ * The admin home (.hb) is a pharmacy cabinet (.cb): each tool is a drawer, the favourites are jars on
+ * the counter, and a drawer with something waiting in it stands open. Colours are the new pages' own.
+ */
+.hb {
+  padding-block: 40px 104px;
+}
+.hb-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px 32px;
+}
+.hb-head p {
+  margin: 10px 0 0;
+  color: var(--fp-muted);
+  font-size: 18px;
+  line-height: 1.5;
+}
+.hb-side {
+  display: flex;
+  flex: 1 1 340px;
+  gap: 10px;
+  justify-content: flex-end;
+}
+.hb-find {
+  position: relative;
+  flex: 1;
+  max-width: 340px;
+}
+.hb-find svg {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 16px;
+  margin-block: auto;
+  color: var(--fp-muted);
+  pointer-events: none;
+}
+.hb .hb-find input {
+  width: 100%;
+  min-height: 52px;
+  padding-inline: 46px 14px;
+}
+.hb .hb-edit {
+  min-height: 52px;
+  padding-inline: 20px;
+}
+.hb-none {
+  margin: 0;
+  padding: 44px 28px;
+  color: #c5cfd6;
+  font-size: 18px;
+}
+
+/* ---- The counter: jars, or the way to put one there ------------------------------------------- */
+.cb-empty {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 44px 0 0;
+  padding: 0 14px 16px;
+  color: var(--fp-muted);
+  font-size: 16px;
+}
+.cb-empty svg {
+  flex: none;
+  color: var(--fp-blue);
+}
+.cb-jars {
+  display: flex;
+  gap: 4px 18px;
+  align-items: flex-end;
+  margin: 26px 0 0;
+  padding: 14px 26px 0;
+  overflow-x: auto;
+  list-style: none;
+  scrollbar-width: none;
+}
+.cb-jar {
+  position: relative;
+  flex: none;
+  width: 148px;
+}
+.cb-jar-link {
+  display: grid;
+  justify-items: center;
+  color: var(--fp-ink);
+  text-decoration: none;
+  transform-origin: 50% 100%;
+  transition: transform 0.2s ease;
+}
+.cb-lid {
+  width: 58%;
+  height: 18px;
+  border-radius: 5px 5px 2px 2px;
+  background: var(--fp-night);
+}
+.cb-lid::before {
+  display: block;
+  width: 20px;
+  height: 9px;
+  margin: -9px auto 0;
+  border-radius: 6px 6px 0 0;
+  background: var(--fp-night);
+  content: "";
+}
+.cb-glass {
+  position: relative;
+  display: grid;
+  align-items: center;
+  width: 100%;
+  height: 142px;
+  padding: 0 12px;
+  border: 2px solid var(--fp-night);
+  border-radius: 34px 34px 12px 12px;
+  background: linear-gradient(to top, var(--fill) var(--level, 72%), #ffffff 0);
+}
+.cb-jar[data-shape="1"] .cb-glass {
+  --level: 58%;
+  height: 164px;
+  border-radius: 18px 18px 12px 12px;
+}
+.cb-jar[data-shape="1"] .cb-lid {
+  width: 78%;
+}
+.cb-jar[data-shape="2"] .cb-glass {
+  --level: 80%;
+  height: 128px;
+  border-radius: 48px 48px 26px 26px;
+}
+.cb-jar[data-shape="2"] .cb-lid {
+  width: 40%;
+  height: 24px;
+}
+/* The label is the same card on a jar and on a drawer. */
+.cb-label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 66px;
+  padding: 8px 8px 9px;
+  border-radius: 4px;
+  background: #ffffff;
+  color: var(--fp-ink);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  text-align: center;
+  text-wrap: balance;
+}
+.cb-label svg {
+  flex: none;
+  color: var(--fp-blue);
+}
+.cb-glass .cb-label {
+  box-shadow: 0 0 0 1px rgb(18 17 23 / 0.16);
+}
+.cb-star {
+  position: absolute;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: #7f94a2;
+  cursor: pointer;
+}
+.cb-star[aria-pressed="true"] {
+  color: #9dbdff;
+}
+.cb-star[aria-pressed="true"] svg {
+  fill: currentcolor;
+}
+.cb-jar .cb-star {
+  top: -14px;
+  inset-inline-end: -8px;
+  color: var(--fp-blue);
+}
+
+/* ---- The cabinet ------------------------------------------------------------------------------ */
+.cb {
+  position: relative;
+  margin: 0 8px 28px;
+  padding: 14px 18px 22px;
+  border-radius: 0 0 18px 18px;
+  background: var(--fp-night);
+  box-shadow: 0 40px 60px -44px rgb(10 21 28 / 0.7);
+}
+.cb-top {
+  height: 16px;
+  margin: -14px -26px 6px;
+  border-radius: 6px 6px 3px 3px;
+  background: #22363f;
+  box-shadow: 0 5px 0 #050c10;
+}
+/* Its two feet. */
+.cb::before,
+.cb::after {
+  position: absolute;
+  bottom: -16px;
+  width: 74px;
+  height: 16px;
+  border-radius: 0 0 9px 9px;
+  background: #22363f;
+  content: "";
+}
+.cb::before {
+  inset-inline-start: 46px;
+}
+.cb::after {
+  inset-inline-end: 46px;
+}
+.cb-row {
+  padding-top: 20px;
+}
+.hb .cb-row h2 {
+  margin: 0 6px 12px;
+  color: #ffffff;
+  font-size: 22px;
+}
+.cb-drawers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cb-blank {
+  display: none;
+  height: 142px;
+  border-radius: 8px;
+  background: #0f1e27;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06);
+}
+.cb-drawer {
+  position: relative;
+  z-index: 0;
+  height: 142px;
+  border-radius: 8px;
+  background: #04090c;
+}
+.cb-front {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  border-radius: 8px;
+  background: #162a35;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.13),
+    inset 0 0 0 1px rgb(255 255 255 / 0.04);
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+.cb-front-link {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: center;
+  justify-content: flex-end;
+  height: 100%;
+  padding: 0 14px 15px;
+  border-radius: 8px;
+  text-decoration: none;
+}
+.cb-front .cb-label {
+  max-width: 156px;
+  box-shadow: 0 0 0 4px #162a35, 0 0 0 5px #55707f;
+}
+.cb-knob {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #c5cfd6;
+  box-shadow:
+    inset 0 -4px 0 #8fa1ac,
+    0 3px 0 #04090c;
+}
+.cb-front .cb-star {
+  top: 0;
+  inset-inline-end: 0;
+  width: 40px;
+  height: 40px;
+}
+/* Papers inside, seen once the front moves. */
+.cb-inside {
+  position: absolute;
+  inset: 5px 12px auto;
+  display: grid;
+  grid-template-columns: 3fr 2fr 4fr;
+  gap: 3px;
+  height: 22px;
+}
+.cb-inside i {
+  border-radius: 3px 3px 0 0;
+  background: #c5cfd6;
+}
+.cb-inside i:nth-child(2) {
+  margin-top: 4px;
+  background: #9dbdff;
+}
+.cb-inside i:nth-child(3) {
+  margin-top: 2px;
+  background: #e7ebee;
+}
+.cb-slip {
+  position: absolute;
+  z-index: 1;
+  top: 3px;
+  left: 50%;
+  padding: 1px 12px 14px;
+  border-radius: 4px 4px 0 0;
+  background: var(--fp-blue);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 20px;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+.cb-drawer[data-open] .cb-front,
+.cb-drawer:has(.cb-front-link:focus-visible) .cb-front,
+.cb-drawer:has(.cb-front-link:active) .cb-front {
+  z-index: 2;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.13),
+    0 16px 18px -6px rgb(0 0 0 / 0.75);
+  transform: translateY(12px);
+}
+.cb-drawer[data-open] .cb-front {
+  transform: translateY(24px);
+}
+.cb-drawer[data-open] {
+  z-index: 1;
+}
+.cb-drawer:is(:hover, :focus-within, :active) {
+  z-index: 2;
+}
+.hb :is(.cb-front-link, .cb-star):focus-visible {
+  outline: 3px solid #9dbdff;
+  outline-offset: -3px;
+}
+@media (hover: hover) {
+  .cb-jar-link:hover {
+    transform: rotate(-2.5deg);
+  }
+  .cb-drawer:hover .cb-front {
+    z-index: 2;
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.13),
+      0 16px 18px -6px rgb(0 0 0 / 0.75);
+    transform: translateY(12px);
+  }
+  .cb-drawer[data-open]:hover .cb-front {
+    transform: translateY(28px);
+  }
+  .cb-star:hover {
+    color: #ffffff;
+  }
+  .cb-jar .cb-star:hover {
+    color: var(--fp-ink);
+  }
+}
+@media (width < 560px) {
+  .cb-blank[data-at~="2"] {
+    display: block;
+  }
+}
+@media (560px <= width < 768px) {
+  .cb-blank[data-at~="3"] {
+    display: block;
+  }
+}
+@media (768px <= width < 1024px) {
+  .cb-blank[data-at~="4"] {
+    display: block;
+  }
+}
+@media (width >= 1024px) {
+  .cb-blank[data-at~="5"] {
+    display: block;
+  }
+}
+@media (width >= 560px) {
+  .cb-drawers {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (width >= 768px) {
+  .cb {
+    padding: 14px 26px 32px;
+  }
+  .cb-top {
+    margin-inline: -34px;
+  }
+  .cb-drawers {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+  }
+}
+@media (width >= 1024px) {
+  .cb-drawers {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+@media (width < 560px) {
+  .cb-front .cb-label {
+    font-size: 14px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cb-front,
+  .cb-jar-link {
+    transition: none;
+  }
+}

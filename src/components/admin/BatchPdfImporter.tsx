@@ -249,7 +249,7 @@ export function BatchPdfImportButton({ onCreated }: { onCreated: () => void }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="relative inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold text-white bg-gradient-to-r from-indigo-500 via-purple-500 to-fuchsia-500 shadow-lg shadow-fuchsia-500/30 hover:shadow-fuchsia-500/50 hover:scale-[1.02] transition"
+        className="relative inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-primary-foreground bg-primary shadow-lg hover:scale-[1.02] transition"
         title="Queue multiple PDFs and run them overnight"
       >
         <MoonStar className="w-4 h-4" /> Batch import
@@ -1045,35 +1045,35 @@ function BatchModal({ onClose, onCreated }: { onClose: () => void; onCreated: ()
 
   return (
     <div
-      className="fixed inset-0 z-50 grid place-items-center bg-black/70 backdrop-blur-sm p-4"
+      className="fixed inset-0 z-50 grid place-items-center bg-black/50 backdrop-blur-sm p-4"
       onClick={() => canClose && onClose()}
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-5xl max-h-[94vh] overflow-y-auto rounded-3xl border border-white/10 bg-gradient-to-b from-zinc-900 to-black p-6 md:p-8 shadow-2xl shadow-fuchsia-500/10"
+        className="w-full max-w-5xl max-h-[94vh] overflow-y-auto rounded-2xl border border-border bg-background p-6 md:p-8 shadow-2xl"
       >
         <div className="flex items-start justify-between mb-6">
           <div className="flex items-center gap-3">
-            <div className="grid place-items-center w-10 h-10 rounded-2xl bg-gradient-to-br from-indigo-500 via-purple-500 to-fuchsia-500 shadow-lg shadow-fuchsia-500/40">
-              <Layers className="w-5 h-5 text-white" />
+            <div className="grid place-items-center w-10 h-10 rounded-2xl bg-primary shadow-lg">
+              <Layers className="w-5 h-5 text-foreground" />
             </div>
             <div>
-              <p className="text-[10px] font-bold tracking-[0.32em] text-fuchsia-300 uppercase">Jarvis · Batch</p>
-              <h2 className="font-bold text-xl text-white">Overnight PDF import</h2>
-              <p className="text-xs text-white/50 mt-0.5">
+              <p className="text-xs font-semibold text-primary first-letter:uppercase">Jarvis · Batch</p>
+              <h2 className="font-semibold text-xl text-foreground">Overnight PDF import</h2>
+              <p className="text-xs text-muted-foreground mt-0.5">
                 Queue multiple PDFs, assign each to a subject, hit start and sleep.
               </p>
             </div>
           </div>
-          <button onClick={onClose} disabled={!canClose} className="text-white/40 hover:text-white disabled:opacity-30">
+          <button onClick={onClose} disabled={!canClose} className="text-muted-foreground hover:text-foreground disabled:opacity-30">
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Global controls */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3">
-          <div className="rounded-xl border border-white/10 bg-white/[0.02] p-3">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-white/40 mb-2">Default AI provider</p>
+          <div className="rounded-xl border border-border bg-card p-3">
+            <p className="text-xs font-semibold first-letter:uppercase text-muted-foreground mb-2">Default AI provider</p>
             <div className="grid grid-cols-2 gap-1.5">
               {(["gemini", "lovable"] as Provider[]).map((p) => {
                 const avail = p === "gemini" ? providerStatus.gemini : providerStatus.lovable;
@@ -1082,10 +1082,10 @@ function BatchModal({ onClose, onCreated }: { onClose: () => void; onCreated: ()
                     key={p}
                     disabled={!avail || running}
                     onClick={() => setProvider(p)}
-                    className={`rounded-lg border px-2 py-1.5 text-[11px] font-bold transition ${
+                    className={`rounded-lg border px-2 py-1.5 text-xs font-semibold transition ${
                       provider === p
-                        ? "border-fuchsia-400 bg-fuchsia-500/15 text-white"
-                        : "border-white/10 bg-white/[0.02] text-white/70"
+                        ? "border-primary/30 bg-primary/10 text-foreground"
+                        : "border-border bg-muted text-muted-foreground"
                     } disabled:opacity-40`}
                   >
                     {p === "gemini" ? "Gemini (free)" : "Lovable AI"}
@@ -1095,44 +1095,44 @@ function BatchModal({ onClose, onCreated }: { onClose: () => void; onCreated: ()
             </div>
           </div>
 
-          <div className="rounded-xl border border-white/10 bg-white/[0.02] p-3 md:col-span-2">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-white/40 mb-2">
+          <div className="rounded-xl border border-border bg-card p-3 md:col-span-2">
+            <p className="text-xs font-semibold first-letter:uppercase text-muted-foreground mb-2">
               Gemini model for this queue
             </p>
             <select
               value={modelOverride || "gemini-2.5-flash-lite"}
               onChange={(e) => setModelOverride(e.target.value)}
               disabled={true}
-              className="w-full rounded-lg border border-white/15 bg-black/40 px-3 py-2 text-xs text-white outline-none focus:border-fuchsia-400 disabled:opacity-70"
+              className="w-full rounded-lg border border-border bg-card px-3 py-2 text-xs text-foreground outline-none focus:border-primary disabled:opacity-70"
             >
-              <option value="gemini-2.5-flash-lite" className="bg-zinc-900">Gemini 2.5 Flash-Lite (locked)</option>
+              <option value="gemini-2.5-flash-lite" className="bg-card">Gemini 2.5 Flash-Lite (locked)</option>
             </select>
-            <p className="text-[10px] text-white/40 mt-1.5">
+            <p className="text-xs text-muted-foreground mt-1.5">
               The app is locked to Flash-Lite to keep costs predictable. No silent fallback to Flash.
             </p>
           </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-5">
-          <div className="rounded-xl border border-white/10 bg-white/[0.02] p-3">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-white/40 mb-2">Hint (optional)</p>
+          <div className="rounded-xl border border-border bg-card p-3">
+            <p className="text-xs font-semibold first-letter:uppercase text-muted-foreground mb-2">Hint (optional)</p>
             <input
               value={hint}
               onChange={(e) => setHint(e.target.value)}
               disabled={running}
               placeholder="e.g. Translate explanation to English"
-              className="w-full rounded-lg border border-white/15 bg-black/40 px-3 py-2 text-xs placeholder:text-white/30 outline-none focus:border-fuchsia-400 disabled:opacity-50"
+              className="w-full rounded-lg border border-border bg-card px-3 py-2 text-xs placeholder:text-muted-foreground outline-none focus:border-primary disabled:opacity-50"
             />
           </div>
 
-          <div className="rounded-xl border border-white/10 bg-white/[0.02] p-3 flex items-center">
-            <label className="flex items-center gap-2 text-xs text-white/80 cursor-pointer">
+          <div className="rounded-xl border border-border bg-card p-3 flex items-center">
+            <label className="flex items-center gap-2 text-xs text-foreground cursor-pointer">
               <input
                 type="checkbox"
                 checked={skipDuplicates}
                 onChange={(e) => setSkipDuplicates(e.target.checked)}
                 disabled={running}
-                className="accent-fuchsia-400"
+                className="accent-primary"
               />
               Skip duplicates (similar stems)
             </label>
@@ -1140,10 +1140,10 @@ function BatchModal({ onClose, onCreated }: { onClose: () => void; onCreated: ()
 
           {/* Auto-retry — prominent so you don't miss it */}
           <label
-            className={`rounded-xl border-2 p-3 flex items-center gap-3 cursor-pointer transition ${
+            className={`rounded-xl border p-3 flex items-center gap-3 cursor-pointer transition ${
               autoRetry
-                ? "border-emerald-400/70 bg-emerald-500/10 shadow-[0_0_24px_-8px] shadow-emerald-400/60"
-                : "border-white/15 bg-white/[0.02]"
+                ? "border-emerald-200 bg-emerald-50"
+                : "border-border bg-card"
             } ${running ? "opacity-60 cursor-not-allowed" : ""}`}
           >
             <input
@@ -1151,14 +1151,14 @@ function BatchModal({ onClose, onCreated }: { onClose: () => void; onCreated: ()
               checked={autoRetry}
               onChange={(e) => setAutoRetry(e.target.checked)}
               disabled={running}
-              className="accent-emerald-400 w-4 h-4"
+              className="accent-primary w-4 h-4"
             />
             <div className="flex-1">
-              <div className="text-xs font-bold text-white flex items-center gap-1.5">
-                <Loader2 className="w-3.5 h-3.5 text-emerald-300" />
+              <div className="text-xs font-semibold text-foreground flex items-center gap-1.5">
+                <Loader2 className="w-3.5 h-3.5 text-emerald-700" />
                 Auto-retry failed pages
               </div>
-              <div className="text-[10px] text-white/60 mt-0.5">
+              <div className="text-xs text-muted-foreground mt-0.5">
                 Retries each failing chunk up to {MAX_ATTEMPTS - 1}× with backoff. Other PDFs keep going.
               </div>
             </div>
@@ -1173,7 +1173,7 @@ function BatchModal({ onClose, onCreated }: { onClose: () => void; onCreated: ()
 
 
         {/* Add files */}
-        <div className={`mb-5 rounded-2xl border-2 border-dashed border-white/15 bg-black/30 p-5 text-center transition ${running || jobs.length >= MAX_FILES ? "opacity-50" : "hover:border-fuchsia-400/60"}`}>
+        <div className={`mb-5 rounded-2xl border border-dashed border-border bg-muted p-5 text-center transition ${running || jobs.length >= MAX_FILES ? "opacity-50" : "hover:border-primary/30"}`}>
           <input
             ref={fileInputRef}
             type="file"
@@ -1183,21 +1183,21 @@ function BatchModal({ onClose, onCreated }: { onClose: () => void; onCreated: ()
             onChange={(e) => addFiles(e.target.files)}
             className="sr-only"
           />
-          <div className="flex flex-col items-center gap-3 text-white/60 py-2">
+          <div className="flex flex-col items-center gap-3 text-muted-foreground py-2">
             <Plus className="w-7 h-7" />
             <div className="text-sm">
-              <span className="font-bold text-white">Add PDFs</span>{" "}
-              <span className="text-white/40">— up to {MAX_FILES} files, {MAX_BYTES / 1024 / 1024} MB each</span>
+              <span className="font-semibold text-foreground">Add PDFs</span>{" "}
+              <span className="text-muted-foreground">— up to {MAX_FILES} files, {MAX_BYTES / 1024 / 1024} MB each</span>
             </div>
             <button
               type="button"
               disabled={running || jobs.length >= MAX_FILES}
               onClick={() => fileInputRef.current?.click()}
-              className="inline-flex items-center gap-2 rounded-xl bg-fuchsia-500 px-4 py-2 text-xs font-bold text-white shadow-lg shadow-fuchsia-500/25 hover:bg-fuchsia-400 disabled:opacity-40"
+              className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground shadow-lg hover:bg-primary/90 disabled:opacity-40"
             >
               <Upload className="w-4 h-4" /> Choose PDF files
             </button>
-            <div className="text-[10px] text-white/40">{jobs.length}/{MAX_FILES} queued</div>
+            <div className="text-xs text-muted-foreground">{jobs.length}/{MAX_FILES} queued</div>
           </div>
         </div>
 
@@ -1225,11 +1225,11 @@ function BatchModal({ onClose, onCreated }: { onClose: () => void; onCreated: ()
 
         {/* Summary */}
         {(running || done) && (
-          <div className="mb-5 rounded-2xl border border-fuchsia-400/30 bg-fuchsia-500/10 p-4 text-sm text-fuchsia-100">
-            <div className="font-bold">
+          <div className="mb-5 rounded-2xl border border-primary/30 bg-primary/10 p-4 text-sm text-primary">
+            <div className="font-semibold">
               {running ? `Working through ${jobs.length} file${jobs.length === 1 ? "" : "s"}…` : "Queue finished."}
             </div>
-            <div className="text-xs text-fuchsia-200/80 mt-1">
+            <div className="text-xs text-primary mt-1">
               {totals.added} questions added · {totals.dup} duplicates skipped · {totals.fail} failed inserts ·{" "}
               {totals.done}/{jobs.length} files done {totals.failed > 0 && `· ${totals.failed} skipped/failed`}
             </div>
@@ -1241,7 +1241,7 @@ function BatchModal({ onClose, onCreated }: { onClose: () => void; onCreated: ()
           <button
             disabled={!canStart}
             onClick={runQueue}
-            className="flex-1 inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-indigo-500 via-purple-500 to-fuchsia-500 px-5 py-3.5 text-sm font-bold text-white shadow-lg shadow-fuchsia-500/30 hover:shadow-fuchsia-500/50 disabled:opacity-40"
+            className="flex-1 inline-flex items-center justify-center gap-2 rounded-2xl bg-primary px-5 py-3.5 text-sm font-semibold text-primary-foreground shadow-lg disabled:opacity-40"
           >
             {running ? <Loader2 className="w-4 h-4 animate-spin" /> : <MoonStar className="w-4 h-4" />}
             {running ? "Running queue…" : `Start queue (${jobs.filter(isJobReady).length} ready)`}
@@ -1249,7 +1249,7 @@ function BatchModal({ onClose, onCreated }: { onClose: () => void; onCreated: ()
           {!running && jobs.some((j) => j.status === "failed") && (
             <button
               onClick={retryAllFailed}
-              className="inline-flex items-center gap-1.5 rounded-2xl border border-emerald-400/60 bg-emerald-500/15 px-5 py-3.5 text-sm font-bold text-emerald-200 hover:bg-emerald-500/25"
+              className="inline-flex items-center gap-1.5 rounded-2xl border border-emerald-200 bg-emerald-50 px-5 py-3.5 text-sm font-semibold text-emerald-700 hover:bg-emerald-100"
               title="Re-run every failed PDF starting from its last completed page"
             >
               <Loader2 className="w-4 h-4" /> Retry all failed ({jobs.filter((j) => j.status === "failed").length})
@@ -1258,7 +1258,7 @@ function BatchModal({ onClose, onCreated }: { onClose: () => void; onCreated: ()
           {running && (
             <button
               onClick={() => { cancelRef.current = true; }}
-              className="rounded-2xl border border-white/15 px-5 py-3.5 text-sm font-bold text-white/80 hover:bg-white/5"
+              className="rounded-2xl border border-border px-5 py-3.5 text-sm font-semibold text-foreground hover:bg-muted"
             >
               Stop after current
             </button>
@@ -1266,7 +1266,7 @@ function BatchModal({ onClose, onCreated }: { onClose: () => void; onCreated: ()
           {!running && (
             <button
               onClick={onClose}
-              className="rounded-2xl border border-white/15 px-5 py-3.5 text-sm font-bold text-white/80 hover:bg-white/5"
+              className="rounded-2xl border border-border px-5 py-3.5 text-sm font-semibold text-foreground hover:bg-muted"
             >
               Close
             </button>
@@ -1315,19 +1315,19 @@ function JobRow({
     job.status === "running" || job.status === "parsing" ? Loader2 :
     SkipForward;
   const statusColor =
-    job.status === "done" ? "text-emerald-400" :
-    job.status === "failed" || job.status === "skipped" ? "text-rose-400" :
-    job.status === "running" || job.status === "parsing" ? "text-fuchsia-300" :
-    "text-white/40";
+    job.status === "done" ? "text-emerald-700" :
+    job.status === "failed" || job.status === "skipped" ? "text-rose-700" :
+    job.status === "running" || job.status === "parsing" ? "text-primary" :
+    "text-muted-foreground";
 
   return (
-    <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-3">
+    <div className="rounded-2xl border border-border bg-card p-3">
       <div className="flex items-start gap-3">
         <StatusIcon className={`w-4 h-4 mt-1 ${statusColor} ${job.status === "running" || job.status === "parsing" ? "animate-spin" : ""}`} />
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 mb-2">
-            <span className="font-bold text-sm text-white truncate">{job.file.name}</span>
-            <span className="text-[10px] text-white/40">{(job.file.size / 1024 / 1024).toFixed(1)} MB</span>
+            <span className="font-semibold text-sm text-foreground truncate">{job.file.name}</span>
+            <span className="text-xs text-muted-foreground">{(job.file.size / 1024 / 1024).toFixed(1)} MB</span>
           </div>
 
           {/* Selectors */}
@@ -1336,7 +1336,7 @@ function JobRow({
               value={job.courseId}
               disabled={disabled}
               onChange={(e) => onChange({ courseId: e.target.value, groupId: "", subjectId: "" })}
-              className="rounded-lg border border-white/15 bg-black/40 px-2.5 py-2 text-xs text-white outline-none focus:border-fuchsia-400 disabled:opacity-50"
+              className="rounded-lg border border-border bg-card px-2.5 py-2 text-xs text-foreground outline-none focus:border-primary disabled:opacity-50"
             >
               <option value="">Course…</option>
               {courses.map((c) => (
@@ -1347,7 +1347,7 @@ function JobRow({
               value={job.groupId}
               disabled={disabled || !job.courseId}
               onChange={(e) => onChange({ groupId: e.target.value, subjectId: "" })}
-              className="rounded-lg border border-white/15 bg-black/40 px-2.5 py-2 text-xs text-white outline-none focus:border-fuchsia-400 disabled:opacity-50"
+              className="rounded-lg border border-border bg-card px-2.5 py-2 text-xs text-foreground outline-none focus:border-primary disabled:opacity-50"
             >
               <option value="">Section…</option>
               {groups.map((g) => (
@@ -1362,8 +1362,8 @@ function JobRow({
                 if (v === "__auto__") onChange({ autoSort: true, subjectId: "" });
                 else onChange({ autoSort: false, subjectId: v });
               }}
-              className={`rounded-lg border px-2.5 py-2 text-xs text-white outline-none disabled:opacity-50 ${
-                job.autoSort ? "border-fuchsia-400 bg-fuchsia-500/10 focus:border-fuchsia-300" : "border-white/15 bg-black/40 focus:border-fuchsia-400"
+              className={`rounded-lg border px-2.5 py-2 text-xs text-foreground outline-none disabled:opacity-50 ${
+                job.autoSort ? "border-primary/30 bg-primary/10 focus:border-primary" : "border-border bg-card focus:border-primary"
               }`}
               title={job.autoSort ? `Gemini will sort each question into one of ${subjects.length} subjects in this section` : undefined}
             >
@@ -1377,8 +1377,8 @@ function JobRow({
               <button
                 disabled={disabled}
                 onClick={() => onChange({ mode: "text" })}
-                className={`rounded-lg border px-2 py-2 text-[11px] font-bold transition ${
-                  job.mode === "text" ? "border-emerald-400 bg-emerald-500/15 text-white" : "border-white/10 bg-white/[0.02] text-white/70"
+                className={`rounded-lg border px-2 py-2 text-xs font-semibold transition ${
+                  job.mode === "text" ? "border-emerald-200 bg-emerald-50 text-foreground" : "border-border bg-muted text-muted-foreground"
                 } disabled:opacity-40`}
               >
                 <FileText className="w-3 h-3 inline mr-1" /> Text
@@ -1386,8 +1386,8 @@ function JobRow({
               <button
                 disabled={disabled}
                 onClick={() => onChange({ mode: "vision" })}
-                className={`rounded-lg border px-2 py-2 text-[11px] font-bold transition ${
-                  job.mode === "vision" ? "border-fuchsia-400 bg-fuchsia-500/15 text-white" : "border-white/10 bg-white/[0.02] text-white/70"
+                className={`rounded-lg border px-2 py-2 text-xs font-semibold transition ${
+                  job.mode === "vision" ? "border-primary/30 bg-primary/10 text-foreground" : "border-border bg-muted text-muted-foreground"
                 } disabled:opacity-40`}
               >
                 <ImageIcon className="w-3 h-3 inline mr-1" /> Vision
@@ -1398,49 +1398,49 @@ function JobRow({
           {/* Progress / status */}
           {(job.status === "running" || job.status === "parsing") && (
             <div className="mt-2">
-              <div className="flex items-center justify-between text-[11px] text-white/60 mb-1">
+              <div className="flex items-center justify-between text-xs text-muted-foreground mb-1">
                 <span>{job.currentLabel ?? "Working…"}</span>
-                <span className="font-mono text-fuchsia-300">{job.doneChunks}/{job.totalChunks} · {pct}%</span>
+                <span className="font-mono text-primary">{job.doneChunks}/{job.totalChunks} · {pct}%</span>
               </div>
-              <div className="h-1.5 rounded-full bg-white/10 overflow-hidden">
-                <div className="h-full bg-gradient-to-r from-indigo-500 via-purple-500 to-fuchsia-500 transition-all" style={{ width: `${pct}%` }} />
+              <div className="h-1.5 rounded-full bg-muted overflow-hidden">
+                <div className="h-full bg-primary transition-all" style={{ width: `${pct}%` }} />
               </div>
             </div>
           )}
           {job.status === "done" && (
-            <div className="mt-2 text-[11px] text-white/70 space-y-1">
+            <div className="mt-2 text-xs text-muted-foreground space-y-1">
               <div>
-                <span className="text-emerald-300 font-bold">{job.added} added</span>
-                {job.duplicates > 0 && <span className="text-amber-300"> · {job.duplicates} dup</span>}
-                {job.failed > 0 && <span className="text-rose-300"> · {job.failed} failed</span>}
+                <span className="text-emerald-700 font-semibold">{job.added} added</span>
+                {job.duplicates > 0 && <span className="text-amber-700"> · {job.duplicates} dup</span>}
+                {job.failed > 0 && <span className="text-rose-700"> · {job.failed} failed</span>}
                 {job.expectedTotal > 0 && (
-                  <span className={job.added + job.duplicates < job.expectedTotal ? "text-amber-300" : "text-white/50"}>
+                  <span className={job.added + job.duplicates < job.expectedTotal ? "text-amber-700" : "text-muted-foreground"}>
                     {" · "}~{job.expectedTotal} expected
                   </span>
                 )}
                 {" · "}{job.totalPages} pages
               </div>
               {job.autoSort && job.perSubject && Object.keys(job.perSubject).length > 0 && (
-                <details className="text-fuchsia-200/90" open>
+                <details className="text-primary" open>
                   <summary className="cursor-pointer">
                     🪄 Auto-sorted into {Object.keys(job.perSubject).length} subject{Object.keys(job.perSubject).length === 1 ? "" : "s"}
                     {job.unknownSubject > 0 && (
-                      <span className="text-amber-300"> · {job.unknownSubject} unknown → fallback</span>
+                      <span className="text-amber-700"> · {job.unknownSubject} unknown → fallback</span>
                     )}
                   </summary>
-                  <ul className="mt-1 ml-4 list-disc text-white/70 text-[10px] space-y-0.5">
+                  <ul className="mt-1 ml-4 list-disc text-muted-foreground text-xs space-y-0.5">
                     {Object.entries(job.perSubject)
                       .sort((a, b) => b[1] - a[1])
                       .map(([name, n]) => (
-                        <li key={name}><span className="text-white">{name}</span> — {n}</li>
+                        <li key={name}><span className="text-foreground">{name}</span> — {n}</li>
                       ))}
                   </ul>
                 </details>
               )}
               {job.warnings > 0 && job.warningLog && job.warningLog.length > 0 && (
-                <details className="text-amber-300/90">
+                <details className="text-amber-700">
                   <summary className="cursor-pointer">⚠ {job.warnings} warning{job.warnings === 1 ? "" : "s"} — review</summary>
-                  <ul className="mt-1 ml-4 list-disc text-white/60 text-[10px] space-y-0.5">
+                  <ul className="mt-1 ml-4 list-disc text-muted-foreground text-xs space-y-0.5">
                     {job.warningLog.slice(-8).map((w, i) => <li key={i}>{w}</li>)}
                   </ul>
                 </details>
@@ -1449,19 +1449,19 @@ function JobRow({
           )}
           {(job.status === "failed" || job.status === "skipped") && (
             <div className="mt-2 space-y-2">
-              <div className="text-[11px] text-rose-300">{job.error || "skipped"}</div>
-              <div className="text-[10px] text-white/60">
-                Progress: <span className="text-emerald-300 font-bold">{job.completedPages.length}</span>
+              <div className="text-xs text-rose-700">{job.error || "skipped"}</div>
+              <div className="text-xs text-muted-foreground">
+                Progress: <span className="text-emerald-700 font-semibold">{job.completedPages.length}</span>
                 {job.totalPages > 0 && <>/{job.totalPages}</>} page{job.completedPages.length === 1 ? "" : "s"} done
-                {job.added > 0 && <> · <span className="text-emerald-300">{job.added}</span> imported</>}
+                {job.added > 0 && <> · <span className="text-emerald-700">{job.added}</span> imported</>}
                 {job.failedChunks.length > 0 && (
-                  <> · <span className="text-rose-300 font-bold">{job.failedChunks.length}</span> failed chunk{job.failedChunks.length === 1 ? "" : "s"}</>
+                  <> · <span className="text-rose-700 font-semibold">{job.failedChunks.length}</span> failed chunk{job.failedChunks.length === 1 ? "" : "s"}</>
                 )}
               </div>
               {job.failedChunks.length > 0 && (
-                <details className="text-[10px] text-rose-300/90">
+                <details className="text-xs text-rose-700">
                   <summary className="cursor-pointer">Failed page ranges</summary>
-                  <ul className="mt-1 ml-4 list-disc text-white/60 space-y-0.5">
+                  <ul className="mt-1 ml-4 list-disc text-muted-foreground space-y-0.5">
                     {job.failedChunks.slice(0, 12).map((c, i) => (
                       <li key={i}>
                         Pages {c.s}{c.e !== c.s ? `–${c.e}` : ""} — {c.error.slice(0, 80)} (tried {c.attempts}×)
@@ -1474,7 +1474,7 @@ function JobRow({
                 <button
                   onClick={onRetry}
                   disabled={disabled}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-400/60 bg-emerald-500/15 px-3 py-1.5 text-[11px] font-bold text-emerald-200 hover:bg-emerald-500/25 disabled:opacity-40"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-100 disabled:opacity-40"
                 >
                   <Loader2 className="w-3 h-3" /> Retry remaining pages
                 </button>
@@ -1482,7 +1482,7 @@ function JobRow({
                   <button
                     onClick={onDownloadRemaining}
                     disabled={disabled}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-white/20 bg-white/[0.04] px-3 py-1.5 text-[11px] font-bold text-white/80 hover:bg-white/10 disabled:opacity-40"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-muted px-3 py-1.5 text-xs font-semibold text-foreground hover:bg-muted disabled:opacity-40"
                     title="Download a PDF containing only the pages that didn't import yet"
                   >
                     <FileText className="w-3 h-3" /> Download remaining ({job.totalPages - job.completedPages.length} pages)
@@ -1492,11 +1492,11 @@ function JobRow({
             </div>
           )}
           {job.status === "pending" && !job.subjectId && !job.autoSort && (
-            <div className="mt-2 text-[10px] text-amber-300/80">Pick course, section & subject — or use 🪄 Auto-sort to let Gemini split by subject.</div>
+            <div className="mt-2 text-xs text-amber-700">Pick course, section & subject — or use 🪄 Auto-sort to let Gemini split by subject.</div>
           )}
           {job.status === "pending" && job.autoSort && (
-            <div className="mt-2 text-[10px] text-fuchsia-200/80">
-              🪄 Auto-sort on — Gemini will tag each question with one of the {subjects.length} subjects in <span className="text-white">{groups.find((g) => g.id === job.groupId)?.name || "this section"}</span>.
+            <div className="mt-2 text-xs text-primary">
+              🪄 Auto-sort on — Gemini will tag each question with one of the {subjects.length} subjects in <span className="text-foreground">{groups.find((g) => g.id === job.groupId)?.name || "this section"}</span>.
             </div>
           )}
         </div>
@@ -1504,7 +1504,7 @@ function JobRow({
         <button
           onClick={onRemove}
           disabled={disabled}
-          className="shrink-0 text-white/30 hover:text-rose-400 disabled:opacity-30"
+          className="shrink-0 text-muted-foreground hover:text-rose-700 disabled:opacity-30"
           title="Remove from queue"
         >
           <Trash2 className="w-4 h-4" />
@@ -1553,7 +1553,7 @@ function PoolStatusPanel({ active }: { active: boolean }) {
   if (!data) return null;
   if (data.keyCount === 0) {
     return (
-      <div className="mb-5 rounded-2xl border border-amber-400/40 bg-amber-500/10 p-4 text-amber-100 text-xs">
+      <div className="mb-5 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-amber-700 text-xs">
         No Gemini keys configured. Add up to 5 keys in <span className="font-mono">/admin/ai-keys</span> to multiply your daily quota.
       </div>
     );
@@ -1583,21 +1583,21 @@ function PoolStatusPanel({ active }: { active: boolean }) {
   void tick;
 
   return (
-    <div className="mb-5 rounded-2xl border border-indigo-400/30 bg-indigo-500/5 p-4">
+    <div className="mb-5 rounded-2xl border border-primary/30 bg-primary/10 p-4">
       <div className="flex items-center justify-between mb-3">
         <div>
-          <p className="text-[10px] font-bold tracking-[0.28em] text-indigo-300 uppercase">Jarvis Night · Live quota</p>
-          <p className="text-xs text-white/60 mt-0.5">
-            {data.keyCount} key{data.keyCount === 1 ? "" : "s"} · preferred <span className="font-mono text-white/80">{data.preferredModel}</span>
+          <p className="text-xs font-semibold text-primary first-letter:uppercase">Jarvis Night · Live quota</p>
+          <p className="text-xs text-muted-foreground mt-0.5">
+            {data.keyCount} key{data.keyCount === 1 ? "" : "s"} · preferred <span className="font-mono text-foreground">{data.preferredModel}</span>
           </p>
         </div>
         <div className="text-right">
           {allExhausted ? (
-            <p className="text-xs font-bold text-rose-300">All keys exhausted today — waiting for reset</p>
+            <p className="text-xs font-semibold text-rose-700">All keys exhausted today — waiting for reset</p>
           ) : minWait === 0 ? (
-            <p className="text-xs font-bold text-emerald-300">Ready to send</p>
+            <p className="text-xs font-semibold text-emerald-700">Ready to send</p>
           ) : (
-            <p className="text-xs font-bold text-amber-300">Next slot in {fmtCountdown(minWait)}</p>
+            <p className="text-xs font-semibold text-amber-700">Next slot in {fmtCountdown(minWait)}</p>
           )}
         </div>
       </div>
@@ -1608,42 +1608,42 @@ function PoolStatusPanel({ active }: { active: boolean }) {
           const pctMin = Math.min(100, (preferred.minuteUsed / preferred.minuteLimit) * 100);
           const pctDay = Math.min(100, (preferred.dailyUsed / preferred.dailyLimit) * 100);
           return (
-            <div key={keyLabel} className="rounded-xl border border-white/10 bg-black/30 p-3">
-              <div className="flex items-center justify-between text-[11px] mb-2">
-                <span className="font-bold text-white">{keyLabel}</span>
-                <span className="font-mono text-white/50">{preferred.model}</span>
+            <div key={keyLabel} className="rounded-xl border border-border bg-muted p-3">
+              <div className="flex items-center justify-between text-xs mb-2">
+                <span className="font-semibold text-foreground">{keyLabel}</span>
+                <span className="font-mono text-muted-foreground">{preferred.model}</span>
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <div className="flex justify-between text-[10px] text-white/60 mb-1">
+                  <div className="flex justify-between text-xs text-muted-foreground mb-1">
                     <span>This minute</span>
                     <span className="font-mono">{preferred.minuteUsed}/{preferred.minuteLimit}</span>
                   </div>
-                  <div className="h-1.5 rounded-full bg-white/10 overflow-hidden">
-                    <div className={`h-full transition-all ${pctMin >= 100 ? "bg-rose-400" : pctMin >= 70 ? "bg-amber-400" : "bg-emerald-400"}`} style={{ width: `${pctMin}%` }} />
+                  <div className="h-1.5 rounded-full bg-muted overflow-hidden">
+                    <div className={`h-full transition-all ${pctMin >= 100 ? "bg-rose-700" : pctMin >= 70 ? "bg-amber-600" : "bg-emerald-600"}`} style={{ width: `${pctMin}%` }} />
                   </div>
                 </div>
                 <div>
-                  <div className="flex justify-between text-[10px] text-white/60 mb-1">
+                  <div className="flex justify-between text-xs text-muted-foreground mb-1">
                     <span>Today</span>
                     <span className="font-mono">{preferred.dailyUsed}/{preferred.dailyLimit}</span>
                   </div>
-                  <div className="h-1.5 rounded-full bg-white/10 overflow-hidden">
-                    <div className={`h-full transition-all ${pctDay >= 100 ? "bg-rose-400" : pctDay >= 80 ? "bg-amber-400" : "bg-indigo-400"}`} style={{ width: `${pctDay}%` }} />
+                  <div className="h-1.5 rounded-full bg-muted overflow-hidden">
+                    <div className={`h-full transition-all ${pctDay >= 100 ? "bg-rose-700" : pctDay >= 80 ? "bg-amber-600" : "bg-primary"}`} style={{ width: `${pctDay}%` }} />
                   </div>
                 </div>
               </div>
               {preferred.unavailable && (
-                <p className="mt-2 text-[10px] text-rose-300">Model unavailable for this key today — falling back to other models.</p>
+                <p className="mt-2 text-xs text-rose-700">Model unavailable for this key today — falling back to other models.</p>
               )}
               {!preferred.unavailable && preferred.exhaustedToday && (
-                <p className="mt-2 text-[10px] text-rose-300">Daily cap hit — auto-falling back to other models.</p>
+                <p className="mt-2 text-xs text-rose-700">Daily cap hit — auto-falling back to other models.</p>
               )}
               {!preferred.exhaustedToday && !preferred.unavailable && (preferred.cooldownMs ?? 0) > 0 && (
-                <p className="mt-2 text-[10px] text-amber-300">Safety cooldown {fmtCountdown(preferred.cooldownMs ?? 0)} — Google asked us to slow down.</p>
+                <p className="mt-2 text-xs text-amber-700">Safety cooldown {fmtCountdown(preferred.cooldownMs ?? 0)} — Google asked us to slow down.</p>
               )}
               {!preferred.exhaustedToday && !preferred.unavailable && (preferred.cooldownMs ?? 0) === 0 && preferred.nextSlotInMs > 0 && (
-                <p className="mt-2 text-[10px] text-amber-300">
+                <p className="mt-2 text-xs text-amber-700">
                   {preferred.smoothPacing ? `Pacing — next send in ${fmtCountdown(preferred.nextSlotInMs)} (smooth mode).` : `Waiting ${fmtCountdown(preferred.nextSlotInMs)} for next minute slot.`}
                 </p>
               )}
@@ -1652,11 +1652,11 @@ function PoolStatusPanel({ active }: { active: boolean }) {
         })}
       </div>
 
-      <p className="mt-3 text-[10px] text-white/40 leading-relaxed">
+      <p className="mt-3 text-xs text-muted-foreground leading-relaxed">
         Jarvis spaces requests evenly so Google never returns a 429. Counters show REAL sends. Edit per-model limits in <span className="font-mono">/admin/ai-keys</span> when Google changes them.
       </p>
       {data.preferredModel === "gemini-2.5-flash-lite" && (
-        <p className="mt-2 text-[10px] text-amber-200/80 leading-relaxed">
+        <p className="mt-2 text-xs text-amber-700 leading-relaxed">
           Safe one-key recommendation: RPM 15–30 unless your Google quota truly says higher, RPD as your real daily quota, parallel 3–4, smooth mode on for reliability, cooldown 5–10s. Very high RPM values can cause repeated 429s and make the queue look stuck.
         </p>
       )}

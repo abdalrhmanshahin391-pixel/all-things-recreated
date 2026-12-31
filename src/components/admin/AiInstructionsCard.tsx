@@ -53,14 +53,14 @@ export function AiInstructionsCard({ instructions, onSave, disabled }: Props) {
     <div className="rounded-2xl border border-border bg-card p-4 space-y-3 shadow-sm">
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <span className="grid size-9 place-items-center rounded-xl bg-violet-500/10 text-violet-600 dark:text-violet-400">
+          <span className="grid size-9 place-items-center rounded-xl bg-primary/10 text-primary dark:text-violet-400">
             <Brain size={17} />
           </span>
           <div>
             <div className="flex items-center gap-2">
-              <p className="text-sm font-black">AI Instructions & Notes / توجيهات وملاحظات للذكاء الاصطناعي</p>
+              <p className="text-sm font-bold">AI Instructions & Notes / توجيهات وملاحظات للذكاء الاصطناعي</p>
               {instructions?.trim() && (
-                <span className="rounded-full bg-violet-500/15 px-2 py-0.5 text-[11px] font-bold text-violet-700 dark:text-violet-300">
+                <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary dark:text-violet-300">
                   Active
                 </span>
               )}
@@ -79,7 +79,7 @@ export function AiInstructionsCard({ instructions, onSave, disabled }: Props) {
           disabled={disabled || saving}
           onClick={() => setOpen(!open)}
           className={`h-7 w-12 shrink-0 rounded-full transition-colors disabled:opacity-40 ${
-            open ? "bg-violet-600" : "bg-muted"
+            open ? "bg-primary" : "bg-muted"
           }`}
         >
           <span
@@ -93,14 +93,14 @@ export function AiInstructionsCard({ instructions, onSave, disabled }: Props) {
       {open && (
         <div className="pt-2 border-t border-border/60 space-y-3">
           <div className="flex flex-wrap gap-1.5">
-            <span className="text-[11px] font-semibold text-muted-foreground self-center mr-1">Quick prompts:</span>
+            <span className="text-xs font-semibold text-muted-foreground self-center mr-1">Quick prompts:</span>
             {SUGGESTIONS.map((s, idx) => (
               <button
                 key={idx}
                 type="button"
                 onClick={() => appendSuggestion(s)}
                 disabled={disabled || saving}
-                className="rounded-lg border border-border bg-muted/40 px-2 py-1 text-[11px] text-muted-foreground hover:bg-muted hover:text-foreground transition disabled:opacity-40"
+                className="rounded-lg border border-border bg-muted/40 px-2 py-1 text-xs text-muted-foreground hover:bg-muted hover:text-foreground transition disabled:opacity-40"
                 title="Click to add to instructions"
               >
                 + {s.slice(0, 42)}...
@@ -114,18 +114,18 @@ export function AiInstructionsCard({ instructions, onSave, disabled }: Props) {
             disabled={disabled || saving}
             rows={4}
             placeholder="e.g.: If a question only has 2 options, keep only those 2 options. Follow clinical guidelines strictly..."
-            className="w-full rounded-xl border border-border bg-background p-3 text-xs font-sans placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-violet-500"
+            className="w-full rounded-xl border border-border bg-background p-3 text-xs font-sans placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary/30"
           />
 
           <div className="flex items-center justify-between gap-3">
-            <p className="text-[11px] text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               Gemini will receive these instructions with top priority when solving every question.
             </p>
             <button
               type="button"
               onClick={handleSave}
               disabled={disabled || saving || !isChanged}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-violet-600 px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-violet-700 disabled:opacity-40"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground transition hover:bg-primary/90 disabled:opacity-40"
             >
               {saving ? <Loader2 size={14} className="animate-spin" /> : <Check size={14} />}
               Save Instructions

@@ -7,7 +7,6 @@ import {
   KeyRound, Upload, Loader2, Sparkles, Save, Trash2, Copy, CheckCircle2, FileText, BookOpen, Images,
   ClipboardPaste, Check,
 } from "lucide-react";
-import { SiteHeader } from "@/components/SiteHeader";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { getPdfPageCount, getPdfPageTexts, loadPdfForRender } from "@/lib/pdf-page-render";
@@ -986,11 +985,10 @@ function QuestionGeneratorPage() {
 
   return (
     <div className="min-h-screen bg-muted/40">
-      <SiteHeader />
       <main className="mx-auto max-w-5xl px-5 pt-28 pb-20">
         <header className="mb-8">
-          <p className="text-xs font-black uppercase tracking-[0.28em] text-primary">Admin</p>
-          <h1 className="mt-2 text-3xl md:text-4xl font-black tracking-tight text-foreground">Questions Generator</h1>
+          <p className="text-xs font-bold first-letter:uppercase text-primary">Admin</p>
+          <h1 className="mt-2 text-3xl md:text-4xl font-bold tracking-tight text-foreground">Questions Generator</h1>
           <p className="mt-2 text-muted-foreground">
             Solve questions with Google NotebookLM or run in-app AI, review answers & explanations, then save directly into any course.
           </p>
@@ -1001,15 +999,15 @@ function QuestionGeneratorPage() {
           <button
             type="button"
             onClick={() => setActiveWorkflow("notebooklm")}
-            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-sm transition-all shadow-sm ${
+            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-sm transition-all ${
               activeWorkflow === "notebooklm"
-                ? "bg-indigo-600 text-white shadow-indigo-100"
-                : "bg-card border-2 border-border text-foreground hover:bg-muted"
+                ? "bg-primary text-primary-foreground"
+                : "bg-card border border-border text-foreground hover:bg-muted"
             }`}
           >
             <ClipboardPaste className="w-4 h-4" />
             <span>Paste from NotebookLM</span>
-            <span className="text-[10px] uppercase font-black tracking-wider bg-white/20 text-white px-2 py-0.5 rounded-full ml-1">
+            <span className="text-xs first-letter:uppercase font-bold bg-muted text-white px-2 py-0.5 rounded-full ml-1">
               Recommended
             </span>
           </button>
@@ -1017,10 +1015,10 @@ function QuestionGeneratorPage() {
           <button
             type="button"
             onClick={() => setActiveWorkflow("ai_run")}
-            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-sm transition-all shadow-sm ${
+            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-sm transition-all ${
               activeWorkflow === "ai_run"
                 ? "bg-primary text-primary-foreground"
-                : "bg-card border-2 border-border text-foreground hover:bg-muted"
+                : "bg-card border border-border text-foreground hover:bg-muted"
             }`}
           >
             <Sparkles className="w-4 h-4" />
@@ -1031,14 +1029,14 @@ function QuestionGeneratorPage() {
         {activeWorkflow === "notebooklm" ? (
           <div className="space-y-6">
             {/* 1. Destination Section */}
-            <section className="rounded-2xl border-2 border-border bg-card p-5">
+            <section className="rounded-2xl border border-border bg-card p-5">
               <div className="flex items-center justify-between gap-2 mb-3">
                 <div className="flex items-center gap-2">
-                  <BookOpen className="w-4 h-4 text-indigo-600" />
-                  <h2 className="font-bold text-base">1. Destination (Course, Section & Subject)</h2>
+                  <BookOpen className="w-4 h-4 text-primary" />
+                  <h2 className="font-semibold text-base">1. Destination (Course, Section & Subject)</h2>
                 </div>
                 {subjectId && (
-                  <span className="text-xs font-bold text-emerald-600 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
+                  <span className="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
                     ✓ Target Selected
                   </span>
                 )}
@@ -1059,14 +1057,14 @@ function QuestionGeneratorPage() {
             </section>
 
             {/* 2. Prompt for NotebookLM */}
-            <section className="rounded-2xl border-2 border-indigo-200 bg-indigo-50/50 p-5">
+            <section className="rounded-2xl border border-primary/30 bg-primary/10 p-5">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-2">
                 <div>
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-indigo-100 text-indigo-700 mb-1">
-                    <Sparkles className="w-3 h-3 text-indigo-600" />
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold first-letter:uppercase bg-primary/10 text-primary mb-1">
+                    <Sparkles className="w-3 h-3 text-primary" />
                     Step 2: Prompt for Google NotebookLM
                   </span>
-                  <h3 className="font-bold text-sm text-foreground">
+                  <h3 className="font-semibold text-sm text-foreground">
                     Copy the Medical Validator Prompt
                   </h3>
                   <p className="text-xs text-muted-foreground mt-0.5">
@@ -1077,14 +1075,14 @@ function QuestionGeneratorPage() {
                   <button
                     type="button"
                     onClick={() => setShowPromptPreview((v) => !v)}
-                    className="px-3 py-1.5 rounded-xl border border-indigo-300 text-xs font-bold text-indigo-700 hover:bg-indigo-100 bg-white"
+                    className="px-3 py-1.5 rounded-xl border border-primary/30 text-xs font-semibold text-primary hover:bg-primary/10 bg-card"
                   >
                     {showPromptPreview ? "Hide Prompt" : "View Prompt"}
                   </button>
                   <button
                     type="button"
                     onClick={handleCopyNotebookPrompt}
-                    className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-indigo-600 text-white hover:bg-indigo-700 text-xs font-bold shadow-sm"
+                    className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 text-xs font-semibold"
                   >
                     {notebookPromptCopied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                     {notebookPromptCopied ? "Copied!" : "Copy Prompt"}
@@ -1093,10 +1091,10 @@ function QuestionGeneratorPage() {
               </div>
               {showPromptPreview && (
                 <div className="mt-3">
-                  <p className="text-[11px] font-semibold text-indigo-900 mb-1">
+                  <p className="text-xs font-semibold text-primary mb-1">
                     Copy this prompt into NotebookLM together with the questions you copied from your course section:
                   </p>
-                  <pre className="p-3.5 rounded-xl bg-background border border-indigo-200 text-[11px] font-mono whitespace-pre-wrap max-h-64 overflow-y-auto leading-relaxed text-foreground select-all">
+                  <pre className="p-3.5 rounded-xl bg-background border border-primary/30 text-xs font-mono whitespace-pre-wrap max-h-64 overflow-y-auto leading-relaxed text-foreground select-all">
                     {NOTEBOOKLM_MASTER_PROMPT}
                   </pre>
                 </div>
@@ -1104,10 +1102,10 @@ function QuestionGeneratorPage() {
             </section>
 
             {/* 3. Paste and Parse */}
-            <section className="rounded-2xl border-2 border-border bg-card p-5">
+            <section className="rounded-2xl border border-border bg-card p-5">
               <div className="flex items-center justify-between gap-2 mb-3">
                 <div>
-                  <h2 className="font-bold text-base">3. Paste NotebookLM Results</h2>
+                  <h2 className="font-semibold text-base">3. Paste NotebookLM Results</h2>
                   <p className="text-xs text-muted-foreground">
                     Paste the solved answers, explanations, and statement breakdown tables directly from NotebookLM below.
                   </p>
@@ -1116,7 +1114,7 @@ function QuestionGeneratorPage() {
                   <button
                     type="button"
                     onClick={() => setNotebooklmInputText("")}
-                    className="text-xs font-bold text-muted-foreground hover:text-destructive underline"
+                    className="text-xs font-semibold text-muted-foreground hover:text-destructive underline"
                   >
                     Clear Text
                   </button>
@@ -1152,7 +1150,7 @@ Serum amylase rises early. Gallstones account for ~50% of cases.
 - Why other options are incorrect:
 • A. Incomplete
 • B. Incomplete`}
-                className="w-full rounded-xl border-2 border-border bg-background p-3 text-xs font-mono leading-relaxed"
+                className="w-full rounded-xl border border-border bg-background p-3 text-xs font-mono leading-relaxed"
               />
 
               <div className="mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -1163,7 +1161,7 @@ Serum amylase rises early. Gallstones account for ~50% of cases.
                   type="button"
                   onClick={handleParseNotebookLm}
                   disabled={!notebooklmInputText.trim()}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2.5 text-sm font-bold disabled:opacity-50 shadow-sm shrink-0"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground px-5 py-2.5 text-sm font-semibold disabled:opacity-50 shrink-0"
                 >
                   <Sparkles className="w-4 h-4" />
                   Parse & Load Questions
@@ -1178,12 +1176,12 @@ Serum amylase rises early. Gallstones account for ~50% of cases.
               {(["openai", "gemini"] as Provider[]).map((p) => {
                 const st = statusMap[p];
                 return (
-                  <div key={p} className="rounded-2xl border-2 border-border bg-card p-5">
+                  <div key={p} className="rounded-2xl border border-border bg-card p-5">
                     <div className="flex items-center gap-2 mb-3">
                       <KeyRound size={18} className="text-primary" />
-                      <h2 className="font-bold">{PROVIDER_LABEL[p]} key</h2>
+                      <h2 className="font-semibold">{PROVIDER_LABEL[p]} key</h2>
                       {st?.saved && (
-                        <span className="ml-auto text-xs font-bold text-emerald-600">Saved · {st.masked}</span>
+                        <span className="ml-auto text-xs font-semibold text-emerald-700">Saved · {st.masked}</span>
                       )}
                     </div>
                     <div className="grid gap-3">
@@ -1192,31 +1190,31 @@ Serum amylase rises early. Gallstones account for ~50% of cases.
                     value={keyInput[p]}
                     onChange={(e) => setKeyInput((prev) => ({ ...prev, [p]: e.target.value }))}
                     placeholder={st?.saved ? "Paste a new key to replace" : p === "openai" ? "sk-..." : "AIza..."}
-                    className="rounded-xl border-2 border-border bg-background px-3 py-2 text-sm"
+                    className="rounded-xl border border-border bg-background px-3 py-2 text-sm"
                   />
                   <input
                     value={model[p]}
                     onChange={(e) => setModel((prev) => ({ ...prev, [p]: e.target.value }))}
                     placeholder={DEFAULT_MODELS[p]}
-                    className="rounded-xl border-2 border-border bg-background px-3 py-2 text-sm font-mono"
+                    className="rounded-xl border border-border bg-background px-3 py-2 text-sm font-mono"
                   />
                   <div className="flex gap-2">
                     <button
                       type="button" onClick={() => void handleSaveKey(p)} disabled={keyBusy !== null}
-                      className="flex-1 rounded-xl bg-primary px-4 py-2 text-sm font-bold text-primary-foreground disabled:opacity-50"
+                      className="flex-1 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-50"
                     >
                       {keyBusy === p ? <Loader2 className="mx-auto animate-spin" size={16} /> : "Save"}
                     </button>
                     <button
                       type="button" onClick={() => void handleTestKey(p)} disabled={keyBusy !== null || !st?.saved}
-                      className="flex-1 rounded-xl border-2 border-border px-4 py-2 text-sm font-bold hover:bg-muted disabled:opacity-50"
+                      className="flex-1 rounded-xl border border-border px-4 py-2 text-sm font-semibold hover:bg-muted disabled:opacity-50"
                     >
                       Test key
                     </button>
                   </div>
                 </div>
                 {st?.updatedAt && (
-                  <p className="mt-2 text-[11px] text-muted-foreground">
+                  <p className="mt-2 text-xs text-muted-foreground">
                     Updated {new Date(st.updatedAt).toLocaleString()}
                   </p>
                 )}
@@ -1230,37 +1228,37 @@ Serum amylase rises early. Gallstones account for ~50% of cases.
 
 
         {/* ── Source ───────────────────────────── */}
-        <section className="mt-6 rounded-2xl border-2 border-border bg-card p-5">
+        <section className="mt-6 rounded-2xl border border-border bg-card p-5">
           <div className="flex items-center gap-2 mb-4">
             <Sparkles size={18} className="text-primary" />
-            <h2 className="font-bold">What should the AI do?</h2>
+            <h2 className="font-semibold">What should the AI do?</h2>
           </div>
           <div className="grid gap-2 sm:grid-cols-4">
             {MODES.map((m) => (
               <button
                 key={m.id} type="button" onClick={() => setMode(m.id)}
-                className={`rounded-xl border-2 px-3 py-3 text-left transition ${
+                className={`rounded-xl border px-3 py-3 text-left transition ${
                   mode === m.id ? "border-primary bg-primary/10" : "border-border hover:bg-muted"
                 }`}
               >
-                <span className="block text-sm font-bold">{m.label}</span>
-                <span className="block text-[11px] text-muted-foreground">{m.hint}</span>
+                <span className="block text-sm font-semibold">{m.label}</span>
+                <span className="block text-xs text-muted-foreground">{m.hint}</span>
               </button>
             ))}
           </div>
 
           {/* Provider + source kind */}
           <div className="mt-5 flex flex-wrap items-center gap-3">
-            <span className="text-sm font-bold">AI provider</span>
+            <span className="text-sm font-semibold">AI provider</span>
             {(["openai", "gemini"] as Provider[]).map((p) => (
               <button
                 key={p} type="button" onClick={() => setProvider(p)}
-                className={`rounded-xl border-2 px-3 py-1.5 text-sm font-bold transition ${
+                className={`rounded-xl border px-3 py-1.5 text-sm font-semibold transition ${
                   provider === p ? "border-primary bg-primary/10" : "border-border hover:bg-muted"
                 }`}
               >
                 {PROVIDER_LABEL[p]}
-                <span className="ml-2 font-mono text-[11px] text-muted-foreground">
+                <span className="ml-2 font-mono text-xs text-muted-foreground">
                   {statusMap[p]?.model ?? DEFAULT_MODELS[p]}
                 </span>
               </button>
@@ -1268,7 +1266,7 @@ Serum amylase rises early. Gallstones account for ~50% of cases.
           </div>
 
           <div className="mt-3 flex flex-wrap items-center gap-3">
-            <span className="text-sm font-bold">Source type</span>
+            <span className="text-sm font-semibold">Source type</span>
             {([
               ["auto", "Auto (text + scanned)"],
               ["text", "Text PDF / pasted text"],
@@ -1277,7 +1275,7 @@ Serum amylase rises early. Gallstones account for ~50% of cases.
               <button
                 key={id}
                 type="button" onClick={() => setSourceKind(id)}
-                className={`rounded-xl border-2 px-3 py-1.5 text-sm font-bold transition ${
+                className={`rounded-xl border px-3 py-1.5 text-sm font-semibold transition ${
                   sourceKind === id ? "border-primary bg-primary/10" : "border-border hover:bg-muted"
                 }`}
               >
@@ -1285,12 +1283,12 @@ Serum amylase rises early. Gallstones account for ~50% of cases.
               </button>
             ))}
             {sourceKind !== "text" && (
-              <label className="text-sm font-bold flex items-center gap-2">
+              <label className="text-sm font-semibold flex items-center gap-2">
                 Pages per call
                 <input
                   type="number" min={1} max={6} value={pagesPerCall}
                   onChange={(e) => setPagesPerCall(Math.max(1, Math.min(6, Number(e.target.value) || 2)))}
-                  className="w-16 rounded-lg border-2 border-border bg-background px-2 py-1"
+                  className="w-16 rounded-lg border border-border bg-background px-2 py-1"
                 />
               </label>
             )}
@@ -1298,19 +1296,19 @@ Serum amylase rises early. Gallstones account for ~50% of cases.
 
           <div className="mt-5 grid gap-4 md:grid-cols-2">
             {sourceKind === "image" ? (
-              <label className="rounded-xl border-2 border-dashed border-border p-4 text-center cursor-pointer hover:bg-muted">
+              <label className="rounded-xl border border-dashed border-border p-4 text-center cursor-pointer hover:bg-muted">
                 <input
                   type="file" accept="application/pdf" className="hidden"
                   onChange={(e) => { const f = e.target.files?.[0]; if (f) void readPdfAsImages(f); e.target.value = ""; }}
                 />
                 <Images size={18} className="mx-auto text-primary" />
-                <span className="mt-2 block text-sm font-bold">{imagePdfName || "Upload scanned / picture PDF"}</span>
-                <span className="block text-[11px] text-muted-foreground">
+                <span className="mt-2 block text-sm font-semibold">{imagePdfName || "Upload scanned / picture PDF"}</span>
+                <span className="block text-xs text-muted-foreground">
                   Each page becomes a picture the AI reads · needs a vision model
                 </span>
               </label>
             ) : (
-              <label className="rounded-xl border-2 border-dashed border-border p-4 text-center cursor-pointer hover:bg-muted">
+              <label className="rounded-xl border border-dashed border-border p-4 text-center cursor-pointer hover:bg-muted">
                 <input
                   type="file" accept="application/pdf" className="hidden"
                   onChange={(e) => {
@@ -1320,8 +1318,8 @@ Serum amylase rises early. Gallstones account for ~50% of cases.
                   }}
                 />
                 <Upload size={18} className="mx-auto text-primary" />
-                <span className="mt-2 block text-sm font-bold">{sourceName || "Upload question / material PDF"}</span>
-                <span className="block text-[11px] text-muted-foreground">
+                <span className="mt-2 block text-sm font-semibold">{sourceName || "Upload question / material PDF"}</span>
+                <span className="block text-xs text-muted-foreground">
                   {sourceKind === "auto"
                     ? "Text pages are read as text, scanned pages as pictures — mixed PDFs work"
                     : "Text is extracted in your browser · images ignored"}
@@ -1330,17 +1328,17 @@ Serum amylase rises early. Gallstones account for ~50% of cases.
             )}
 
             {mode === "solve_ref" ? (
-              <label className="rounded-xl border-2 border-dashed border-border p-4 text-center cursor-pointer hover:bg-muted">
+              <label className="rounded-xl border border-dashed border-border p-4 text-center cursor-pointer hover:bg-muted">
                 <input
                   type="file" accept="application/pdf" className="hidden"
                   onChange={(e) => { const f = e.target.files?.[0]; if (f) void readPdf(f, "reference"); e.target.value = ""; }}
                 />
                 <BookOpen size={18} className="mx-auto text-primary" />
-                <span className="mt-2 block text-sm font-bold">{referenceName || "Upload reference book PDF"}</span>
-                <span className="block text-[11px] text-muted-foreground">Used as the evidence for the answers</span>
+                <span className="mt-2 block text-sm font-semibold">{referenceName || "Upload reference book PDF"}</span>
+                <span className="block text-xs text-muted-foreground">Used as the evidence for the answers</span>
               </label>
             ) : (
-              <div className="rounded-xl border-2 border-border p-4 text-sm text-muted-foreground">
+              <div className="rounded-xl border border-border p-4 text-sm text-muted-foreground">
                 <FileText size={16} className="mb-2 text-primary" />
                 {sourceKind === "image"
                   ? pageImages.length
@@ -1361,7 +1359,7 @@ Serum amylase rises early. Gallstones account for ~50% of cases.
           </div>
 
           {sourceNotice && (
-            <p className="mt-3 rounded-xl border-2 border-primary/40 bg-primary/10 px-3 py-2 text-xs font-semibold text-foreground">
+            <p className="mt-3 rounded-xl border border-primary/40 bg-primary/10 px-3 py-2 text-xs font-semibold text-foreground">
               {sourceNotice}
             </p>
           )}
@@ -1372,7 +1370,7 @@ Serum amylase rises early. Gallstones account for ~50% of cases.
             onChange={(e) => { setSourceText(e.target.value); setPageStarts([]); setTextPageNums([]); }}
             rows={6}
             placeholder="…or paste the questions / material text here"
-            className="mt-4 w-full rounded-xl border-2 border-border bg-background px-3 py-2 text-sm"
+            className="mt-4 w-full rounded-xl border border-border bg-background px-3 py-2 text-sm"
           />
 
           <textarea
@@ -1380,25 +1378,25 @@ Serum amylase rises early. Gallstones account for ~50% of cases.
             onChange={(e) => setNotes(e.target.value)}
             rows={3}
             placeholder="My notes for the AI (e.g. follow Guyton, keep 5 options, exam style…)"
-            className="mt-3 w-full rounded-xl border-2 border-border bg-background px-3 py-2 text-sm"
+            className="mt-3 w-full rounded-xl border border-border bg-background px-3 py-2 text-sm"
           />
 
           <div className="mt-3 flex flex-wrap items-center gap-3">
             {mode === "generate" && (
-              <label className="text-sm font-bold flex items-center gap-2">
+              <label className="text-sm font-semibold flex items-center gap-2">
                 Questions
                 <input
                   type="number" min={1} max={40} value={count}
                   onChange={(e) => setCount(Math.max(1, Math.min(40, Number(e.target.value) || 10)))}
-                  className="w-20 rounded-lg border-2 border-border bg-background px-2 py-1"
+                  className="w-20 rounded-lg border border-border bg-background px-2 py-1"
                 />
               </label>
             )}
-            <label className="text-sm font-bold flex items-center gap-2">
+            <label className="text-sm font-semibold flex items-center gap-2">
               Difficulty
               <select
                 value={difficulty} onChange={(e) => setDifficulty(e.target.value as any)}
-                className="rounded-lg border-2 border-border bg-background px-2 py-1"
+                className="rounded-lg border border-border bg-background px-2 py-1"
               >
                 <option value="mixed">Mixed</option>
                 <option value="easy">Easy</option>
@@ -1406,11 +1404,11 @@ Serum amylase rises early. Gallstones account for ~50% of cases.
                 <option value="hard">Hard</option>
               </select>
             </label>
-            <label className="text-sm font-bold flex items-center gap-2">
+            <label className="text-sm font-semibold flex items-center gap-2">
               Language
               <select
                 value={language} onChange={(e) => setLanguage(e.target.value as any)}
-                className="rounded-lg border-2 border-border bg-background px-2 py-1"
+                className="rounded-lg border border-border bg-background px-2 py-1"
               >
                 <option value="en">English</option>
                 <option value="ar">العربية</option>
@@ -1418,7 +1416,7 @@ Serum amylase rises early. Gallstones account for ~50% of cases.
             </label>
             <button
               type="button" onClick={handleRun} disabled={running || !!reading}
-              className="ml-auto inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground disabled:opacity-50"
+              className="ml-auto inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground disabled:opacity-50"
             >
               {running ? <Loader2 className="animate-spin" size={16} /> : <Sparkles size={16} />}
               {running ? `Working ${progress.done}/${progress.total}` : "Run AI"}
@@ -1433,7 +1431,7 @@ Serum amylase rises early. Gallstones account for ~50% of cases.
           )}
 
           {askSolve && (
-            <div className="mt-3 flex flex-wrap items-center gap-3 rounded-xl border-2 border-primary/40 bg-primary/10 px-3 py-2 text-sm font-semibold">
+            <div className="mt-3 flex flex-wrap items-center gap-3 rounded-xl border border-primary/40 bg-primary/10 px-3 py-2 text-sm font-semibold">
               <span>
                 {items.filter((i) => i.selected).length} question(s) found. Do you want the AI to
                 answer them and write the explanations now?
@@ -1442,7 +1440,7 @@ Serum amylase rises early. Gallstones account for ~50% of cases.
                 type="button"
                 onClick={() => void handleSolveDetected()}
                 disabled={solving || running}
-                className="ml-auto inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-1.5 text-xs font-bold text-primary-foreground disabled:opacity-50"
+                className="ml-auto inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-1.5 text-xs font-semibold text-primary-foreground disabled:opacity-50"
               >
                 {solving ? <Loader2 className="animate-spin" size={14} /> : <Sparkles size={14} />}
                 Yes, solve them
@@ -1450,7 +1448,7 @@ Serum amylase rises early. Gallstones account for ~50% of cases.
               <button
                 type="button"
                 onClick={() => setAskSolve(false)}
-                className="rounded-lg border-2 border-border px-3 py-1.5 text-xs font-bold hover:bg-muted"
+                className="rounded-lg border border-border px-3 py-1.5 text-xs font-semibold hover:bg-muted"
               >
                 No, keep as is
               </button>
@@ -1460,7 +1458,7 @@ Serum amylase rises early. Gallstones account for ~50% of cases.
 
           {runResult && (
             <div
-              className={`mt-3 flex flex-wrap items-center gap-3 rounded-xl border-2 px-3 py-2 text-sm font-semibold ${
+              className={`mt-3 flex flex-wrap items-center gap-3 rounded-xl border px-3 py-2 text-sm font-semibold ${
                 runResult.kind === "ok"
                   ? "border-primary/40 bg-primary/10 text-foreground"
                   : "border-destructive/50 bg-destructive/10 text-destructive"
@@ -1479,14 +1477,14 @@ Serum amylase rises early. Gallstones account for ~50% of cases.
                         )
                       }
                       disabled={running || !!reading}
-                      className="rounded-lg border-2 border-destructive/50 px-3 py-1 text-xs font-bold disabled:opacity-50"
+                      className="rounded-lg border border-destructive/50 px-3 py-1 text-xs font-semibold disabled:opacity-50"
                     >
                       Retry failed pieces only ({failedBatches.length})
                     </button>
                   )}
                   <button
                     type="button" onClick={handleRun} disabled={running || !!reading}
-                    className="rounded-lg border-2 border-destructive/50 px-3 py-1 text-xs font-bold disabled:opacity-50"
+                    className="rounded-lg border border-destructive/50 px-3 py-1 text-xs font-semibold disabled:opacity-50"
                   >
                     Retry everything
                   </button>
@@ -1497,11 +1495,11 @@ Serum amylase rises early. Gallstones account for ~50% of cases.
           )}
 
           {runLog.length > 0 && (
-            <details className="mt-3 rounded-xl border-2 border-border bg-background/60 p-3" open>
-              <summary className="cursor-pointer text-xs font-bold text-muted-foreground">
+            <details className="mt-3 rounded-xl border border-border bg-background/60 p-3" open>
+              <summary className="cursor-pointer text-xs font-semibold text-muted-foreground">
                 Run log ({runLog.length})
               </summary>
-              <div className="mt-2 max-h-56 overflow-auto space-y-1 font-mono text-[11px] leading-relaxed">
+              <div className="mt-2 max-h-56 overflow-auto space-y-1 font-mono text-xs leading-relaxed">
                 {runLog.map((l, i) => (
                   <p
                     key={i}
@@ -1521,25 +1519,25 @@ Serum amylase rises early. Gallstones account for ~50% of cases.
         )}
 
         {/* ── Review ───────────────────────────── */}
-        <section id="review-section" className="mt-6 rounded-2xl border-2 border-border bg-card p-5">
+        <section id="review-section" className="mt-6 rounded-2xl border border-border bg-card p-5">
           <div className="flex flex-wrap items-center gap-3 mb-4">
-            <h2 className="font-bold">Review ({items.length})</h2>
+            <h2 className="font-semibold">Review ({items.length})</h2>
             {items.length > 0 && (
               <>
                 <button
                   type="button"
                   onClick={() => setItems((p) => p.map((i) => ({ ...i, selected: true })))}
-                  className="text-xs font-bold underline"
+                  className="text-xs font-semibold underline"
                 >Select all</button>
                 <button
                   type="button"
                   onClick={() => setItems((p) => p.map((i) => ({ ...i, selected: false })))}
-                  className="text-xs font-bold underline"
+                  className="text-xs font-semibold underline"
                 >Clear</button>
                 <button
                   type="button"
                   onClick={() => { setItems([]); void persistDraft([]); }}
-                  className="text-xs font-bold text-destructive underline"
+                  className="text-xs font-semibold text-destructive underline"
                 >Discard batch</button>
               </>
             )}
@@ -1561,24 +1559,24 @@ Serum amylase rises early. Gallstones account for ~50% of cases.
           ) : (
             <div className="space-y-4">
               {items.map((item, qi) => (
-                <article key={item.key} className="rounded-xl border-2 border-border p-4">
+                <article key={item.key} className="rounded-xl border border-border p-4">
                   <div className="flex items-start gap-3">
                     <input
                       type="checkbox" checked={item.selected}
                       onChange={(e) => patchItem(item.key, { selected: e.target.checked })}
                       className="mt-1 h-4 w-4"
                     />
-                    <span className="text-xs font-black text-muted-foreground mt-1">#{qi + 1}</span>
+                    <span className="text-xs font-bold text-muted-foreground mt-1">#{qi + 1}</span>
                     {item.is_combined && (
-                      <span className="mt-1 shrink-0 rounded-full px-2.5 py-0.5 text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                      <span className="mt-1 shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold bg-primary/10 text-primary border border-primary/30">
                         Combined
                       </span>
                     )}
                     {item.status && (
                       <span
-                        className={`mt-1 shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                        className={`mt-1 shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold ${
                           item.status.kind === "duplicate"
-                            ? "bg-amber-100 text-amber-800"
+                            ? "bg-amber-50 text-amber-700"
                             : "bg-destructive/10 text-destructive"
                         }`}
                         title={item.status.text}
@@ -1590,18 +1588,18 @@ Serum amylase rises early. Gallstones account for ~50% of cases.
                       value={item.stem}
                       onChange={(e) => patchItem(item.key, { stem: e.target.value })}
                       rows={Math.min(6, Math.max(2, (item.stem || "").split("\n").length))}
-                      className="flex-1 rounded-lg border-2 border-border bg-background px-3 py-2 text-sm font-medium"
+                      className="flex-1 rounded-lg border border-border bg-background px-3 py-2 text-sm font-medium"
                     />
                     <div className="flex flex-col gap-1">
                       <button
                         type="button" title="Duplicate"
                         onClick={() => setItems((p) => [...p.slice(0, qi + 1), { ...item, key: `${item.key}-c${Date.now()}` }, ...p.slice(qi + 1)])}
-                        className="rounded-lg border-2 border-border p-1.5 hover:bg-muted"
+                        className="rounded-lg border border-border p-1.5 hover:bg-muted"
                       ><Copy size={14} /></button>
                       <button
                         type="button" title="Delete"
                         onClick={() => setItems((p) => p.filter((x) => x.key !== item.key))}
-                        className="rounded-lg border-2 border-border p-1.5 text-destructive hover:bg-muted"
+                        className="rounded-lg border border-border p-1.5 text-destructive hover:bg-muted"
                       ><Trash2 size={14} /></button>
                     </div>
                   </div>
@@ -1611,8 +1609,8 @@ Serum amylase rises early. Gallstones account for ~50% of cases.
                       <div key={oi} className="grid gap-2 sm:grid-cols-[auto_1fr_1fr] items-center">
                         <button
                           type="button" onClick={() => setCorrect(item.key, oi)}
-                          className={`inline-flex items-center gap-1 rounded-lg border-2 px-2 py-1 text-xs font-black ${
-                            o.is_correct ? "border-emerald-500 text-emerald-600" : "border-border text-muted-foreground"
+                          className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-xs font-bold ${
+                            o.is_correct ? "border-emerald-200 text-emerald-700" : "border-border text-muted-foreground"
                           }`}
                         >
                           {o.is_correct && <CheckCircle2 size={12} />} {o.letter}
@@ -1620,14 +1618,14 @@ Serum amylase rises early. Gallstones account for ~50% of cases.
                         <input
                           value={o.body}
                           onChange={(e) => patchOption(item.key, oi, { body: e.target.value })}
-                          className="rounded-lg border-2 border-border bg-background px-2 py-1 text-sm"
+                          className="rounded-lg border border-border bg-background px-2 py-1 text-sm"
                         />
                         <input
                           value={o.is_correct ? "" : o.wrong_reason}
                           disabled={o.is_correct}
                           placeholder={o.is_correct ? "correct answer" : "why this option is wrong"}
                           onChange={(e) => patchOption(item.key, oi, { wrong_reason: e.target.value })}
-                          className="rounded-lg border-2 border-border bg-background px-2 py-1 text-xs disabled:opacity-40"
+                          className="rounded-lg border border-border bg-background px-2 py-1 text-xs disabled:opacity-40"
                         />
                       </div>
                     ))}
@@ -1639,13 +1637,13 @@ Serum amylase rises early. Gallstones account for ~50% of cases.
                       onChange={(e) => patchItem(item.key, { correct_explanation: e.target.value })}
                       rows={Math.min(8, Math.max(3, (item.correct_explanation || "").split("\n").length))}
                       placeholder="Why the correct answer is correct (and statement breakdown table for combined questions)"
-                      className="w-full rounded-lg border-2 border-border bg-background px-3 py-2 text-xs font-mono"
+                      className="w-full rounded-lg border border-border bg-background px-3 py-2 text-xs font-mono"
                     />
                     <input
                       value={item.reference_note}
                       onChange={(e) => patchItem(item.key, { reference_note: e.target.value })}
                       placeholder="Reference (chapter / source)"
-                      className="w-full rounded-lg border-2 border-border bg-background px-3 py-2 text-xs"
+                      className="w-full rounded-lg border border-border bg-background px-3 py-2 text-xs"
                     />
                   </div>
                 </article>
@@ -1657,14 +1655,14 @@ Serum amylase rises early. Gallstones account for ~50% of cases.
             <div className="mt-5 flex flex-wrap items-center gap-3">
               <button
                 type="button" onClick={handleSaveToCourse} disabled={saving || !subjectId || selectedCount === 0}
-                className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground disabled:opacity-50"
+                className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground disabled:opacity-50"
               >
                 {saving ? <Loader2 className="animate-spin" size={16} /> : <Save size={16} />}
                 Save {selectedCount} to course
               </button>
               <button
                 type="button" onClick={() => void persistDraft(items)}
-                className="rounded-xl border-2 border-border px-4 py-2 text-sm font-bold hover:bg-muted"
+                className="rounded-xl border border-border px-4 py-2 text-sm font-semibold hover:bg-muted"
               >
                 Keep draft
               </button>
@@ -1686,11 +1684,11 @@ function Select({
 }) {
   return (
     <label className="block">
-      <span className="mb-1 block text-[11px] font-black uppercase tracking-wider text-muted-foreground">{label}</span>
+      <span className="mb-1 block text-xs font-bold first-letter:uppercase text-muted-foreground">{label}</span>
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="w-full rounded-xl border-2 border-border bg-background px-3 py-2 text-sm"
+        className="w-full rounded-xl border border-border bg-background px-3 py-2 text-sm"
       >
         {options.length === 0 && <option value="">—</option>}
         {options.map((o) => (

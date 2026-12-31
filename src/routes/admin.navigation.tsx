@@ -8,7 +8,6 @@ import { createDebouncedSaver } from "@/lib/debounce-save";
 import { supabase } from "@/integrations/supabase/client";
 
 import { useAuth } from "@/hooks/useAuth";
-import { SiteHeader } from "@/components/SiteHeader";
 import {
   BUILT_IN_ROUTES,
   DEFAULT_HEADER_NAV,
@@ -153,32 +152,31 @@ function AdminNavigation() {
 
 
   return (
-    <div className="min-h-screen bg-[#FAFAF9] text-slate-900">
-      <SiteHeader />
+    <div className="min-h-screen bg-background text-foreground">
       <div className="max-w-4xl mx-auto px-6 pt-28 pb-24">
-        <Link to="/" className="inline-flex items-center gap-1.5 text-sm font-bold text-slate-600 hover:text-indigo-600">
+        <Link to="/" className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted-foreground hover:text-primary">
           <ArrowLeft size={14} /> Home
         </Link>
-        <h1 className="mt-6 text-3xl font-black tracking-tight">Navigation &amp; Buttons</h1>
-        <p className="mt-2 text-slate-600 max-w-2xl">
+        <h1 className="mt-6 text-3xl font-bold tracking-tight">Navigation &amp; Buttons</h1>
+        <p className="mt-2 text-muted-foreground max-w-2xl">
           Decide which links appear in the top menu and which buttons appear in the home hero —
           their wording, where they point, who sees them, and their order.
         </p>
 
         {!ready ? (
-          <div className="mt-10 flex items-center gap-2 text-sm text-slate-500">
+          <div className="mt-10 flex items-center gap-2 text-sm text-muted-foreground">
             <Loader2 className="w-4 h-4 animate-spin" /> Loading…
           </div>
         ) : items.length === 0 ? (
-          <div className="mt-8 rounded-2xl border border-slate-200 bg-white p-8 text-center">
-            <p className="text-slate-600">
+          <div className="mt-8 rounded-2xl border border-border bg-card p-8 text-center">
+            <p className="text-muted-foreground">
               You’re still using the built-in menu. Load it here to start editing.
             </p>
             <button
               type="button"
               disabled={busy}
               onClick={seedDefaults}
-              className="mt-4 inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-indigo-600 text-white text-sm font-bold hover:bg-indigo-700 disabled:opacity-50"
+              className="mt-4 inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 disabled:opacity-50"
             >
               {busy && <Loader2 className="w-4 h-4 animate-spin" />} Load current menu
             </button>
@@ -190,13 +188,13 @@ function AdminNavigation() {
                 .filter((i) => i.placement === p.key)
                 .sort((a, b) => a.sort_order - b.sort_order);
               return (
-                <section key={p.key} className="rounded-2xl border border-slate-200 bg-white p-5">
+                <section key={p.key} className="rounded-2xl border border-border bg-card p-5">
                   <div className="flex items-center justify-between gap-3">
-                    <h2 className="font-black">{p.label}</h2>
+                    <h2 className="font-bold">{p.label}</h2>
                     <button
                       type="button"
                       onClick={() => addItem(p.key)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-bold"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-foreground text-background text-xs font-semibold"
                     >
                       <Plus size={14} /> Add
                     </button>
@@ -213,7 +211,7 @@ function AdminNavigation() {
                       />
                     ))}
                     {group.length === 0 && (
-                      <p className="text-sm text-slate-500">Nothing here yet.</p>
+                      <p className="text-sm text-muted-foreground">Nothing here yet.</p>
                     )}
                   </div>
                 </section>
@@ -240,23 +238,23 @@ function NavRow({
   onMove: (d: -1 | 1) => void;
 }) {
   const input =
-    "w-full px-3 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:border-indigo-400";
+    "w-full px-3 py-2 border border-border rounded-lg text-sm focus:outline-none focus:border-primary";
   return (
-    <div className="rounded-xl border border-slate-200 p-4">
+    <div className="rounded-xl border border-border p-4">
       <div className="grid gap-3 md:grid-cols-2">
         <label className="block">
-          <span className="block text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-1">English label</span>
+          <span className="block text-xs font-semibold first-letter:uppercase text-muted-foreground mb-1">English label</span>
           <input className={input} value={item.label_en} onChange={(e) => onPatch({ label_en: e.target.value })} />
         </label>
         <label className="block">
-          <span className="block text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-1">العربية</span>
+          <span className="block text-xs font-semibold first-letter:uppercase text-muted-foreground mb-1">العربية</span>
           <input dir="rtl" className={input} value={item.label_ar ?? ""} onChange={(e) => onPatch({ label_ar: e.target.value })} />
         </label>
       </div>
 
       <div className="mt-3 grid gap-3 md:grid-cols-3">
         <label className="block">
-          <span className="block text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-1">Goes to</span>
+          <span className="block text-xs font-semibold first-letter:uppercase text-muted-foreground mb-1">Goes to</span>
           <select
             className={input}
             value={item.target_kind}
@@ -268,7 +266,7 @@ function NavRow({
           </select>
         </label>
         <label className="block md:col-span-2">
-          <span className="block text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-1">Destination</span>
+          <span className="block text-xs font-semibold first-letter:uppercase text-muted-foreground mb-1">Destination</span>
           {item.target_kind === "route" ? (
             <select className={input} value={item.target_value} onChange={(e) => onPatch({ target_value: e.target.value }, true)}>
               <option value="">Choose a page…</option>
@@ -290,14 +288,14 @@ function NavRow({
       </div>
 
       {!item.target_value && (
-        <p className="mt-2 text-xs font-bold text-amber-600">
+        <p className="mt-2 text-xs font-semibold text-amber-700">
           Pick a destination — until you do, this link goes nowhere.
         </p>
       )}
 
       <div className="mt-3 flex flex-wrap items-end gap-3">
         <label className="block">
-          <span className="block text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-1">Who sees it</span>
+          <span className="block text-xs font-semibold first-letter:uppercase text-muted-foreground mb-1">Who sees it</span>
           <select className={input} value={item.visibility} onChange={(e) => onPatch({ visibility: e.target.value as NavItem["visibility"] }, true)}>
             <option value="all">Everyone</option>
             <option value="auth">Signed-in only</option>
@@ -306,7 +304,7 @@ function NavRow({
           </select>
         </label>
         <label className="block">
-          <span className="block text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-1">Look</span>
+          <span className="block text-xs font-semibold first-letter:uppercase text-muted-foreground mb-1">Look</span>
           <select className={input} value={item.style} onChange={(e) => onPatch({ style: e.target.value }, true)}>
             {item.placement === "hero" ? (
               <>
@@ -321,7 +319,7 @@ function NavRow({
             )}
           </select>
         </label>
-        <label className="flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold text-slate-600 cursor-pointer">
+        <label className="flex items-center gap-2 rounded-lg border border-border px-3 py-2 text-xs font-semibold text-muted-foreground cursor-pointer">
           <input
             type="checkbox"
             checked={!!item.coming_soon}
@@ -330,13 +328,13 @@ function NavRow({
           Coming soon (shown but not clickable)
         </label>
         <div className="ml-auto flex items-center gap-1">
-          <button type="button" onClick={() => onPatch({ visible: !item.visible }, true)} className="p-2 rounded-lg hover:bg-slate-100 text-slate-500" title={item.visible ? "Hide" : "Show"}>
+          <button type="button" onClick={() => onPatch({ visible: !item.visible }, true)} className="p-2 rounded-lg hover:bg-muted text-muted-foreground" title={item.visible ? "Hide" : "Show"}>
 
             {item.visible ? <Eye size={16} /> : <EyeOff size={16} />}
           </button>
-          <button type="button" onClick={() => onMove(-1)} className="p-2 rounded-lg hover:bg-slate-100 text-slate-500"><ArrowUp size={16} /></button>
-          <button type="button" onClick={() => onMove(1)} className="p-2 rounded-lg hover:bg-slate-100 text-slate-500"><ArrowDown size={16} /></button>
-          <button type="button" onClick={onRemove} className="p-2 rounded-lg hover:bg-rose-50 text-rose-500"><Trash2 size={16} /></button>
+          <button type="button" onClick={() => onMove(-1)} className="p-2 rounded-lg hover:bg-muted text-muted-foreground"><ArrowUp size={16} /></button>
+          <button type="button" onClick={() => onMove(1)} className="p-2 rounded-lg hover:bg-muted text-muted-foreground"><ArrowDown size={16} /></button>
+          <button type="button" onClick={onRemove} className="p-2 rounded-lg hover:bg-rose-100 text-rose-700"><Trash2 size={16} /></button>
         </div>
       </div>
     </div>

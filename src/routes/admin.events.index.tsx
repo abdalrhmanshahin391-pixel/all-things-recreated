@@ -3,7 +3,6 @@ import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { CalendarDays, Plus, Trash2, Eye, EyeOff, Pencil } from "lucide-react";
 import { toast } from "sonner";
-import { SiteHeader } from "@/components/SiteHeader";
 import { useAuth } from "@/hooks/useAuth";
 import { guardRedirect } from "@/lib/guard-redirect";
 import { supabase } from "@/integrations/supabase/client";
@@ -82,9 +81,8 @@ function AdminEventsPage() {
 
   return (
     <div className="min-h-screen bg-muted/40 text-foreground">
-      <SiteHeader />
       <main className="mx-auto max-w-4xl px-5 pt-28 pb-20">
-        <h1 className="mb-2 inline-flex items-center gap-3 text-3xl font-black tracking-tight md:text-4xl">
+        <h1 className="mb-2 inline-flex items-center gap-3 text-3xl font-bold tracking-tight md:text-4xl">
           <CalendarDays size={28} className="text-primary" /> Events
         </h1>
         <p className="mb-8 text-muted-foreground">
@@ -102,7 +100,7 @@ function AdminEventsPage() {
           <button
             onClick={create}
             disabled={busy || !title.trim()}
-            className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-black text-primary-foreground disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-bold text-primary-foreground disabled:opacity-50"
           >
             <Plus size={15} /> Create
           </button>
@@ -117,19 +115,19 @@ function AdminEventsPage() {
                   style={{ background: accentColor[ev.accent] ?? accentColor.emerald }}
                 />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate font-black">{ev.title_en || ev.title_ar || ev.slug}</p>
+                  <p className="truncate font-bold">{ev.title_en || ev.title_ar || ev.slug}</p>
                   <p className="truncate text-xs text-muted-foreground">/events/{ev.slug}</p>
                 </div>
                 <button
                   onClick={() => patch(ev, { enabled: !ev.enabled })}
-                  className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold ${ev.enabled ? "bg-primary text-primary-foreground" : "border border-border text-muted-foreground"}`}
+                  className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold ${ev.enabled ? "bg-primary text-primary-foreground" : "border border-border text-muted-foreground"}`}
                 >
                   {ev.enabled ? <Eye size={13} /> : <EyeOff size={13} />} {ev.enabled ? "On" : "Off"}
                 </button>
                 <Link
                   to="/admin/events/$eventId"
                   params={{ eventId: ev.id }}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs font-bold"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs font-semibold"
                 >
                   <Pencil size={13} /> Edit
                 </Link>

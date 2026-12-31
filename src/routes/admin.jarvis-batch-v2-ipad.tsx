@@ -3,8 +3,6 @@ import { guardRedirect } from "@/lib/guard-redirect";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Sparkles, Upload, Wand2, BookOpen, Layers, RefreshCw, Trash2, CheckCircle2, AlertCircle, Loader2, Download, KeyRound, RotateCw } from "lucide-react";
-import { SiteHeader } from "@/components/SiteHeader";
-import { FloatingMedicalBackdrop } from "@/components/home/FloatingMedicalBackdrop";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -879,20 +877,18 @@ function JarvisBatchV2Ipad() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <SiteHeader />
 
       <section className="relative pt-28 pb-10 md:pt-32 md:pb-14 overflow-hidden">
-        <FloatingMedicalBackdrop />
         <div className="relative mx-auto max-w-3xl px-4 md:px-8 text-center">
           <span
-            className="inline-flex items-center gap-2 rounded-full bg-white border-2 px-4 py-1.5 text-[11px] font-black uppercase tracking-[0.18em]"
-            style={{ borderColor: "color-mix(in oklab, var(--primary) 25%, white)", color: "var(--primary)", boxShadow: "0 3px 0 color-mix(in oklab, var(--primary) 20%, white)" }}
+            className="inline-flex items-center gap-2 rounded-full bg-card border px-4 py-1.5 text-xs font-bold first-letter:uppercase"
+            style={{ borderColor: "color-mix(in oklab, var(--primary) 25%, white)", color: "var(--primary)" }}
           >
             <Sparkles size={12} strokeWidth={3} />
             iPad safe · v2 · pre-split · gemini batch 50% off
           </span>
           <h1
-            className="mt-6 font-display font-black text-foreground leading-[1.05] tracking-tight lowercase"
+            className="mt-6 font-bold text-foreground leading-[1.05] tracking-tight lowercase"
             style={{ fontSize: "clamp(2rem, 5.5vw, 4rem)" }}
           >
             jarvis batch v2 iPad.
@@ -905,7 +901,7 @@ function JarvisBatchV2Ipad() {
 
       <section className="mx-auto max-w-3xl px-4 md:px-8 pb-24 space-y-8">
         <div
-          className="rounded-2xl bg-white border-2 p-4 flex items-center gap-3"
+          className="rounded-2xl bg-card border p-4 flex items-center gap-3"
           style={{
             borderColor: keyStatus?.present
               ? "color-mix(in oklab, var(--primary) 25%, white)"
@@ -919,23 +915,23 @@ function JarvisBatchV2Ipad() {
             <KeyRound size={18} strokeWidth={2.5} />
           </div>
           <div className="min-w-0 flex-1">
-            <div className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+            <div className="text-xs font-bold first-letter:uppercase text-muted-foreground">
               Google Gemini API key
             </div>
             {keyStatus === null ? (
               <div className="text-sm text-muted-foreground">Checking…</div>
             ) : keyStatus.present ? (
-              <div className="text-sm font-bold text-foreground">
+              <div className="text-sm font-semibold text-foreground">
                 Connected · slot {keyStatus.slot}{" "}
                 <span className="font-mono text-xs text-muted-foreground">{keyStatus.masked}</span>
               </div>
             ) : (
-              <div className="text-sm font-bold text-red-600">No key configured</div>
+              <div className="text-sm font-semibold text-rose-700">No key configured</div>
             )}
           </div>
           <a
             href="/admin/gemini-keys"
-            className="btn-chunky !py-1.5 !px-3 text-[11px] inline-flex items-center gap-1 shrink-0"
+            className="btn-chunky !py-1.5 !px-3 text-xs inline-flex items-center gap-1 shrink-0"
           >
             {keyStatus?.present ? "Manage" : "Add key"}
           </a>
@@ -943,15 +939,15 @@ function JarvisBatchV2Ipad() {
 
 
         <div
-          className="relative rounded-3xl bg-white border-2 p-6 md:p-8"
+          className="relative rounded-2xl bg-card border p-6 md:p-8"
           style={{
             borderColor: "color-mix(in oklab, var(--primary) 20%, white)",
-            boxShadow: "0 10px 0 color-mix(in oklab, var(--primary) 18%, white)",
+            
           }}
         >
           <div className="space-y-6">
             <div
-              className="rounded-2xl border-2 p-4 flex items-start gap-3"
+              className="rounded-2xl border p-4 flex items-start gap-3"
               style={{
                 borderColor: imageMode ? "color-mix(in oklab, #7c3aed 35%, white)" : "color-mix(in oklab, var(--primary) 18%, white)",
                 background: imageMode ? "color-mix(in oklab, #7c3aed 6%, white)" : "white",
@@ -967,12 +963,12 @@ function JarvisBatchV2Ipad() {
                 style={{ background: imageMode ? "#7c3aed" : "#cbd5e1" }}
               >
                 <span
-                  className="absolute top-1 h-5 w-5 rounded-full bg-white transition-all"
+                  className="absolute top-1 h-5 w-5 rounded-full bg-card transition-all"
                   style={{ left: imageMode ? "1.65rem" : "0.25rem" }}
                 />
               </button>
               <div className="min-w-0">
-                <div className="text-sm font-black">
+                <div className="text-sm font-bold">
                   {imageMode ? "Image mode (equations & diagrams)" : "Pure text mode (default)"}
                 </div>
                 <p className="text-xs text-muted-foreground mt-1">
@@ -1023,17 +1019,17 @@ function JarvisBatchV2Ipad() {
                 <ol className="mt-3 space-y-2">
                   {queue.map((q, i) => {
                     const tone =
-                      q.status === "processing" ? "bg-blue-50 border-blue-200" :
+                      q.status === "processing" ? "bg-primary/10 border-primary/30" :
                       q.status === "submitted" ? "bg-emerald-50 border-emerald-200" :
-                      q.status === "error" ? "bg-red-50 border-red-200" :
-                      "bg-slate-50 border-slate-200";
+                      q.status === "error" ? "bg-rose-50 border-rose-200" :
+                      "bg-muted border-border";
                     return (
-                      <li key={q.key} className={`rounded-xl border-2 px-3 py-2 flex items-center gap-2 ${tone} transition-all`}>
-                        <span className="grid place-items-center h-7 w-7 rounded-full text-white text-xs font-black shrink-0"
+                      <li key={q.key} className={`rounded-xl border px-3 py-2 flex items-center gap-2 ${tone} transition-all`}>
+                        <span className="grid place-items-center h-7 w-7 rounded-full text-white text-xs font-bold shrink-0"
                               style={{ background: "var(--primary)" }}>{i + 1}</span>
                         <div className="min-w-0 flex-1">
-                          <div className="text-sm font-bold truncate">{q.file.name}</div>
-                          <div className="text-[11px] text-muted-foreground">
+                          <div className="text-sm font-semibold truncate">{q.file.name}</div>
+                          <div className="text-xs text-muted-foreground">
                             {(q.file.size / 1024 / 1024).toFixed(1)} MB ·{" "}
                             {q.status === "queued" && "waiting in line"}
                             {q.status === "processing" && (q.stageNote || "processing on our server…")}
@@ -1043,15 +1039,15 @@ function JarvisBatchV2Ipad() {
                         </div>
                         <div className="flex items-center gap-1 shrink-0">
                           <button type="button" onClick={() => moveQueue(q.key, -1)} disabled={busy || i === 0}
-                            className="grid place-items-center h-7 w-7 rounded-lg border border-slate-300 bg-white disabled:opacity-30" aria-label="Move up">
+                            className="grid place-items-center h-7 w-7 rounded-lg border border-border bg-card disabled:opacity-30" aria-label="Move up">
                             <span aria-hidden>↑</span>
                           </button>
                           <button type="button" onClick={() => moveQueue(q.key, 1)} disabled={busy || i === queue.length - 1}
-                            className="grid place-items-center h-7 w-7 rounded-lg border border-slate-300 bg-white disabled:opacity-30" aria-label="Move down">
+                            className="grid place-items-center h-7 w-7 rounded-lg border border-border bg-card disabled:opacity-30" aria-label="Move down">
                             <span aria-hidden>↓</span>
                           </button>
                           <button type="button" onClick={() => removeQueue(q.key)} disabled={busy || q.status === "processing"}
-                            className="grid place-items-center h-7 w-7 rounded-lg border border-red-200 bg-white text-red-600 disabled:opacity-30" aria-label="Remove">
+                            className="grid place-items-center h-7 w-7 rounded-lg border border-rose-200 bg-card text-rose-700 disabled:opacity-30" aria-label="Remove">
                             <Trash2 size={12} />
                           </button>
                         </div>
@@ -1071,23 +1067,23 @@ function JarvisBatchV2Ipad() {
               </button>
 
               {splitProgress && splitProgress.total > 0 && (
-                <div className="mt-3 rounded-xl bg-blue-50 border border-blue-200 px-3 py-2">
-                  <div className="text-[10px] font-black uppercase tracking-widest text-blue-700">Splitting PDF (iPad safe)</div>
-                  <div className="mt-1 h-2 rounded-full bg-blue-200 overflow-hidden">
-                    <div className="h-full bg-blue-500 transition-all" style={{ width: `${Math.round((splitProgress.done / splitProgress.total) * 100)}%` }} />
+                <div className="mt-3 rounded-xl bg-primary/10 border border-primary/30 px-3 py-2">
+                  <div className="text-xs font-bold first-letter:uppercase text-primary">Splitting PDF (iPad safe)</div>
+                  <div className="mt-1 h-2 rounded-full bg-primary/10 overflow-hidden">
+                    <div className="h-full bg-primary transition-all" style={{ width: `${Math.round((splitProgress.done / splitProgress.total) * 100)}%` }} />
                   </div>
-                  <div className="mt-1 text-xs text-blue-900 font-semibold">{splitProgress.done} / {splitProgress.total} pieces ready</div>
+                  <div className="mt-1 text-xs text-primary font-semibold">{splitProgress.done} / {splitProgress.total} pieces ready</div>
                 </div>
               )}
               {progress && (
-                <p className="mt-3 text-sm font-bold" style={{ color: "var(--primary)" }}>
+                <p className="mt-3 text-sm font-semibold" style={{ color: "var(--primary)" }}>
                   {progress}
                 </p>
               )}
               {runLog.length > 0 && (
-                <div className="mt-3 rounded-2xl border border-emerald-200 bg-emerald-50/60 px-3 py-2">
-                  <div className="text-[10px] font-black uppercase tracking-widest text-emerald-700">What is happening now</div>
-                  <ul className="mt-1 space-y-1 text-xs font-semibold text-slate-700">
+                <div className="mt-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-3 py-2">
+                  <div className="text-xs font-bold first-letter:uppercase text-emerald-700">What is happening now</div>
+                  <ul className="mt-1 space-y-1 text-xs font-semibold text-foreground">
                     {runLog.map((line, idx) => <li key={`${idx}-${line}`}>{line}</li>)}
                   </ul>
                 </div>
@@ -1096,10 +1092,10 @@ function JarvisBatchV2Ipad() {
           </div>
         </div>
 
-        <div className="rounded-3xl bg-white border-2 p-4 md:p-6"
+        <div className="rounded-2xl bg-card border p-4 md:p-6"
              style={{ borderColor: "color-mix(in oklab, var(--primary) 15%, white)" }}>
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-lg font-black">Recent jobs</h2>
+            <h2 className="text-lg font-bold">Recent jobs</h2>
             <button onClick={refreshJobs} className="btn-chunky inline-flex items-center gap-1 !py-1 !px-3 text-xs">
               <RefreshCw size={12} strokeWidth={3} /> refresh
             </button>
@@ -1112,7 +1108,7 @@ function JarvisBatchV2Ipad() {
               const stats = summarizeChunks(chunks);
               const imgJob = isImageJob(j.id);
               return (
-                <li key={j.id} className="rounded-2xl border-2 p-3"
+                <li key={j.id} className="rounded-2xl border p-3"
                     style={{ borderColor: "color-mix(in oklab, var(--primary) 12%, white)" }}>
                   <div className="flex items-center gap-2 justify-between flex-wrap">
                     <button onClick={async () => {
@@ -1120,7 +1116,7 @@ function JarvisBatchV2Ipad() {
                       setExpanded(next);
                       if (next) await loadChunks(j.id);
                     }} className="text-left flex-1 min-w-0">
-                      <div className="font-bold truncate">{j.pdf_name}</div>
+                      <div className="font-semibold truncate">{j.pdf_name}</div>
                       <div className="text-xs text-muted-foreground">
                         {imgJob ? "image mode · " : "text mode · "}
                         {j.total_pages} pages · {new Date(j.created_at).toLocaleString()}
@@ -1144,7 +1140,7 @@ function JarvisBatchV2Ipad() {
                       </button>
 
                       <button onClick={() => removeJob(j.id)} title="Delete this job"
-                              className="text-red-600 hover:bg-red-50 p-2 rounded-lg">
+                              className="text-rose-700 hover:bg-rose-100 p-2 rounded-lg">
                         <Trash2 size={14} />
                       </button>
                     </div>
@@ -1164,17 +1160,17 @@ function JarvisBatchV2Ipad() {
                         return (
                           <>
                             {allImported && (
-                              <div className="rounded-2xl bg-emerald-50 border-2 border-emerald-300 px-4 py-3 flex items-center gap-2">
+                              <div className="rounded-2xl bg-emerald-50 border border-emerald-200 px-4 py-3 flex items-center gap-2">
                                 <CheckCircle2 size={18} className="text-emerald-700" />
-                                <span className="font-black text-emerald-800">All done. {stats.totalImported} questions imported.</span>
+                                <span className="font-bold text-emerald-700">All done. {stats.totalImported} questions imported.</span>
                               </div>
                             )}
-                            <div className="rounded-xl bg-slate-50 border border-slate-200 px-3 py-2">
-                              <div className="text-[10px] font-black uppercase tracking-widest text-slate-500 mb-1">Overall progress</div>
-                              <div className="h-2 rounded-full bg-slate-200 overflow-hidden">
-                                <div className="h-full bg-emerald-500 transition-all" style={{ width: `${Math.round(((stats.imported + stats.noQuestions) / chunks.length) * 100)}%` }} />
+                            <div className="rounded-xl bg-muted border border-border px-3 py-2">
+                              <div className="text-xs font-bold first-letter:uppercase text-muted-foreground mb-1">Overall progress</div>
+                              <div className="h-2 rounded-full bg-muted overflow-hidden">
+                                <div className="h-full bg-emerald-600 transition-all" style={{ width: `${Math.round(((stats.imported + stats.noQuestions) / chunks.length) * 100)}%` }} />
                               </div>
-                              <div className="mt-2 text-xs text-slate-600">{stats.imported} imported · {stats.noQuestions} no-question chunks skipped · {chunks.length} total chunks</div>
+                              <div className="mt-2 text-xs text-muted-foreground">{stats.imported} imported · {stats.noQuestions} no-question chunks skipped · {chunks.length} total chunks</div>
                             </div>
                             <div className="flex flex-wrap gap-2 text-xs">
                               <SummaryPill label="pages read" value={pagesRead} tone="blue" />
@@ -1199,24 +1195,24 @@ function JarvisBatchV2Ipad() {
                         const previews = local?.previews ?? (Array.isArray(c.results?.previews) ? c.results.previews : []);
                         const foundCount = Number(c.results?.found_count ?? (Array.isArray(c.question_blocks) ? c.question_blocks.length : 0));
                         return (
-                          <div key={c.id} className="text-xs rounded-xl bg-slate-50 px-3 py-2 space-y-2">
+                          <div key={c.id} className="text-xs rounded-xl bg-muted px-3 py-2 space-y-2">
                             <div className="flex items-center gap-2 justify-between flex-wrap">
                               <div className="flex items-center gap-2 min-w-0 flex-1">
                                 <StatusPill status={c.status} />
-                                <span className="font-bold whitespace-nowrap">#{c.chunk_index + 1} · pp {c.page_from}–{c.page_to}</span>
+                                <span className="font-semibold whitespace-nowrap">#{c.chunk_index + 1} · pp {c.page_from}–{c.page_to}</span>
                                 {foundCount > 0 && <span className="text-emerald-700 whitespace-nowrap">· {foundCount} found</span>}
-                                {isNoQuestions && <span className="text-slate-600 whitespace-nowrap">· no questions here</span>}
+                                {isNoQuestions && <span className="text-muted-foreground whitespace-nowrap">· no questions here</span>}
                                 {isLowCoverage && <span className="text-amber-700 whitespace-nowrap">· low coverage</span>}
                                 {c.imported_count > 0 && <span className="text-emerald-700 whitespace-nowrap">· {c.imported_count} imported</span>}
                                 {local && local.stage !== "queued" && local.stage !== "done" && (
-                                  <span className="text-slate-600 truncate">· {local.message}</span>
+                                  <span className="text-muted-foreground truncate">· {local.message}</span>
                                 )}
-                                {c.error && <span className="text-red-600 whitespace-normal break-words" title={c.error}>· {c.error}</span>}
+                                {c.error && <span className="text-rose-700 whitespace-normal break-words" title={c.error}>· {c.error}</span>}
                               </div>
                               <div className="flex items-center gap-1 shrink-0">
                                 {c.status === "ready" && (
                                   <button onClick={() => importChunk(j.id, c.id)}
-                                    className="btn-chunky !py-1 !px-3 text-[11px] inline-flex items-center gap-1">
+                                    className="btn-chunky !py-1 !px-3 text-xs inline-flex items-center gap-1">
                                     <Download size={11} /> {chunkIsImage ? "import picture" : "import"}
                                   </button>
                                 )}
@@ -1227,7 +1223,7 @@ function JarvisBatchV2Ipad() {
                                     title={(miniPdfByChunkIdRef.current[c.id] || miniPdfsRef.current[c.chunk_index])
                                       ? chunkIsImage ? "Re-render this page, cut question pictures, and submit again" : "Re-run pure text extraction + submit for this chunk"
                                       : "Re-select the PDF and press Start to enable retry"}
-                                    className="inline-flex items-center gap-1 rounded-full bg-amber-100 hover:bg-amber-200 disabled:opacity-40 disabled:cursor-not-allowed text-amber-900 px-2 py-1 text-[11px] font-black"
+                                    className="inline-flex items-center gap-1 rounded-full bg-amber-50 hover:bg-amber-100 disabled:opacity-40 disabled:cursor-not-allowed text-amber-700 px-2 py-1 text-xs font-bold"
                                   >
                                     <RotateCw size={11} /> retry
                                   </button>
@@ -1237,11 +1233,11 @@ function JarvisBatchV2Ipad() {
                             {previews.length > 0 && (
                               <div className="grid gap-1 pl-1">
                                 {previews.slice(0, 4).map((p: string, idx: number) => (
-                                  <div key={`${c.id}-preview-${idx}`} className="truncate rounded-lg bg-white px-2 py-1 text-[11px] text-slate-600 border border-slate-200">
+                                  <div key={`${c.id}-preview-${idx}`} className="truncate rounded-lg bg-card px-2 py-1 text-xs text-muted-foreground border border-border">
                                     Q{idx + 1}: {p}
                                   </div>
                                 ))}
-                                {previews.length > 4 && <div className="text-[10px] font-bold text-slate-500">+{previews.length - 4} more waiting in this chunk</div>}
+                                {previews.length > 4 && <div className="text-xs font-semibold text-muted-foreground">+{previews.length - 4} more waiting in this chunk</div>}
                               </div>
                             )}
                           </div>
@@ -1257,7 +1253,7 @@ function JarvisBatchV2Ipad() {
 
         <p className="text-center text-xs text-muted-foreground">
           Desktop version:{" "}
-          <a href="/admin/jarvis-batch-v2" className="font-bold underline" style={{ color: "var(--primary)" }}>
+          <a href="/admin/jarvis-batch-v2" className="font-semibold underline" style={{ color: "var(--primary)" }}>
             Jarvis Batch v2
           </a>
         </p>
@@ -1288,12 +1284,12 @@ function summarizeChunks(chunks: ChunkRow[]) {
 
 function SummaryPill({ label, value, tone }: { label: string; value: number; tone: "slate" | "blue" | "emerald" | "green" | "amber" | "red" }) {
   const tones: Record<string, string> = {
-    slate: "bg-slate-100 text-slate-700",
-    blue: "bg-blue-100 text-blue-800",
-    emerald: "bg-emerald-100 text-emerald-800",
-    green: "bg-emerald-200 text-emerald-900",
-    amber: "bg-amber-100 text-amber-800",
-    red: "bg-red-100 text-red-800",
+    slate: "bg-muted text-foreground",
+    blue: "bg-primary/10 text-primary",
+    emerald: "bg-emerald-50 text-emerald-700",
+    green: "bg-emerald-50 text-emerald-700",
+    amber: "bg-amber-50 text-amber-700",
+    red: "bg-rose-50 text-rose-700",
   };
   return (
     <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 ${tones[tone]}`}>
@@ -1305,22 +1301,22 @@ function SummaryPill({ label, value, tone }: { label: string; value: number; ton
 
 function StatusPill({ status }: { status: string }) {
   const map: Record<string, { label: string; color: string; icon: any }> = {
-    pending: { label: "pending", color: "bg-slate-200 text-slate-700", icon: null },
-    text: { label: "text", color: "bg-blue-100 text-blue-800", icon: Loader2 },
-    submitting: { label: "submitting", color: "bg-blue-100 text-blue-800", icon: Loader2 },
-    bookends: { label: "slicing", color: "bg-amber-100 text-amber-800", icon: Loader2 },
-    awaiting_batch: { label: "batch running", color: "bg-blue-100 text-blue-800", icon: Loader2 },
-    ready: { label: "ready", color: "bg-emerald-100 text-emerald-800", icon: CheckCircle2 },
-    imported: { label: "imported", color: "bg-emerald-200 text-emerald-900", icon: CheckCircle2 },
-    failed: { label: "failed", color: "bg-red-100 text-red-800", icon: AlertCircle },
-    empty: { label: "no questions", color: "bg-slate-100 text-slate-500", icon: null },
-    text_failed: { label: "text failed", color: "bg-red-100 text-red-800", icon: AlertCircle },
-    low_coverage: { label: "low coverage", color: "bg-amber-100 text-amber-800", icon: AlertCircle },
+    pending: { label: "pending", color: "bg-muted text-foreground", icon: null },
+    text: { label: "text", color: "bg-primary/10 text-primary", icon: Loader2 },
+    submitting: { label: "submitting", color: "bg-primary/10 text-primary", icon: Loader2 },
+    bookends: { label: "slicing", color: "bg-amber-50 text-amber-700", icon: Loader2 },
+    awaiting_batch: { label: "batch running", color: "bg-primary/10 text-primary", icon: Loader2 },
+    ready: { label: "ready", color: "bg-emerald-50 text-emerald-700", icon: CheckCircle2 },
+    imported: { label: "imported", color: "bg-emerald-50 text-emerald-700", icon: CheckCircle2 },
+    failed: { label: "failed", color: "bg-rose-50 text-rose-700", icon: AlertCircle },
+    empty: { label: "no questions", color: "bg-muted text-muted-foreground", icon: null },
+    text_failed: { label: "text failed", color: "bg-rose-50 text-rose-700", icon: AlertCircle },
+    low_coverage: { label: "low coverage", color: "bg-amber-50 text-amber-700", icon: AlertCircle },
   };
-  const m = map[status] ?? { label: status, color: "bg-slate-100 text-slate-700", icon: null };
+  const m = map[status] ?? { label: status, color: "bg-muted text-foreground", icon: null };
   const Icon = m.icon;
   return (
-    <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-black uppercase tracking-widest ${m.color}`}>
+    <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold first-letter:uppercase ${m.color}`}>
       {Icon && <Icon size={10} className={["awaiting_batch", "bookends", "text", "submitting"].includes(status) ? "animate-spin" : ""} />}
       {m.label}
     </span>
@@ -1328,7 +1324,7 @@ function StatusPill({ status }: { status: string }) {
 }
 
 const selectCls =
-  "w-full appearance-none rounded-xl border-2 bg-white px-4 py-3 text-sm font-semibold text-foreground outline-none transition disabled:opacity-50 disabled:cursor-not-allowed focus:ring-4";
+  "w-full appearance-none rounded-xl border bg-card px-4 py-3 text-sm font-semibold text-foreground outline-none transition disabled:opacity-50 disabled:cursor-not-allowed focus:ring-4";
 
 function Field({
   label, icon, step, disabled, children,
@@ -1338,9 +1334,9 @@ function Field({
   return (
     <label className={`block ${disabled ? "opacity-60" : ""}`}>
       <div className="flex items-center gap-2 mb-2">
-        <span className="grid h-6 w-6 place-items-center rounded-full text-[10px] font-black text-white"
+        <span className="grid h-6 w-6 place-items-center rounded-full text-xs font-bold text-white"
               style={{ background: "var(--primary)" }}>{step}</span>
-        <span className="inline-flex items-center gap-1.5 text-[11px] font-black uppercase tracking-[0.18em]" style={{ color: "var(--primary)" }}>
+        <span className="inline-flex items-center gap-1.5 text-xs font-bold first-letter:uppercase" style={{ color: "var(--primary)" }}>
           {icon}{label}
         </span>
       </div>

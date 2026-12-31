@@ -1,7 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { guardRedirect } from "@/lib/guard-redirect";
 import { useEffect, useState } from "react";
-import { SiteHeader } from "@/components/SiteHeader";
 import { useAuth } from "@/hooks/useAuth";
 import { SHOWCASE_KEYS, SHOWCASE_VERSION, showcasePath, uploadShowcaseClip, type ShowcaseKey } from "@/lib/showcase-media";
 
@@ -34,9 +33,8 @@ function ShowcaseVideosAdmin() {
 
   return (
     <div className="min-h-screen bg-muted/40">
-      <SiteHeader />
       <main className="mx-auto max-w-2xl px-5 py-12">
-        <h1 className="font-display text-3xl font-extrabold">Home page clips</h1>
+        <h1 className="text-3xl font-bold">Home page clips</h1>
         <p className="mt-2 text-sm text-muted-foreground">
           Upload the three .webm clips. They are saved for a year in each visitor's browser, so a file name is only used
           once: to replace a clip, raise <code>SHOWCASE_VERSION</code> in <code>src/lib/showcase-media.ts</code> first.
@@ -45,7 +43,7 @@ function ShowcaseVideosAdmin() {
         <div className="mt-8 space-y-4">
           {SHOWCASE_KEYS.map((key) => (
             <label key={key} className="block rounded-2xl border border-border bg-card p-4">
-              <span className="block text-sm font-bold">{showcasePath(key)}</span>
+              <span className="block text-sm font-semibold">{showcasePath(key)}</span>
               <input
                 type="file"
                 accept="video/webm"

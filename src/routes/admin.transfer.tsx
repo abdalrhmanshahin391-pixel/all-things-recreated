@@ -7,7 +7,6 @@ import {
   Database, Image as ImageIcon, FolderArchive, KeyRound, XCircle, RefreshCw, Eye, EyeOff,
 } from "lucide-react";
 import { toast } from "sonner";
-import { SiteHeader } from "@/components/SiteHeader";
 import { useAuth } from "@/hooks/useAuth";
 import { signBackupFile, uploadBackupFile } from "@/lib/site-backup.functions";
 import {
@@ -390,27 +389,26 @@ function TransferPage() {
     }
   }
 
-  if (loading || !user || !isAdmin) return <div className="min-h-screen bg-[#FAFAF9]" />;
+  if (loading || !user || !isAdmin) return <div className="min-h-screen bg-background" />;
 
   return (
-    <div className="min-h-screen bg-[#FAFAF9] text-slate-900">
-      <SiteHeader variant="light" />
+    <div className="min-h-screen bg-background text-foreground">
       <main className="mx-auto max-w-4xl px-6 pt-32 pb-20">
         <div className="flex items-center gap-3 mb-2">
-          <div className="h-10 w-10 rounded-xl bg-sky-50 grid place-items-center">
-            <Rocket size={20} className="text-sky-600" />
+          <div className="h-10 w-10 rounded-xl bg-primary/10 grid place-items-center">
+            <Rocket size={20} className="text-primary" />
           </div>
-          <h1 className="text-3xl md:text-4xl font-black tracking-tight">Site Transfer</h1>
+          <h1 className="text-3xl md:text-4xl font-bold tracking-tight">Site Transfer</h1>
         </div>
-        <p className="text-slate-500 mb-8">
+        <p className="text-muted-foreground mb-8">
           Download your whole website as one file — every table, every setting, your files and
           all Google Drive links — then rebuild it identically on another Lovable account or host.
         </p>
 
-        <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm mb-4">
+        <section className="rounded-2xl border border-border bg-card p-5 mb-4">
           <div className="flex items-center gap-2 mb-3">
-            <Download size={18} className="text-emerald-600" />
-            <h2 className="font-bold">Download the whole website</h2>
+            <Download size={18} className="text-emerald-700" />
+            <h2 className="font-semibold">Download the whole website</h2>
           </div>
           <div className="grid gap-3 md:grid-cols-3 mb-4">
             {MODES.map((m) => {
@@ -422,12 +420,12 @@ function TransferPage() {
                   onClick={() => setMode(m.id)}
                   disabled={!!busy}
                   className={`text-left rounded-xl border p-4 transition ${
-                    active ? "border-emerald-500 bg-emerald-50 ring-2 ring-emerald-200" : "border-slate-200 hover:border-slate-300"
+                    active ? "border-emerald-200 bg-emerald-50 ring-2 ring-emerald-200" : "border-border hover:border-foreground/30"
                   }`}
                 >
-                  <Icon size={18} className={active ? "text-emerald-600" : "text-slate-400"} />
-                  <div className="mt-2 text-sm font-bold">{m.title}</div>
-                  <div className="text-[11px] text-slate-500 mt-1 leading-snug">{m.note}</div>
+                  <Icon size={18} className={active ? "text-emerald-700" : "text-muted-foreground"} />
+                  <div className="mt-2 text-sm font-semibold">{m.title}</div>
+                  <div className="text-xs text-muted-foreground mt-1 leading-snug">{m.note}</div>
                 </button>
               );
             })}
@@ -435,42 +433,42 @@ function TransferPage() {
           <button
             onClick={handleExport}
             disabled={!!busy}
-            className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 text-white px-4 py-3 text-sm font-bold hover:bg-emerald-700 disabled:opacity-50"
+            className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-primary text-primary-foreground px-4 py-3 text-sm font-semibold hover:bg-primary/90 disabled:opacity-50"
           >
             {busy === "export" ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download size={16} />}
             {busy === "export" ? "Building package…" : "Download website package"}
           </button>
         </section>
 
-        <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm mb-4">
+        <section className="rounded-2xl border border-border bg-card p-5 mb-4">
           <div className="flex items-center gap-2 mb-2">
-            <Upload size={18} className="text-sky-600" />
-            <h2 className="font-bold">Restore a package here</h2>
+            <Upload size={18} className="text-primary" />
+            <h2 className="font-semibold">Restore a package here</h2>
           </div>
-          <p className="text-xs text-slate-500 mb-4">
+          <p className="text-xs text-muted-foreground mb-4">
             On the new site: remix the project first (that carries the app code), then upload the
-            <code className="text-[10px] mx-1">aquaqbank-site-*.zip</code> and enter your transfer code.
+            <code className="text-xs mx-1">aquaqbank-site-*.zip</code> and enter your transfer code.
             Restore overwrites matching rows and adds missing ones — it never deletes.
           </p>
-          <label className="block text-[11px] font-bold text-slate-600 mb-1">Transfer code</label>
+          <label className="block text-xs font-semibold text-muted-foreground mb-1">Transfer code</label>
           <div className="flex gap-2 mb-3">
             <input
               type={showCode ? "text" : "password"}
               value={code}
               onChange={(e) => setCode(e.target.value)}
               placeholder="Enter the transfer code"
-              className="flex-1 rounded-xl border border-slate-200 px-3 py-2.5 text-sm"
+              className="flex-1 rounded-xl border border-border px-3 py-2.5 text-sm"
             />
             <button
               type="button"
               onClick={() => setShowCode((v) => !v)}
-              className="rounded-xl border border-slate-200 px-3 hover:bg-slate-50"
+              className="rounded-xl border border-border px-3 hover:bg-muted"
               aria-label={showCode ? "Hide code" : "Show code"}
             >
               {showCode ? <EyeOff size={16} /> : <Eye size={16} />}
             </button>
           </div>
-          <label className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-sky-600 text-white px-4 py-3 text-sm font-bold hover:bg-sky-700 cursor-pointer">
+          <label className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-primary text-primary-foreground px-4 py-3 text-sm font-semibold hover:bg-primary/90 cursor-pointer">
             {busy === "import" ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload size={16} />}
             {busy === "import" ? "Working…" : "Choose website package"}
             <input
@@ -487,19 +485,19 @@ function TransferPage() {
           </label>
         </section>
 
-        <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm mb-6">
+        <section className="rounded-2xl border border-border bg-card p-5 mb-6">
           <div className="flex items-center gap-2 mb-2">
-            <KeyRound size={18} className="text-amber-600" />
-            <h2 className="font-bold">Your transfer code</h2>
+            <KeyRound size={18} className="text-amber-700" />
+            <h2 className="font-semibold">Your transfer code</h2>
           </div>
-          <p className="text-xs text-slate-500 mb-3">
+          <p className="text-xs text-muted-foreground mb-3">
             Anyone restoring a package into a site must type this code. Keep it private.
           </p>
           <div className="flex gap-2">
             <input
               value={savedCode ?? ""}
               onChange={(e) => setSavedCode(e.target.value)}
-              className="flex-1 rounded-xl border border-slate-200 px-3 py-2.5 text-sm font-mono"
+              className="flex-1 rounded-xl border border-border px-3 py-2.5 text-sm font-mono"
             />
             <button
               onClick={async () => {
@@ -510,7 +508,7 @@ function TransferPage() {
                   toast.error(e?.message ?? "Could not save");
                 }
               }}
-              className="rounded-xl bg-amber-500 text-white px-4 text-sm font-bold hover:bg-amber-600"
+              className="rounded-xl bg-primary text-primary-foreground px-4 text-sm font-semibold hover:bg-primary/90"
             >
               Save
             </button>
@@ -520,16 +518,16 @@ function TransferPage() {
         {progress && (() => {
           const pct = progress.indeterminate ? null : Math.round((progress.done / Math.max(progress.total, 1)) * 100);
           return (
-            <div className="rounded-xl border border-slate-200 bg-white p-4 mb-4">
+            <div className="rounded-xl border border-border bg-card p-4 mb-4">
               <div className="flex items-center justify-between text-xs mb-1.5">
-                <span className="font-semibold text-slate-700">{progress.label}</span>
-                <span className="text-slate-500 tabular-nums">
+                <span className="font-semibold text-foreground">{progress.label}</span>
+                <span className="text-muted-foreground tabular-nums">
                   {pct === null ? "working…" : `${pct}% · ${progress.done}/${progress.total}`}
                 </span>
               </div>
-              <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
+              <div className="h-2 bg-muted rounded-full overflow-hidden">
                 <div
-                  className={`h-full bg-sky-500 transition-all ${pct === null ? "animate-pulse" : ""}`}
+                  className={`h-full bg-primary transition-all ${pct === null ? "animate-pulse" : ""}`}
                   style={{ width: pct === null ? "35%" : `${pct}%` }}
                 />
               </div>
@@ -538,20 +536,20 @@ function TransferPage() {
         })()}
 
         {result && (
-          <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 flex gap-3 text-sm text-emerald-800 mb-4">
+          <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 flex gap-3 text-sm text-emerald-700 mb-4">
             <CheckCircle2 size={18} className="shrink-0 mt-0.5" />
             <div>{result}</div>
           </div>
         )}
 
         {report && (
-          <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm mb-6">
-            <h2 className="font-bold mb-3">Restore report</h2>
+          <section className="rounded-2xl border border-border bg-card p-5 mb-6">
+            <h2 className="font-semibold mb-3">Restore report</h2>
             <div className="grid gap-1.5 max-h-72 overflow-auto text-xs">
               {report.map((r) => (
-                <div key={r.table} className="flex items-center justify-between border-b border-slate-100 pb-1.5">
-                  <span className="font-medium text-slate-700">{r.table.replace(/_/g, " ")}</span>
-                  <span className={r.failed.length ? "text-amber-600 font-semibold" : "text-emerald-600"}>
+                <div key={r.table} className="flex items-center justify-between border-b border-border pb-1.5">
+                  <span className="font-medium text-foreground">{r.table.replace(/_/g, " ")}</span>
+                  <span className={r.failed.length ? "text-amber-700 font-semibold" : "text-emerald-700"}>
                     {r.written}/{r.attempted}{r.failed.length ? ` · ${r.failed.length} failed` : ""}
                   </span>
                 </div>
@@ -559,18 +557,18 @@ function TransferPage() {
             </div>
             {failures.length > 0 && (
               <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3">
-                <div className="flex items-center gap-2 text-xs font-bold text-amber-800 mb-2">
+                <div className="flex items-center gap-2 text-xs font-semibold text-amber-700 mb-2">
                   <XCircle size={14} /> {failures.length} rows could not be written
                 </div>
                 <div className="max-h-40 overflow-auto space-y-1">
                   {failures.slice(0, 50).map((f, i) => (
-                    <div key={i} className="text-[11px] text-amber-800">
+                    <div key={i} className="text-xs text-amber-700">
                       <b>{f.table}</b> {f.id ? `#${String(f.id).slice(0, 8)}` : ""} — {f.error}
                     </div>
                   ))}
                 </div>
                 {failures.some((f) => isUserTable(f.table)) && (
-                  <p className="text-[11px] text-amber-700 mt-2">
+                  <p className="text-xs text-amber-700 mt-2">
                     Account rows only restore once the same people have signed up on this site.
                   </p>
                 )}
@@ -579,7 +577,7 @@ function TransferPage() {
           </section>
         )}
 
-        <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 flex gap-3 text-xs text-amber-800">
+        <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 flex gap-3 text-xs text-amber-700">
           <AlertTriangle size={16} className="shrink-0 mt-0.5" />
           <div>
             The app code itself can't live inside a downloaded file — copy it with
@@ -592,43 +590,43 @@ function TransferPage() {
 
       {pending && (
         <div className="fixed inset-0 z-[100] grid place-items-center bg-black/50 p-4">
-          <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl">
-            <h3 className="text-lg font-black mb-1">Review before restoring</h3>
-            <p className="text-xs text-slate-500 mb-4">
+          <div className="w-full max-w-lg rounded-2xl bg-card p-6 shadow-2xl">
+            <h3 className="text-lg font-bold mb-1">Review before restoring</h3>
+            <p className="text-xs text-muted-foreground mb-4">
               {pending.manifest.site_name ? `${pending.manifest.site_name} · ` : ""}
               exported {String(pending.manifest.exported_at ?? "").slice(0, 10)} ·{" "}
               {pending.totalRows.toLocaleString()} rows · {pending.files.length} files ·{" "}
               {pending.drive?.resources?.length ?? 0} Drive links. Nothing has been written yet.
             </p>
-            <div className="max-h-64 overflow-auto rounded-xl border border-slate-200 divide-y divide-slate-100 mb-4">
+            <div className="max-h-64 overflow-auto rounded-xl border border-border divide-y divide-border mb-4">
               {Object.entries(pending.tables).map(([t, rows]) => (
                 <div key={t} className="flex items-center justify-between px-3 py-1.5 text-xs">
-                  <span className="text-slate-700">{t.replace(/_/g, " ")}</span>
-                  <span className="font-semibold text-slate-900">{rows.length.toLocaleString()}</span>
+                  <span className="text-foreground">{t.replace(/_/g, " ")}</span>
+                  <span className="font-semibold text-foreground">{rows.length.toLocaleString()}</span>
                 </div>
               ))}
             </div>
             {restoreError && (
-              <div className="mb-3 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-semibold text-red-700">
+              <div className="mb-3 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700">
                 {restoreError}
               </div>
             )}
             {!code.trim() && (
-              <div className="mb-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-800">
+              <div className="mb-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-700">
                 Enter your transfer code in the box above, then press Restore now.
               </div>
             )}
             <div className="flex gap-2">
               <button
                 onClick={() => { setRestoreError(null); setPending(null); }}
-                className="flex-1 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-bold hover:bg-slate-50"
+                className="flex-1 rounded-xl border border-border px-4 py-2.5 text-sm font-semibold hover:bg-muted"
               >
                 Cancel
               </button>
               <button
                 onClick={() => runRestore(pending)}
                 disabled={!code.trim() || busy === "import"}
-                className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-sky-600 text-white px-4 py-2.5 text-sm font-bold hover:bg-sky-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-primary text-primary-foreground px-4 py-2.5 text-sm font-semibold hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <RefreshCw size={15} /> Restore now
               </button>

@@ -6,7 +6,6 @@ import { useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Check, Plus, Trash2, Megaphone, Tag } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/useAuth";
-import { SiteHeader } from "@/components/SiteHeader";
 import { updateSiteSettings } from "@/lib/site-settings.functions";
 import { autoNotify } from "@/lib/push.functions";
 import { useSiteSettings, type SiteTheme } from "@/hooks/useSiteSettings";
@@ -120,18 +119,14 @@ function AdminTheme() {
 
   return (
     <div className="min-h-screen bg-muted/40">
-      <SiteHeader />
       <main className="mx-auto max-w-4xl px-5 py-12">
-        <Link to="/admin" className="inline-flex items-center gap-1.5 text-sm font-bold text-muted-foreground hover:text-foreground">
-          <ArrowLeft size={14} /> Administration Site
-        </Link>
-        <h1 className="mt-6 text-3xl font-black tracking-tight text-foreground">Theme</h1>
+        <h1 className="mt-6 text-3xl font-bold tracking-tight text-foreground">Theme</h1>
         <p className="mt-2 text-muted-foreground">
           Pick a season — its decorations appear on top of the normal design, on every page, for every visitor.
         </p>
 
         <section className="mt-10">
-          <h2 className="text-2xl font-black text-foreground">Brand wordmark</h2>
+          <h2 className="text-2xl font-bold text-foreground">Brand wordmark</h2>
           <p className="text-sm text-muted-foreground">
             How the name is drawn in the header and footer. The “Academy” lockups help people
             remember and search the full name.
@@ -144,16 +139,15 @@ function AdminTheme() {
                   key={b.id}
                   onClick={() => pickBrand(b.id)}
                   disabled={savingBrand !== null}
-                  className={`text-start rounded-2xl border-2 bg-card p-4 transition-transform hover:-translate-y-1 disabled:opacity-60 ${
+                  className={`text-start rounded-2xl border bg-card p-4 transition-transform hover:-translate-y-1 disabled:opacity-60 ${
                     active ? "border-primary" : "border-border"
                   }`}
-                  style={{ boxShadow: active ? "0 4px 0 var(--primary)" : "0 4px 0 var(--border)" }}
                 >
                   <div className="h-16 flex items-center overflow-hidden rounded-xl border border-border bg-background px-4">
                     <SiteWordmark size={22} style={b.id} name={settings.site_name || "AquaQBank"} />
                   </div>
                   <div className="mt-3 flex items-center justify-between gap-2">
-                    <span className="font-black text-foreground">{b.label}</span>
+                    <span className="font-bold text-foreground">{b.label}</span>
                     {active && <Check size={16} className="text-primary" />}
                   </div>
                   <p className="text-xs text-muted-foreground mt-0.5">{b.hint}</p>
@@ -165,7 +159,7 @@ function AdminTheme() {
 
         <section className="mt-10">
 
-          <h2 className="text-2xl font-black text-foreground">Header design</h2>
+          <h2 className="text-2xl font-bold text-foreground">Header design</h2>
           <p className="text-sm text-muted-foreground">
             The shape and typography of the top bar. Colours still come from the theme below.
           </p>
@@ -178,15 +172,14 @@ function AdminTheme() {
                   key={h.id}
                   onClick={() => pickHeader(h.id)}
                   disabled={savingHeader !== null}
-                  className={`text-start rounded-2xl border-2 bg-card p-4 transition-transform hover:-translate-y-1 disabled:opacity-60 ${
+                  className={`text-start rounded-2xl border bg-card p-4 transition-transform hover:-translate-y-1 disabled:opacity-60 ${
                     active ? "border-primary" : "border-border"
                   }`}
-                  style={{ boxShadow: active ? "0 4px 0 var(--primary)" : "0 4px 0 var(--border)" }}
                 >
                   {/* miniature of the bar */}
                   <div className="rounded-xl overflow-hidden border border-border bg-background">
                     <div className={`flex items-center gap-3 px-3 ${skin.inner} scale-90 origin-left`}>
-                      <span className="font-black text-foreground text-sm shrink-0">AquaQbank</span>
+                      <span className="font-bold text-foreground text-sm shrink-0">AquaQbank</span>
                       <span className={`${skin.navIdle} hidden sm:inline`}>About</span>
                       <span className={`${skin.navActive} hidden sm:inline`}>Support</span>
                       <span className="flex-1" />
@@ -194,7 +187,7 @@ function AdminTheme() {
                     </div>
                   </div>
                   <div className="mt-3 flex items-center justify-between gap-2">
-                    <span className="font-black text-foreground">{h.name}</span>
+                    <span className="font-bold text-foreground">{h.name}</span>
                     {active && <Check size={16} className="text-primary" />}
                   </div>
                   <p className="text-xs text-muted-foreground mt-0.5">{h.note}</p>
@@ -207,7 +200,7 @@ function AdminTheme() {
           </div>
         </section>
 
-        <h2 className="mt-12 text-2xl font-black text-foreground">Colour theme</h2>
+        <h2 className="mt-12 text-2xl font-bold text-foreground">Colour theme</h2>
 
         <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {THEMES.map((t) => {
@@ -217,14 +210,13 @@ function AdminTheme() {
                 key={t.id}
                 onClick={() => pick(t.id)}
                 disabled={saving !== null}
-                className={`text-start rounded-2xl border-2 bg-card p-4 transition-transform hover:-translate-y-1 disabled:opacity-60 ${
+                className={`text-start rounded-2xl border bg-card p-4 transition-transform hover:-translate-y-1 disabled:opacity-60 ${
                   active ? "border-primary" : "border-border"
                 }`}
-                style={{ boxShadow: active ? "0 4px 0 var(--primary)" : "0 4px 0 var(--border)" }}
               >
                 <div className="h-16 rounded-xl" style={{ background: `linear-gradient(135deg, ${t.colors[0]} 0%, ${t.colors[1]} 100%)` }} />
                 <div className="mt-3 flex items-center justify-between gap-2">
-                  <span className="font-black text-foreground">{t.name}</span>
+                  <span className="font-bold text-foreground">{t.name}</span>
                   {active && <Check size={16} className="text-primary" />}
                 </div>
                 <p className="text-xs text-muted-foreground mt-0.5">{t.note}</p>
@@ -242,7 +234,7 @@ function AdminTheme() {
 }
 
 const inputCls =
-  "w-full rounded-xl border-2 border-border bg-background px-3 py-2 text-sm text-foreground";
+  "w-full rounded-xl border border-border bg-background px-3 py-2 text-sm text-foreground";
 
 function AnnouncementsPanel() {
   const { data, refetch, isLoading } = useAllAnnouncements();
@@ -291,7 +283,7 @@ function AnnouncementsPanel() {
     <section className="mt-14">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <h2 className="flex items-center gap-2 text-2xl font-black text-foreground">
+          <h2 className="flex items-center gap-2 text-2xl font-bold text-foreground">
             <Megaphone size={20} className="text-primary" /> Announcements
           </h2>
           <p className="text-sm text-muted-foreground">
@@ -314,11 +306,10 @@ function AnnouncementsPanel() {
         {(data ?? []).map((a) => (
           <div
             key={a.id}
-            className="rounded-2xl border-2 border-border bg-card p-4"
-            style={{ boxShadow: "0 4px 0 var(--border)" }}
+            className="rounded-2xl border border-border bg-card p-4"
           >
             <div className="grid gap-3 md:grid-cols-2">
-              <label className="text-xs font-black uppercase tracking-wider text-muted-foreground">
+              <label className="text-xs font-bold first-letter:uppercase text-muted-foreground">
                 Title
                 <input
                   className={`${inputCls} mt-1`}
@@ -326,7 +317,7 @@ function AnnouncementsPanel() {
                   onBlur={(e) => e.target.value !== a.title && patch(a.id, { title: e.target.value })}
                 />
               </label>
-              <label className="text-xs font-black uppercase tracking-wider text-muted-foreground">
+              <label className="text-xs font-bold first-letter:uppercase text-muted-foreground">
                 Text
                 <input
                   className={`${inputCls} mt-1`}
@@ -334,7 +325,7 @@ function AnnouncementsPanel() {
                   onBlur={(e) => e.target.value !== a.body && patch(a.id, { body: e.target.value })}
                 />
               </label>
-              <label className="text-xs font-black uppercase tracking-wider text-muted-foreground">
+              <label className="text-xs font-bold first-letter:uppercase text-muted-foreground">
                 Link (optional)
                 <input
                   className={`${inputCls} mt-1`}
@@ -343,7 +334,7 @@ function AnnouncementsPanel() {
                   onBlur={(e) => patch(a.id, { href: e.target.value || null })}
                 />
               </label>
-              <label className="text-xs font-black uppercase tracking-wider text-muted-foreground">
+              <label className="text-xs font-bold first-letter:uppercase text-muted-foreground">
                 Button label
                 <input
                   className={`${inputCls} mt-1`}
@@ -352,7 +343,7 @@ function AnnouncementsPanel() {
                   onBlur={(e) => patch(a.id, { href_label: e.target.value || null })}
                 />
               </label>
-              <label className="text-xs font-black uppercase tracking-wider text-muted-foreground">
+              <label className="text-xs font-bold first-letter:uppercase text-muted-foreground">
                 Starts
                 <input
                   type="date"
@@ -363,7 +354,7 @@ function AnnouncementsPanel() {
                   }
                 />
               </label>
-              <label className="text-xs font-black uppercase tracking-wider text-muted-foreground">
+              <label className="text-xs font-bold first-letter:uppercase text-muted-foreground">
                 Ends
                 <input
                   type="date"
@@ -377,21 +368,21 @@ function AnnouncementsPanel() {
             </div>
 
             <div className="mt-4">
-              <p className="text-[11px] font-black uppercase tracking-wider text-muted-foreground">Shape</p>
+              <p className="text-xs font-bold first-letter:uppercase text-muted-foreground">Shape</p>
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {ANNOUNCEMENT_STYLES.map((s) => (
                   <button
                     key={s.id}
                     title={s.note}
                     onClick={() => patch(a.id, { style: s.id })}
-                    className={`rounded-xl px-3 py-2 text-start border-2 ${
+                    className={`rounded-xl px-3 py-2 text-start border ${
                       a.style === s.id
                         ? "border-primary text-primary"
                         : "border-border text-muted-foreground"
                     }`}
                   >
-                    <span className="block text-[11px] font-black uppercase tracking-wider">{s.name}</span>
-                    <span className="block text-[10px] font-semibold opacity-70">{s.note}</span>
+                    <span className="block text-xs font-bold first-letter:uppercase">{s.name}</span>
+                    <span className="block text-xs font-semibold opacity-70">{s.note}</span>
                   </button>
                 ))}
               </div>
@@ -404,7 +395,7 @@ function AnnouncementsPanel() {
                     key={c}
                     aria-label={`Colour ${c}`}
                     onClick={() => patch(a.id, { accent: c })}
-                    className={`h-6 w-6 rounded-full border-2 ${
+                    className={`h-6 w-6 rounded-full border ${
                       a.accent === c ? "border-foreground" : "border-transparent"
                     }`}
                     style={{ background: c }}
@@ -412,7 +403,7 @@ function AnnouncementsPanel() {
                 ))}
               </div>
 
-              <label className="flex items-center gap-2 text-xs font-bold text-foreground">
+              <label className="flex items-center gap-2 text-xs font-semibold text-foreground">
                 <input
                   type="checkbox"
                   checked={a.urgent}
@@ -437,7 +428,7 @@ function AnnouncementsPanel() {
               </label>
 
               <label
-                className="flex items-center gap-2 text-xs font-bold text-foreground"
+                className="flex items-center gap-2 text-xs font-semibold text-foreground"
                 title="Users cannot close this announcement"
               >
                 <input
@@ -449,7 +440,7 @@ function AnnouncementsPanel() {
                 Pinned (can't be closed)
               </label>
 
-              <label className="flex items-center gap-2 text-xs font-bold text-foreground">
+              <label className="flex items-center gap-2 text-xs font-semibold text-foreground">
                 <input
                   type="checkbox"
                   checked={a.active}
@@ -462,7 +453,7 @@ function AnnouncementsPanel() {
 
               <button
                 onClick={() => remove(a.id)}
-                className="ms-auto inline-flex items-center gap-1.5 rounded-full border-2 border-destructive/40 px-3 py-1.5 text-[11px] font-black uppercase tracking-wider text-destructive"
+                className="ms-auto inline-flex items-center gap-1.5 rounded-full border border-destructive/40 px-3 py-1.5 text-xs font-bold first-letter:uppercase text-destructive"
               >
                 <Trash2 size={12} /> Delete
               </button>
@@ -470,10 +461,10 @@ function AnnouncementsPanel() {
 
             <div className="mt-4 border-t-2 border-border pt-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-xs font-black uppercase tracking-wider text-muted-foreground">
+                <p className="text-xs font-bold first-letter:uppercase text-muted-foreground">
                   Audience
                 </p>
-                <Link to="/admin/groups" className="text-[11px] font-black uppercase tracking-wider text-primary">
+                <Link to="/admin/groups" className="text-xs font-bold first-letter:uppercase text-primary">
                   Manage groups
                 </Link>
               </div>
@@ -487,7 +478,7 @@ function AnnouncementsPanel() {
                         onClick={async () => {
                           for (const gid of picked) await toggleAudience(a.id, gid, false);
                         }}
-                        className={`rounded-full border-2 px-3 py-1.5 text-[11px] font-black uppercase tracking-wider ${
+                        className={`rounded-full border px-3 py-1.5 text-xs font-bold first-letter:uppercase ${
                           picked.length === 0
                             ? "border-primary text-primary"
                             : "border-border text-muted-foreground"
@@ -501,7 +492,7 @@ function AnnouncementsPanel() {
                           <button
                             key={g.id}
                             onClick={() => toggleAudience(a.id, g.id, !on)}
-                            className={`inline-flex items-center gap-1.5 rounded-full border-2 px-3 py-1.5 text-[11px] font-black uppercase tracking-wider ${
+                            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-bold first-letter:uppercase ${
                               on ? "border-primary text-primary" : "border-border text-muted-foreground"
                             }`}
                           >
@@ -563,7 +554,7 @@ function CourseBadgesPanel() {
 
   return (
     <section className="mt-14 pb-16">
-      <h2 className="flex items-center gap-2 text-2xl font-black text-foreground">
+      <h2 className="flex items-center gap-2 text-2xl font-bold text-foreground">
         <Tag size={20} className="text-primary" /> Course badges
       </h2>
       <p className="text-sm text-muted-foreground">
@@ -584,16 +575,16 @@ function CourseBadgesPanel() {
         {rows.map((c) => (
           <div
             key={c.id}
-            className="flex flex-wrap items-center gap-3 rounded-2xl border-2 border-border bg-card p-3"
+            className="flex flex-wrap items-center gap-3 rounded-2xl border border-border bg-card p-3"
           >
-            <span className="min-w-[9rem] flex-1 font-black text-foreground">{c.title}</span>
+            <span className="min-w-[9rem] flex-1 font-bold text-foreground">{c.title}</span>
 
             <div className="flex flex-wrap items-center gap-1.5">
               {BADGE_PRESETS.map((b) => (
                 <button
                   key={b.label}
                   onClick={() => patch(c.id, { badge: b.label, badge_color: b.color })}
-                  className={`rounded-full px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-white ${
+                  className={`rounded-full px-2.5 py-1 text-xs font-bold first-letter:uppercase text-white ${
                     c.badge === b.label ? "ring-2 ring-foreground ring-offset-1" : "opacity-70"
                   }`}
                   style={{ background: b.color }}
@@ -602,7 +593,7 @@ function CourseBadgesPanel() {
                 </button>
               ))}
               <input
-                className="w-28 rounded-full border-2 border-border bg-background px-3 py-1 text-[11px] font-bold text-foreground"
+                className="w-28 rounded-full border border-border bg-background px-3 py-1 text-xs font-semibold text-foreground"
                 placeholder="Custom…"
                 defaultValue={
                   c.badge && !BADGE_PRESETS.some((b) => b.label === c.badge) ? c.badge : ""
@@ -619,7 +610,7 @@ function CourseBadgesPanel() {
 
             <input
               type="date"
-              className="rounded-xl border-2 border-border bg-background px-2 py-1 text-xs text-foreground"
+              className="rounded-xl border border-border bg-background px-2 py-1 text-xs text-foreground"
               defaultValue={c.badge_expires_at ? c.badge_expires_at.slice(0, 10) : ""}
               onChange={(e) =>
                 patch(c.id, {
@@ -631,7 +622,7 @@ function CourseBadgesPanel() {
             {c.badge && (
               <button
                 onClick={() => patch(c.id, { badge: null, badge_color: null, badge_expires_at: null })}
-                className="rounded-full border-2 border-border px-3 py-1 text-[10px] font-black uppercase tracking-wider text-muted-foreground"
+                className="rounded-full border border-border px-3 py-1 text-xs font-bold first-letter:uppercase text-muted-foreground"
               >
                 Clear
               </button>

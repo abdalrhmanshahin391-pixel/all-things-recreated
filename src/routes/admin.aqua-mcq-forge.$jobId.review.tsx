@@ -23,7 +23,6 @@ import {
   Globe,
   Trash2,
 } from "lucide-react";
-import { SiteHeader } from "@/components/SiteHeader";
 import { useAuth } from "@/hooks/useAuth";
 import { guardRedirect } from "@/lib/guard-redirect";
 import { toast } from "sonner";
@@ -208,26 +207,25 @@ function AquaMcqForgeReview() {
   const approvedCount = items.filter((i) => i.status === "approved").length;
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 pb-20">
-      <SiteHeader />
+    <div className="min-h-screen bg-muted text-foreground pb-20">
       <div className="mx-auto max-w-7xl px-4 py-8">
         {/* Header */}
-        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border-b border-slate-200 pb-6">
+        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border-b border-border pb-6">
           <div>
-            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">
-              <Link to="/admin/aqua-mcq-forge/$jobId" params={{ jobId }} className="hover:text-indigo-600 transition flex items-center gap-1">
+            <div className="flex items-center gap-2 text-xs font-semibold first-letter:uppercase text-muted-foreground mb-1">
+              <Link to="/admin/aqua-mcq-forge/$jobId" params={{ jobId }} className="hover:text-primary transition flex items-center gap-1">
                 <ArrowLeft size={13} /> Studio
               </Link>
               <span>/</span>
               <span>Question Review</span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight flex items-center gap-3">
+            <h1 className="text-2xl sm:text-3xl font-bold text-foreground tracking-tight flex items-center gap-3">
               Review Authored Questions
-              <Badge variant="outline" className="text-indigo-700 bg-indigo-50 border-indigo-200">
+              <Badge variant="outline" className="text-primary bg-primary/10 border-primary/30">
                 {items.length} question(s)
               </Badge>
             </h1>
-            <p className="text-sm text-slate-500 mt-1">
+            <p className="text-sm text-muted-foreground mt-1">
               Verify accuracy, inspect 7-point validation reports, and approve questions for import.
             </p>
           </div>
@@ -237,7 +235,7 @@ function AquaMcqForgeReview() {
               onClick={handlePurgeDuplicates}
               disabled={busy || items.length === 0}
               variant="outline"
-              className="border-rose-300 text-rose-700 hover:bg-rose-50 gap-1.5 text-xs font-bold"
+              className="border-rose-200 text-rose-700 hover:bg-rose-100 gap-1.5 text-xs font-semibold"
             >
               <Trash2 size={14} /> Purge Duplicates
             </Button>
@@ -246,7 +244,7 @@ function AquaMcqForgeReview() {
               onClick={handleBulkApprove}
               disabled={busy || items.length === 0}
               variant="outline"
-              className="border-emerald-300 text-emerald-700 hover:bg-emerald-50 gap-1.5 text-xs font-bold"
+              className="border-emerald-200 text-emerald-700 hover:bg-emerald-100 gap-1.5 text-xs font-semibold"
             >
               <CheckCheck size={16} /> Approve All Pending
             </Button>
@@ -254,7 +252,7 @@ function AquaMcqForgeReview() {
             <Link to="/admin/aqua-mcq-forge/$jobId/import" params={{ jobId }}>
               <Button
                 disabled={approvedCount === 0}
-                className="bg-indigo-600 hover:bg-indigo-700 text-white gap-2 text-xs font-bold"
+                className="bg-primary hover:bg-primary/90 text-primary-foreground gap-2 text-xs font-semibold"
               >
                 <ExternalLink size={16} /> Import to Course ({approvedCount})
               </Button>
@@ -264,11 +262,11 @@ function AquaMcqForgeReview() {
         </div>
 
         {/* Filters */}
-        <div className="flex flex-wrap items-center justify-between gap-3 mt-6 p-3 bg-white rounded-2xl border border-slate-200">
+        <div className="flex flex-wrap items-center justify-between gap-3 mt-6 p-3 bg-card rounded-2xl border border-border">
           <div className="flex items-center gap-3">
-            <Filter size={16} className="text-slate-400" />
+            <Filter size={16} className="text-muted-foreground" />
             <div className="flex items-center gap-2">
-              <span className="text-xs font-semibold text-slate-600">Status:</span>
+              <span className="text-xs font-semibold text-muted-foreground">Status:</span>
               <Select value={statusFilter} onValueChange={setStatusFilter}>
                 <SelectTrigger className="w-36 h-8 text-xs">
                   <SelectValue />
@@ -284,7 +282,7 @@ function AquaMcqForgeReview() {
             </div>
 
             <div className="flex items-center gap-2">
-              <span className="text-xs font-semibold text-slate-600">Topic:</span>
+              <span className="text-xs font-semibold text-muted-foreground">Topic:</span>
               <Select value={topicFilter} onValueChange={setTopicFilter}>
                 <SelectTrigger className="w-48 h-8 text-xs">
                   <SelectValue />
@@ -301,21 +299,21 @@ function AquaMcqForgeReview() {
             </div>
           </div>
 
-          <div className="text-xs text-slate-500">
-            Showing <strong className="text-slate-900">{items.length}</strong> questions
+          <div className="text-xs text-muted-foreground">
+            Showing <strong className="text-foreground">{items.length}</strong> questions
           </div>
         </div>
 
         {/* Questions Cards List */}
         <div className="mt-6 space-y-6">
           {busy && items.length === 0 ? (
-            <div className="py-20 text-center text-slate-500">
-              <Loader2 className="animate-spin mx-auto text-indigo-600 mb-2" size={24} />
+            <div className="py-20 text-center text-muted-foreground">
+              <Loader2 className="animate-spin mx-auto text-primary mb-2" size={24} />
               Loading questions...
             </div>
           ) : items.length === 0 ? (
-            <div className="py-20 text-center bg-white rounded-2xl border border-dashed border-slate-200">
-              <p className="text-slate-500 font-semibold">No questions found matching your filter.</p>
+            <div className="py-20 text-center bg-card rounded-2xl border border-dashed border-border">
+              <p className="text-muted-foreground font-semibold">No questions found matching your filter.</p>
               <Link to="/admin/aqua-mcq-forge/$jobId" params={{ jobId }} className="mt-3 inline-block">
                 <Button size="sm" variant="outline" className="gap-1.5 mt-2">
                   <ArrowLeft size={14} /> Back to Studio to Generate
@@ -332,20 +330,20 @@ function AquaMcqForgeReview() {
               return (
                 <Card
                   key={item.id}
-                  className={`bg-white transition-all shadow-sm ${
+                  className={`bg-card transition-all ${
                     item.status === "approved"
-                      ? "border-emerald-300 ring-1 ring-emerald-100"
+                      ? "border-emerald-200 ring-1 ring-emerald-200"
                       : item.status === "needs_review"
-                      ? "border-rose-300 ring-1 ring-rose-100"
-                      : "border-slate-200"
+                      ? "border-rose-200 ring-1 ring-rose-200"
+                      : "border-border"
                   }`}
                 >
-                  <CardHeader className="pb-3 border-b border-slate-100">
+                  <CardHeader className="pb-3 border-b border-border">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-mono font-black text-sm text-slate-700">#{idx + 1}</span>
+                        <span className="font-mono font-bold text-sm text-foreground">#{idx + 1}</span>
 
-                        <Badge variant="outline" className="text-xs font-semibold bg-slate-50">
+                        <Badge variant="outline" className="text-xs font-semibold bg-muted">
                           {item.topic_name || "General"}
                         </Badge>
 
@@ -353,8 +351,8 @@ function AquaMcqForgeReview() {
                           variant="secondary"
                           className={
                             isCombined
-                              ? "bg-purple-50 text-purple-700 border-purple-200 font-bold"
-                              : "bg-blue-50 text-blue-700 border-blue-200 font-bold"
+                              ? "bg-primary/10 text-primary border-primary/30 font-semibold"
+                              : "bg-primary/10 text-primary border-primary/30 font-semibold"
                           }
                         >
                           {isCombined ? "Combined (Form B)" : "Standard (Form A)"}
@@ -364,35 +362,35 @@ function AquaMcqForgeReview() {
                           variant="outline"
                           className={
                             item.difficulty === "easy"
-                              ? "bg-emerald-50 text-emerald-700 border-emerald-200 font-bold capitalize"
+                              ? "bg-emerald-50 text-emerald-700 border-emerald-200 font-semibold capitalize"
                               : item.difficulty === "medium"
-                              ? "bg-amber-50 text-amber-700 border-amber-200 font-bold capitalize"
-                              : "bg-rose-50 text-rose-700 border-rose-200 font-bold capitalize"
+                              ? "bg-amber-50 text-amber-700 border-amber-200 font-semibold capitalize"
+                              : "bg-rose-50 text-rose-700 border-rose-200 font-semibold capitalize"
                           }
                         >
                           {item.difficulty}
                         </Badge>
 
                         {item.objective === "tricky" ? (
-                          <Badge className="bg-amber-100 text-amber-900 border-amber-300 gap-1 text-[11px] font-bold">
+                          <Badge className="bg-amber-50 text-amber-700 border-amber-200 gap-1 text-xs font-semibold">
                             ⚠️ Cognitive Trap
                           </Badge>
                         ) : item.objective === "recall" ? (
-                          <Badge className="bg-cyan-100 text-cyan-900 border-cyan-300 gap-1 text-[11px] font-bold">
+                          <Badge className="bg-primary/10 text-primary border-primary/30 gap-1 text-xs font-semibold">
                             ⚡ Direct PDF Recall
                           </Badge>
                         ) : (
-                          <Badge variant="outline" className="text-[11px] text-slate-500 uppercase tracking-wider">
+                          <Badge variant="outline" className="text-xs text-muted-foreground first-letter:uppercase">
                             {item.objective}
                           </Badge>
                         )}
 
                         {item.source_fidelity?.origin === "external_literature" ? (
-                          <Badge className="bg-purple-100 text-purple-800 border-purple-300 gap-1 text-[11px] font-bold">
+                          <Badge className="bg-primary/10 text-primary border-primary/30 gap-1 text-xs font-semibold">
                             <Globe size={11} /> Board / Web Literature
                           </Badge>
                         ) : (
-                          <Badge className="bg-slate-100 text-slate-700 border-slate-300 gap-1 text-[11px] font-bold">
+                          <Badge className="bg-muted text-foreground border-border gap-1 text-xs font-semibold">
                             <BookOpen size={11} /> Textbook PDF
                           </Badge>
                         )}
@@ -400,7 +398,7 @@ function AquaMcqForgeReview() {
 
                         {/* Deduplication similarity score */}
                         {item.dup_score > 0 && (
-                          <span className="text-[11px] font-mono text-slate-400">
+                          <span className="text-xs font-mono text-muted-foreground">
                             Similarity: {item.dup_score}%
                           </span>
                         )}
@@ -410,12 +408,12 @@ function AquaMcqForgeReview() {
                       <Badge
                         className={
                           item.status === "approved"
-                            ? "bg-emerald-600 text-white font-bold"
+                            ? "bg-emerald-600 text-primary-foreground font-semibold"
                             : item.status === "rejected"
-                            ? "bg-rose-600 text-white font-bold"
+                            ? "bg-rose-700 text-primary-foreground font-semibold"
                             : item.status === "needs_review"
-                            ? "bg-amber-500 text-white font-bold"
-                            : "bg-slate-200 text-slate-700 font-bold"
+                            ? "bg-amber-600 text-primary-foreground font-semibold"
+                            : "bg-muted text-foreground font-semibold"
                         }
                       >
                         {item.status.toUpperCase().replace("_", " ")}
@@ -434,22 +432,22 @@ function AquaMcqForgeReview() {
                         }
                         className={`w-full text-left p-2.5 rounded-xl border flex items-center justify-between text-xs transition ${
                           item.validation_passed
-                            ? "border-emerald-200 bg-emerald-50/50 hover:bg-emerald-50 text-emerald-950 font-semibold"
-                            : "border-rose-200 bg-rose-50/50 hover:bg-rose-50 text-rose-950 font-semibold"
+                            ? "border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-semibold"
+                            : "border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold"
                         }`}
                       >
                         <div className="flex items-center gap-2">
                           {item.validation_passed ? (
-                            <CheckCircle2 size={16} className="text-emerald-600" />
+                            <CheckCircle2 size={16} className="text-emerald-700" />
                           ) : (
-                            <AlertTriangle size={16} className="text-rose-600" />
+                            <AlertTriangle size={16} className="text-rose-700" />
                           )}
                           <span>
                             {item.validation_passed
                               ? "7-Point Quality Verification: Passed All Checks"
                               : `Validation Issues Flagged (${item.validation_attempts} attempt(s))`}:
                           </span>
-                          <span className="font-normal text-slate-600 truncate max-w-md">
+                          <span className="font-normal text-muted-foreground truncate max-w-md">
                             {item.flag_reason || "Verified against textbook source."}
                           </span>
                         </div>
@@ -457,8 +455,8 @@ function AquaMcqForgeReview() {
                       </button>
 
                       {isExpanded && (
-                        <div className="mt-2 p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1.5">
-                          <div className="font-bold text-slate-700 mb-2">7-Point Quality Checklist:</div>
+                        <div className="mt-2 p-3.5 rounded-xl bg-muted border border-border text-xs space-y-1.5">
+                          <div className="font-semibold text-foreground mb-2">7-Point Quality Checklist:</div>
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                             <div className="flex items-center gap-1.5">
                               {checks.answer_supported_by_source ? "✅" : "❌"}{" "}
@@ -497,27 +495,27 @@ function AquaMcqForgeReview() {
                   <CardContent className="space-y-5 pt-4">
                     {/* Image illustration if present */}
                     {(item.has_image || item.image_url) && item.image_url && (
-                      <div className="rounded-xl overflow-hidden border border-slate-200 bg-slate-100 max-w-md mx-auto shadow-sm">
+                      <div className="rounded-xl overflow-hidden border border-border bg-muted max-w-md mx-auto">
                         <img
                           src={item.image_url}
                           alt="Medical Literature Reference"
-                          className="w-full h-auto object-contain max-h-80 bg-white"
+                          className="w-full h-auto object-contain max-h-80 bg-card"
                           loading="lazy"
                           onError={(e) => {
                             const parent = (e.currentTarget as HTMLElement).parentElement;
                             if (parent) {
-                              parent.innerHTML = '<div class="p-4 text-xs text-slate-500 text-center italic">Medical image preview unavailable.</div>';
+                              parent.innerHTML = '<div class="p-4 text-xs text-muted-foreground text-center italic">Medical image preview unavailable.</div>';
                             }
                           }}
                         />
-                        <div className="p-2 text-[11px] text-slate-600 bg-white border-t border-slate-100 flex items-center justify-between gap-2">
+                        <div className="p-2 text-xs text-muted-foreground bg-card border-t border-border flex items-center justify-between gap-2">
                           <span className="truncate">{item.image_prompt ? `Reference: ${item.image_prompt}` : "Verified Medical Micrograph"}</span>
                           <div className="flex items-center gap-2 shrink-0">
-                            <span className="text-[10px] font-bold text-indigo-600">Wikimedia Verified</span>
+                            <span className="text-xs font-semibold text-primary">Wikimedia Verified</span>
                             <button
                               type="button"
                               onClick={() => handleRemoveImage(item.id)}
-                              className="text-rose-600 hover:text-rose-800 text-[10px] font-bold flex items-center gap-0.5 ml-1 transition"
+                              className="text-rose-700 hover:text-rose-700 text-xs font-semibold flex items-center gap-0.5 ml-1 transition"
                             >
                               <Trash2 size={11} /> Remove
                             </button>
@@ -528,7 +526,7 @@ function AquaMcqForgeReview() {
 
 
                     {/* Question Stem */}
-                    <div className="text-base font-semibold text-slate-900 leading-relaxed whitespace-pre-wrap">
+                    <div className="text-base font-semibold text-foreground leading-relaxed whitespace-pre-wrap">
                       {ensureCombinedStemWithStatements(item.stem, item.explanation, item.options)}
                     </div>
 
@@ -537,10 +535,10 @@ function AquaMcqForgeReview() {
                       !HAS_FIRST_STATEMENT.test(item.stem) &&
                       Array.isArray(item.statements) &&
                       item.statements.length > 0 && (
-                      <div className="space-y-1.5 pl-4 border-l-2 border-purple-200 py-1">
+                      <div className="space-y-1.5 pl-4 border-l-2 border-primary/30 py-1">
                         {item.statements.map((s: any, sIdx: number) => (
-                          <div key={sIdx} className="text-sm text-slate-800">
-                            <span className="font-bold text-purple-700">{s.n})</span> {s.text}
+                          <div key={sIdx} className="text-sm text-foreground">
+                            <span className="font-semibold text-primary">{s.n})</span> {s.text}
                           </div>
                         ))}
                       </div>
@@ -555,19 +553,19 @@ function AquaMcqForgeReview() {
                             key={optIdx}
                             className={`p-3 rounded-xl border text-sm flex items-start gap-3 transition ${
                               isCorrect
-                                ? "bg-emerald-50/80 border-emerald-400 text-emerald-950 font-semibold"
-                                : "bg-slate-50/60 border-slate-200 text-slate-800"
+                                ? "bg-emerald-50 border-emerald-200 text-emerald-700 font-semibold"
+                                : "bg-muted border-border text-foreground"
                             }`}
                           >
                             <span
-                              className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-xs font-bold ${
-                                isCorrect ? "bg-emerald-600 text-white" : "bg-white border border-slate-300 text-slate-700"
+                              className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-xs font-semibold ${
+                                isCorrect ? "bg-emerald-600 text-primary-foreground" : "bg-card border border-border text-foreground"
                               }`}
                             >
                               {opt.label}
                             </span>
                             <span className="leading-snug">{opt.text}</span>
-                            {isCorrect && <Check size={16} className="text-emerald-600 ml-auto shrink-0 mt-0.5" />}
+                            {isCorrect && <Check size={16} className="text-emerald-700 ml-auto shrink-0 mt-0.5" />}
                           </div>
                         );
                       })}
@@ -575,20 +573,20 @@ function AquaMcqForgeReview() {
 
                     {/* Source Fidelity Citation Block */}
                     {item.source_fidelity && (
-                      <div className="p-3.5 rounded-xl border border-indigo-100 bg-indigo-50/40 text-xs space-y-1">
-                        <div className="flex items-center gap-1.5 font-bold text-indigo-950">
-                          <BookOpen size={14} className="text-indigo-600" />
+                      <div className="p-3.5 rounded-xl border border-primary/30 bg-primary/10 text-xs space-y-1">
+                        <div className="flex items-center gap-1.5 font-semibold text-primary">
+                          <BookOpen size={14} className="text-primary" />
                           <span>Source Fidelity Proof:</span>
-                          <span className="font-normal text-indigo-800">{item.source_fidelity.source}</span>
+                          <span className="font-normal text-primary">{item.source_fidelity.source}</span>
                           {item.source_fidelity.page && (
-                            <span className="font-normal text-indigo-700">• Page: {item.source_fidelity.page}</span>
+                            <span className="font-normal text-primary">• Page: {item.source_fidelity.page}</span>
                           )}
                           {item.source_fidelity.section && (
-                            <span className="font-normal text-indigo-700">• Section: {item.source_fidelity.section}</span>
+                            <span className="font-normal text-primary">• Section: {item.source_fidelity.section}</span>
                           )}
                         </div>
                         {item.source_fidelity.evidence && (
-                          <div className="text-slate-600 italic pl-5 border-l-2 border-indigo-200 mt-1">
+                          <div className="text-muted-foreground italic pl-5 border-l-2 border-primary/30 mt-1">
                             "{item.source_fidelity.evidence}"
                           </div>
                         )}
@@ -597,20 +595,20 @@ function AquaMcqForgeReview() {
 
                     {/* Rendered Structured Explanation */}
                     {item.explanation && (
-                      <div className="p-4 rounded-xl border border-slate-200 bg-slate-50/70 text-sm prose prose-slate max-w-none prose-table:border prose-th:bg-slate-900 prose-th:text-white prose-th:p-2 prose-td:p-2 prose-td:border">
+                      <div className="p-4 rounded-xl border border-border bg-muted text-sm prose prose-slate max-w-none prose-table:border prose-th:bg-foreground prose-th:text-white prose-th:p-2 prose-td:p-2 prose-td:border">
                         <ReactMarkdown>{stripSourceCitation(item.explanation)}</ReactMarkdown>
                       </div>
                     )}
 
                     {/* Bottom Action Buttons Bar */}
-                    <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                    <div className="pt-3 border-t border-border flex flex-wrap items-center justify-between gap-3">
                       <div className="flex items-center gap-2">
                         <Button
                           size="sm"
                           onClick={() => handleSetStatus(item.id, "approved")}
-                          className={`gap-1 text-xs font-bold ${
+                          className={`gap-1 text-xs font-semibold ${
                             item.status === "approved"
-                              ? "bg-emerald-600 text-white"
+                              ? "bg-emerald-600 text-primary-foreground"
                               : "bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100"
                           }`}
                         >
@@ -620,9 +618,9 @@ function AquaMcqForgeReview() {
                         <Button
                           size="sm"
                           onClick={() => handleSetStatus(item.id, "rejected")}
-                          className={`gap-1 text-xs font-bold ${
+                          className={`gap-1 text-xs font-semibold ${
                             item.status === "rejected"
-                              ? "bg-rose-600 text-white"
+                              ? "bg-rose-700 text-primary-foreground"
                               : "bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100"
                           }`}
                         >
@@ -633,7 +631,7 @@ function AquaMcqForgeReview() {
                           size="sm"
                           variant="ghost"
                           onClick={() => handleSetStatus(item.id, "pending")}
-                          className="text-xs text-slate-500 hover:text-slate-900"
+                          className="text-xs text-muted-foreground hover:text-foreground"
                         >
                           Reset to Pending
                         </Button>
@@ -654,7 +652,7 @@ function AquaMcqForgeReview() {
         <Dialog open={!!editingItem} onOpenChange={(open) => !open && setEditingItem(null)}>
           <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
             <DialogHeader>
-              <DialogTitle className="text-lg font-bold">Edit Question & Explanation</DialogTitle>
+              <DialogTitle className="text-lg font-semibold">Edit Question & Explanation</DialogTitle>
               <DialogDescription>
                 Modify question stem or fine-tune explanation markdown before importing.
               </DialogDescription>
@@ -662,7 +660,7 @@ function AquaMcqForgeReview() {
 
             <div className="space-y-4 py-4">
               <div className="space-y-1.5">
-                <Label className="text-xs font-bold uppercase tracking-wider text-slate-600">Question Stem</Label>
+                <Label className="text-xs font-semibold first-letter:uppercase text-muted-foreground">Question Stem</Label>
                 <Textarea
                   rows={4}
                   value={editForm.stem}
@@ -672,7 +670,7 @@ function AquaMcqForgeReview() {
               </div>
 
               <div className="space-y-1.5">
-                <Label className="text-xs font-bold uppercase tracking-wider text-slate-600">
+                <Label className="text-xs font-semibold first-letter:uppercase text-muted-foreground">
                   Explanation Markdown
                 </Label>
                 <Textarea
@@ -688,7 +686,7 @@ function AquaMcqForgeReview() {
               <Button variant="outline" onClick={() => setEditingItem(null)}>
                 Cancel
               </Button>
-              <Button onClick={saveEdit} disabled={busy} className="bg-indigo-600 hover:bg-indigo-700 text-white">
+              <Button onClick={saveEdit} disabled={busy} className="bg-primary hover:bg-primary/90 text-primary-foreground">
                 Save Changes
               </Button>
             </DialogFooter>

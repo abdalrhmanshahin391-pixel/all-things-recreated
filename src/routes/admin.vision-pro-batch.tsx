@@ -3,8 +3,6 @@ import { guardRedirect } from "@/lib/guard-redirect";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Sparkles, Upload, RefreshCw, Trash2, Loader2, KeyRound, RotateCw, Download, ScanEye } from "lucide-react";
-import { SiteHeader } from "@/components/SiteHeader";
-import { FloatingMedicalBackdrop } from "@/components/home/FloatingMedicalBackdrop";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -391,23 +389,21 @@ function VisionProBatch() {
     await refreshJobs();
   }
 
-  const selectCls = "w-full rounded-xl border-2 bg-white px-3 py-2 text-sm font-bold text-foreground";
+  const selectCls = "w-full rounded-xl border bg-card px-3 py-2 text-sm font-semibold text-foreground";
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <SiteHeader />
 
       <section className="relative pt-28 pb-10 md:pt-32 md:pb-14 overflow-hidden">
-        <FloatingMedicalBackdrop />
         <div className="relative mx-auto max-w-3xl px-4 md:px-8 text-center">
           <span
-            className="inline-flex items-center gap-2 rounded-full bg-white border-2 px-4 py-1.5 text-[11px] font-black uppercase tracking-[0.18em]"
+            className="inline-flex items-center gap-2 rounded-full bg-card border px-4 py-1.5 text-xs font-bold first-letter:uppercase"
             style={{ borderColor: "color-mix(in oklab, #7c3aed 30%, white)", color: "#7c3aed" }}
           >
             <Sparkles size={12} strokeWidth={3} />
             vision pro · every question cut as a picture · gemini batch 50% off
           </span>
-          <h1 className="mt-6 font-display font-black leading-[1.05] tracking-tight lowercase" style={{ fontSize: "clamp(2rem, 5.5vw, 4rem)" }}>
+          <h1 className="mt-6 font-bold leading-[1.05] tracking-tight lowercase" style={{ fontSize: "clamp(2rem, 5.5vw, 4rem)" }}>
             vision pro batch 50%.
           </h1>
           <p className="mt-4 text-base md:text-lg text-muted-foreground max-w-xl mx-auto">
@@ -419,48 +415,48 @@ function VisionProBatch() {
       <section className="mx-auto max-w-3xl px-4 md:px-8 pb-24 space-y-8">
         {/* Gemini key */}
         <div
-          className="rounded-2xl bg-white border-2 p-4 flex items-center gap-3"
+          className="rounded-2xl bg-card border p-4 flex items-center gap-3"
           style={{ borderColor: keyStatus?.present ? "color-mix(in oklab, var(--primary) 25%, white)" : "color-mix(in oklab, #ef4444 30%, white)" }}
         >
           <div className="grid place-items-center h-10 w-10 rounded-xl shrink-0 text-white" style={{ background: keyStatus?.present ? "var(--primary)" : "#ef4444" }}>
             <KeyRound size={18} strokeWidth={2.5} />
           </div>
           <div className="min-w-0 flex-1">
-            <div className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Google Gemini API key</div>
+            <div className="text-xs font-bold first-letter:uppercase text-muted-foreground">Google Gemini API key</div>
             {keyStatus === null ? <div className="text-sm text-muted-foreground">Checking…</div>
               : keyStatus.present ? (
-                <div className="text-sm font-bold text-foreground">
+                <div className="text-sm font-semibold text-foreground">
                   Connected · slot {keyStatus.slot} <span className="font-mono text-xs text-muted-foreground">{keyStatus.masked}</span>
                 </div>
-              ) : <div className="text-sm font-bold text-red-600">No key configured</div>}
+              ) : <div className="text-sm font-semibold text-rose-700">No key configured</div>}
           </div>
-          <a href="/admin/gemini-keys" className="btn-chunky !py-1.5 !px-3 text-[11px] inline-flex items-center gap-1 shrink-0">
+          <a href="/admin/gemini-keys" className="btn-chunky !py-1.5 !px-3 text-xs inline-flex items-center gap-1 shrink-0">
             {keyStatus?.present ? "Manage" : "Add key"}
           </a>
         </div>
 
         {/* Setup */}
         <div
-          className="rounded-3xl bg-white border-2 p-6 md:p-8 space-y-5"
-          style={{ borderColor: "color-mix(in oklab, #7c3aed 20%, white)", boxShadow: "0 10px 0 color-mix(in oklab, #7c3aed 15%, white)" }}
+          className="rounded-2xl bg-card border p-6 md:p-8 space-y-5"
+          style={{ borderColor: "color-mix(in oklab, #7c3aed 20%, white)" }}
         >
           <div className="grid gap-4 md:grid-cols-3">
             <label className="space-y-1.5">
-              <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Course</span>
+              <span className="text-xs font-bold first-letter:uppercase text-muted-foreground">Course</span>
               <select value={courseId} onChange={(e) => setCourseId(e.target.value)} className={selectCls} disabled={busy}>
                 <option value="">Choose…</option>
                 {courses.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}
               </select>
             </label>
             <label className="space-y-1.5">
-              <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Group</span>
+              <span className="text-xs font-bold first-letter:uppercase text-muted-foreground">Group</span>
               <select value={groupId} onChange={(e) => setGroupId(e.target.value)} className={selectCls} disabled={!courseId || busy}>
                 <option value="">Choose…</option>
                 {groups.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}
               </select>
             </label>
             <label className="space-y-1.5">
-              <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Subject</span>
+              <span className="text-xs font-bold first-letter:uppercase text-muted-foreground">Subject</span>
               <select value={subjectId} onChange={(e) => setSubjectId(e.target.value)} className={selectCls} disabled={!groupId || busy}>
                 <option value="__auto__">Auto-sort by subject</option>
                 {subjects.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
@@ -475,11 +471,11 @@ function VisionProBatch() {
             />
             <button
               type="button" onClick={() => fileRef.current?.click()} disabled={busy}
-              className="w-full rounded-2xl border-2 border-dashed px-4 py-8 text-center hover:bg-muted/40 transition disabled:opacity-50"
+              className="w-full rounded-2xl border border-dashed px-4 py-8 text-center hover:bg-muted/40 transition disabled:opacity-50"
               style={{ borderColor: "color-mix(in oklab, #7c3aed 30%, white)" }}
             >
               <ScanEye className="mx-auto mb-2 text-muted-foreground" size={26} />
-              <div className="text-sm font-bold">{file ? file.name : "Click to choose a PDF"}</div>
+              <div className="text-sm font-semibold">{file ? file.name : "Click to choose a PDF"}</div>
               <div className="text-xs text-muted-foreground mt-1">scans, photos and equation-heavy exams</div>
             </button>
           </div>
@@ -502,7 +498,7 @@ function VisionProBatch() {
             <div className="space-y-1 text-xs">
               {Object.entries(pageState).map(([id, st]) => (
                 <div key={id} className="flex items-center justify-between gap-2">
-                  <span className="font-bold">{st.stage}</span>
+                  <span className="font-semibold">{st.stage}</span>
                   <span className="text-muted-foreground truncate">{st.message}</span>
                 </div>
               ))}
@@ -513,8 +509,8 @@ function VisionProBatch() {
         {/* Jobs */}
         <div className="space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="font-display font-black text-xl lowercase">recent vision pro jobs</h2>
-            <button type="button" onClick={refreshJobs} className="btn-chunky !py-1.5 !px-3 text-[11px] inline-flex items-center gap-1">
+            <h2 className="font-bold text-xl lowercase">recent vision pro jobs</h2>
+            <button type="button" onClick={refreshJobs} className="btn-chunky !py-1.5 !px-3 text-xs inline-flex items-center gap-1">
               <RefreshCw size={12} /> Refresh
             </button>
           </div>
@@ -526,26 +522,26 @@ function VisionProBatch() {
             const stats = summarize(chunks);
             const open = expanded === job.id;
             return (
-              <div key={job.id} className="rounded-2xl bg-white border-2 p-4 space-y-3" style={{ borderColor: "color-mix(in oklab, #7c3aed 18%, white)" }}>
+              <div key={job.id} className="rounded-2xl bg-card border p-4 space-y-3" style={{ borderColor: "color-mix(in oklab, #7c3aed 18%, white)" }}>
                 <div className="flex flex-wrap items-center gap-2 justify-between">
                   <button
                     type="button"
                     onClick={async () => { setExpanded(open ? null : job.id); if (!open) await loadChunks(job.id); }}
                     className="text-left min-w-0"
                   >
-                    <div className="font-bold truncate">{job.pdf_name}</div>
+                    <div className="font-semibold truncate">{job.pdf_name}</div>
                     <div className="text-xs text-muted-foreground">
                       {job.total_pages} page(s) · {new Date(job.created_at).toLocaleString()} · {job.subject_id ? "fixed subject" : "auto-sort"}
                     </div>
                   </button>
                   <div className="flex items-center gap-2">
-                    <button type="button" onClick={() => pollAndImport(job.id)} className="btn-chunky !py-1.5 !px-3 text-[11px] inline-flex items-center gap-1">
+                    <button type="button" onClick={() => pollAndImport(job.id)} className="btn-chunky !py-1.5 !px-3 text-xs inline-flex items-center gap-1">
                       <RefreshCw size={12} /> Check
                     </button>
-                    <button type="button" onClick={() => pollAndImport(job.id)} className="btn-chunky !py-1.5 !px-3 text-[11px] inline-flex items-center gap-1">
+                    <button type="button" onClick={() => pollAndImport(job.id)} className="btn-chunky !py-1.5 !px-3 text-xs inline-flex items-center gap-1">
                       <Download size={12} /> Import ready
                     </button>
-                    <button type="button" onClick={() => removeJob(job.id)} className="text-red-600 p-1.5" aria-label="Delete job">
+                    <button type="button" onClick={() => removeJob(job.id)} className="text-rose-700 p-1.5" aria-label="Delete job">
                       <Trash2 size={16} />
                     </button>
                   </div>
@@ -553,25 +549,25 @@ function VisionProBatch() {
 
                 {open && (
                   <>
-                    <div className="flex flex-wrap gap-1.5 text-[11px] font-bold">
-                      <span className="rounded-full bg-slate-100 text-slate-700 px-2 py-0.5">pages {stats.pages}</span>
-                      <span className="rounded-full bg-blue-100 text-blue-800 px-2 py-0.5">questions cut {stats.cut}</span>
-                      <span className="rounded-full bg-amber-100 text-amber-800 px-2 py-0.5">waiting {stats.waiting}</span>
-                      <span className="rounded-full bg-emerald-100 text-emerald-800 px-2 py-0.5">ready {stats.ready}</span>
-                      <span className="rounded-full bg-emerald-200 text-emerald-900 px-2 py-0.5">imported {stats.importedCount}</span>
-                      {stats.needsRetry > 0 && <span className="rounded-full bg-red-100 text-red-800 px-2 py-0.5">needs retry {stats.needsRetry}</span>}
+                    <div className="flex flex-wrap gap-1.5 text-xs font-semibold">
+                      <span className="rounded-full bg-muted text-foreground px-2 py-0.5">pages {stats.pages}</span>
+                      <span className="rounded-full bg-primary/10 text-primary px-2 py-0.5">questions cut {stats.cut}</span>
+                      <span className="rounded-full bg-amber-50 text-amber-700 px-2 py-0.5">waiting {stats.waiting}</span>
+                      <span className="rounded-full bg-emerald-50 text-emerald-700 px-2 py-0.5">ready {stats.ready}</span>
+                      <span className="rounded-full bg-emerald-50 text-emerald-700 px-2 py-0.5">imported {stats.importedCount}</span>
+                      {stats.needsRetry > 0 && <span className="rounded-full bg-rose-50 text-rose-700 px-2 py-0.5">needs retry {stats.needsRetry}</span>}
                     </div>
 
                     <div className="space-y-1.5">
                       {chunks.map((c) => (
                         <div key={c.id} className="flex flex-wrap items-center gap-2 text-xs border-t pt-1.5">
-                          <span className="font-bold">page {c.page_from}</span>
+                          <span className="font-semibold">page {c.page_from}</span>
                           <span className="rounded-full bg-muted px-2 py-0.5">{c.status}</span>
                           {Number(c.results?.found_count ?? 0) > 0 && <span className="text-muted-foreground">{c.results.found_count} picture(s)</span>}
-                          {c.imported_count > 0 && <span className="text-emerald-700 font-bold">imported {c.imported_count}</span>}
-                          {c.error && <span className="text-red-600 truncate max-w-[45%]">{c.error}</span>}
+                          {c.imported_count > 0 && <span className="text-emerald-700 font-semibold">imported {c.imported_count}</span>}
+                          {c.error && <span className="text-rose-700 truncate max-w-[45%]">{c.error}</span>}
                           {(c.status === "failed" || c.status === "text_failed") && (
-                            <button type="button" onClick={() => retryPage(job.id, c)} className="ml-auto btn-chunky !py-1 !px-2 text-[10px] inline-flex items-center gap-1">
+                            <button type="button" onClick={() => retryPage(job.id, c)} className="ml-auto btn-chunky !py-1 !px-2 text-xs inline-flex items-center gap-1">
                               <RotateCw size={10} /> retry
                             </button>
                           )}

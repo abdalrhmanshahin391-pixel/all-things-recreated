@@ -74,8 +74,8 @@ export function AdminHubEditor({
 
   return (
     <div className="mt-8">
-      <div className="sticky top-2 z-20 flex flex-wrap items-center gap-2 rounded-2xl border-2 border-border bg-card p-3">
-        <span className="text-sm font-black">Editing layout</span>
+      <div className="sticky top-2 z-20 flex flex-wrap items-center gap-2 rounded-2xl border border-border bg-card p-3">
+        <span className="text-sm font-bold">Editing layout</span>
         <span className="text-xs text-muted-foreground">
           drag tiles between groups, rename anything, hide what you don't use
         </span>
@@ -83,14 +83,14 @@ export function AdminHubEditor({
           <button
             type="button"
             onClick={() => setLayout({ ...structuredClone(DEFAULT_LAYOUT), favorites: initial.favorites ?? [] })}
-            className="inline-flex items-center gap-1.5 rounded-xl border-2 border-border px-3 py-1.5 text-xs font-bold hover:bg-muted"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-border px-3 py-1.5 text-xs font-semibold hover:bg-muted"
           >
             <RotateCcw size={14} /> Reset to default
           </button>
           <button
             type="button"
             onClick={onCancel}
-            className="inline-flex items-center gap-1.5 rounded-xl border-2 border-border px-3 py-1.5 text-xs font-bold hover:bg-muted"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-border px-3 py-1.5 text-xs font-semibold hover:bg-muted"
           >
             <X size={14} /> Cancel
           </button>
@@ -98,7 +98,7 @@ export function AdminHubEditor({
             type="button"
             disabled={saving}
             onClick={() => onSave({ ...layout, favorites: layout.favorites ?? initial.favorites ?? [] })}
-            className="inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-black text-primary-foreground disabled:opacity-60"
+            className="inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold text-primary-foreground disabled:opacity-60"
             style={{ background: "var(--primary)" }}
           >
             <Save size={14} /> {saving ? "Saving…" : "Save layout"}
@@ -135,7 +135,7 @@ export function AdminHubEditor({
       <button
         type="button"
         onClick={addGroup}
-        className="mt-6 inline-flex items-center gap-1.5 rounded-xl border-2 border-dashed border-border px-4 py-2 text-sm font-bold hover:bg-muted"
+        className="mt-6 inline-flex items-center gap-1.5 rounded-xl border border-dashed border-border px-4 py-2 text-sm font-semibold hover:bg-muted"
       >
         <Plus size={16} /> Add group
       </button>
@@ -160,19 +160,19 @@ function GroupEditor({
   onDropTile: (ti: number) => void;
 }) {
   return (
-    <section className="mt-6 rounded-2xl border-2 border-border bg-card/50 p-4">
+    <section className="mt-6 rounded-2xl border border-border bg-card/50 p-4">
       <div className="flex flex-wrap items-center gap-2">
         <input
           value={group.label}
           onChange={(e) => onChange({ label: e.target.value })}
-          className="rounded-xl border-2 border-border bg-card px-3 py-1.5 text-sm font-black"
+          className="rounded-xl border border-border bg-card px-3 py-1.5 text-sm font-bold"
           placeholder="Group name"
         />
         <input
           value={group.labelAr ?? ""}
           onChange={(e) => onChange({ labelAr: e.target.value })}
           dir="rtl"
-          className="rounded-xl border-2 border-border bg-card px-3 py-1.5 text-sm font-bold"
+          className="rounded-xl border border-border bg-card px-3 py-1.5 text-sm font-semibold"
           placeholder="الاسم بالعربية"
         />
         <div className="ms-auto flex items-center gap-1">
@@ -197,7 +197,7 @@ function GroupEditor({
               onDragStart={() => onDragStart(ti)}
               onDragOver={(e) => e.preventDefault()}
               onDrop={(e) => { e.stopPropagation(); onDropTile(ti); }}
-              className={`rounded-xl border-2 border-border bg-card p-2.5 ${tile.hidden ? "opacity-50" : ""}`}
+              className={`rounded-xl border border-border bg-card p-2.5 ${tile.hidden ? "opacity-50" : ""}`}
             >
               <div className="flex items-center gap-2">
                 <GripVertical size={14} className="cursor-grab text-muted-foreground shrink-0" />
@@ -210,7 +210,7 @@ function GroupEditor({
                 <input
                   value={tile.label}
                   onChange={(e) => onTileChange(ti, { label: e.target.value })}
-                  className="min-w-0 flex-1 rounded-lg border-2 border-border bg-background px-2 py-1 text-xs font-bold"
+                  className="min-w-0 flex-1 rounded-lg border border-border bg-background px-2 py-1 text-xs font-semibold"
                 />
                 <IconBtn onClick={() => onTileChange(ti, { hidden: !tile.hidden })}>
                   {tile.hidden ? <EyeOff size={13} /> : <Eye size={13} />}
@@ -223,7 +223,7 @@ function GroupEditor({
                 <select
                   value={tile.icon}
                   onChange={(e) => onTileChange(ti, { icon: e.target.value })}
-                  className="rounded-lg border-2 border-border bg-background px-2 py-1 text-[11px] font-bold"
+                  className="rounded-lg border border-border bg-background px-2 py-1 text-xs font-semibold"
                 >
                   {ICON_NAMES.map((n) => (
                     <option key={n} value={n}>{n}</option>
@@ -239,17 +239,17 @@ function GroupEditor({
                       })
                     }
                     placeholder="/admin/... or https://"
-                    className="min-w-0 flex-1 rounded-lg border-2 border-border bg-background px-2 py-1 text-[11px]"
+                    className="min-w-0 flex-1 rounded-lg border border-border bg-background px-2 py-1 text-xs"
                   />
                 ) : (
-                  <span className="truncate text-[11px] text-muted-foreground">{tile.to}</span>
+                  <span className="truncate text-xs text-muted-foreground">{tile.to}</span>
                 )}
               </div>
             </div>
           );
         })}
         {group.tiles.length === 0 && (
-          <div className="rounded-xl border-2 border-dashed border-border p-6 text-center text-xs text-muted-foreground">
+          <div className="rounded-xl border border-dashed border-border p-6 text-center text-xs text-muted-foreground">
             drop tiles here
           </div>
         )}
@@ -266,7 +266,7 @@ function IconBtn({
       type="button"
       disabled={disabled}
       onClick={onClick}
-      className="grid place-items-center h-7 w-7 rounded-lg border-2 border-border hover:bg-muted disabled:opacity-40"
+      className="grid place-items-center h-7 w-7 rounded-lg border border-border hover:bg-muted disabled:opacity-40"
     >
       {children}
     </button>

@@ -3,7 +3,6 @@ import { guardRedirect } from "@/lib/guard-redirect";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Search, Save, Eye, EyeOff, Home, Lock, Tag, BadgeCheck, Loader2, Clock } from "lucide-react";
-import { SiteHeader } from "@/components/SiteHeader";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { BADGE_PRESETS } from "@/components/common/CourseBadge";
@@ -135,32 +134,31 @@ function CourseControlPage() {
     }
   }
 
-  if (loading || !user || !isAdmin) return <div className="min-h-screen bg-[#FAFAF9]" />;
+  if (loading || !user || !isAdmin) return <div className="min-h-screen bg-background" />;
 
   return (
-    <div className="min-h-screen bg-[#FAFAF9] text-slate-900">
-      <SiteHeader variant="light" />
+    <div className="min-h-screen bg-background text-foreground">
       <main className="mx-auto max-w-6xl px-4 md:px-6 pt-32 pb-24">
-        <h1 className="font-display font-black text-3xl md:text-4xl mb-1">Course Control</h1>
-        <p className="text-slate-500 mb-6 text-sm">
+        <h1 className="font-bold text-3xl md:text-4xl mb-1">Course Control</h1>
+        <p className="text-muted-foreground mb-6 text-sm">
           Publish a course, set its price, show a “was” price when you discount it, pick a badge, and choose where it
           shows up. <Link to="/admin/courses" className="underline">Courses Control</Link> still handles content.
         </p>
 
         <div className="flex flex-wrap gap-2 mb-5">
           <div className="relative flex-1 min-w-[220px]">
-            <Search size={15} className="absolute start-3 top-1/2 -translate-y-1/2 text-slate-400" />
+            <Search size={15} className="absolute start-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
             <input
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder="Search courses…"
-              className="w-full ps-9 pe-3 py-2.5 rounded-xl border border-slate-200 bg-white text-sm"
+              className="w-full ps-9 pe-3 py-2.5 rounded-xl border border-border bg-card text-sm"
             />
           </div>
           <select
             value={uniFilter}
             onChange={(e) => setUniFilter(e.target.value)}
-            className="px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-sm"
+            className="px-3 py-2.5 rounded-xl border border-border bg-card text-sm"
           >
             <option value="all">All universities</option>
             <option value="none">No university</option>
@@ -171,11 +169,11 @@ function CourseControlPage() {
         </div>
 
         {fetching ? (
-          <div className="text-slate-500 text-sm inline-flex items-center gap-2">
+          <div className="text-muted-foreground text-sm inline-flex items-center gap-2">
             <Loader2 size={15} className="animate-spin" /> Loading courses…
           </div>
         ) : filtered.length === 0 ? (
-          <div className="text-slate-500 text-sm">No courses match.</div>
+          <div className="text-muted-foreground text-sm">No courses match.</div>
         ) : (
           <div className="space-y-4">
             {filtered.map((r) => {
@@ -184,14 +182,14 @@ function CourseControlPage() {
               const offerLive =
                 r.discount_active && was > now && (!r.discount_ends_at || new Date(r.discount_ends_at).getTime() > Date.now());
               return (
-                <div key={r.id} className="rounded-2xl bg-white border border-slate-200 p-4 md:p-5">
+                <div key={r.id} className="rounded-2xl bg-card border border-border p-4 md:p-5">
                   <div className="flex flex-wrap items-center gap-2 mb-4">
-                    <h2 className="font-black text-lg me-auto">{r.title}</h2>
-                    <span className="text-[11px] font-black uppercase tracking-wider px-2 py-1 rounded-full bg-slate-100 text-slate-600">
+                    <h2 className="font-bold text-lg me-auto">{r.title}</h2>
+                    <span className="text-xs font-bold first-letter:uppercase px-2 py-1 rounded-full bg-muted text-muted-foreground">
                       Year {r.year ?? "—"}{r.semester ? ` · Sem ${r.semester}` : ""} · {r.kind ?? "questions"}
                     </span>
                     {offerLive && (
-                      <span className="text-[11px] font-black uppercase tracking-wider px-2 py-1 rounded-full bg-amber-100 text-amber-700">
+                      <span className="text-xs font-bold first-letter:uppercase px-2 py-1 rounded-full bg-amber-50 text-amber-700">
                         offer live
                       </span>
                     )}
@@ -200,7 +198,7 @@ function CourseControlPage() {
                   <div className="grid md:grid-cols-3 gap-4">
                     {/* Visibility */}
                     <div className="space-y-2">
-                      <div className="text-[11px] font-black uppercase tracking-widest text-slate-400">Visibility</div>
+                      <div className="text-xs font-bold first-letter:uppercase text-muted-foreground">Visibility</div>
                       <Toggle
                         on={r.published}
                         onChange={(v) => patch(r.id, { published: v })}
@@ -230,7 +228,7 @@ function CourseControlPage() {
 
                     {/* Price & discount */}
                     <div className="space-y-2">
-                      <div className="text-[11px] font-black uppercase tracking-widest text-slate-400">Price</div>
+                      <div className="text-xs font-bold first-letter:uppercase text-muted-foreground">Price</div>
                       <div className="flex gap-2">
                         <input
                           type="number"
@@ -238,12 +236,12 @@ function CourseControlPage() {
                           step="0.01"
                           value={r.price ?? 0}
                           onChange={(e) => patch(r.id, { price: e.target.value === "" ? 0 : Number(e.target.value) })}
-                          className="w-28 px-3 py-2 rounded-lg border border-slate-200 text-sm"
+                          className="w-28 px-3 py-2 rounded-lg border border-border text-sm"
                         />
                         <select
                           value={(r.currency ?? "usd").toLowerCase()}
                           onChange={(e) => patch(r.id, { currency: e.target.value })}
-                          className="px-2 py-2 rounded-lg border border-slate-200 text-sm uppercase"
+                          className="px-2 py-2 rounded-lg border border-border text-sm first-letter:uppercase"
                         >
                           {CURRENCIES.map((c) => (
                             <option key={c} value={c}>{c.toUpperCase()}</option>
@@ -252,7 +250,7 @@ function CourseControlPage() {
                         <button
                           type="button"
                           onClick={() => patch(r.id, { price: 0 })}
-                          className="px-3 py-2 rounded-lg border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50"
+                          className="px-3 py-2 rounded-lg border border-border text-xs font-semibold text-muted-foreground hover:bg-muted"
                         >
                           Free
                         </button>
@@ -263,7 +261,7 @@ function CourseControlPage() {
                         icon={<Tag size={14} />}
                         label={r.discount_active ? "Discount running" : "No discount"}
                       />
-                      <label className="block text-xs font-bold text-slate-500">
+                      <label className="block text-xs font-semibold text-muted-foreground">
                         Was (original price)
                         <input
                           type="number"
@@ -274,20 +272,20 @@ function CourseControlPage() {
                             patch(r.id, { compare_at_price: e.target.value === "" ? null : Number(e.target.value) })
                           }
                           placeholder="e.g. 20"
-                          className="mt-1 w-full px-3 py-2 rounded-lg border border-slate-200 text-sm font-normal"
+                          className="mt-1 w-full px-3 py-2 rounded-lg border border-border text-sm font-normal"
                         />
                       </label>
-                      <label className="block text-xs font-bold text-slate-500">
+                      <label className="block text-xs font-semibold text-muted-foreground">
                         Offer ends (optional)
                         <input
                           type="datetime-local"
                           value={toLocalInput(r.discount_ends_at)}
                           onChange={(e) => patch(r.id, { discount_ends_at: fromLocalInput(e.target.value) })}
-                          className="mt-1 w-full px-3 py-2 rounded-lg border border-slate-200 text-sm font-normal"
+                          className="mt-1 w-full px-3 py-2 rounded-lg border border-border text-sm font-normal"
                         />
                       </label>
                       {r.discount_active && was > now && (
-                        <p className="text-xs text-slate-500">
+                        <p className="text-xs text-muted-foreground">
                           Students see <s>{was.toFixed(0)} {(r.currency ?? "usd").toUpperCase()}</s>{" "}
                           <b>{now > 0 ? `${now.toFixed(0)} ${(r.currency ?? "usd").toUpperCase()}` : "FREE"}</b>
                         </p>
@@ -296,14 +294,14 @@ function CourseControlPage() {
 
                     {/* Badge */}
                     <div className="space-y-2">
-                      <div className="text-[11px] font-black uppercase tracking-widest text-slate-400">Badge</div>
+                      <div className="text-xs font-bold first-letter:uppercase text-muted-foreground">Badge</div>
                       <div className="flex flex-wrap gap-1.5">
                         {BADGE_PRESETS.map((p) => (
                           <button
                             key={p.label}
                             type="button"
                             onClick={() => patch(r.id, { badge: p.label, badge_color: p.color })}
-                            className="text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full text-white"
+                            className="text-xs font-bold first-letter:uppercase px-2.5 py-1 rounded-full text-white"
                             style={{ background: p.color, opacity: r.badge === p.label ? 1 : 0.55 }}
                           >
                             {p.label}
@@ -312,7 +310,7 @@ function CourseControlPage() {
                         <button
                           type="button"
                           onClick={() => patch(r.id, { badge: null, badge_color: null, badge_expires_at: null })}
-                          className="text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full border border-slate-200 text-slate-500"
+                          className="text-xs font-bold first-letter:uppercase px-2.5 py-1 rounded-full border border-border text-muted-foreground"
                         >
                           None
                         </button>
@@ -322,22 +320,22 @@ function CourseControlPage() {
                           value={r.badge ?? ""}
                           onChange={(e) => patch(r.id, { badge: e.target.value })}
                           placeholder="Custom text"
-                          className="flex-1 px-3 py-2 rounded-lg border border-slate-200 text-sm"
+                          className="flex-1 px-3 py-2 rounded-lg border border-border text-sm"
                         />
                         <input
                           type="color"
                           value={r.badge_color ?? "#f43f5e"}
                           onChange={(e) => patch(r.id, { badge_color: e.target.value })}
-                          className="w-11 h-10 rounded-lg border border-slate-200 bg-white"
+                          className="w-11 h-10 rounded-lg border border-border bg-card"
                         />
                       </div>
-                      <label className="block text-xs font-bold text-slate-500">
+                      <label className="block text-xs font-semibold text-muted-foreground">
                         Badge expires (optional)
                         <input
                           type="datetime-local"
                           value={toLocalInput(r.badge_expires_at)}
                           onChange={(e) => patch(r.id, { badge_expires_at: fromLocalInput(e.target.value) })}
-                          className="mt-1 w-full px-3 py-2 rounded-lg border border-slate-200 text-sm font-normal"
+                          className="mt-1 w-full px-3 py-2 rounded-lg border border-border text-sm font-normal"
                         />
                       </label>
                     </div>
@@ -347,15 +345,15 @@ function CourseControlPage() {
                     <button
                       onClick={() => save(r)}
                       disabled={saving === r.id || !dirty[r.id]}
-                      className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-900 text-white text-sm font-semibold disabled:opacity-40"
+                      className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-foreground text-background text-sm font-semibold disabled:opacity-40"
                     >
                       {saving === r.id ? <Loader2 size={15} className="animate-spin" /> : <Save size={15} />}
                       Save
                     </button>
                     {dirty[r.id] ? (
-                      <span className="text-xs font-bold text-amber-600">Unsaved changes</span>
+                      <span className="text-xs font-semibold text-amber-700">Unsaved changes</span>
                     ) : (
-                      <span className="text-xs font-bold text-emerald-600 inline-flex items-center gap-1">
+                      <span className="text-xs font-semibold text-emerald-700 inline-flex items-center gap-1">
                         <BadgeCheck size={13} /> Saved
                       </span>
                     )}
@@ -399,7 +397,7 @@ function Toggle({
         style={{ background: on ? (danger ? "#ef4444" : "#22c55e") : "#cbd5e1" }}
       >
         <span
-          className="w-4 h-4 rounded-full bg-white transition-transform"
+          className="w-4 h-4 rounded-full bg-card transition-transform"
           style={{ transform: on ? "translateX(16px)" : "none" }}
         />
       </span>

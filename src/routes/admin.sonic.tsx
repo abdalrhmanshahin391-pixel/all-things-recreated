@@ -6,7 +6,6 @@ import {
   Zap, Upload, BookOpen, Layers, Wand2, Loader2, CheckCircle2,
   AlertCircle, Trash2, KeyRound, X, RefreshCw,
 } from "lucide-react";
-import { SiteHeader } from "@/components/SiteHeader";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -361,14 +360,12 @@ function SonicPage() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <SiteHeader />
       <section className="pt-28 pb-8 md:pt-32 md:pb-10">
         <div className="mx-auto max-w-4xl px-4 md:px-8 text-center">
-          <span className="inline-flex items-center gap-2 rounded-full bg-white border-2 border-indigo-300 px-4 py-1.5 text-[11px] font-black uppercase tracking-[0.18em] text-indigo-700"
-                style={{ boxShadow: "0 3px 0 #c7d2fe" }}>
+          <span className="inline-flex items-center gap-2 rounded-full bg-card border border-primary/30 px-4 py-1.5 text-xs font-bold first-letter:uppercase text-primary">
             <Zap size={12} strokeWidth={3} /> sonic · immediate import
           </span>
-          <h1 className="mt-6 font-display font-black leading-[1.05] tracking-tight lowercase" style={{ fontSize: "clamp(2rem, 5.5vw, 4rem)" }}>
+          <h1 className="mt-6 font-bold leading-[1.05] tracking-tight lowercase" style={{ fontSize: "clamp(2rem, 5.5vw, 4rem)" }}>
             sonic overnight batch.
           </h1>
           <p className="mt-4 text-base md:text-lg text-muted-foreground max-w-2xl mx-auto">
@@ -379,35 +376,35 @@ function SonicPage() {
 
       <section className="mx-auto max-w-4xl px-4 md:px-8 pb-24 space-y-6">
         {/* Key status */}
-        <div className="rounded-2xl bg-white border-2 p-4 flex items-center gap-3"
+        <div className="rounded-2xl bg-card border p-4 flex items-center gap-3"
              style={{ borderColor: keyStatus?.present ? "#c7d2fe" : "#fecaca" }}>
           <div className="grid place-items-center h-10 w-10 rounded-xl text-white shrink-0"
                style={{ background: keyStatus?.present ? "#6366f1" : "#ef4444" }}>
             <KeyRound size={18} strokeWidth={2.5} />
           </div>
           <div className="flex-1 min-w-0">
-            <div className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Google Gemini API key</div>
+            <div className="text-xs font-bold first-letter:uppercase text-muted-foreground">Google Gemini API key</div>
             {keyStatus === null ? <div className="text-sm text-muted-foreground">Checking…</div>
-              : keyStatus.present ? <div className="text-sm font-bold">Connected · slot {keyStatus.slot} <span className="font-mono text-xs text-muted-foreground">{keyStatus.masked}</span></div>
-              : <div className="text-sm font-bold text-red-600">No key configured</div>}
+              : keyStatus.present ? <div className="text-sm font-semibold">Connected · slot {keyStatus.slot} <span className="font-mono text-xs text-muted-foreground">{keyStatus.masked}</span></div>
+              : <div className="text-sm font-semibold text-rose-700">No key configured</div>}
           </div>
-          <a href="/admin/ai-keys" className="btn-chunky !py-1.5 !px-3 text-[11px]">{keyStatus?.present ? "Manage" : "Add key"}</a>
+          <a href="/admin/ai-keys" className="btn-chunky !py-1.5 !px-3 text-xs">{keyStatus?.present ? "Manage" : "Add key"}</a>
         </div>
 
         {/* Setup */}
-        <div className="rounded-3xl bg-white border-2 border-indigo-200 p-6 space-y-5" style={{ boxShadow: "0 10px 0 #e0e7ff" }}>
+        <div className="rounded-2xl bg-card border border-primary/30 p-6 space-y-5">
           <div className="grid gap-3 md:grid-cols-2">
             <label className="block">
-              <div className="text-[11px] font-black uppercase tracking-widest text-indigo-700 mb-1.5">Model</div>
-              <div className="rounded-xl bg-indigo-50 border-2 border-indigo-200 px-3 py-2 text-sm font-semibold">
+              <div className="text-xs font-bold first-letter:uppercase text-primary mb-1.5">Model</div>
+              <div className="rounded-xl bg-primary/10 border border-primary/30 px-3 py-2 text-sm font-semibold">
                 Gemini 2.5 Flash-Lite (free · immediate)
               </div>
             </label>
             <label className="block">
-              <div className="text-[11px] font-black uppercase tracking-widest text-indigo-700 mb-1.5">Optional hint</div>
+              <div className="text-xs font-bold first-letter:uppercase text-primary mb-1.5">Optional hint</div>
               <input value={hint} onChange={(e) => setHint(e.target.value)} disabled={busy}
                      placeholder="e.g. Cardiology exam, prefer Egyptian conventions"
-                     className="w-full rounded-xl border-2 bg-white px-3 py-2 text-sm font-medium" />
+                     className="w-full rounded-xl border bg-card px-3 py-2 text-sm font-medium" />
             </label>
           </div>
           <div className="flex flex-wrap items-center gap-4 text-sm font-semibold">
@@ -423,9 +420,9 @@ function SonicPage() {
         </div>
 
         {/* PDFs list */}
-        <div className="rounded-3xl bg-white border-2 border-indigo-200 p-6 space-y-4" style={{ boxShadow: "0 10px 0 #e0e7ff" }}>
+        <div className="rounded-2xl bg-card border border-primary/30 p-6 space-y-4">
           <div className="flex items-center justify-between flex-wrap gap-2">
-            <h2 className="text-lg font-black">PDFs in queue ({pdfs.length}/20)</h2>
+            <h2 className="text-lg font-bold">PDFs in queue ({pdfs.length}/20)</h2>
             <label className="btn-chunky inline-flex items-center gap-2 cursor-pointer">
               <Upload size={14} strokeWidth={3} />
               Add PDFs
@@ -434,7 +431,7 @@ function SonicPage() {
             </label>
           </div>
           {pdfs.length === 0 && (
-            <div className="rounded-2xl border-2 border-dashed border-indigo-200 py-12 text-center text-sm text-muted-foreground">
+            <div className="rounded-2xl border border-dashed border-primary/30 py-12 text-center text-sm text-muted-foreground">
               No PDFs yet. Click <b>Add PDFs</b> to select one or more files.
             </div>
           )}
@@ -443,27 +440,27 @@ function SonicPage() {
               const groups = p.courseId ? groupsCacheRef.current[p.courseId] ?? [] : [];
               const subjects = p.groupId ? subjectsCacheRef.current[p.groupId] ?? [] : [];
               return (
-                <li key={p.key} className="rounded-2xl border-2 border-indigo-100 p-3 space-y-2 bg-indigo-50/30">
+                <li key={p.key} className="rounded-2xl border border-primary/30 p-3 space-y-2 bg-primary/10">
                   <div className="flex items-center gap-2 justify-between">
                     <div className="min-w-0 flex-1">
-                      <div className="font-bold truncate">{p.file.name}</div>
+                      <div className="font-semibold truncate">{p.file.name}</div>
                       <div className="text-xs text-muted-foreground">
                         {p.totalPages === undefined ? "reading page count…" : p.totalPages > 0 ? `${p.totalPages} pages` : "could not read pages"}
-                        {p.status && <> · <span className="font-bold text-indigo-700">{p.status}</span></>}
+                        {p.status && <> · <span className="font-semibold text-primary">{p.status}</span></>}
                         {typeof p.imported === "number" && <> · {p.imported} imported</>}
                         {typeof p.found === "number" && p.found > 0 && <> · {p.found} found</>}
                         {typeof p.skipped === "number" && p.skipped > 0 && <> · {p.skipped} skipped</>}
                       </div>
                       {p.currentMsg && (
-                        <div className="mt-1 text-xs text-slate-600 flex items-center gap-1.5">
-                          {p.status === "running" && <Loader2 size={11} className="animate-spin text-indigo-600" />}
-                          {p.status === "done" && <CheckCircle2 size={11} className="text-emerald-600" />}
+                        <div className="mt-1 text-xs text-muted-foreground flex items-center gap-1.5">
+                          {p.status === "running" && <Loader2 size={11} className="animate-spin text-primary" />}
+                          {p.status === "done" && <CheckCircle2 size={11} className="text-emerald-700" />}
                           {p.currentMsg}
                         </div>
                       )}
                     </div>
                     {!busy && (
-                      <button onClick={() => removePdf(p.key)} className="p-1.5 text-red-600 hover:bg-red-50 rounded-lg" title="Remove">
+                      <button onClick={() => removePdf(p.key)} className="p-1.5 text-rose-700 hover:bg-rose-100 rounded-lg" title="Remove">
                         <X size={14} />
                       </button>
                     )}
@@ -502,24 +499,24 @@ function SonicPage() {
           <div className="flex flex-wrap items-center gap-3 pt-2">
             <button onClick={handleStart} disabled={!canStart}
                     className="btn-chunky btn-chunky--lg inline-flex items-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed"
-                    style={{ background: "#6366f1", color: "white", boxShadow: "0 6px 0 #4338ca" }}>
+                    style={{ background: "#6366f1", color: "white" }}>
               {busy ? <Loader2 size={16} className="animate-spin" /> : <Zap size={16} strokeWidth={3} />}
               {busy ? "running…" : "▶ Start queue"}
             </button>
             {busy && (
-              <button onClick={stopQueue} className="btn-chunky inline-flex items-center gap-2 !bg-red-100 !text-red-800">
+              <button onClick={stopQueue} className="btn-chunky inline-flex items-center gap-2 !bg-rose-50 !text-rose-700">
                 Stop after current question
               </button>
             )}
             {progress && (
-              <p className="text-sm font-bold text-indigo-700">{progress}</p>
+              <p className="text-sm font-semibold text-primary">{progress}</p>
             )}
           </div>
 
           {runLog.length > 0 && (
-            <div className="rounded-2xl border border-indigo-200 bg-indigo-50/60 px-3 py-2">
-              <div className="text-[10px] font-black uppercase tracking-widest text-indigo-700">Live log</div>
-              <ul className="mt-1 space-y-1 text-xs font-semibold text-slate-700 max-h-48 overflow-auto">
+            <div className="rounded-2xl border border-primary/30 bg-primary/10 px-3 py-2">
+              <div className="text-xs font-bold first-letter:uppercase text-primary">Live log</div>
+              <ul className="mt-1 space-y-1 text-xs font-semibold text-foreground max-h-48 overflow-auto">
                 {runLog.map((l, i) => <li key={i}>{l}</li>)}
               </ul>
             </div>
@@ -527,9 +524,9 @@ function SonicPage() {
         </div>
 
         {/* Recent jobs */}
-        <div className="rounded-3xl bg-white border-2 p-4 md:p-6" style={{ borderColor: "#e0e7ff" }}>
+        <div className="rounded-2xl bg-card border p-4 md:p-6" style={{ borderColor: "#e0e7ff" }}>
           <div className="flex items-center justify-between mb-3">
-            <h2 className="text-lg font-black">Recent Sonic jobs</h2>
+            <h2 className="text-lg font-bold">Recent Sonic jobs</h2>
             <button onClick={refreshJobs} className="btn-chunky !py-1 !px-3 text-xs inline-flex items-center gap-1">
               <RefreshCw size={12} strokeWidth={3} /> refresh
             </button>
@@ -537,14 +534,14 @@ function SonicPage() {
           {jobs.length === 0 && <p className="text-sm text-muted-foreground">No jobs yet.</p>}
           <ul className="space-y-2">
             {jobs.map((j) => (
-              <li key={j.id} className="rounded-xl border-2 border-indigo-100 p-3 flex items-center justify-between gap-2">
+              <li key={j.id} className="rounded-xl border border-primary/30 p-3 flex items-center justify-between gap-2">
                 <div className="min-w-0 flex-1">
-                  <div className="text-sm font-bold truncate">Job {j.id.slice(0, 8)} · {j.status}</div>
+                  <div className="text-sm font-semibold truncate">Job {j.id.slice(0, 8)} · {j.status}</div>
                   <div className="text-xs text-muted-foreground">
                     {new Date(j.created_at).toLocaleString()} · model {j.model}{j.hint ? ` · hint: ${String(j.hint).slice(0, 60)}` : ""}
                   </div>
                 </div>
-                <button onClick={() => removeJob(j.id)} className="p-2 text-red-600 hover:bg-red-50 rounded-lg" title="Delete">
+                <button onClick={() => removeJob(j.id)} className="p-2 text-rose-700 hover:bg-rose-100 rounded-lg" title="Delete">
                   <Trash2 size={14} />
                 </button>
               </li>
@@ -557,4 +554,4 @@ function SonicPage() {
 }
 
 const selectCls =
-  "w-full appearance-none rounded-xl border-2 bg-white px-3 py-2 text-sm font-semibold text-foreground outline-none disabled:opacity-50 disabled:cursor-not-allowed";
+  "w-full appearance-none rounded-xl border bg-card px-3 py-2 text-sm font-semibold text-foreground outline-none disabled:opacity-50 disabled:cursor-not-allowed";

@@ -1,16 +1,21 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { guardRedirect } from "@/lib/guard-redirect";
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { Pencil, Star } from "lucide-react";
+import { Pencil, Search } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/useAuth";
-import { SiteHeader } from "@/components/SiteHeader";
 import { supabase } from "@/integrations/supabase/client";
+import { Cabinet, Counter } from "@/components/admin/Cabinet";
 import { AdminHubEditor } from "@/components/admin/AdminHubEditor";
 import { saveAdminHubLayout } from "@/lib/admin-hub.functions";
-import { ICONS, mergeLayout, REMOVED_ADMIN_ROUTES, type HubLayout, type HubTile } from "@/lib/admin-hub-defaults";
+import {
+  mergeLayout,
+  REMOVED_ADMIN_ROUTES,
+  type HubLayout,
+  type HubTile,
+} from "@/lib/admin-hub-defaults";
 
 export const Route = createFileRoute("/admin/")({
   head: () => ({
@@ -72,9 +77,7 @@ function AdminHome() {
     }
   }, [isAdmin, stored]);
 
-  async function toggleFavorite(tileKey: string, e: React.MouseEvent) {
-    e.preventDefault();
-    e.stopPropagation();
+  async function toggleFavorite(tileKey: string) {
     const isFav = favorites.includes(tileKey);
     const nextFavs = isFav ? favorites.filter((id) => id !== tileKey) : [...favorites, tileKey];
     const nextLayout: HubLayout = {
@@ -84,7 +87,7 @@ function AdminHome() {
     setOverride(nextLayout);
     try {
       await saveAdminHubLayout({ data: { layout: nextLayout } });
-      toast.success(isFav ? "Removed from favourites" : "Added to favourites ⭐");
+      toast.success(isFav ? "Removed from favourites" : "Added to favourites");
     } catch (err) {
       console.error(err);
       toast.error("Could not update favourites");
@@ -97,61 +100,25 @@ function AdminHome() {
     .map((favId) => allTiles.find((t) => (t.id === favId || t.to === favId) && !t.hidden))
     .filter((t): t is HubTile => Boolean(t));
 
-  function renderTile(t: HubTile, isFavSection = false) {
-    const Icon = ICONS[t.icon] ?? ICONS.Star!;
-    const isFav = favorites.includes(t.id) || favorites.includes(t.to);
-    const cls =
-      "group relative aspect-square rounded-2xl border-2 border-border bg-card p-4 flex flex-col items-center justify-center gap-3 text-center transition-transform hover:-translate-y-1";
-    const inner = (
-      <>
-        {isAdmin && (
-          <button
-            type="button"
-            onClick={(e) => toggleFavorite(t.id || t.to, e)}
-            title={isFav ? "Remove from favourites" : "Add to favourites"}
-            className={`absolute top-2.5 right-2.5 z-10 p-1.5 rounded-lg transition-all ${
-              isFav
-                ? "text-amber-500 bg-amber-500/10 opacity-100 hover:scale-115"
-                : "text-muted-foreground/40 opacity-0 group-hover:opacity-100 hover:text-amber-500 hover:bg-muted hover:scale-115"
-            }`}
-          >
-            <Star size={16} className={isFav ? "fill-amber-400 text-amber-500" : ""} />
-          </button>
-        )}
-        <span
-          className="grid place-items-center h-12 w-12 rounded-xl text-primary-foreground"
-          style={{ background: "var(--primary)" }}
-        >
-          <Icon size={22} />
-        </span>
-        <span className="text-sm font-bold leading-tight text-foreground">
-          {isAr && t.labelAr ? t.labelAr : t.label}
-        </span>
-      </>
-    );
+  const nameOf = (t: HubTile) => (isAr && t.labelAr ? t.labelAr : t.label);
+  const waiting = useWaiting(isAdmin);
+  const [find, setFind] = useState("");
+  const wanted = find.trim().toLowerCase();
 
-    return t.external ? (
-      <a
-        key={`${isFavSection ? "fav-" : ""}${t.id}`}
-        href={t.to}
-        target="_blank"
-        rel="noreferrer"
-        className={cls}
-        style={{ boxShadow: "0 4px 0 var(--border)" }}
-      >
-        {inner}
-      </a>
-    ) : (
-      <Link
-        key={`${isFavSection ? "fav-" : ""}${t.id}`}
-        to={t.to as any}
-        className={cls}
-        style={{ boxShadow: "0 4px 0 var(--border)" }}
-      >
-        {inner}
-      </Link>
-    );
-  }
+  // Committee heads see only the committee's own tools.
+  const committeeTools = new Set(["/admin/committee-log", "/committee/manage-team"]);
+  const groups = layout.groups
+    .map((g) => ({
+      id: g.id,
+      name: isAr && g.labelAr ? g.labelAr : g.label,
+      tiles: g.tiles.filter(
+        (t) =>
+          !t.hidden &&
+          (isAdmin || committeeTools.has(t.to)) &&
+          (!wanted || `${t.label} ${t.labelAr ?? ""} ${g.label}`.toLowerCase().includes(wanted)),
+      ),
+    }))
+    .filter((g) => g.tiles.length > 0);
 
   async function handleSave(next: HubLayout) {
     setSaving(true);
@@ -168,79 +135,81 @@ function AdminHome() {
   }
 
   return (
-    <div className="min-h-screen bg-muted/40">
-      <SiteHeader />
-      <main className="mx-auto max-w-6xl px-5 py-12">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h1 className="text-3xl md:text-4xl font-black tracking-tight text-foreground">Administration Site</h1>
-            <p className="mt-2 text-muted-foreground">
-              {isCommitteeHead && !isAdmin
-                ? "Committee management tools for the head of لجنة الطب والجراحة."
-                : "Everything you can manage, in one place."}
-            </p>
-          </div>
-          {isAdmin && !editing && (
-            <button
-              type="button"
-              onClick={() => setEditing(true)}
-              className="inline-flex items-center gap-2 rounded-xl border-2 border-border bg-card px-4 py-2 text-sm font-bold hover:bg-muted"
-            >
-              <Pencil size={15} /> Edit layout
-            </button>
-          )}
+    <main className="fp-wrap hb">
+      <div className="hb-head">
+        <div>
+          <h1>Administration Site</h1>
+          <p>
+            {isCommitteeHead && !isAdmin
+              ? "Committee management tools for the head of لجنة الطب والجراحة."
+              : "Everything you can manage, each in its own drawer."}
+          </p>
         </div>
-
-        {editing ? (
-          <AdminHubEditor
-            initial={layout}
-            saving={saving}
-            onSave={handleSave}
-            onCancel={() => setEditing(false)}
-          />
-        ) : (
-          <>
-            {favoriteTiles.length > 0 && (
-              <section className="mt-8 rounded-2xl border-2 border-amber-500/20 bg-amber-500/5 p-4 sm:p-5">
-                <div className="flex items-center gap-2">
-                  <Star size={16} className="fill-amber-400 text-amber-500" />
-                  <h2 className="text-xs font-black uppercase tracking-widest text-foreground">
-                    {isAr ? "الأدوات المفضلة" : "Favourite Tools"}
-                  </h2>
-                  <span className="text-xs font-bold text-muted-foreground">({favoriteTiles.length})</span>
-                </div>
-                <div className="mt-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
-                  {favoriteTiles.map((t) => renderTile(t, true))}
-                </div>
-              </section>
-            )}
-
-            {layout.groups.map((group) => {
-              // Committee heads see only the committee/event tiles in the Content group.
-              const tiles = group.tiles.filter((t) => {
-                if (t.hidden) return false;
-                if (isAdmin) return true;
-                const allowed = new Set([
-                  "/admin/committee-log",
-                  "/committee/manage-team",
-                ]);
-                return allowed.has(t.to);
-              });
-              if (tiles.length === 0) return null;
-              return (
-                <section key={group.id} className="mt-10">
-                  <h2 className="text-xs font-black uppercase tracking-widest text-muted-foreground">
-                    {isAr && group.labelAr ? group.labelAr : group.label}
-                  </h2>
-                  <div className="mt-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
-                    {tiles.map((t) => renderTile(t, false))}
-                  </div>
-                </section>
-              );
-            })}
-          </>
+        {isAdmin && !editing && (
+          <div className="hb-side">
+            <div className="hb-find">
+              <Search size={18} aria-hidden="true" />
+              <input
+                type="search"
+                value={find}
+                onChange={(e) => setFind(e.target.value)}
+                placeholder="Find a tool"
+                aria-label="Find a tool"
+              />
+            </div>
+            <button type="button" onClick={() => setEditing(true)} className="ad-quiet hb-edit">
+              <Pencil size={16} aria-hidden="true" /> Edit layout
+            </button>
+          </div>
         )}
-      </main>
-    </div>
+      </div>
+
+      {editing ? (
+        <AdminHubEditor
+          initial={layout}
+          saving={saving}
+          onSave={handleSave}
+          onCancel={() => setEditing(false)}
+        />
+      ) : (
+        <>
+          <Counter
+            tiles={favoriteTiles}
+            nameOf={nameOf}
+            onStar={isAdmin ? (t) => void toggleFavorite(t.id || t.to) : undefined}
+          />
+          <Cabinet
+            groups={groups}
+            waiting={waiting}
+            isStarred={(t) => favorites.includes(t.id) || favorites.includes(t.to)}
+            nameOf={nameOf}
+            onStar={isAdmin ? (t) => void toggleFavorite(t.id || t.to) : undefined}
+          />
+        </>
+      )}
+    </main>
   );
+}
+
+/** How many messages and question reports nobody has opened yet: their drawers stand open. */
+function useWaiting(enabled: boolean) {
+  const { data } = useQuery({
+    queryKey: ["admin-hub-waiting"],
+    enabled,
+    staleTime: 60_000,
+    queryFn: async () => {
+      const count = async (table: string, status: string) => {
+        const { count: n } = await (supabase.from as any)(table)
+          .select("id", { count: "exact", head: true })
+          .eq("status", status);
+        return n ?? 0;
+      };
+      const [support, reports] = await Promise.all([
+        count("support_requests", "new"),
+        count("question_reports", "pending"),
+      ]);
+      return { "/admin/support": support, "/admin/question-reports": reports };
+    },
+  });
+  return (data ?? {}) as Record<string, number>;
 }

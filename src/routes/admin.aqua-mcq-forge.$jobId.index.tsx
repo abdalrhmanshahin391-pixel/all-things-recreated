@@ -31,7 +31,6 @@ import {
   ShieldCheck,
 } from "lucide-react";
 
-import { SiteHeader } from "@/components/SiteHeader";
 import { useAuth } from "@/hooks/useAuth";
 import { guardRedirect } from "@/lib/guard-redirect";
 import { supabase } from "@/integrations/supabase/client";
@@ -91,12 +90,12 @@ function TopicQuestionCountEditor({
   return (
     <div className="flex items-center gap-4 text-xs font-semibold">
       <div className="flex items-center gap-1.5">
-        <span className="text-slate-500">Min:</span>
+        <span className="text-muted-foreground">Min:</span>
         <Input
           type="number"
           min={0}
           max={50}
-          className="w-14 h-7 text-xs text-center p-1 font-bold border-slate-300"
+          className="w-14 h-7 text-xs text-center p-1 font-semibold border-border"
           value={minText}
           onFocus={() => {
             isMinFocused.current = true;
@@ -118,12 +117,12 @@ function TopicQuestionCountEditor({
         />
       </div>
       <div className="flex items-center gap-1.5">
-        <span className="text-slate-500">Target:</span>
+        <span className="text-muted-foreground">Target:</span>
         <Input
           type="number"
           min={1}
           max={50}
-          className="w-14 h-7 text-xs text-center p-1 font-bold border-slate-300"
+          className="w-14 h-7 text-xs text-center p-1 font-semibold border-border"
           value={targetText}
           onFocus={() => {
             isTargetFocused.current = true;
@@ -175,7 +174,7 @@ function ImageTargetEditor({
         type="button"
         size="icon"
         variant="outline"
-        className="h-8 w-8 rounded-lg border-indigo-200 hover:bg-indigo-50 text-indigo-700"
+        className="h-8 w-8 rounded-lg border-primary/30 hover:bg-primary/10 text-primary"
         onClick={() => commit(current - 1)}
         disabled={current <= 0}
       >
@@ -185,7 +184,7 @@ function ImageTargetEditor({
         type="number"
         min={0}
         max={500}
-        className="w-20 h-8 text-sm text-center font-bold border-indigo-300 focus:ring-indigo-500"
+        className="w-20 h-8 text-sm text-center font-semibold border-primary/30 focus:ring-primary/30"
         value={text}
         onFocus={() => {
           isFocused.current = true;
@@ -207,12 +206,12 @@ function ImageTargetEditor({
         type="button"
         size="icon"
         variant="outline"
-        className="h-8 w-8 rounded-lg border-indigo-200 hover:bg-indigo-50 text-indigo-700"
+        className="h-8 w-8 rounded-lg border-primary/30 hover:bg-primary/10 text-primary"
         onClick={() => commit(current + 1)}
       >
         <Plus size={13} />
       </Button>
-      <span className="text-xs text-slate-500 font-medium ml-1">questions</span>
+      <span className="text-xs text-muted-foreground font-medium ml-1">questions</span>
     </div>
   );
 }
@@ -288,36 +287,36 @@ function QuestionSourceSplitEditor({
   const reasoningPct = 100 - strictPct;
 
   return (
-    <div className="space-y-4 p-4 rounded-xl border border-indigo-200 bg-indigo-50/40">
+    <div className="space-y-4 p-4 rounded-xl border border-primary/30 bg-primary/10">
       {/* Header with live count badges */}
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <Label className="text-xs font-bold uppercase tracking-wider text-slate-800 flex items-center gap-1.5">
-          <ShieldCheck size={15} className="text-emerald-600" /> Source Fidelity System (Strict PDF vs. AI Reasoning)
+        <Label className="text-xs font-semibold first-letter:uppercase text-foreground flex items-center gap-1.5">
+          <ShieldCheck size={15} className="text-emerald-700" /> Source Fidelity System (Strict PDF vs. AI Reasoning)
         </Label>
         <div className="flex items-center gap-2">
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
             🔒 {strict} Strict PDF ({strictPct}%)
           </span>
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-100 text-blue-800 border border-blue-200">
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-primary/10 text-primary border border-primary/30">
             🧠 {reasoning} AI Reasoning ({reasoningPct}%)
           </span>
         </div>
       </div>
 
-      <p className="text-xs text-slate-600 leading-relaxed">
+      <p className="text-xs text-muted-foreground leading-relaxed">
         Choose how many questions must strictly quote and rely 100% on textbook PDF facts (zero outside claims) versus how many allow AI clinical synthesis &amp; reasoning.
       </p>
 
       {/* Total Questions Config Row */}
-      <div className="flex flex-wrap items-center justify-between gap-3 p-2.5 rounded-lg border border-slate-200 bg-white shadow-xs">
+      <div className="flex flex-wrap items-center justify-between gap-3 p-2.5 rounded-lg border border-border bg-card">
         <div className="flex items-center gap-2 text-xs">
-          <span className="font-bold text-slate-700">Total Questions to Author:</span>
+          <span className="font-semibold text-foreground">Total Questions to Author:</span>
           <div className="flex items-center gap-1">
             <Button
               type="button"
               size="icon"
               variant="outline"
-              className="h-7 w-7 rounded-md border-slate-300 hover:bg-slate-100"
+              className="h-7 w-7 rounded-md border-border hover:bg-muted"
               onClick={() => commitTotal(total - 5)}
               disabled={total <= 5}
             >
@@ -327,7 +326,7 @@ function QuestionSourceSplitEditor({
               type="number"
               min={1}
               max={500}
-              className="w-16 h-7 text-xs text-center font-bold border-slate-300"
+              className="w-16 h-7 text-xs text-center font-semibold border-border"
               value={totalText}
               onFocus={() => {
                 isTotalFocused.current = true;
@@ -358,28 +357,28 @@ function QuestionSourceSplitEditor({
               type="button"
               size="icon"
               variant="outline"
-              className="h-7 w-7 rounded-md border-slate-300 hover:bg-slate-100"
+              className="h-7 w-7 rounded-md border-border hover:bg-muted"
               onClick={() => commitTotal(total + 5)}
             >
               <Plus size={12} />
             </Button>
-            <span className="text-slate-500 font-medium ml-1">questions</span>
+            <span className="text-muted-foreground font-medium ml-1">questions</span>
           </div>
         </div>
 
         {/* Quick Total Presets */}
         <div className="flex items-center gap-1.5 text-xs">
-          <span className="text-slate-400 text-[11px] font-medium mr-1">Quick:</span>
+          <span className="text-muted-foreground text-xs font-medium mr-1">Quick:</span>
           {[10, 20, 30, 50, 100].map((count) => (
             <Button
               key={count}
               type="button"
               size="sm"
               variant={total === count ? "default" : "outline"}
-              className={`h-6 px-2 text-[11px] font-bold ${
+              className={`h-6 px-2 text-xs font-semibold ${
                 total === count
-                  ? "bg-indigo-600 text-white hover:bg-indigo-700"
-                  : "text-slate-600 border-slate-200 hover:bg-slate-50"
+                  ? "bg-primary text-primary-foreground hover:bg-primary/90"
+                  : "text-muted-foreground border-border hover:bg-muted"
               }`}
               onClick={() => commitTotal(count)}
             >
@@ -392,12 +391,12 @@ function QuestionSourceSplitEditor({
       {/* Side-by-Side Split Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
         {/* Card 1: Strictly from PDF (Strict Source Mode) */}
-        <div className={`p-3.5 rounded-xl border transition shadow-xs space-y-2 ${strict > 0 ? "border-emerald-300 bg-white" : "border-slate-200 bg-slate-50/50"}`}>
+        <div className={`p-3.5 rounded-xl border transition shadow-xs space-y-2 ${strict > 0 ? "border-emerald-200 bg-card" : "border-border bg-muted"}`}>
           <div className="flex justify-between items-center text-xs">
-            <span className="font-bold text-emerald-800 flex items-center gap-1.5">
+            <span className="font-semibold text-emerald-700 flex items-center gap-1.5">
               🔒 Strictly from PDF (Strict Mode)
             </span>
-            <Badge variant="outline" className="font-mono font-bold text-emerald-700 bg-emerald-50 border-emerald-300">
+            <Badge variant="outline" className="font-mono font-semibold text-emerald-700 bg-emerald-50 border-emerald-200">
               {strictPct}%
             </Badge>
           </div>
@@ -407,7 +406,7 @@ function QuestionSourceSplitEditor({
               type="button"
               size="icon"
               variant="outline"
-              className="h-8 w-8 rounded-lg border-emerald-300 hover:bg-emerald-50 text-emerald-700"
+              className="h-8 w-8 rounded-lg border-emerald-200 hover:bg-emerald-100 text-emerald-700"
               onClick={() => commitStrict(strict - 1)}
               disabled={strict <= 0}
             >
@@ -417,7 +416,7 @@ function QuestionSourceSplitEditor({
               type="number"
               min={0}
               max={total}
-              className="w-20 h-8 text-sm text-center font-bold border-emerald-300 focus:ring-emerald-500"
+              className="w-20 h-8 text-sm text-center font-semibold border-emerald-200 focus:ring-primary/30"
               value={strictText}
               onFocus={() => {
                 isStrictFocused.current = true;
@@ -446,27 +445,27 @@ function QuestionSourceSplitEditor({
               type="button"
               size="icon"
               variant="outline"
-              className="h-8 w-8 rounded-lg border-emerald-300 hover:bg-emerald-50 text-emerald-700"
+              className="h-8 w-8 rounded-lg border-emerald-200 hover:bg-emerald-100 text-emerald-700"
               onClick={() => commitStrict(strict + 1)}
               disabled={strict >= total}
             >
               <Plus size={13} />
             </Button>
-            <span className="text-xs text-slate-500 font-medium">questions</span>
+            <span className="text-xs text-muted-foreground font-medium">questions</span>
           </div>
 
-          <p className="text-[11px] text-slate-500">
+          <p className="text-xs text-muted-foreground">
             Zero outside claims. 100% textbook facts only.
           </p>
         </div>
 
         {/* Card 2: Source + AI Reasoning */}
-        <div className={`p-3.5 rounded-xl border transition shadow-xs space-y-2 ${reasoning > 0 ? "border-blue-300 bg-white" : "border-slate-200 bg-slate-50/50"}`}>
+        <div className={`p-3.5 rounded-xl border transition shadow-xs space-y-2 ${reasoning > 0 ? "border-primary/30 bg-card" : "border-border bg-muted"}`}>
           <div className="flex justify-between items-center text-xs">
-            <span className="font-bold text-blue-800 flex items-center gap-1.5">
+            <span className="font-semibold text-primary flex items-center gap-1.5">
               🧠 Source + AI Reasoning
             </span>
-            <Badge variant="outline" className="font-mono font-bold text-blue-700 bg-blue-50 border-blue-300">
+            <Badge variant="outline" className="font-mono font-semibold text-primary bg-primary/10 border-primary/30">
               {reasoningPct}%
             </Badge>
           </div>
@@ -476,7 +475,7 @@ function QuestionSourceSplitEditor({
               type="button"
               size="icon"
               variant="outline"
-              className="h-8 w-8 rounded-lg border-blue-300 hover:bg-blue-50 text-blue-700"
+              className="h-8 w-8 rounded-lg border-primary/30 hover:bg-primary/10 text-primary"
               onClick={() => commitReasoning(reasoning - 1)}
               disabled={reasoning <= 0}
             >
@@ -486,7 +485,7 @@ function QuestionSourceSplitEditor({
               type="number"
               min={0}
               max={total}
-              className="w-20 h-8 text-sm text-center font-bold border-blue-300 focus:ring-blue-500"
+              className="w-20 h-8 text-sm text-center font-semibold border-primary/30 focus:ring-primary/30"
               value={reasoningText}
               onFocus={() => {
                 isReasoningFocused.current = true;
@@ -515,28 +514,28 @@ function QuestionSourceSplitEditor({
               type="button"
               size="icon"
               variant="outline"
-              className="h-8 w-8 rounded-lg border-blue-300 hover:bg-blue-50 text-blue-700"
+              className="h-8 w-8 rounded-lg border-primary/30 hover:bg-primary/10 text-primary"
               onClick={() => commitReasoning(reasoning + 1)}
               disabled={reasoning >= total}
             >
               <Plus size={13} />
             </Button>
-            <span className="text-xs text-slate-500 font-medium">questions</span>
+            <span className="text-xs text-muted-foreground font-medium">questions</span>
           </div>
 
-          <p className="text-[11px] text-slate-500">
+          <p className="text-xs text-muted-foreground">
             Textbook remains authoritative base + AI adds clinical synthesis.
           </p>
         </div>
       </div>
 
       {/* Visual Slider */}
-      <div className="space-y-1.5 p-3 rounded-lg border border-slate-200 bg-white">
+      <div className="space-y-1.5 p-3 rounded-lg border border-border bg-card">
         <div className="flex justify-between items-center text-xs font-semibold">
           <span className="text-emerald-700 flex items-center gap-1">
             🔒 {strict} Strict PDF ({strictPct}%)
           </span>
-          <span className="text-blue-700 flex items-center gap-1">
+          <span className="text-primary flex items-center gap-1">
             🧠 {reasoning} AI Reasoning ({reasoningPct}%)
           </span>
         </div>
@@ -547,7 +546,7 @@ function QuestionSourceSplitEditor({
           step={1}
           onValueChange={([val]) => commitStrict(val)}
         />
-        <div className="flex justify-between text-[10px] text-slate-400 font-mono">
+        <div className="flex justify-between text-xs text-muted-foreground font-mono">
           <span>0% Strict (100% Reasoning)</span>
           <span>50% / 50%</span>
           <span>100% Strict PDF</span>
@@ -556,13 +555,13 @@ function QuestionSourceSplitEditor({
 
       {/* Quick Presets Row */}
       <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
-        <span className="text-slate-500 font-medium text-[11px]">Quick Split Presets:</span>
+        <span className="text-muted-foreground font-medium text-xs">Quick Split Presets:</span>
         <div className="flex flex-wrap items-center gap-1.5">
           <Button
             type="button"
             size="sm"
             variant="outline"
-            className="h-6 px-2 text-[11px] font-semibold hover:bg-emerald-50 hover:text-emerald-700 border-slate-200"
+            className="h-6 px-2 text-xs font-semibold hover:bg-emerald-100 hover:text-emerald-700 border-border"
             onClick={() => commitStrict(total)}
           >
             🔒 100% Strict PDF
@@ -571,7 +570,7 @@ function QuestionSourceSplitEditor({
             type="button"
             size="sm"
             variant="outline"
-            className="h-6 px-2 text-[11px] font-semibold hover:bg-emerald-50 hover:text-emerald-700 border-slate-200"
+            className="h-6 px-2 text-xs font-semibold hover:bg-emerald-100 hover:text-emerald-700 border-border"
             onClick={() => commitStrict(Math.round(total * 0.75))}
           >
             🔒 75% PDF / 25% AI
@@ -580,7 +579,7 @@ function QuestionSourceSplitEditor({
             type="button"
             size="sm"
             variant="outline"
-            className="h-6 px-2 text-[11px] font-semibold hover:bg-indigo-50 hover:text-indigo-700 border-slate-200"
+            className="h-6 px-2 text-xs font-semibold hover:bg-primary/10 hover:text-primary border-border"
             onClick={() => commitStrict(Math.round(total * 0.5))}
           >
             ⚖️ 50% / 50% Balanced
@@ -589,7 +588,7 @@ function QuestionSourceSplitEditor({
             type="button"
             size="sm"
             variant="outline"
-            className="h-6 px-2 text-[11px] font-semibold hover:bg-blue-50 hover:text-blue-700 border-slate-200"
+            className="h-6 px-2 text-xs font-semibold hover:bg-primary/10 hover:text-primary border-border"
             onClick={() => commitStrict(Math.round(total * 0.25))}
           >
             🧠 25% PDF / 75% AI
@@ -598,7 +597,7 @@ function QuestionSourceSplitEditor({
             type="button"
             size="sm"
             variant="outline"
-            className="h-6 px-2 text-[11px] font-semibold hover:bg-blue-50 hover:text-blue-700 border-slate-200"
+            className="h-6 px-2 text-xs font-semibold hover:bg-primary/10 hover:text-primary border-border"
             onClick={() => commitStrict(0)}
           >
             🧠 100% AI Reasoning
@@ -654,11 +653,11 @@ function DifficultyRatiosEditor({
   const total = easy + med + hard;
 
   return (
-    <div className="space-y-4 p-4 rounded-xl border border-slate-200 bg-slate-50">
+    <div className="space-y-4 p-4 rounded-xl border border-border bg-muted">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <Label className="text-xs font-bold uppercase tracking-wider text-slate-700">Difficulty Ratios</Label>
+        <Label className="text-xs font-semibold first-letter:uppercase text-foreground">Difficulty Ratios</Label>
         <span
-          className={`text-xs font-mono font-bold px-2 py-0.5 rounded-full border ${
+          className={`text-xs font-mono font-semibold px-2 py-0.5 rounded-full border ${
             total === 100
               ? "bg-emerald-50 text-emerald-700 border-emerald-200"
               : "bg-amber-50 text-amber-700 border-amber-200"
@@ -669,14 +668,14 @@ function DifficultyRatiosEditor({
       </div>
 
       {/* Quick Presets */}
-      <div className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-lg border border-slate-200 bg-white shadow-2xs">
-        <span className="text-slate-500 font-medium text-xs">Quick Presets:</span>
+      <div className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-lg border border-border bg-card">
+        <span className="text-muted-foreground font-medium text-xs">Quick Presets:</span>
         <div className="flex flex-wrap items-center gap-1.5">
           <Button
             type="button"
             size="sm"
             variant="outline"
-            className="h-6 px-2 text-[11px] font-semibold hover:bg-indigo-50 hover:text-indigo-700 border-slate-200"
+            className="h-6 px-2 text-xs font-semibold hover:bg-primary/10 hover:text-primary border-border"
             onClick={() => applyPreset(34, 33, 33)}
           >
             ⚖️ Balanced (34/33/33)
@@ -685,7 +684,7 @@ function DifficultyRatiosEditor({
             type="button"
             size="sm"
             variant="outline"
-            className="h-6 px-2 text-[11px] font-semibold hover:bg-emerald-50 hover:text-emerald-700 border-slate-200"
+            className="h-6 px-2 text-xs font-semibold hover:bg-emerald-100 hover:text-emerald-700 border-border"
             onClick={() => applyPreset(20, 40, 40)}
           >
             🎯 Clinical USMLE (20/40/40)
@@ -694,7 +693,7 @@ function DifficultyRatiosEditor({
             type="button"
             size="sm"
             variant="outline"
-            className="h-6 px-2 text-[11px] font-semibold hover:bg-rose-50 hover:text-rose-700 border-slate-200"
+            className="h-6 px-2 text-xs font-semibold hover:bg-rose-100 hover:text-rose-700 border-border"
             onClick={() => applyPreset(10, 30, 60)}
           >
             🔥 High Challenge (10/30/60)
@@ -703,7 +702,7 @@ function DifficultyRatiosEditor({
             type="button"
             size="sm"
             variant="outline"
-            className="h-6 px-2 text-[11px] font-semibold hover:bg-amber-50 hover:text-amber-700 border-slate-200"
+            className="h-6 px-2 text-xs font-semibold hover:bg-amber-100 hover:text-amber-700 border-border"
             onClick={() => applyPreset(50, 35, 15)}
           >
             📖 Foundational (50/35/15)
@@ -713,15 +712,15 @@ function DifficultyRatiosEditor({
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
         {/* Easy */}
-        <div className="p-3.5 rounded-xl border border-emerald-200 bg-white shadow-2xs space-y-2.5">
+        <div className="p-3.5 rounded-xl border border-emerald-200 bg-card space-y-2.5">
           <div className="flex items-center justify-between">
-            <span className="text-emerald-700 font-bold text-xs">🟢 Easy (Recall)</span>
+            <span className="text-emerald-700 font-semibold text-xs">🟢 Easy (Recall)</span>
             <div className="flex items-center gap-1">
               <Button
                 type="button"
                 size="icon"
                 variant="outline"
-                className="h-7 w-7 rounded-md border-emerald-200 text-emerald-700 hover:bg-emerald-50"
+                className="h-7 w-7 rounded-md border-emerald-200 text-emerald-700 hover:bg-emerald-100"
                 onClick={() => commit("difficulty_easy", easy - 5)}
                 disabled={easy <= 0}
               >
@@ -733,7 +732,7 @@ function DifficultyRatiosEditor({
                   min={0}
                   max={100}
                   step={5}
-                  className="w-14 h-7 text-xs text-center font-bold pr-4 border-emerald-300 focus:ring-emerald-500"
+                  className="w-14 h-7 text-xs text-center font-semibold pr-4 border-emerald-200 focus:ring-primary/30"
                   value={easyText}
                   onFocus={() => {
                     focusedField.current = "easy";
@@ -749,13 +748,13 @@ function DifficultyRatiosEditor({
                     commit("difficulty_easy", isNaN(v) ? 0 : Math.min(100, v));
                   }}
                 />
-                <span className="absolute right-1 text-[9px] font-bold text-slate-400 pointer-events-none">%</span>
+                <span className="absolute right-1 text-xs font-semibold text-muted-foreground pointer-events-none">%</span>
               </div>
               <Button
                 type="button"
                 size="icon"
                 variant="outline"
-                className="h-7 w-7 rounded-md border-emerald-200 text-emerald-700 hover:bg-emerald-50"
+                className="h-7 w-7 rounded-md border-emerald-200 text-emerald-700 hover:bg-emerald-100"
                 onClick={() => commit("difficulty_easy", easy + 5)}
                 disabled={easy >= 100}
               >
@@ -773,15 +772,15 @@ function DifficultyRatiosEditor({
         </div>
 
         {/* Medium */}
-        <div className="p-3.5 rounded-xl border border-amber-200 bg-white shadow-2xs space-y-2.5">
+        <div className="p-3.5 rounded-xl border border-amber-200 bg-card space-y-2.5">
           <div className="flex items-center justify-between">
-            <span className="text-amber-700 font-bold text-xs">🟡 Medium (2-step)</span>
+            <span className="text-amber-700 font-semibold text-xs">🟡 Medium (2-step)</span>
             <div className="flex items-center gap-1">
               <Button
                 type="button"
                 size="icon"
                 variant="outline"
-                className="h-7 w-7 rounded-md border-amber-200 text-amber-700 hover:bg-amber-50"
+                className="h-7 w-7 rounded-md border-amber-200 text-amber-700 hover:bg-amber-100"
                 onClick={() => commit("difficulty_medium", med - 5)}
                 disabled={med <= 0}
               >
@@ -793,7 +792,7 @@ function DifficultyRatiosEditor({
                   min={0}
                   max={100}
                   step={5}
-                  className="w-14 h-7 text-xs text-center font-bold pr-4 border-amber-300 focus:ring-amber-500"
+                  className="w-14 h-7 text-xs text-center font-semibold pr-4 border-amber-200 focus:ring-primary/30"
                   value={medText}
                   onFocus={() => {
                     focusedField.current = "med";
@@ -809,13 +808,13 @@ function DifficultyRatiosEditor({
                     commit("difficulty_medium", isNaN(v) ? 0 : Math.min(100, v));
                   }}
                 />
-                <span className="absolute right-1 text-[9px] font-bold text-slate-400 pointer-events-none">%</span>
+                <span className="absolute right-1 text-xs font-semibold text-muted-foreground pointer-events-none">%</span>
               </div>
               <Button
                 type="button"
                 size="icon"
                 variant="outline"
-                className="h-7 w-7 rounded-md border-amber-200 text-amber-700 hover:bg-amber-50"
+                className="h-7 w-7 rounded-md border-amber-200 text-amber-700 hover:bg-amber-100"
                 onClick={() => commit("difficulty_medium", med + 5)}
                 disabled={med >= 100}
               >
@@ -833,15 +832,15 @@ function DifficultyRatiosEditor({
         </div>
 
         {/* Hard */}
-        <div className="p-3.5 rounded-xl border border-rose-200 bg-white shadow-2xs space-y-2.5">
+        <div className="p-3.5 rounded-xl border border-rose-200 bg-card space-y-2.5">
           <div className="flex items-center justify-between">
-            <span className="text-rose-700 font-bold text-xs">🔴 Hard (Multi-step)</span>
+            <span className="text-rose-700 font-semibold text-xs">🔴 Hard (Multi-step)</span>
             <div className="flex items-center gap-1">
               <Button
                 type="button"
                 size="icon"
                 variant="outline"
-                className="h-7 w-7 rounded-md border-rose-200 text-rose-700 hover:bg-rose-50"
+                className="h-7 w-7 rounded-md border-rose-200 text-rose-700 hover:bg-rose-100"
                 onClick={() => commit("difficulty_hard", hard - 5)}
                 disabled={hard <= 0}
               >
@@ -853,7 +852,7 @@ function DifficultyRatiosEditor({
                   min={0}
                   max={100}
                   step={5}
-                  className="w-14 h-7 text-xs text-center font-bold pr-4 border-rose-300 focus:ring-rose-500"
+                  className="w-14 h-7 text-xs text-center font-semibold pr-4 border-rose-200 focus:ring-primary/30"
                   value={hardText}
                   onFocus={() => {
                     focusedField.current = "hard";
@@ -869,13 +868,13 @@ function DifficultyRatiosEditor({
                     commit("difficulty_hard", isNaN(v) ? 0 : Math.min(100, v));
                   }}
                 />
-                <span className="absolute right-1 text-[9px] font-bold text-slate-400 pointer-events-none">%</span>
+                <span className="absolute right-1 text-xs font-semibold text-muted-foreground pointer-events-none">%</span>
               </div>
               <Button
                 type="button"
                 size="icon"
                 variant="outline"
-                className="h-7 w-7 rounded-md border-rose-200 text-rose-700 hover:bg-rose-50"
+                className="h-7 w-7 rounded-md border-rose-200 text-rose-700 hover:bg-rose-100"
                 onClick={() => commit("difficulty_hard", hard + 5)}
                 disabled={hard >= 100}
               >
@@ -897,16 +896,16 @@ function DifficultyRatiosEditor({
 }
 
 const QUESTION_OBJECTIVES_CONFIG = [
-  { id: "recall", label: "Direct Recall", icon: "🧠", color: "text-slate-700", border: "border-slate-200", bg: "bg-slate-50/50" },
-  { id: "understanding", label: "Understanding / Mechanism", icon: "⚙️", color: "text-blue-700", border: "border-blue-200", bg: "bg-blue-50/30" },
-  { id: "clinical_vignette", label: "Clinical Vignette (Case Scenario)", icon: "🏥", color: "text-emerald-700", border: "border-emerald-200", bg: "bg-emerald-50/30" },
-  { id: "tricky", label: "Tricky / Red-Herring", icon: "🪤", color: "text-rose-700", border: "border-rose-200", bg: "bg-rose-50/30" },
-  { id: "comparison", label: "Comparison / Differentiation", icon: "⚖️", color: "text-purple-700", border: "border-purple-200", bg: "bg-purple-50/30" },
-  { id: "application", label: "Application of Concepts", icon: "💡", color: "text-amber-700", border: "border-amber-200", bg: "bg-amber-50/30" },
-  { id: "identification", label: "Identification / Diagnosis", icon: "🔍", color: "text-indigo-700", border: "border-indigo-200", bg: "bg-indigo-50/30" },
-  { id: "clinical_reasoning", label: "Clinical Case Reasoning", icon: "🩺", color: "text-teal-700", border: "border-teal-200", bg: "bg-teal-50/30" },
-  { id: "sequence", label: "Sequence / Step Progression", icon: "🔢", color: "text-orange-700", border: "border-orange-200", bg: "bg-orange-50/30" },
-  { id: "classification", label: "Classification / Taxonomy", icon: "🏷️", color: "text-cyan-700", border: "border-cyan-200", bg: "bg-cyan-50/30" },
+  { id: "recall", label: "Direct Recall", icon: "🧠", color: "text-foreground", border: "border-border", bg: "bg-muted" },
+  { id: "understanding", label: "Understanding / Mechanism", icon: "⚙️", color: "text-primary", border: "border-primary/30", bg: "bg-primary/10" },
+  { id: "clinical_vignette", label: "Clinical Vignette (Case Scenario)", icon: "🏥", color: "text-emerald-700", border: "border-emerald-200", bg: "bg-emerald-50" },
+  { id: "tricky", label: "Tricky / Red-Herring", icon: "🪤", color: "text-rose-700", border: "border-rose-200", bg: "bg-rose-50" },
+  { id: "comparison", label: "Comparison / Differentiation", icon: "⚖️", color: "text-primary", border: "border-primary/30", bg: "bg-primary/10" },
+  { id: "application", label: "Application of Concepts", icon: "💡", color: "text-amber-700", border: "border-amber-200", bg: "bg-amber-50" },
+  { id: "identification", label: "Identification / Diagnosis", icon: "🔍", color: "text-primary", border: "border-primary/30", bg: "bg-primary/10" },
+  { id: "clinical_reasoning", label: "Clinical Case Reasoning", icon: "🩺", color: "text-primary", border: "border-primary/30", bg: "bg-primary/10" },
+  { id: "sequence", label: "Sequence / Step Progression", icon: "🔢", color: "text-amber-700", border: "border-amber-200", bg: "bg-amber-50" },
+  { id: "classification", label: "Classification / Taxonomy", icon: "🏷️", color: "text-primary", border: "border-primary/30", bg: "bg-primary/10" },
 ] as const;
 
 function QuestionTypeRatiosEditor({
@@ -1009,25 +1008,25 @@ function QuestionTypeRatiosEditor({
   );
 
   return (
-    <div className="space-y-4 p-4 rounded-xl border border-slate-200 bg-slate-50">
+    <div className="space-y-4 p-4 rounded-xl border border-border bg-muted">
       {/* Header with Title and Total status */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <Label className="text-xs font-bold uppercase tracking-wider text-slate-800 flex items-center gap-1.5">
-            <Wand2 size={15} className="text-indigo-600" /> Question Type Ratios
+          <Label className="text-xs font-semibold first-letter:uppercase text-foreground flex items-center gap-1.5">
+            <Wand2 size={15} className="text-primary" /> Question Type Ratios
           </Label>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="text-xs text-muted-foreground mt-0.5">
             Control what % of questions are clinical vignettes, tricky, recall, etc. Set all to 0 for fully random. Values are relative (auto-normalized).
           </p>
         </div>
 
         <div className="flex items-center gap-2">
           {total === 0 ? (
-            <Badge variant="outline" className="bg-slate-100 text-slate-700 font-bold border-slate-300 text-xs">
+            <Badge variant="outline" className="bg-muted text-foreground font-semibold border-border text-xs">
               🎲 Random (All 0%)
             </Badge>
           ) : (
-            <Badge className="bg-indigo-100 text-indigo-800 font-bold border border-indigo-200 text-xs">
+            <Badge className="bg-primary/10 text-primary font-semibold border border-primary/30 text-xs">
               Total Weight: {total}%
             </Badge>
           )}
@@ -1035,14 +1034,14 @@ function QuestionTypeRatiosEditor({
       </div>
 
       {/* Quick Presets Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-lg border border-slate-200 bg-white shadow-2xs">
-        <span className="text-slate-500 font-medium text-xs">Quick Presets:</span>
+      <div className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-lg border border-border bg-card">
+        <span className="text-muted-foreground font-medium text-xs">Quick Presets:</span>
         <div className="flex flex-wrap items-center gap-1.5">
           <Button
             type="button"
             size="sm"
             variant="outline"
-            className="h-6 px-2 text-[11px] font-semibold hover:bg-emerald-50 hover:text-emerald-700 border-slate-200"
+            className="h-6 px-2 text-xs font-semibold hover:bg-emerald-100 hover:text-emerald-700 border-border"
             onClick={() => applyPreset("clinical")}
           >
             🏥 Clinical Vignettes Focus
@@ -1051,7 +1050,7 @@ function QuestionTypeRatiosEditor({
             type="button"
             size="sm"
             variant="outline"
-            className="h-6 px-2 text-[11px] font-semibold hover:bg-indigo-50 hover:text-indigo-700 border-slate-200"
+            className="h-6 px-2 text-xs font-semibold hover:bg-primary/10 hover:text-primary border-border"
             onClick={() => applyPreset("usmle")}
           >
             📚 USMLE / Board Exam
@@ -1060,7 +1059,7 @@ function QuestionTypeRatiosEditor({
             type="button"
             size="sm"
             variant="outline"
-            className="h-6 px-2 text-[11px] font-semibold hover:bg-blue-50 hover:text-blue-700 border-slate-200"
+            className="h-6 px-2 text-xs font-semibold hover:bg-primary/10 hover:text-primary border-border"
             onClick={() => applyPreset("concepts")}
           >
             ⚙️ Concepts &amp; Mechanisms
@@ -1069,7 +1068,7 @@ function QuestionTypeRatiosEditor({
             type="button"
             size="sm"
             variant="outline"
-            className="h-6 px-2 text-[11px] font-semibold hover:bg-purple-50 hover:text-purple-700 border-slate-200"
+            className="h-6 px-2 text-xs font-semibold hover:bg-primary/10 hover:text-primary border-border"
             onClick={() => applyPreset("balanced")}
           >
             ⚖️ Equal 10% Each
@@ -1078,7 +1077,7 @@ function QuestionTypeRatiosEditor({
             type="button"
             size="sm"
             variant="outline"
-            className="h-6 px-2 text-[11px] font-semibold hover:bg-rose-50 hover:text-rose-700 border-slate-200 text-slate-600"
+            className="h-6 px-2 text-xs font-semibold hover:bg-rose-100 hover:text-rose-700 border-border text-muted-foreground"
             onClick={() => applyPreset("reset")}
           >
             🔄 Reset All (0%)
@@ -1095,10 +1094,10 @@ function QuestionTypeRatiosEditor({
           return (
             <div
               key={id}
-              className={`p-3 rounded-xl border ${border} ${bg} bg-white shadow-2xs space-y-2 transition-all hover:shadow-xs`}
+              className={`p-3 rounded-xl border ${border} ${bg} bg-card space-y-2 transition-all`}
             >
               <div className="flex items-center justify-between gap-2">
-                <span className={`font-bold text-xs flex items-center gap-1.5 ${color}`}>
+                <span className={`font-semibold text-xs flex items-center gap-1.5 ${color}`}>
                   <span>{icon}</span> {label}
                 </span>
 
@@ -1107,7 +1106,7 @@ function QuestionTypeRatiosEditor({
                     type="button"
                     size="icon"
                     variant="outline"
-                    className="h-7 w-7 rounded-md border-slate-200 text-slate-600 hover:bg-slate-100"
+                    className="h-7 w-7 rounded-md border-border text-muted-foreground hover:bg-muted"
                     onClick={() => commitRatio(id, currentVal - 5)}
                     disabled={currentVal <= 0}
                   >
@@ -1119,7 +1118,7 @@ function QuestionTypeRatiosEditor({
                       min={0}
                       max={100}
                       step={5}
-                      className="w-14 h-7 text-xs text-center font-bold pr-4 border-slate-300 focus:ring-indigo-500"
+                      className="w-14 h-7 text-xs text-center font-semibold pr-4 border-border focus:ring-primary/30"
                       value={textVal}
                       onFocus={() => {
                         focusedField.current = id;
@@ -1127,7 +1126,7 @@ function QuestionTypeRatiosEditor({
                       onChange={(e) => handleTextChange(id, e.target.value)}
                       onBlur={() => handleBlur(id)}
                     />
-                    <span className="absolute right-1.5 text-[10px] font-bold text-slate-400 pointer-events-none">
+                    <span className="absolute right-1.5 text-xs font-semibold text-muted-foreground pointer-events-none">
                       %
                     </span>
                   </div>
@@ -1135,7 +1134,7 @@ function QuestionTypeRatiosEditor({
                     type="button"
                     size="icon"
                     variant="outline"
-                    className="h-7 w-7 rounded-md border-slate-200 text-slate-600 hover:bg-slate-100"
+                    className="h-7 w-7 rounded-md border-border text-muted-foreground hover:bg-muted"
                     onClick={() => commitRatio(id, currentVal + 5)}
                     disabled={currentVal >= 100}
                   >
@@ -1160,10 +1159,10 @@ function QuestionTypeRatiosEditor({
 }
 
 const LENGTH_STYLES_CONFIG = [
-  { id: "short_direct", label: "Short & Direct (1-2 sentences)", icon: "⚡", color: "text-emerald-700", border: "border-emerald-200", bg: "bg-emerald-50/30", desc: "Core definitions, hallmarks, recall. Fast-paced." },
-  { id: "medium_case", label: "Medium / Clinical (2-4 sentences)", icon: "🔬", color: "text-blue-700", border: "border-blue-200", bg: "bg-blue-50/30", desc: "Focused clinical presentations or mechanistic problems." },
-  { id: "long_vignette", label: "Long Board Vignette (5-7 sentences)", icon: "🏥", color: "text-rose-700", border: "border-rose-200", bg: "bg-rose-50/30", desc: "Full USMLE-style case with demographics, vitals, labs." },
-  { id: "tricky_trap", label: "Tricky / Confusing (Cognitive Trap)", icon: "🪤", color: "text-amber-700", border: "border-amber-200", bg: "bg-amber-50/30", desc: "One alluring wrong option. Requires careful reading." },
+  { id: "short_direct", label: "Short & Direct (1-2 sentences)", icon: "⚡", color: "text-emerald-700", border: "border-emerald-200", bg: "bg-emerald-50", desc: "Core definitions, hallmarks, recall. Fast-paced." },
+  { id: "medium_case", label: "Medium / Clinical (2-4 sentences)", icon: "🔬", color: "text-primary", border: "border-primary/30", bg: "bg-primary/10", desc: "Focused clinical presentations or mechanistic problems." },
+  { id: "long_vignette", label: "Long Board Vignette (5-7 sentences)", icon: "🏥", color: "text-rose-700", border: "border-rose-200", bg: "bg-rose-50", desc: "Full USMLE-style case with demographics, vitals, labs." },
+  { id: "tricky_trap", label: "Tricky / Confusing (Cognitive Trap)", icon: "🪤", color: "text-amber-700", border: "border-amber-200", bg: "bg-amber-50", desc: "One alluring wrong option. Requires careful reading." },
 ] as const;
 
 function LengthRatiosEditor({
@@ -1221,35 +1220,35 @@ function LengthRatiosEditor({
   const total = LENGTH_STYLES_CONFIG.reduce((a, s) => a + (Number((job.length_ratios ?? {})[s.id] ?? 0)), 0);
 
   return (
-    <div className="space-y-4 p-4 rounded-xl border border-purple-200 bg-purple-50/30">
+    <div className="space-y-4 p-4 rounded-xl border border-primary/30 bg-primary/10">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <Label className="text-xs font-bold uppercase tracking-wider text-slate-800 flex items-center gap-1.5">
-            <Layers size={15} className="text-purple-600" /> Question Length Mix
+          <Label className="text-xs font-semibold first-letter:uppercase text-foreground flex items-center gap-1.5">
+            <Layers size={15} className="text-primary" /> Question Length Mix
           </Label>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="text-xs text-muted-foreground mt-0.5">
             Control what % of questions are short, medium, long, or tricky. Independent of Question Type. Default: 40/40/10/10.
           </p>
         </div>
-        <span className={`text-xs font-mono font-bold px-2 py-0.5 rounded-full border ${total === 100 ? "bg-emerald-50 text-emerald-700 border-emerald-200" : "bg-amber-50 text-amber-700 border-amber-200"}`}>
+        <span className={`text-xs font-mono font-semibold px-2 py-0.5 rounded-full border ${total === 100 ? "bg-emerald-50 text-emerald-700 border-emerald-200" : "bg-amber-50 text-amber-700 border-amber-200"}`}>
           Total: {total}% {total === 100 ? "✓" : ""}
         </span>
       </div>
 
       {/* Quick Presets */}
-      <div className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-lg border border-purple-100 bg-white shadow-2xs">
-        <span className="text-slate-500 font-medium text-xs">Quick Presets:</span>
+      <div className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-lg border border-primary/30 bg-card">
+        <span className="text-muted-foreground font-medium text-xs">Quick Presets:</span>
         <div className="flex flex-wrap items-center gap-1.5">
-          <Button type="button" size="sm" variant="outline" className="h-6 px-2 text-[11px] font-semibold hover:bg-purple-50 hover:text-purple-700 border-slate-200" onClick={() => applyPreset("balanced")}>
+          <Button type="button" size="sm" variant="outline" className="h-6 px-2 text-xs font-semibold hover:bg-primary/10 hover:text-primary border-border" onClick={() => applyPreset("balanced")}>
             ⚖️ Balanced (40/40/10/10)
           </Button>
-          <Button type="button" size="sm" variant="outline" className="h-6 px-2 text-[11px] font-semibold hover:bg-emerald-50 hover:text-emerald-700 border-slate-200" onClick={() => applyPreset("short_heavy")}>
+          <Button type="button" size="sm" variant="outline" className="h-6 px-2 text-xs font-semibold hover:bg-emerald-100 hover:text-emerald-700 border-border" onClick={() => applyPreset("short_heavy")}>
             ⚡ Short-Heavy (60/30/5/5)
           </Button>
-          <Button type="button" size="sm" variant="outline" className="h-6 px-2 text-[11px] font-semibold hover:bg-rose-50 hover:text-rose-700 border-slate-200" onClick={() => applyPreset("clinical")}>
+          <Button type="button" size="sm" variant="outline" className="h-6 px-2 text-xs font-semibold hover:bg-rose-100 hover:text-rose-700 border-border" onClick={() => applyPreset("clinical")}>
             🏥 Clinical-Heavy (10/30/50/10)
           </Button>
-          <Button type="button" size="sm" variant="outline" className="h-6 px-2 text-[11px] font-semibold hover:bg-slate-100 border-slate-200 text-slate-600" onClick={() => applyPreset("reset")}>
+          <Button type="button" size="sm" variant="outline" className="h-6 px-2 text-xs font-semibold hover:bg-muted border-border text-muted-foreground" onClick={() => applyPreset("reset")}>
             🔄 Equal 25% Each
           </Button>
         </div>
@@ -1261,22 +1260,22 @@ function LengthRatiosEditor({
           const textVal = localValues[id] ?? String(currentVal);
 
           return (
-            <div key={id} className={`p-3 rounded-xl border ${border} ${bg} bg-white shadow-2xs space-y-2 transition-all hover:shadow-xs`}>
+            <div key={id} className={`p-3 rounded-xl border ${border} ${bg} bg-card space-y-2 transition-all`}>
               <div className="flex items-center justify-between gap-2">
                 <div>
-                  <span className={`font-bold text-xs flex items-center gap-1.5 ${color}`}>
+                  <span className={`font-semibold text-xs flex items-center gap-1.5 ${color}`}>
                     <span>{icon}</span> {label}
                   </span>
-                  <p className="text-[10px] text-slate-400 mt-0.5">{desc}</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">{desc}</p>
                 </div>
                 <div className="flex items-center gap-1 shrink-0">
-                  <Button type="button" size="icon" variant="outline" className="h-7 w-7 rounded-md border-slate-200 text-slate-600 hover:bg-slate-100" onClick={() => commitRatio(id, currentVal - 5)} disabled={currentVal <= 0}>
+                  <Button type="button" size="icon" variant="outline" className="h-7 w-7 rounded-md border-border text-muted-foreground hover:bg-muted" onClick={() => commitRatio(id, currentVal - 5)} disabled={currentVal <= 0}>
                     <Minus size={11} />
                   </Button>
                   <div className="relative flex items-center">
                     <Input
                       type="number" min={0} max={100} step={5}
-                      className="w-14 h-7 text-xs text-center font-bold pr-4 border-slate-300 focus:ring-purple-500"
+                      className="w-14 h-7 text-xs text-center font-semibold pr-4 border-border focus:ring-primary/30"
                       value={textVal}
                       onFocus={() => { focusedField.current = id; }}
                       onChange={(e) => {
@@ -1290,9 +1289,9 @@ function LengthRatiosEditor({
                         commitRatio(id, isNaN(parsed) ? 0 : Math.min(100, parsed));
                       }}
                     />
-                    <span className="absolute right-1.5 text-[10px] font-bold text-slate-400 pointer-events-none">%</span>
+                    <span className="absolute right-1.5 text-xs font-semibold text-muted-foreground pointer-events-none">%</span>
                   </div>
-                  <Button type="button" size="icon" variant="outline" className="h-7 w-7 rounded-md border-slate-200 text-slate-600 hover:bg-slate-100" onClick={() => commitRatio(id, currentVal + 5)} disabled={currentVal >= 100}>
+                  <Button type="button" size="icon" variant="outline" className="h-7 w-7 rounded-md border-border text-muted-foreground hover:bg-muted" onClick={() => commitRatio(id, currentVal + 5)} disabled={currentVal >= 100}>
                     <Plus size={11} />
                   </Button>
                 </div>
@@ -1635,8 +1634,8 @@ function AquaMcqForgeStudio() {
 
   if (!job) {
     return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
-        <Loader2 className="animate-spin text-indigo-600" size={30} />
+      <div className="min-h-screen bg-muted flex items-center justify-center">
+        <Loader2 className="animate-spin text-primary" size={30} />
       </div>
     );
   }
@@ -1645,27 +1644,26 @@ function AquaMcqForgeStudio() {
   const progressPct = job.total_questions ? Math.min(100, Math.round(((stats.total ?? 0) / job.total_questions) * 100)) : 0;
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 pb-20">
-      <SiteHeader />
+    <div className="min-h-screen bg-muted text-foreground pb-20">
       <div className="mx-auto max-w-7xl px-4 py-8">
         {/* Studio Top Header */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 pb-6">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-border pb-6">
           <div>
-            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">
-              <Link to="/admin/aqua-mcq-forge" className="hover:text-indigo-600 transition flex items-center gap-1">
+            <div className="flex items-center gap-2 text-xs font-semibold first-letter:uppercase text-muted-foreground mb-1">
+              <Link to="/admin/aqua-mcq-forge" className="hover:text-primary transition flex items-center gap-1">
                 <ArrowLeft size={13} /> All Jobs
               </Link>
               <span>/</span>
               <span>Studio</span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight flex flex-wrap items-center gap-2.5">
+            <h1 className="text-2xl sm:text-3xl font-bold text-foreground tracking-tight flex flex-wrap items-center gap-2.5">
               <span>{job.name}</span>
               <Badge
                 variant="secondary"
                 className={
                   job.source_mode === "strict"
                     ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                    : "bg-blue-50 text-blue-700 border-blue-200"
+                    : "bg-primary/10 text-primary border-primary/30"
                 }
               >
                 {job.source_mode === "strict" ? "🔒 Strict Source" : "🧠 Source + Reasoning"}
@@ -1674,24 +1672,24 @@ function AquaMcqForgeStudio() {
                 variant="outline"
                 className={
                   job.api_mode === "batch"
-                    ? "bg-amber-50 text-amber-700 border-amber-300 font-bold"
-                    : "bg-slate-50 text-slate-700 border-slate-300 font-medium"
+                    ? "bg-amber-50 text-amber-700 border-amber-200 font-semibold"
+                    : "bg-muted text-foreground border-border font-medium"
                 }
               >
                 {job.api_mode === "batch" ? "💰 50% Batch API (Cost Saver)" : "⚡ Standard Realtime API"}
               </Badge>
-              <Badge variant="outline" className="bg-purple-50 text-purple-700 border-purple-200">
+              <Badge variant="outline" className="bg-primary/10 text-primary border-primary/30">
                 {topics.length === 0 ? "📄 Full Document Mode (Single Topic)" : `📑 ${topics.length} Sub-Topics`}
               </Badge>
               {job.include_images && (
-                <Badge variant="outline" className="bg-indigo-50 text-indigo-700 border-indigo-200">
+                <Badge variant="outline" className="bg-primary/10 text-primary border-primary/30">
                   🎨 Pure AI Diagrams
                 </Badge>
               )}
             </h1>
-            <p className="text-xs text-slate-500 mt-1 flex flex-wrap items-center gap-3">
+            <p className="text-xs text-muted-foreground mt-1 flex flex-wrap items-center gap-3">
               <span>
-                Model: <strong className="text-slate-700">{job.model}</strong>
+                Model: <strong className="text-foreground">{job.model}</strong>
               </span>
               <span>•</span>
               <span>
@@ -1706,12 +1704,12 @@ function AquaMcqForgeStudio() {
 
           <div className="flex items-center gap-2">
             <Link to="/admin/aqua-mcq-forge/$jobId/review" params={{ jobId }}>
-              <Button variant="outline" className="border-indigo-200 text-indigo-700 hover:bg-indigo-50 gap-2">
+              <Button variant="outline" className="border-primary/30 text-primary hover:bg-primary/10 gap-2">
                 <CheckCheck size={16} /> Review Questions ({stats.total ?? 0})
               </Button>
             </Link>
             <Link to="/admin/aqua-mcq-forge/$jobId/review" params={{ jobId }}>
-              <Button className="bg-indigo-600 hover:bg-indigo-700 text-white gap-2">
+              <Button className="bg-primary hover:bg-primary/90 text-primary-foreground gap-2">
                 <ExternalLink size={16} /> Open Review & Import
               </Button>
             </Link>
@@ -1720,34 +1718,34 @@ function AquaMcqForgeStudio() {
 
         {/* Global Stats Bar */}
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 mt-6">
-          <Card className="bg-white border-slate-200/80 shadow-none">
+          <Card className="bg-card border-border shadow-none">
             <CardContent className="p-3 text-center">
-              <div className="text-2xl font-black text-slate-900">{stats.total ?? 0}</div>
-              <div className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Total Authored</div>
+              <div className="text-2xl font-bold text-foreground">{stats.total ?? 0}</div>
+              <div className="text-xs font-semibold text-muted-foreground first-letter:uppercase">Total Authored</div>
             </CardContent>
           </Card>
-          <Card className="bg-white border-slate-200/80 shadow-none">
+          <Card className="bg-card border-border shadow-none">
             <CardContent className="p-3 text-center">
-              <div className="text-2xl font-black text-amber-600">{stats.pending ?? 0}</div>
-              <div className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Pending Review</div>
+              <div className="text-2xl font-bold text-amber-700">{stats.pending ?? 0}</div>
+              <div className="text-xs font-semibold text-muted-foreground first-letter:uppercase">Pending Review</div>
             </CardContent>
           </Card>
-          <Card className="bg-white border-slate-200/80 shadow-none">
+          <Card className="bg-card border-border shadow-none">
             <CardContent className="p-3 text-center">
-              <div className="text-2xl font-black text-emerald-600">{stats.approved ?? 0}</div>
-              <div className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Approved</div>
+              <div className="text-2xl font-bold text-emerald-700">{stats.approved ?? 0}</div>
+              <div className="text-xs font-semibold text-muted-foreground first-letter:uppercase">Approved</div>
             </CardContent>
           </Card>
-          <Card className="bg-white border-slate-200/80 shadow-none">
+          <Card className="bg-card border-border shadow-none">
             <CardContent className="p-3 text-center">
-              <div className="text-2xl font-black text-rose-600">{stats.needsReview ?? 0}</div>
-              <div className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Needs Review</div>
+              <div className="text-2xl font-bold text-rose-700">{stats.needsReview ?? 0}</div>
+              <div className="text-xs font-semibold text-muted-foreground first-letter:uppercase">Needs Review</div>
             </CardContent>
           </Card>
-          <Card className="bg-white border-slate-200/80 shadow-none">
+          <Card className="bg-card border-border shadow-none">
             <CardContent className="p-3 text-center">
-              <div className="text-2xl font-black text-indigo-600">{stats.imported ?? 0}</div>
-              <div className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Imported to Course</div>
+              <div className="text-2xl font-bold text-primary">{stats.imported ?? 0}</div>
+              <div className="text-xs font-semibold text-muted-foreground first-letter:uppercase">Imported to Course</div>
             </CardContent>
           </Card>
         </div>
@@ -1755,27 +1753,27 @@ function AquaMcqForgeStudio() {
         {/* Studio Tabs */}
         <div className="mt-8">
           <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-            <TabsList className="bg-white p-1 border border-slate-200 rounded-2xl grid grid-cols-4 max-w-2xl">
-              <TabsTrigger value="sources" className="rounded-xl data-[state=active]:bg-indigo-600 data-[state=active]:text-white gap-2 text-xs font-bold">
+            <TabsList className="bg-card p-1 border border-border rounded-2xl grid grid-cols-4 max-w-2xl">
+              <TabsTrigger value="sources" className="rounded-xl data-[state=active]:bg-primary data-[state=active]:text-white gap-2 text-xs font-semibold">
                 <BookOpen size={15} /> 1. Sources ({sources.length})
               </TabsTrigger>
-              <TabsTrigger value="topics" className="rounded-xl data-[state=active]:bg-indigo-600 data-[state=active]:text-white gap-2 text-xs font-bold">
+              <TabsTrigger value="topics" className="rounded-xl data-[state=active]:bg-primary data-[state=active]:text-white gap-2 text-xs font-semibold">
                 <Compass size={15} /> 2. Topics ({topics.length})
               </TabsTrigger>
-              <TabsTrigger value="tuning" className="rounded-xl data-[state=active]:bg-indigo-600 data-[state=active]:text-white gap-2 text-xs font-bold">
+              <TabsTrigger value="tuning" className="rounded-xl data-[state=active]:bg-primary data-[state=active]:text-white gap-2 text-xs font-semibold">
                 <Sliders size={15} /> 3. Tuning
               </TabsTrigger>
-              <TabsTrigger value="generator" className="rounded-xl data-[state=active]:bg-indigo-600 data-[state=active]:text-white gap-2 text-xs font-bold">
+              <TabsTrigger value="generator" className="rounded-xl data-[state=active]:bg-primary data-[state=active]:text-white gap-2 text-xs font-semibold">
                 <Play size={15} /> 4. Generator
               </TabsTrigger>
             </TabsList>
 
             {/* TAB 1: SOURCES */}
             <TabsContent value="sources" className="space-y-6">
-              <Card className="bg-white border-slate-200 shadow-sm">
+              <Card className="bg-card border-border">
                 <CardHeader>
-                  <CardTitle className="text-lg font-bold flex items-center gap-2">
-                    <FileUp className="text-indigo-600" size={20} />
+                  <CardTitle className="text-lg font-semibold flex items-center gap-2">
+                    <FileUp className="text-primary" size={20} />
                     Textbook PDF Knowledge Sources
                   </CardTitle>
                   <CardDescription>
@@ -1784,17 +1782,17 @@ function AquaMcqForgeStudio() {
                 </CardHeader>
                 <CardContent className="space-y-6">
                   {/* Upload input */}
-                  <div className="border-2 border-dashed border-slate-200 hover:border-indigo-400 rounded-2xl p-8 text-center transition bg-slate-50/50">
-                    <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600 mb-3">
+                  <div className="border border-dashed border-border hover:border-primary/30 rounded-2xl p-8 text-center transition bg-muted">
+                    <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary mb-3">
                       <FileUp size={24} />
                     </div>
-                    <h4 className="font-bold text-slate-800 text-sm">Upload Textbook or Lecture PDF</h4>
-                    <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
+                    <h4 className="font-semibold text-foreground text-sm">Upload Textbook or Lecture PDF</h4>
+                    <p className="text-xs text-muted-foreground mt-1 max-w-sm mx-auto">
                       Selectable text PDF (up to 80 MB). Fast in-browser extraction.
                     </p>
                     <div className="mt-4 inline-block">
                       <Label htmlFor="pdf-upload" className="cursor-pointer">
-                        <Button asChild size="sm" className="bg-indigo-600 hover:bg-indigo-700 text-white gap-2 pointer-events-none">
+                        <Button asChild size="sm" className="bg-primary hover:bg-primary/90 text-primary-foreground gap-2 pointer-events-none">
                           <span>Browse PDF</span>
                         </Button>
                       </Label>
@@ -1815,22 +1813,22 @@ function AquaMcqForgeStudio() {
 
                   {/* List of uploaded sources */}
                   <div className="space-y-3">
-                    <Label className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                    <Label className="text-xs font-semibold first-letter:uppercase text-muted-foreground">
                       Uploaded Textbooks ({sources.length})
                     </Label>
                     {sources.length === 0 ? (
-                      <p className="text-xs text-slate-400 italic">No textbooks uploaded yet. Upload one above.</p>
+                      <p className="text-xs text-muted-foreground italic">No textbooks uploaded yet. Upload one above.</p>
                     ) : (
-                      <div className="divide-y divide-slate-100 rounded-xl border border-slate-200 overflow-hidden">
+                      <div className="divide-y divide-border rounded-xl border border-border overflow-hidden">
                         {sources.map((s) => (
-                          <div key={s.id} className="p-3.5 bg-white flex items-center justify-between gap-4">
+                          <div key={s.id} className="p-3.5 bg-card flex items-center justify-between gap-4">
                             <div className="flex items-center gap-3 min-w-0">
-                              <div className="p-2 rounded-lg bg-indigo-50 text-indigo-600">
+                              <div className="p-2 rounded-lg bg-primary/10 text-primary">
                                 <BookOpen size={18} />
                               </div>
                               <div className="min-w-0">
-                                <div className="font-bold text-sm text-slate-900 truncate">{s.file_name}</div>
-                                <div className="text-xs text-slate-500">
+                                <div className="font-semibold text-sm text-foreground truncate">{s.file_name}</div>
+                                <div className="text-xs text-muted-foreground">
                                   {s.page_count} pages • Added {new Date(s.created_at).toLocaleDateString()}
                                 </div>
                               </div>
@@ -1838,7 +1836,7 @@ function AquaMcqForgeStudio() {
                             <Button
                               variant="ghost"
                               size="icon"
-                              className="text-slate-400 hover:text-rose-600"
+                              className="text-muted-foreground hover:text-rose-700"
                               onClick={() => handleRemoveSource(s.id)}
                             >
                               <Trash2 size={16} />
@@ -1854,12 +1852,12 @@ function AquaMcqForgeStudio() {
 
             {/* TAB 2: TOPICS & DISTRIBUTION */}
             <TabsContent value="topics" className="space-y-6">
-              <Card className="bg-white border-slate-200 shadow-sm">
+              <Card className="bg-card border-border">
                 <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4">
                   <div>
-                    <CardTitle className="text-lg font-bold flex items-center gap-2">
-                      <Compass className="text-indigo-600" size={20} />
-                      Topic & Chapter Distribution <span className="text-xs font-semibold text-slate-400 font-normal">(Optional)</span>
+                    <CardTitle className="text-lg font-semibold flex items-center gap-2">
+                      <Compass className="text-primary" size={20} />
+                      Topic & Chapter Distribution <span className="text-xs font-semibold text-muted-foreground font-normal">(Optional)</span>
                     </CardTitle>
                     <CardDescription>
                       Control quotas per topic, or skip to author across the whole document directly.
@@ -1870,14 +1868,14 @@ function AquaMcqForgeStudio() {
                       variant="outline"
                       size="sm"
                       onClick={() => setActiveTab("generator")}
-                      className="text-xs border-indigo-200 text-indigo-700 hover:bg-indigo-50"
+                      className="text-xs border-primary/30 text-primary hover:bg-primary/10"
                     >
                       Skip to Generator →
                     </Button>
                     <Button
                       onClick={handleDiscoverTopics}
                       disabled={busy || sources.length === 0}
-                      className="bg-indigo-600 hover:bg-indigo-700 text-white gap-2 text-xs"
+                      className="bg-primary hover:bg-primary/90 text-primary-foreground gap-2 text-xs"
                     >
                       {busy ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} />}
                       AI Auto-Detect Topics
@@ -1887,18 +1885,18 @@ function AquaMcqForgeStudio() {
 
                 <CardContent className="space-y-4">
                   {topics.length === 0 ? (
-                    <div className="text-center py-10 border-2 border-dashed border-slate-200 rounded-xl p-6 bg-slate-50/50">
-                      <div className="inline-flex p-3 rounded-full bg-indigo-50 text-indigo-600 mb-3">
+                    <div className="text-center py-10 border border-dashed border-border rounded-xl p-6 bg-muted">
+                      <div className="inline-flex p-3 rounded-full bg-primary/10 text-primary mb-3">
                         <Compass size={28} />
                       </div>
-                      <p className="text-sm font-bold text-slate-800">Single Topic or Entire Textbook Mode</p>
-                      <p className="text-xs text-slate-500 max-w-md mx-auto mt-1 leading-relaxed">
+                      <p className="text-sm font-semibold text-foreground">Single Topic or Entire Textbook Mode</p>
+                      <p className="text-xs text-muted-foreground max-w-md mx-auto mt-1 leading-relaxed">
                         Topic division is <strong>completely optional</strong>. If your PDF is for a single topic (e.g. <em>Cell Injury</em>), you can proceed directly to the generator to author questions across the entire document.
                       </p>
                       <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
                         <Button
                           onClick={() => setActiveTab("generator")}
-                          className="bg-indigo-600 hover:bg-indigo-700 text-white text-xs gap-1.5 font-bold"
+                          className="bg-primary hover:bg-primary/90 text-primary-foreground text-xs gap-1.5 font-semibold"
                         >
                           <Play size={14} /> Proceed in Single-Topic Mode
                         </Button>
@@ -1906,7 +1904,7 @@ function AquaMcqForgeStudio() {
                           variant="outline"
                           onClick={handleDiscoverTopics}
                           disabled={busy || sources.length === 0}
-                          className="text-xs gap-1.5 border-slate-300"
+                          className="text-xs gap-1.5 border-border"
                         >
                           <Sparkles size={14} /> Detect Topics Anyway
                         </Button>
@@ -1918,7 +1916,7 @@ function AquaMcqForgeStudio() {
                         <div
                           key={t.id}
                           className={`p-4 rounded-xl border transition ${
-                            t.enabled ? "bg-white border-slate-200" : "bg-slate-50/70 border-slate-200 opacity-60"
+                            t.enabled ? "bg-card border-border" : "bg-muted border-border opacity-60"
                           }`}
                         >
                           <div className="flex items-start justify-between gap-4">
@@ -1928,9 +1926,9 @@ function AquaMcqForgeStudio() {
                                   checked={t.enabled}
                                   onCheckedChange={(val) => patchTopicQuietly(t.id, { enabled: val })}
                                 />
-                                <span className="font-bold text-sm text-slate-900">{t.name}</span>
+                                <span className="font-semibold text-sm text-foreground">{t.name}</span>
                               </div>
-                              {t.description && <p className="text-xs text-slate-500 pl-8">{t.description}</p>}
+                              {t.description && <p className="text-xs text-muted-foreground pl-8">{t.description}</p>}
                             </div>
 
                             {t.enabled && (
@@ -1952,11 +1950,11 @@ function AquaMcqForgeStudio() {
 
             {/* TAB 3: TUNING */}
             <TabsContent value="tuning" className="space-y-6">
-              <Card className="bg-white border-slate-200 shadow-sm">
+              <Card className="bg-card border-border">
                 <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div>
-                    <CardTitle className="text-lg font-bold flex items-center gap-2">
-                      <Sliders className="text-indigo-600" size={20} />
+                    <CardTitle className="text-lg font-semibold flex items-center gap-2">
+                      <Sliders className="text-primary" size={20} />
                       Parameters & Authoring Rules
                     </CardTitle>
                     <CardDescription>
@@ -1965,18 +1963,18 @@ function AquaMcqForgeStudio() {
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
                     {lastSavedTime && (
-                      <span className="text-[11px] font-mono font-semibold text-emerald-700 bg-emerald-50 px-2 py-1 rounded-md border border-emerald-200 flex items-center gap-1 shadow-2xs">
-                        <CheckCircle2 size={12} className="text-emerald-600" /> Saved {lastSavedTime}
+                      <span className="text-xs font-mono font-semibold text-emerald-700 bg-emerald-50 px-2 py-1 rounded-md border border-emerald-200 flex items-center gap-1">
+                        <CheckCircle2 size={12} className="text-emerald-700" /> Saved {lastSavedTime}
                       </span>
                     )}
                     <Button
                       type="button"
                       onClick={() => handleSaveAllRules(false)}
                       disabled={savingRules}
-                      className={`transition-all duration-300 font-bold shadow-xs gap-2 shrink-0 ${
+                      className={`transition-all duration-300 font-semibold gap-2 shrink-0 ${
                         justSaved
-                          ? "bg-emerald-600 hover:bg-emerald-700 text-white ring-2 ring-emerald-400/50"
-                          : "bg-indigo-600 hover:bg-indigo-700 text-white"
+                          ? "bg-emerald-600 hover:bg-emerald-600 text-primary-foreground ring-2 ring-emerald-200"
+                          : "bg-primary hover:bg-primary/90 text-primary-foreground"
                       }`}
                     >
                       {savingRules ? (
@@ -1992,13 +1990,13 @@ function AquaMcqForgeStudio() {
                 </CardHeader>
                 <CardContent className="space-y-6">
                   {/* API Mode Selector: Standard vs 50% Batch */}
-                  <div className="p-4 rounded-xl border border-slate-200 bg-white space-y-3">
+                  <div className="p-4 rounded-xl border border-border bg-card space-y-3">
                     <div className="flex justify-between items-center">
                       <div>
-                        <Label className="text-xs font-bold uppercase tracking-wider text-slate-800 flex items-center gap-1.5">
-                          <Zap size={14} className="text-indigo-600" /> API Generation Mode
+                        <Label className="text-xs font-semibold first-letter:uppercase text-foreground flex items-center gap-1.5">
+                          <Zap size={14} className="text-primary" /> API Generation Mode
                         </Label>
-                        <p className="text-xs text-slate-500 mt-0.5">
+                        <p className="text-xs text-muted-foreground mt-0.5">
                           Choose between interactive real-time generation or 50% discounted batch processing.
                         </p>
                       </div>
@@ -2006,8 +2004,8 @@ function AquaMcqForgeStudio() {
                         variant="outline"
                         className={
                           job.api_mode === "batch"
-                            ? "bg-amber-50 text-amber-700 border-amber-300 font-bold"
-                            : "bg-slate-50 text-slate-700"
+                            ? "bg-amber-50 text-amber-700 border-amber-200 font-semibold"
+                            : "bg-muted text-foreground"
                         }
                       >
                         {job.api_mode === "batch" ? "💰 50% Batch Active" : "⚡ Standard Realtime"}
@@ -2020,14 +2018,14 @@ function AquaMcqForgeStudio() {
                         onClick={() => patchJobQuietly({ api_mode: "standard" })}
                         className={`p-3.5 rounded-xl border text-left transition ${
                           job.api_mode !== "batch"
-                            ? "border-indigo-600 bg-indigo-50/50 ring-2 ring-indigo-500/20"
-                            : "border-slate-200 hover:border-slate-300 bg-white"
+                            ? "border-primary bg-primary/10 ring-2 ring-primary/30"
+                            : "border-border hover:border-foreground/30 bg-card"
                         }`}
                       >
-                        <div className="font-bold text-sm text-slate-900 flex items-center gap-2">
-                          <Zap size={16} className="text-indigo-600" /> Standard API
+                        <div className="font-semibold text-sm text-foreground flex items-center gap-2">
+                          <Zap size={16} className="text-primary" /> Standard API
                         </div>
-                        <p className="text-xs text-slate-500 mt-1">
+                        <p className="text-xs text-muted-foreground mt-1">
                           Interactive real-time execution with live terminal logs. Ideal for rapid testing.
                         </p>
                       </button>
@@ -2037,14 +2035,14 @@ function AquaMcqForgeStudio() {
                         onClick={() => patchJobQuietly({ api_mode: "batch" })}
                         className={`p-3.5 rounded-xl border text-left transition ${
                           job.api_mode === "batch"
-                            ? "border-amber-600 bg-amber-50/50 ring-2 ring-amber-500/20"
-                            : "border-slate-200 hover:border-slate-300 bg-white"
+                            ? "border-amber-200 bg-amber-50 ring-2 ring-amber-200"
+                            : "border-border hover:border-foreground/30 bg-card"
                         }`}
                       >
-                        <div className="font-bold text-sm text-amber-900 flex items-center gap-2">
+                        <div className="font-semibold text-sm text-amber-700 flex items-center gap-2">
                           <span className="text-base">💰</span> 50% Batch API Mode
                         </div>
-                        <p className="text-xs text-slate-500 mt-1">
+                        <p className="text-xs text-muted-foreground mt-1">
                           Token-efficient batch authoring with multi-question sharing to save 50% on API costs.
                         </p>
                       </button>
@@ -2052,13 +2050,13 @@ function AquaMcqForgeStudio() {
                   </div>
 
                   {/* Pure AI Medical Diagrams */}
-                  <div className="p-4 rounded-xl border border-slate-200 bg-white space-y-3">
+                  <div className="p-4 rounded-xl border border-border bg-card space-y-3">
                     <div className="flex justify-between items-center">
                       <div>
-                        <Label className="text-xs font-bold uppercase tracking-wider text-slate-800 flex items-center gap-1.5">
-                          <ImageIcon size={14} className="text-indigo-600" /> Pure AI Medical Diagrams
+                        <Label className="text-xs font-semibold first-letter:uppercase text-foreground flex items-center gap-1.5">
+                          <ImageIcon size={14} className="text-primary" /> Pure AI Medical Diagrams
                         </Label>
-                        <p className="text-xs text-slate-500 mt-0.5">
+                        <p className="text-xs text-muted-foreground mt-0.5">
                           Synthesizes original anatomical diagrams and clinical pathways from scratch using Flux / SDXL.
                         </p>
                       </div>
@@ -2069,11 +2067,11 @@ function AquaMcqForgeStudio() {
                     </div>
 
                     {job.include_images && (
-                      <div className="pt-2 border-t border-slate-100 space-y-3">
+                      <div className="pt-2 border-t border-border space-y-3">
                         <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
                           <div>
-                            <span className="text-slate-600 font-bold">How many questions should have an image?</span>
-                            <p className="text-slate-400 mt-0.5">
+                            <span className="text-muted-foreground font-semibold">How many questions should have an image?</span>
+                            <p className="text-muted-foreground mt-0.5">
                               Set a target count. Questions stop getting images once this number is reached.
                               Set to 0 to use the frequency mode below instead.
                             </p>
@@ -2083,7 +2081,7 @@ function AquaMcqForgeStudio() {
 
                         {(job.image_target_count ?? 0) === 0 && (
                           <div className="flex flex-wrap items-center justify-between gap-3 text-xs pt-1">
-                            <span className="text-slate-600 font-medium">Fallback Frequency:</span>
+                            <span className="text-muted-foreground font-medium">Fallback Frequency:</span>
                             <div className="flex items-center gap-2">
                               {(["every", "half", "auto"] as const).map((mode) => (
                                 <Button
@@ -2093,8 +2091,8 @@ function AquaMcqForgeStudio() {
                                   variant={job.image_frequency === mode ? "default" : "outline"}
                                   className={
                                     job.image_frequency === mode
-                                      ? "bg-indigo-600 text-white text-xs h-7 font-bold"
-                                      : "text-xs h-7 border-slate-300"
+                                      ? "bg-primary text-primary-foreground text-xs h-7 font-semibold"
+                                      : "text-xs h-7 border-border"
                                   }
                                   onClick={() => patchJobQuietly({ image_frequency: mode })}
                                 >
@@ -2116,10 +2114,10 @@ function AquaMcqForgeStudio() {
                   <DifficultyRatiosEditor job={job} onUpdate={patchJobQuietly} />
 
                   {/* Dedup threshold */}
-                  <div className="p-4 rounded-xl border border-slate-200 space-y-2">
+                  <div className="p-4 rounded-xl border border-border space-y-2">
                     <div className="flex justify-between items-center text-xs">
-                      <Label className="font-bold">Dedup Rejection Threshold</Label>
-                      <span className="font-mono text-indigo-600 font-bold">{job.dup_threshold}%</span>
+                      <Label className="font-semibold">Dedup Rejection Threshold</Label>
+                      <span className="font-mono text-primary font-semibold">{job.dup_threshold}%</span>
                     </div>
                     <Slider
                       value={[job.dup_threshold]}
@@ -2128,7 +2126,7 @@ function AquaMcqForgeStudio() {
                       step={1}
                       onValueChange={([val]) => patchJobQuietly({ dup_threshold: val })}
                     />
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-muted-foreground">
                       Questions with similarity ≥ {job.dup_threshold}% are automatically rejected to avoid duplicates.
                     </p>
                   </div>
@@ -2140,18 +2138,18 @@ function AquaMcqForgeStudio() {
                   <LengthRatiosEditor job={job} onUpdate={patchJobQuietly} />
 
                   {/* Save Configuration Footer Bar */}
-                  <div className="p-4 rounded-xl border border-indigo-200 bg-indigo-50/70 flex flex-wrap items-center justify-between gap-3 shadow-xs">
+                  <div className="p-4 rounded-xl border border-primary/30 bg-primary/10 flex flex-wrap items-center justify-between gap-3">
                     <div>
-                      <h4 className="font-bold text-sm text-indigo-950 flex items-center gap-2">
-                        <Save size={16} className="text-indigo-600" /> Save Authoring Rules &amp; Quotas
+                      <h4 className="font-semibold text-sm text-primary flex items-center gap-2">
+                        <Save size={16} className="text-primary" /> Save Authoring Rules &amp; Quotas
                       </h4>
-                      <p className="text-xs text-indigo-800 mt-0.5">
+                      <p className="text-xs text-primary mt-0.5">
                         Guarantees and persists your exact image limits ({job.include_images ? `${job.image_target_count ?? 0} images` : "Images OFF"}), source splits, and question type quotas before authoring.
                       </p>
                     </div>
                     <div className="flex items-center gap-2">
                       {lastSavedTime && (
-                        <span className="text-[11px] font-mono font-semibold text-emerald-800 bg-emerald-100/80 px-2.5 py-1 rounded-md border border-emerald-300 shadow-2xs">
+                        <span className="text-xs font-mono font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-md border border-emerald-200">
                           ✓ Saved at {lastSavedTime}
                         </span>
                       )}
@@ -2159,10 +2157,10 @@ function AquaMcqForgeStudio() {
                         type="button"
                         onClick={() => handleSaveAllRules(false)}
                         disabled={savingRules}
-                        className={`transition-all duration-300 font-bold px-6 shadow-sm gap-2 ${
+                        className={`transition-all duration-300 font-semibold px-6 gap-2 ${
                           justSaved
-                            ? "bg-emerald-600 hover:bg-emerald-700 text-white ring-2 ring-emerald-400/50"
-                            : "bg-indigo-600 hover:bg-indigo-700 text-white"
+                            ? "bg-primary hover:bg-primary/90 text-primary-foreground ring-2 ring-emerald-200"
+                            : "bg-primary hover:bg-primary/90 text-primary-foreground"
                         }`}
                       >
                         {savingRules ? (
@@ -2182,10 +2180,10 @@ function AquaMcqForgeStudio() {
 
             {/* TAB 4: GENERATOR RUNNER */}
             <TabsContent value="generator" className="space-y-6">
-              <Card className="bg-white border-slate-200 shadow-sm">
+              <Card className="bg-card border-border">
                 <CardHeader>
-                  <CardTitle className="text-lg font-bold flex items-center gap-2">
-                    <Play className="text-indigo-600" size={20} />
+                  <CardTitle className="text-lg font-semibold flex items-center gap-2">
+                    <Play className="text-primary" size={20} />
                     Live Question Authoring Engine
                   </CardTitle>
                   <CardDescription>
@@ -2195,7 +2193,7 @@ function AquaMcqForgeStudio() {
                 <CardContent className="space-y-6">
                   {/* Progress display */}
                   <div className="space-y-2">
-                    <div className="flex justify-between text-xs font-bold text-slate-700">
+                    <div className="flex justify-between text-xs font-semibold text-foreground">
                       <span>Authored: {stats.total ?? 0}</span>
                       <span>Target: {targetCount}</span>
                     </div>
@@ -2203,24 +2201,24 @@ function AquaMcqForgeStudio() {
                   </div>
 
                   {/* Generator Quick Configuration Bar */}
-                  <div className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 flex flex-wrap items-center justify-between gap-3 text-xs">
+                  <div className="p-3.5 rounded-xl border border-border bg-muted flex flex-wrap items-center justify-between gap-3 text-xs">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-bold text-slate-700">Generation Setup:</span>
-                      <Badge variant="outline" className="bg-white border-slate-300 font-semibold text-slate-800">
+                      <span className="font-semibold text-foreground">Generation Setup:</span>
+                      <Badge variant="outline" className="bg-card border-border font-semibold text-foreground">
                         {topics.length === 0 ? "📄 Full Document (Single Topic)" : `📑 ${topics.length} Sub-Topics`}
                       </Badge>
                       <Badge
                         variant="outline"
                         className={
                           job.api_mode === "batch"
-                            ? "bg-amber-50 text-amber-800 border-amber-300 font-bold"
-                            : "bg-indigo-50 text-indigo-700 border-indigo-200 font-medium"
+                            ? "bg-amber-50 text-amber-700 border-amber-200 font-semibold"
+                            : "bg-primary/10 text-primary border-primary/30 font-medium"
                         }
                       >
                         {job.api_mode === "batch" ? "💰 50% Batch API" : "⚡ Standard Realtime"}
                       </Badge>
                       {job.include_images && (
-                        <Badge variant="outline" className="bg-emerald-50 text-emerald-700 border-emerald-300 font-bold">
+                        <Badge variant="outline" className="bg-emerald-50 text-emerald-700 border-emerald-200 font-semibold">
                           🎨 AI Diagrams Active
                         </Badge>
                       )}
@@ -2232,7 +2230,7 @@ function AquaMcqForgeStudio() {
                         size="sm"
                         variant="outline"
                         className={`text-xs h-7 gap-1 font-semibold ${
-                          job.api_mode === "batch" ? "bg-amber-100 text-amber-800 border-amber-300" : "bg-white text-slate-700"
+                          job.api_mode === "batch" ? "bg-amber-50 text-amber-700 border-amber-200" : "bg-card text-foreground"
                         }`}
                         onClick={() => {
                           const next = job.api_mode === "batch" ? "standard" : "batch";
@@ -2247,7 +2245,7 @@ function AquaMcqForgeStudio() {
                         size="sm"
                         variant="outline"
                         className={`text-xs h-7 gap-1 font-semibold ${
-                          job.include_images ? "bg-emerald-100 text-emerald-800 border-emerald-300" : "bg-white text-slate-700"
+                          job.include_images ? "bg-emerald-50 text-emerald-700 border-emerald-200" : "bg-card text-foreground"
                         }`}
                         onClick={() => patchJobQuietly({ include_images: !job.include_images })}
                       >
@@ -2258,15 +2256,15 @@ function AquaMcqForgeStudio() {
                   </div>
 
                   {/* Active Authoring Rules Summary Card */}
-                  <div className="p-4 rounded-xl border border-indigo-200 bg-indigo-50/40 space-y-3">
-                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-indigo-100 pb-2.5">
+                  <div className="p-4 rounded-xl border border-primary/30 bg-primary/10 space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-primary/30 pb-2.5">
                       <div className="flex items-center gap-2">
-                        <ShieldCheck className="text-indigo-600" size={18} />
-                        <span className="font-bold text-sm text-indigo-950">Active Authoring Rules &amp; Enforced Quotas</span>
+                        <ShieldCheck className="text-primary" size={18} />
+                        <span className="font-semibold text-sm text-primary">Active Authoring Rules &amp; Enforced Quotas</span>
                       </div>
                       <div className="flex items-center gap-2">
                         {lastSavedTime && (
-                          <span className="text-[10px] font-mono font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded border border-emerald-200">
+                          <span className="text-xs font-mono font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
                             Saved {lastSavedTime}
                           </span>
                         )}
@@ -2276,10 +2274,10 @@ function AquaMcqForgeStudio() {
                           variant="outline"
                           onClick={() => handleSaveAllRules(false)}
                           disabled={savingRules}
-                          className={`h-7 text-xs font-bold gap-1.5 transition-all ${
+                          className={`h-7 text-xs font-semibold gap-1.5 transition-all ${
                             justSaved
-                              ? "bg-emerald-600 hover:bg-emerald-700 text-white border-emerald-600 ring-1 ring-emerald-400"
-                              : "border-indigo-300 text-indigo-700 hover:bg-indigo-100"
+                              ? "bg-emerald-600 hover:bg-emerald-600 text-primary-foreground border-emerald-200 ring-1 ring-emerald-200"
+                              : "border-primary/30 text-primary hover:bg-primary/10"
                           }`}
                         >
                           {savingRules ? (
@@ -2296,52 +2294,52 @@ function AquaMcqForgeStudio() {
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
                       {/* Images */}
-                      <div className="p-2.5 rounded-lg bg-white border border-indigo-100 shadow-2xs">
-                        <div className="text-slate-500 font-semibold flex items-center gap-1">
-                          <ImageIcon size={13} className="text-indigo-600" /> Image Limit
+                      <div className="p-2.5 rounded-lg bg-card border border-primary/30">
+                        <div className="text-muted-foreground font-semibold flex items-center gap-1">
+                          <ImageIcon size={13} className="text-primary" /> Image Limit
                         </div>
-                        <div className="text-sm font-bold text-slate-800 mt-1">
+                        <div className="text-sm font-semibold text-foreground mt-1">
                           {job.include_images
                             ? `Exactly ${job.image_target_count ?? 0} Image Qs`
                             : "Images Disabled (0)"}
                         </div>
-                        <p className="text-[11px] text-slate-500 mt-0.5">
+                        <p className="text-xs text-muted-foreground mt-0.5">
                           Strict cap • Zero duplicate images • No spoiler answers
                         </p>
                       </div>
 
                       {/* Source Fidelity Split */}
-                      <div className="p-2.5 rounded-lg bg-white border border-indigo-100 shadow-2xs">
-                        <div className="text-slate-500 font-semibold flex items-center gap-1">
-                          <Globe size={13} className="text-indigo-600" /> Source Fidelity Split
+                      <div className="p-2.5 rounded-lg bg-card border border-primary/30">
+                        <div className="text-muted-foreground font-semibold flex items-center gap-1">
+                          <Globe size={13} className="text-primary" /> Source Fidelity Split
                         </div>
-                        <div className="text-sm font-bold text-slate-800 mt-1">
+                        <div className="text-sm font-semibold text-foreground mt-1">
                           🔒 {job.strict_questions_count ?? (job.source_mode === "reasoning" ? 0 : (job.total_questions ?? 20))} Strict PDF / 🧠 {Math.max(0, (job.total_questions ?? 20) - (job.strict_questions_count ?? (job.source_mode === "reasoning" ? 0 : (job.total_questions ?? 20))))} AI Reasoning
                         </div>
-                        <p className="text-[11px] text-slate-500 mt-0.5">
+                        <p className="text-xs text-muted-foreground mt-0.5">
                           Total target: {job.total_questions ?? 20} questions
                         </p>
                       </div>
 
                       {/* Difficulty */}
-                      <div className="p-2.5 rounded-lg bg-white border border-indigo-100 shadow-2xs">
-                        <div className="text-slate-500 font-semibold flex items-center gap-1">
-                          <Sliders size={13} className="text-indigo-600" /> Difficulty Split
+                      <div className="p-2.5 rounded-lg bg-card border border-primary/30">
+                        <div className="text-muted-foreground font-semibold flex items-center gap-1">
+                          <Sliders size={13} className="text-primary" /> Difficulty Split
                         </div>
-                        <div className="text-sm font-bold text-slate-800 mt-1">
+                        <div className="text-sm font-semibold text-foreground mt-1">
                           {job.difficulty_easy}% E / {job.difficulty_medium}% M / {job.difficulty_hard}% H
                         </div>
-                        <p className="text-[11px] text-slate-500 mt-0.5">
+                        <p className="text-xs text-muted-foreground mt-0.5">
                           Strict quota-enforced balance
                         </p>
                       </div>
 
                       {/* Objectives */}
-                      <div className="p-2.5 rounded-lg bg-white border border-indigo-100 shadow-2xs">
-                        <div className="text-slate-500 font-semibold flex items-center gap-1">
-                          <Target size={13} className="text-indigo-600" /> Objective Roles
+                      <div className="p-2.5 rounded-lg bg-card border border-primary/30">
+                        <div className="text-muted-foreground font-semibold flex items-center gap-1">
+                          <Target size={13} className="text-primary" /> Objective Roles
                         </div>
-                        <div className="text-sm font-bold text-slate-800 mt-1 truncate" title={
+                        <div className="text-sm font-semibold text-foreground mt-1 truncate" title={
                           Object.entries(job.objective_ratios ?? {})
                             .filter(([_, v]) => Number(v) > 0)
                             .map(([k, v]) => `${k}: ${v}%`)
@@ -2354,7 +2352,7 @@ function AquaMcqForgeStudio() {
                             return active.length > 0 ? active.slice(0, 2).join(", ") + (active.length > 2 ? ` +${active.length - 2} more` : "") : "Standard / Balanced";
                           })()}
                         </div>
-                        <p className="text-[11px] text-slate-500 mt-0.5">
+                        <p className="text-xs text-muted-foreground mt-0.5">
                           Follows exact user % weights
                         </p>
                       </div>
@@ -2367,18 +2365,18 @@ function AquaMcqForgeStudio() {
                       <Button
                         onClick={startGeneration}
                         disabled={busy || sources.length === 0}
-                        className="bg-emerald-600 hover:bg-emerald-700 text-white gap-2 font-bold px-6 shadow-sm"
+                        className="bg-primary hover:bg-primary/90 text-primary-foreground gap-2 font-semibold px-6"
                       >
                         <Play size={16} /> Start Generation
                       </Button>
                     ) : (
-                      <Button onClick={stopGeneration} variant="destructive" className="gap-2 font-bold px-6">
+                      <Button onClick={stopGeneration} variant="destructive" className="gap-2 font-semibold px-6">
                         <Pause size={16} /> Pause Generation
                       </Button>
                     )}
 
                     <Link to="/admin/aqua-mcq-forge/$jobId/review" params={{ jobId }}>
-                      <Button variant="outline" className="border-indigo-200 text-indigo-700 hover:bg-indigo-50 gap-2">
+                      <Button variant="outline" className="border-primary/30 text-primary hover:bg-primary/10 gap-2">
                         <CheckCheck size={16} /> Open Review Screen ({stats.total ?? 0})
                       </Button>
                     </Link>
@@ -2386,12 +2384,12 @@ function AquaMcqForgeStudio() {
 
                   {/* Live Activity Terminal */}
                   <div className="space-y-2">
-                    <Label className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                    <Label className="text-xs font-semibold first-letter:uppercase text-muted-foreground">
                       Generation Activity Log
                     </Label>
-                    <div className="h-64 rounded-xl bg-slate-950 p-4 font-mono text-xs text-slate-300 overflow-y-auto space-y-1.5 border border-slate-800">
+                    <div className="h-64 rounded-xl bg-foreground p-4 font-mono text-xs text-background overflow-y-auto space-y-1.5 border border-foreground/30">
                       {runnerLog.length === 0 ? (
-                        <span className="text-slate-600">Ready to start. Click 'Start Generation' above.</span>
+                        <span className="text-muted-foreground">Ready to start. Click 'Start Generation' above.</span>
                       ) : (
                         runnerLog.map((log, i) => (
                           <div key={i} className="leading-relaxed">

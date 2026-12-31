@@ -7,7 +7,6 @@ import {
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
-import { SiteHeader } from "@/components/SiteHeader";
 import {
   fetchSupportSettings, fetchSupportNotify, fetchSupportChannels, CHANNEL_ICONS, SUPPORT_STATUSES,
   type SupportSettings, type SupportChannel, type SupportRequest,
@@ -25,8 +24,8 @@ export const Route = createFileRoute("/admin/support")({
 });
 
 const input =
-  "w-full px-3 py-2 border-2 border-border rounded-lg text-sm bg-background text-foreground focus:outline-none focus:border-primary";
-const labelCls = "block text-[10px] font-black uppercase tracking-widest text-muted-foreground mb-1";
+  "w-full px-3 py-2 border border-border rounded-lg text-sm bg-background text-foreground focus:outline-none focus:border-primary";
+const labelCls = "block text-xs font-bold first-letter:uppercase text-muted-foreground mb-1";
 
 function AdminSupport() {
   const { isAdmin, loading } = useAuth();
@@ -39,17 +38,13 @@ function AdminSupport() {
 
   return (
     <div className="min-h-screen bg-muted/40 text-foreground">
-      <SiteHeader />
       <div className="mx-auto max-w-5xl px-5 pt-28 pb-24">
-        <Link to="/admin" className="inline-flex items-center gap-1.5 text-sm font-bold text-muted-foreground hover:text-foreground">
-          <ArrowLeft size={14} /> Administration
-        </Link>
-        <h1 className="mt-6 text-3xl font-black tracking-tight">Support Center</h1>
+        <h1 className="mt-6 text-3xl font-bold tracking-tight">Support Center</h1>
         <p className="mt-2 text-muted-foreground max-w-2xl">
           Read what users send you, decide which contact options appear, and control the whole support page.
         </p>
 
-        <div className="mt-6 inline-flex rounded-xl border-2 border-border bg-card p-1">
+        <div className="mt-6 inline-flex rounded-xl border border-border bg-card p-1">
           {([
             ["inbox", "Inbox", <Inbox key="i" size={14} />],
             ["page", "Page settings", <Settings2 key="s" size={14} />],
@@ -59,7 +54,7 @@ function AdminSupport() {
               key={key}
               type="button"
               onClick={() => setTab(key as any)}
-              className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-bold ${
+              className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold ${
                 tab === key ? "bg-primary text-primary-foreground" : "text-muted-foreground"
               }`}
             >
@@ -145,17 +140,17 @@ function InboxTab() {
       <div className="mt-5 space-y-3">
         {list.length === 0 && <p className="text-sm text-muted-foreground">Nothing here yet.</p>}
         {list.map((r) => (
-          <div key={r.id} className="rounded-2xl border-2 border-border bg-card p-4">
+          <div key={r.id} className="rounded-2xl border border-border bg-card p-4">
             <button type="button" onClick={() => setOpenId(openId === r.id ? null : r.id)} className="w-full text-left">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="min-w-0">
-                  <span className="text-xs font-black text-muted-foreground">#{r.ticket_no}</span>
-                  <span className="ml-2 font-black">{r.subject || "(no subject)"}</span>
+                  <span className="text-xs font-bold text-muted-foreground">#{r.ticket_no}</span>
+                  <span className="ml-2 font-bold">{r.subject || "(no subject)"}</span>
                   <div className="text-xs text-muted-foreground truncate">
                     {r.name} · {r.email} · {r.category} · {new Date(r.created_at).toLocaleString()}
                   </div>
                 </div>
-                <span className={`px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-widest ${
+                <span className={`px-2.5 py-1 rounded-full text-xs font-bold first-letter:uppercase ${
                   r.status === "new" ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"
                 }`}>{r.status.replace("_", " ")}</span>
               </div>
@@ -184,22 +179,22 @@ function InboxTab() {
                 </div>
                 <div className="mt-4 flex flex-wrap gap-2">
                   <a href={`mailto:${r.email}?subject=${encodeURIComponent(`Re: ${r.subject} (#${r.ticket_no})`)}`}
-                     className="px-4 py-2 rounded-lg bg-primary text-primary-foreground text-xs font-black">Reply by email</a>
+                     className="px-4 py-2 rounded-lg bg-primary text-primary-foreground text-xs font-bold">Reply by email</a>
                   {(r.category === "question_report" || r.message?.includes("__META__")) && (
                     <Link
                       to="/admin/question-reports"
                       search={{ q: r.message?.match(/"questionId":"([^"]+)"/)?.[1] || undefined }}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold"
                     >
                       <ExternalLink size={13} /> Go to Question
                     </Link>
                   )}
                   {r.user_id && (
-                    <Link to="/admin/users" className="px-4 py-2 rounded-lg border-2 border-border text-xs font-black">
+                    <Link to="/admin/users" className="px-4 py-2 rounded-lg border border-border text-xs font-bold">
                       Open users &amp; roles
                     </Link>
                   )}
-                  <button type="button" onClick={() => remove(r.id)} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border-2 border-border text-xs font-black text-destructive">
+                  <button type="button" onClick={() => remove(r.id)} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-border text-xs font-bold text-destructive">
                     <Trash2 size={13} /> Delete
                   </button>
                 </div>
@@ -267,15 +262,15 @@ function PageTab() {
 
   return (
     <div className="space-y-6">
-      <section className="rounded-2xl border-2 border-border bg-card p-5">
-        <h2 className="font-black">Page</h2>
+      <section className="rounded-2xl border border-border bg-card p-5">
+        <h2 className="font-bold">Page</h2>
         <div className="mt-4 flex flex-wrap gap-5">
           {([
             ["page_enabled", "Show the support page"],
             ["channels_enabled", "Show contact options"],
             ["form_enabled", "Show the message form"],
           ] as const).map(([key, label]) => (
-            <label key={key} className="inline-flex items-center gap-2 text-sm font-bold">
+            <label key={key} className="inline-flex items-center gap-2 text-sm font-semibold">
               <input type="checkbox" checked={(s as any)[key]} onChange={(e) => setS({ ...s, [key]: e.target.checked })} />
               {label}
             </label>
@@ -298,9 +293,9 @@ function PageTab() {
 
         <div className="mt-6">
           <div className="flex items-center justify-between">
-            <h3 className="font-black text-sm">Topics users can choose</h3>
+            <h3 className="font-bold text-sm">Topics users can choose</h3>
             <button type="button" onClick={() => setS({ ...s, categories: [...s.categories, { key: `topic${s.categories.length + 1}`, en: "New topic", ar: "موضوع جديد" }] })}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-foreground text-background text-xs font-black">
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-foreground text-background text-xs font-bold">
               <Plus size={13} /> Add
             </button>
           </div>
@@ -314,29 +309,29 @@ function PageTab() {
                   const next = [...s.categories]; next[i] = { ...c, ar: e.target.value }; setS({ ...s, categories: next });
                 }} />
                 <button type="button" onClick={() => setS({ ...s, categories: s.categories.filter((_, j) => j !== i) })}
-                  className="px-3 rounded-lg border-2 border-border text-destructive"><Trash2 size={14} /></button>
+                  className="px-3 rounded-lg border border-border text-destructive"><Trash2 size={14} /></button>
               </div>
             ))}
           </div>
         </div>
 
         <button type="button" onClick={save} disabled={busy}
-          className="mt-6 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-black disabled:opacity-50">
+          className="mt-6 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-bold disabled:opacity-50">
           {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save size={15} />} Save page settings
         </button>
       </section>
 
-      <section className="rounded-2xl border-2 border-border bg-card p-5">
+      <section className="rounded-2xl border border-border bg-card p-5">
         <div className="flex items-center justify-between">
-          <h2 className="font-black">Contact options</h2>
-          <button type="button" onClick={addChannel} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-foreground text-background text-xs font-black">
+          <h2 className="font-bold">Contact options</h2>
+          <button type="button" onClick={addChannel} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-foreground text-background text-xs font-bold">
             <Plus size={13} /> Add
           </button>
         </div>
         <div className="mt-4 space-y-3">
           {channels.length === 0 && <p className="text-sm text-muted-foreground">No contact options yet.</p>}
           {[...channels].sort((a, b) => a.sort_order - b.sort_order).map((c) => (
-            <div key={c.id} className="rounded-xl border-2 border-border p-4">
+            <div key={c.id} className="rounded-xl border border-border p-4">
               <div className="grid gap-3 md:grid-cols-3">
                 <label className="block"><span className={labelCls}>Icon</span>
                   <select className={input} value={c.icon} onChange={(e) => patchChannel(c.id, { icon: e.target.value })}>
@@ -352,12 +347,12 @@ function PageTab() {
                   <input className={input} value={c.href} onChange={(e) => patchChannel(c.id, { href: e.target.value })} /></label>
               </div>
               <div className="mt-3 flex items-center gap-2">
-                <label className="inline-flex items-center gap-2 text-xs font-bold">
+                <label className="inline-flex items-center gap-2 text-xs font-semibold">
                   <input type="checkbox" checked={c.visible} onChange={(e) => patchChannel(c.id, { visible: e.target.checked })} /> Visible
                 </label>
-                <button type="button" onClick={() => moveChannel(c, -1)} className="p-1.5 rounded-lg border-2 border-border"><ArrowUp size={13} /></button>
-                <button type="button" onClick={() => moveChannel(c, 1)} className="p-1.5 rounded-lg border-2 border-border"><ArrowDown size={13} /></button>
-                <button type="button" onClick={() => removeChannel(c.id)} className="p-1.5 rounded-lg border-2 border-border text-destructive"><Trash2 size={13} /></button>
+                <button type="button" onClick={() => moveChannel(c, -1)} className="p-1.5 rounded-lg border border-border"><ArrowUp size={13} /></button>
+                <button type="button" onClick={() => moveChannel(c, 1)} className="p-1.5 rounded-lg border border-border"><ArrowDown size={13} /></button>
+                <button type="button" onClick={() => removeChannel(c.id)} className="p-1.5 rounded-lg border border-border text-destructive"><Trash2 size={13} /></button>
               </div>
             </div>
           ))}
@@ -390,19 +385,19 @@ function AlertsTab() {
   if (!s) return <div className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="w-4 h-4 animate-spin" /> Loading…</div>;
 
   return (
-    <section className="rounded-2xl border-2 border-border bg-card p-5 max-w-xl">
-      <h2 className="font-black">Email alerts for new requests</h2>
+    <section className="rounded-2xl border border-border bg-card p-5 max-w-xl">
+      <h2 className="font-bold">Email alerts for new requests</h2>
       <p className="mt-2 text-sm text-muted-foreground">
         Sending alert emails needs a sender domain you own. Until that is set up, requests still arrive in the inbox above.
       </p>
-      <label className="mt-4 inline-flex items-center gap-2 text-sm font-bold">
+      <label className="mt-4 inline-flex items-center gap-2 text-sm font-semibold">
         <input type="checkbox" checked={s.notify_enabled} onChange={(e) => setS({ ...s, notify_enabled: e.target.checked })} />
         Email me when a new request arrives
       </label>
       <label className="block mt-4"><span className={labelCls}>Send alerts to</span>
         <input className={input} placeholder="you@example.com" value={s.notify_email} onChange={(e) => setS({ ...s, notify_email: e.target.value })} /></label>
       <button type="button" onClick={save} disabled={busy}
-        className="mt-5 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-black disabled:opacity-50">
+        className="mt-5 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-primary-foreground text-sm font-bold disabled:opacity-50">
         {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save size={15} />} Save
       </button>
     </section>

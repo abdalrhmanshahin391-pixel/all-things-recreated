@@ -5,7 +5,6 @@ import { ArrowLeft, Plus, Trash2, Users, Search, X, Megaphone, Copy } from "luci
 import { toast } from "sonner";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/useAuth";
-import { SiteHeader } from "@/components/SiteHeader";
 import { supabase } from "@/integrations/supabase/client";
 import {
   GROUP_COLORS,
@@ -40,7 +39,7 @@ export const Route = createFileRoute("/admin/groups")({
 });
 
 const inputCls =
-  "w-full rounded-xl border-2 border-border bg-background px-3 py-2 text-sm text-foreground";
+  "w-full rounded-xl border border-border bg-background px-3 py-2 text-sm text-foreground";
 
 function AdminGroups() {
   const { isAdmin, loading } = useAuth();
@@ -70,12 +69,8 @@ function AdminGroups() {
 
   return (
     <div className="min-h-screen bg-muted/40">
-      <SiteHeader />
       <main className="mx-auto max-w-4xl px-5 py-12">
-        <Link to="/admin" className="inline-flex items-center gap-1.5 text-sm font-bold text-muted-foreground hover:text-foreground">
-          <ArrowLeft size={14} /> Administration Site
-        </Link>
-        <h1 className="mt-6 flex items-center gap-2 text-3xl font-black tracking-tight text-foreground">
+        <h1 className="mt-6 flex items-center gap-2 text-3xl font-bold tracking-tight text-foreground">
           <Users size={26} className="text-primary" /> Groups
         </h1>
         <p className="mt-2 text-muted-foreground">
@@ -174,7 +169,7 @@ function GroupCard({
   const kind = GROUP_KINDS.find((k) => k.id === group.kind);
 
   return (
-    <div className="rounded-2xl border-2 border-border bg-card p-4" style={{ boxShadow: "0 4px 0 var(--border)" }}>
+    <div className="rounded-2xl border border-border bg-card p-4">
       <div className="flex flex-wrap items-center gap-3">
         <span className="h-8 w-8 shrink-0 rounded-full" style={{ background: group.color }} />
         <input
@@ -182,24 +177,24 @@ function GroupCard({
           defaultValue={group.name}
           onBlur={(e) => e.target.value !== group.name && patch({ name: e.target.value })}
         />
-        <span className="rounded-full border-2 border-border px-3 py-1 text-[11px] font-black uppercase tracking-wider text-muted-foreground">
+        <span className="rounded-full border border-border px-3 py-1 text-xs font-bold first-letter:uppercase text-muted-foreground">
           {count === undefined ? "…" : `${count} ${count === 1 ? "person" : "people"}`}
         </span>
         <button
           onClick={onToggle}
-          className="rounded-full border-2 border-border px-3 py-1.5 text-[11px] font-black uppercase tracking-wider text-foreground"
+          className="rounded-full border border-border px-3 py-1.5 text-xs font-bold first-letter:uppercase text-foreground"
         >
           {open ? "Close" : "Manage"}
         </button>
         <Link
           to="/admin/theme"
-          className="inline-flex items-center gap-1.5 rounded-full border-2 border-primary/50 px-3 py-1.5 text-[11px] font-black uppercase tracking-wider text-primary"
+          className="inline-flex items-center gap-1.5 rounded-full border border-primary/50 px-3 py-1.5 text-xs font-bold first-letter:uppercase text-primary"
         >
           <Megaphone size={12} /> Announce
         </Link>
         <button
           onClick={remove}
-          className="ms-auto inline-flex items-center gap-1.5 rounded-full border-2 border-destructive/40 px-3 py-1.5 text-[11px] font-black uppercase tracking-wider text-destructive"
+          className="ms-auto inline-flex items-center gap-1.5 rounded-full border border-destructive/40 px-3 py-1.5 text-xs font-bold first-letter:uppercase text-destructive"
         >
           <Trash2 size={12} /> Delete
         </button>
@@ -208,14 +203,14 @@ function GroupCard({
       {open && (
         <div className="mt-5 space-y-5 border-t-2 border-border pt-5">
           <div>
-            <p className="text-xs font-black uppercase tracking-wider text-muted-foreground">How it fills</p>
+            <p className="text-xs font-bold first-letter:uppercase text-muted-foreground">How it fills</p>
             <div className="mt-2 flex flex-wrap gap-1.5">
               {GROUP_KINDS.map((k) => (
                 <button
                   key={k.id}
                   title={k.note}
                   onClick={() => patch({ kind: k.id as GroupKind })}
-                  className={`rounded-full border-2 px-3 py-1.5 text-[11px] font-black uppercase tracking-wider ${
+                  className={`rounded-full border px-3 py-1.5 text-xs font-bold first-letter:uppercase ${
                     group.kind === k.id ? "border-primary text-primary" : "border-border text-muted-foreground"
                   }`}
                 >
@@ -227,7 +222,7 @@ function GroupCard({
           </div>
 
           {group.kind === "course_owners" && (
-            <label className="block text-xs font-black uppercase tracking-wider text-muted-foreground">
+            <label className="block text-xs font-bold first-letter:uppercase text-muted-foreground">
               Course
               <select
                 className={`${inputCls} mt-1`}
@@ -243,7 +238,7 @@ function GroupCard({
           )}
 
           {group.kind === "package_owners" && (
-            <label className="block text-xs font-black uppercase tracking-wider text-muted-foreground">
+            <label className="block text-xs font-bold first-letter:uppercase text-muted-foreground">
               Package
               <select
                 className={`${inputCls} mt-1`}
@@ -259,14 +254,14 @@ function GroupCard({
           )}
 
           <div>
-            <p className="text-xs font-black uppercase tracking-wider text-muted-foreground">Colour</p>
+            <p className="text-xs font-bold first-letter:uppercase text-muted-foreground">Colour</p>
             <div className="mt-2 flex items-center gap-1.5">
               {GROUP_COLORS.map((c) => (
                 <button
                   key={c}
                   aria-label={`Colour ${c}`}
                   onClick={() => patch({ color: c })}
-                  className={`h-6 w-6 rounded-full border-2 ${group.color === c ? "border-foreground" : "border-transparent"}`}
+                  className={`h-6 w-6 rounded-full border ${group.color === c ? "border-foreground" : "border-transparent"}`}
                   style={{ background: c }}
                 />
               ))}
@@ -334,7 +329,7 @@ function MemberManager({ groupId, onChanged }: { groupId: string; onChanged: () 
 
   return (
     <div>
-      <p className="text-xs font-black uppercase tracking-wider text-muted-foreground">
+      <p className="text-xs font-bold first-letter:uppercase text-muted-foreground">
         Hand-picked members
       </p>
       <div className="relative mt-2 max-w-md">
@@ -350,19 +345,19 @@ function MemberManager({ groupId, onChanged }: { groupId: string; onChanged: () 
       {searching && <p className="mt-2 text-xs text-muted-foreground">Searching…</p>}
 
       {!!results.length && (
-        <div className="mt-2 max-w-md space-y-1.5 rounded-xl border-2 border-border bg-background p-2">
+        <div className="mt-2 max-w-md space-y-1.5 rounded-xl border border-border bg-background p-2">
           {results.map((r) => (
             <div key={r.id} className="flex items-center gap-2 text-sm">
               <span className="flex-1 truncate text-foreground">
-                <span className="font-bold">{r.full_name || r.username}</span>{" "}
+                <span className="font-semibold">{r.full_name || r.username}</span>{" "}
                 <span className="text-muted-foreground">@{r.username}</span>
               </span>
               {memberIds.has(r.id) ? (
-                <span className="text-[11px] font-black uppercase text-muted-foreground">Added</span>
+                <span className="text-xs font-bold first-letter:uppercase text-muted-foreground">Added</span>
               ) : (
                 <button
                   onClick={() => add(r.id)}
-                  className="rounded-full border-2 border-primary/50 px-2.5 py-1 text-[11px] font-black uppercase text-primary"
+                  className="rounded-full border border-primary/50 px-2.5 py-1 text-xs font-bold first-letter:uppercase text-primary"
                 >
                   Add
                 </button>
@@ -376,7 +371,7 @@ function MemberManager({ groupId, onChanged }: { groupId: string; onChanged: () 
         {(members ?? []).map((m) => (
           <span
             key={m.user_id}
-            className="inline-flex items-center gap-1.5 rounded-full border-2 border-border bg-background px-3 py-1 text-xs font-bold text-foreground"
+            className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1 text-xs font-semibold text-foreground"
           >
             {m.full_name || m.username}
             <button

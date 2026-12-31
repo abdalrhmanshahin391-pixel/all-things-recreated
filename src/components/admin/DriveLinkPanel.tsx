@@ -74,45 +74,45 @@ export function DriveLinkPanel() {
   const snap = data?.snapshot ?? null;
 
   return (
-    <div className="rounded-2xl bg-white border border-slate-200 p-5">
+    <div className="rounded-2xl bg-card border border-border p-5">
       <div className="flex items-center gap-2 mb-1">
-        <Link2 size={18} className="text-slate-600" />
-        <h2 className="font-black text-sm uppercase tracking-widest text-slate-700">Link this site to Google Drive</h2>
+        <Link2 size={18} className="text-muted-foreground" />
+        <h2 className="font-bold text-sm first-letter:uppercase text-foreground">Link this site to Google Drive</h2>
       </div>
-      <p className="text-sm text-slate-500 mb-4">
+      <p className="text-sm text-muted-foreground mb-4">
         A snapshot of the whole committee lives in your Drive (Committee / _AquaQBank). After a remix, connect the same
         Google account and restore everything with one click — the PDFs and videos stay exactly where they are.
       </p>
 
       {isLoading ? (
-        <div className="text-sm text-slate-500 inline-flex items-center gap-2">
+        <div className="text-sm text-muted-foreground inline-flex items-center gap-2">
           <Loader2 size={14} className="animate-spin" /> Checking Google Drive…
         </div>
       ) : error ? (
-        <div className="rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-sm p-3 inline-flex items-start gap-2">
+        <div className="rounded-lg bg-amber-50 border border-amber-200 text-amber-700 text-sm p-3 inline-flex items-start gap-2">
           <AlertTriangle size={16} className="mt-0.5 shrink-0" />
           <span>Google Drive is not reachable yet: {(error as Error).message}</span>
         </div>
       ) : (
         <div className="grid sm:grid-cols-2 gap-3 mb-4">
-          <div className="rounded-xl border border-slate-200 p-3">
-            <div className="text-[11px] uppercase tracking-widest text-slate-400 font-bold">Drive account</div>
-            <div className="text-sm font-semibold text-slate-800 mt-1">{data?.account?.email ?? "Connected"}</div>
+          <div className="rounded-xl border border-border p-3">
+            <div className="text-xs first-letter:uppercase text-muted-foreground font-semibold">Drive account</div>
+            <div className="text-sm font-semibold text-foreground mt-1">{data?.account?.email ?? "Connected"}</div>
           </div>
-          <div className="rounded-xl border border-slate-200 p-3">
-            <div className="text-[11px] uppercase tracking-widest text-slate-400 font-bold">Snapshot in Drive</div>
+          <div className="rounded-xl border border-border p-3">
+            <div className="text-xs first-letter:uppercase text-muted-foreground font-semibold">Snapshot in Drive</div>
             {snap ? (
-              <div className="text-sm text-slate-800 mt-1">
+              <div className="text-sm text-foreground mt-1">
                 <div className="font-semibold">
                   {snap.counts.years} years · {snap.counts.subjects} subjects · {snap.counts.resources} files
                 </div>
-                <div className="text-slate-500 text-xs mt-0.5">
+                <div className="text-muted-foreground text-xs mt-0.5">
                   {snap.counts.driveFiles} on Drive · {snap.counts.localFiles} still on this server · updated{" "}
                   {fmtDate(snap.modifiedTime)}
                 </div>
               </div>
             ) : (
-              <div className="text-sm text-slate-500 mt-1">None yet — press “Update Drive snapshot”.</div>
+              <div className="text-sm text-muted-foreground mt-1">None yet — press “Update Drive snapshot”.</div>
             )}
           </div>
         </div>
@@ -122,7 +122,7 @@ export function DriveLinkPanel() {
         <button
           onClick={handleSnapshot}
           disabled={busy !== null}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-900 text-white text-sm font-semibold disabled:opacity-50"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-foreground text-background text-sm font-semibold disabled:opacity-50"
         >
           {busy === "snapshot" ? <Loader2 size={15} className="animate-spin" /> : <CloudUpload size={15} />}
           Update Drive snapshot
@@ -130,7 +130,7 @@ export function DriveLinkPanel() {
         <button
           onClick={() => handleRelink(false)}
           disabled={busy !== null || !snap}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-slate-300 text-sm font-semibold hover:bg-slate-50 disabled:opacity-50"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-border text-sm font-semibold hover:bg-muted disabled:opacity-50"
         >
           {busy === "merge" ? <Loader2 size={15} className="animate-spin" /> : <HardDriveDownload size={15} />}
           Restore from Drive (merge)
@@ -138,16 +138,16 @@ export function DriveLinkPanel() {
         <button
           onClick={() => refetch()}
           disabled={busy !== null}
-          className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-slate-200 text-sm text-slate-600 hover:bg-slate-50 disabled:opacity-50"
+          className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-border text-sm text-muted-foreground hover:bg-muted disabled:opacity-50"
         >
           <RefreshCw size={14} /> Refresh
         </button>
       </div>
 
       {snap && (
-        <div className="mt-4 rounded-xl border border-red-200 bg-red-50/60 p-3">
-          <div className="text-sm font-semibold text-red-800">Replace the committee</div>
-          <p className="text-xs text-red-700/80 mt-0.5 mb-2">
+        <div className="mt-4 rounded-xl border border-rose-200 bg-rose-50 p-3">
+          <div className="text-sm font-semibold text-rose-700">Replace the committee</div>
+          <p className="text-xs text-rose-700 mt-0.5 mb-2">
             Deletes every year, subject and file entry first, then restores the Drive snapshot exactly. Type REPLACE to
             confirm.
           </p>
@@ -156,12 +156,12 @@ export function DriveLinkPanel() {
               value={confirmText}
               onChange={(e) => setConfirmText(e.target.value)}
               placeholder="REPLACE"
-              className="px-3 py-2 rounded-lg border border-red-200 text-sm bg-white w-40"
+              className="px-3 py-2 rounded-lg border border-rose-200 text-sm bg-card w-40"
             />
             <button
               onClick={() => handleRelink(true)}
               disabled={busy !== null}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-red-600 text-white text-sm font-semibold disabled:opacity-50"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-rose-700 text-primary-foreground text-sm font-semibold disabled:opacity-50"
             >
               {busy === "replace" ? <Loader2 size={15} className="animate-spin" /> : <HardDriveDownload size={15} />}
               Replace &amp; restore
@@ -171,13 +171,13 @@ export function DriveLinkPanel() {
       )}
 
       {phase && (
-        <div className="mt-3 text-sm text-slate-600 inline-flex items-center gap-2">
+        <div className="mt-3 text-sm text-muted-foreground inline-flex items-center gap-2">
           <Loader2 size={14} className="animate-spin" /> {phase}
         </div>
       )}
 
       {report && (
-        <div className="mt-3 text-xs text-slate-600">
+        <div className="mt-3 text-xs text-muted-foreground">
           {report.length === 0 ? (
             <span className="text-emerald-700 font-semibold">Everything restored — nothing skipped.</span>
           ) : (

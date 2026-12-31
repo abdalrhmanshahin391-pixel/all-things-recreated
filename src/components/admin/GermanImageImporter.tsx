@@ -134,7 +134,7 @@ export function GermanImageImporter({
       <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-emerald-600" />
+            <Sparkles className="w-4 h-4 text-emerald-700" />
             Jarvis · Import German from images
           </DialogTitle>
         </DialogHeader>
@@ -142,25 +142,25 @@ export function GermanImageImporter({
         <div className="space-y-4">
           {/* Settings */}
           <div className="flex flex-wrap gap-2 items-center">
-            <span className="text-xs font-bold uppercase text-slate-500">Save as</span>
+            <span className="text-xs font-semibold first-letter:uppercase text-muted-foreground">Save as</span>
             {(["words", "sentences"] as Kind[]).map((k) => (
               <button
                 key={k}
                 onClick={() => setKind(k)}
-                className={`text-xs font-bold px-3 py-1.5 rounded-full ${
-                  kind === k ? "bg-emerald-600 text-white" : "bg-slate-100 text-slate-700"
+                className={`text-xs font-semibold px-3 py-1.5 rounded-full ${
+                  kind === k ? "bg-primary text-primary-foreground" : "bg-muted text-foreground"
                 }`}
               >
                 {k === "words" ? "Words" : "Sentences"}
               </button>
             ))}
-            <span className="ml-3 text-xs font-bold uppercase text-slate-500">Engine</span>
+            <span className="ml-3 text-xs font-semibold first-letter:uppercase text-muted-foreground">Engine</span>
             {(["lovable", "gemini"] as const).map((p) => (
               <button
                 key={p}
                 onClick={() => setProvider(p)}
-                className={`text-xs font-bold px-3 py-1.5 rounded-full ${
-                  provider === p ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-700"
+                className={`text-xs font-semibold px-3 py-1.5 rounded-full ${
+                  provider === p ? "bg-foreground text-background" : "bg-muted text-foreground"
                 }`}
               >
                 {p === "lovable" ? "Lovable AI" : "Gemini (saved key)"}
@@ -169,10 +169,10 @@ export function GermanImageImporter({
           </div>
 
           {/* Drop zone */}
-          <label className="block cursor-pointer rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50/50 p-6 text-center hover:border-emerald-400">
-            <Upload className="mx-auto text-slate-400" />
-            <p className="mt-2 text-sm font-bold text-slate-700">Click or drop pages / screenshots</p>
-            <p className="text-xs text-slate-500">JPG / PNG · up to 20 images · 10 MB each</p>
+          <label className="block cursor-pointer rounded-2xl border border-dashed border-border bg-muted p-6 text-center hover:border-emerald-200">
+            <Upload className="mx-auto text-muted-foreground" />
+            <p className="mt-2 text-sm font-semibold text-foreground">Click or drop pages / screenshots</p>
+            <p className="text-xs text-muted-foreground">JPG / PNG · up to 20 images · 10 MB each</p>
             <input
               type="file"
               accept="image/*"
@@ -185,7 +185,7 @@ export function GermanImageImporter({
           {images.length > 0 && (
             <div className="grid grid-cols-4 sm:grid-cols-6 gap-2">
               {images.map((p, i) => (
-                <div key={i} className="relative group rounded-lg overflow-hidden border border-slate-200">
+                <div key={i} className="relative group rounded-lg overflow-hidden border border-border">
                   <img src={p.preview} alt={p.name} className="w-full h-20 object-cover" />
                   <button
                     onClick={() => setImages((arr) => arr.filter((_, j) => j !== i))}
@@ -202,7 +202,7 @@ export function GermanImageImporter({
             <button
               onClick={runExtract}
               disabled={extracting || images.length === 0}
-              className="inline-flex items-center gap-2 rounded-full bg-emerald-600 text-white text-sm font-bold px-4 py-2 disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-full bg-primary text-primary-foreground text-sm font-semibold px-4 py-2 disabled:opacity-50"
             >
               {extracting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
               {extracting && progress
@@ -213,7 +213,7 @@ export function GermanImageImporter({
               <button
                 onClick={runSave}
                 disabled={saving}
-                className="inline-flex items-center gap-2 rounded-full bg-slate-900 text-white text-sm font-bold px-4 py-2 disabled:opacity-50"
+                className="inline-flex items-center gap-2 rounded-full bg-foreground text-background text-sm font-semibold px-4 py-2 disabled:opacity-50"
               >
                 {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
                 Save {pairs.filter((p) => p._ok).length} {kind}
@@ -223,14 +223,14 @@ export function GermanImageImporter({
 
           {/* Review table */}
           {pairs.length > 0 && (
-            <div className="border border-slate-200 rounded-xl overflow-hidden">
-              <div className="grid grid-cols-[auto_1fr_1fr_auto] gap-2 px-3 py-2 bg-slate-50 text-[10px] font-bold uppercase tracking-widest text-slate-500">
+            <div className="border border-border rounded-xl overflow-hidden">
+              <div className="grid grid-cols-[auto_1fr_1fr_auto] gap-2 px-3 py-2 bg-muted text-xs font-semibold first-letter:uppercase text-muted-foreground">
                 <div></div>
                 <div>Deutsch</div>
                 <div>English</div>
                 <div></div>
               </div>
-              <div className="divide-y divide-slate-100 max-h-[40vh] overflow-y-auto">
+              <div className="divide-y divide-border max-h-[40vh] overflow-y-auto">
                 {pairs.map((p, i) => (
                   <div
                     key={i}
@@ -254,7 +254,7 @@ export function GermanImageImporter({
                           arr.map((x, j) => (j === i ? { ...x, german: e.target.value } : x)),
                         )
                       }
-                      className="rounded border border-slate-200 px-2 py-1 text-sm"
+                      className="rounded border border-border px-2 py-1 text-sm"
                     />
                     <input
                       value={p.english}
@@ -263,11 +263,11 @@ export function GermanImageImporter({
                           arr.map((x, j) => (j === i ? { ...x, english: e.target.value } : x)),
                         )
                       }
-                      className="rounded border border-slate-200 px-2 py-1 text-sm"
+                      className="rounded border border-border px-2 py-1 text-sm"
                     />
                     <button
                       onClick={() => setPairs((arr) => arr.filter((_, j) => j !== i))}
-                      className="p-1 rounded text-slate-400 hover:text-rose-500"
+                      className="p-1 rounded text-muted-foreground hover:text-rose-700"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>

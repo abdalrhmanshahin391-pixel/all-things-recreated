@@ -6,7 +6,6 @@ import JSZip from "jszip";
 import { toast } from "sonner";
 import { Plus, Trash2, Upload, Download, Scissors, FileText, Loader2 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
-import { SiteHeader } from "@/components/SiteHeader";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -162,14 +161,13 @@ function PdfSlicerPage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <SiteHeader />
       <main className="mx-auto max-w-4xl px-4 md:px-8 py-8 md:py-12">
         <div className="flex items-center gap-3 mb-2">
           <div className="grid place-items-center h-10 w-10 rounded-xl bg-primary/10 text-primary">
             <Scissors size={20} />
           </div>
           <div>
-            <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight">PDF Slicer</h1>
+            <h1 className="text-2xl md:text-3xl font-bold tracking-tight">PDF Slicer</h1>
             <p className="text-sm text-muted-foreground">
               Upload a PDF, define page ranges, and download each slice as a separate PDF.
             </p>
@@ -178,7 +176,7 @@ function PdfSlicerPage() {
 
         {/* Upload */}
         <section className="mt-6 rounded-2xl border border-border bg-card p-5">
-          <label className="block text-sm font-bold mb-3">1. Choose a PDF</label>
+          <label className="block text-sm font-semibold mb-3">1. Choose a PDF</label>
           <input
             ref={inputRef}
             type="file"
@@ -203,7 +201,7 @@ function PdfSlicerPage() {
         {/* Slices */}
         <section className="mt-6 rounded-2xl border border-border bg-card p-5">
           <div className="flex items-center justify-between mb-4">
-            <label className="block text-sm font-bold">
+            <label className="block text-sm font-semibold">
               2. Define slices {pageCount > 0 && <span className="text-muted-foreground font-normal">(pages 1–{pageCount})</span>}
             </label>
             <Button onClick={addSlice} size="sm" variant="ghost">
@@ -217,7 +215,7 @@ function PdfSlicerPage() {
                 key={s.id}
                 className="grid grid-cols-12 gap-2 items-center rounded-xl border border-border bg-background p-3"
               >
-                <div className="col-span-12 sm:col-span-1 text-xs font-bold text-muted-foreground sm:text-center">
+                <div className="col-span-12 sm:col-span-1 text-xs font-semibold text-muted-foreground sm:text-center">
                   #{i + 1}
                 </div>
                 <div className="col-span-12 sm:col-span-5">

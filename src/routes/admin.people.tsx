@@ -6,7 +6,6 @@ import {
   Activity, Users, ShieldCheck, ShieldAlert, Download, Upload, Search,
   TrendingUp, TrendingDown, Eye, EyeOff, RefreshCw, X, Wallet, Clock,
 } from "lucide-react";
-import { SiteHeader } from "@/components/SiteHeader";
 import { useAuth } from "@/hooks/useAuth";
 import {
   getPeopleDashboard, getPersonDetail,
@@ -103,12 +102,11 @@ function PeoplePage() {
 
   return (
     <div className="min-h-screen bg-muted/40">
-      <SiteHeader />
       <main className="mx-auto max-w-7xl px-5 py-12">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="text-xs font-black uppercase tracking-[0.28em] text-primary">Admin · Intelligence</p>
-            <h1 className="mt-2 text-3xl md:text-4xl font-black tracking-tight text-foreground">People Intelligence</h1>
+            <p className="text-xs font-bold first-letter:uppercase text-primary">Admin · Intelligence</p>
+            <h1 className="mt-2 text-3xl md:text-4xl font-bold tracking-tight text-foreground">People Intelligence</h1>
             <p className="mt-2 text-muted-foreground">
               Everyone who joined AquaQBank — growth, activity, money and retention in one console.
             </p>
@@ -117,7 +115,7 @@ function PeoplePage() {
             <button
               type="button"
               onClick={() => setReveal((v) => !v)}
-              className="inline-flex items-center gap-2 rounded-xl border-2 border-border bg-card px-3 py-2 text-sm font-bold hover:bg-muted"
+              className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-3 py-2 text-sm font-semibold hover:bg-muted"
             >
               {reveal ? <EyeOff size={15} /> : <Eye size={15} />} {reveal ? "Hide contacts" : "Reveal contacts"}
             </button>
@@ -125,18 +123,18 @@ function PeoplePage() {
               type="button"
               onClick={() => refetch()}
               disabled={isFetching}
-              className="inline-flex items-center gap-2 rounded-xl border-2 border-border bg-card px-3 py-2 text-sm font-bold hover:bg-muted disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-3 py-2 text-sm font-semibold hover:bg-muted disabled:opacity-50"
             >
               <RefreshCw size={15} className={isFetching ? "animate-spin" : ""} /> Refresh
             </button>
-            <Link to="/admin/users" className="rounded-xl border-2 border-border bg-card px-3 py-2 text-sm font-bold hover:bg-muted">
+            <Link to="/admin/users" className="rounded-xl border border-border bg-card px-3 py-2 text-sm font-semibold hover:bg-muted">
               Users & Roles
             </Link>
           </div>
         </div>
 
         {error && (
-          <div className="mt-6 rounded-xl border-2 border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+          <div className="mt-6 rounded-xl border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive">
             {(error as Error).message}
           </div>
         )}
@@ -178,7 +176,7 @@ function PeoplePage() {
                     <button
                       key={d}
                       onClick={() => setDays(d)}
-                      className={`rounded-lg px-3 py-1 text-xs font-bold ${days === d ? "bg-primary text-primary-foreground" : "border border-border hover:bg-muted"}`}
+                      className={`rounded-lg px-3 py-1 text-xs font-semibold ${days === d ? "bg-primary text-primary-foreground" : "border border-border hover:bg-muted"}`}
                     >
                       {d}d
                     </button>
@@ -203,21 +201,21 @@ function PeoplePage() {
                   <div className="overflow-x-auto">
                     <table className="w-full text-sm">
                       <thead>
-                        <tr className="text-left text-xs uppercase tracking-wider text-muted-foreground">
+                        <tr className="text-left text-xs first-letter:uppercase text-muted-foreground">
                           <th className="py-2">Joined week</th><th>Size</th><th>W0</th><th>W1</th><th>W2</th><th>W3</th>
                         </tr>
                       </thead>
                       <tbody>
                         {data.cohorts.map((c) => (
                           <tr key={c.cohort} className="border-t border-border">
-                            <td className="py-2 font-bold">{day(c.cohort)}</td>
+                            <td className="py-2 font-semibold">{day(c.cohort)}</td>
                             <td>{c.size}</td>
                             {[c.w0, c.w1, c.w2, c.w3].map((v, i) => {
                               const pct = c.size ? Math.round((v / c.size) * 100) : 0;
                               return (
                                 <td key={i}>
                                   <span
-                                    className="inline-block rounded-md px-2 py-0.5 text-xs font-bold"
+                                    className="inline-block rounded-md px-2 py-0.5 text-xs font-semibold"
                                     style={{ background: `color-mix(in oklab, var(--primary) ${pct}%, transparent)` }}
                                   >
                                     {pct}%
@@ -259,7 +257,7 @@ function PeoplePage() {
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm">
                     <thead>
-                      <tr className="text-left text-xs uppercase tracking-wider text-muted-foreground">
+                      <tr className="text-left text-xs first-letter:uppercase text-muted-foreground">
                         <th className="py-2">Course</th><th>Price</th><th>Owners</th><th>Share of users</th><th>Revenue</th>
                       </tr>
                     </thead>
@@ -268,7 +266,7 @@ function PeoplePage() {
                         const pct = o!.total_users ? Math.round((c.owners / o!.total_users) * 100) : 0;
                         return (
                           <tr key={c.course_id} className="border-t border-border">
-                            <td className="py-2 font-bold">{c.title}</td>
+                            <td className="py-2 font-semibold">{c.title}</td>
                             <td>{c.price != null ? `$${c.price}` : "—"}</td>
                             <td>{num(c.owners)}</td>
                             <td>
@@ -297,13 +295,13 @@ function PeoplePage() {
                       value={q}
                       onChange={(e) => setQ(e.target.value)}
                       placeholder="Search name, email, phone…"
-                      className="w-56 rounded-lg border-2 border-border bg-background py-1.5 pl-8 pr-3 text-sm"
+                      className="w-56 rounded-lg border border-border bg-background py-1.5 pl-8 pr-3 text-sm"
                     />
                   </div>
                   <select
                     value={filter}
                     onChange={(e) => setFilter(e.target.value as Filter)}
-                    className="rounded-lg border-2 border-border bg-background px-2 py-1.5 text-sm font-bold"
+                    className="rounded-lg border border-border bg-background px-2 py-1.5 text-sm font-semibold"
                   >
                     <option value="all">Everyone</option>
                     <option value="verified">Verified</option>
@@ -315,7 +313,7 @@ function PeoplePage() {
                   </select>
                   <button
                     onClick={() => downloadCsv(rows)}
-                    className="inline-flex items-center gap-2 rounded-lg border-2 border-border px-3 py-1.5 text-sm font-bold hover:bg-muted"
+                    className="inline-flex items-center gap-2 rounded-lg border border-border px-3 py-1.5 text-sm font-semibold hover:bg-muted"
                   >
                     <Download size={14} /> CSV
                   </button>
@@ -325,7 +323,7 @@ function PeoplePage() {
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="text-left text-xs uppercase tracking-wider text-muted-foreground">
+                    <tr className="text-left text-xs first-letter:uppercase text-muted-foreground">
                       <th className="py-2">Person</th><th>Contact</th><th>Status</th><th>Courses</th><th>Paid</th><th>Joined</th><th>Last seen</th><th>Sign-ins</th>
                     </tr>
                   </thead>
@@ -337,7 +335,7 @@ function PeoplePage() {
                         className="cursor-pointer border-t border-border hover:bg-muted/60"
                       >
                         <td className="py-2">
-                          <div className="font-bold text-foreground">{r.full_name || r.username || "—"}</div>
+                          <div className="font-semibold text-foreground">{r.full_name || r.username || "—"}</div>
                           <div className="text-xs text-muted-foreground">@{r.username ?? "—"}{r.roles.length > 0 && ` · ${r.roles.join(", ")}`}</div>
                         </td>
                         <td className="text-xs">
@@ -378,9 +376,9 @@ function Panel({ title, right, children, className = "" }: {
   title: string; right?: React.ReactNode; children: React.ReactNode; className?: string;
 }) {
   return (
-    <section className={`mt-6 rounded-2xl border-2 border-border bg-card p-5 ${className}`} style={{ boxShadow: "0 4px 0 var(--border)" }}>
+    <section className={`mt-6 rounded-2xl border border-border bg-card p-5 ${className}`}>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-sm font-black uppercase tracking-widest text-muted-foreground">{title}</h2>
+        <h2 className="text-sm font-bold first-letter:uppercase text-muted-foreground">{title}</h2>
         {right}
       </div>
       {children}
@@ -393,17 +391,17 @@ function Kpi({ icon, label, value, hint, trend, accent }: {
 }) {
   return (
     <div
-      className="rounded-2xl border-2 border-border bg-card p-4"
-      style={{ boxShadow: "0 4px 0 var(--border)", ...(accent ? { borderColor: "var(--primary)" } : {}) }}
+      className="rounded-2xl border border-border bg-card p-4"
+      style={{ ...(accent ? { borderColor: "var(--primary)" } : {}) }}
     >
-      <div className="flex items-center gap-2 text-xs font-black uppercase tracking-widest text-muted-foreground">
+      <div className="flex items-center gap-2 text-xs font-bold first-letter:uppercase text-muted-foreground">
         {icon} {label}
       </div>
-      <div className="mt-3 text-3xl font-black text-foreground">{value}</div>
+      <div className="mt-3 text-3xl font-bold text-foreground">{value}</div>
       <div className="mt-1 flex items-center gap-2 text-xs text-muted-foreground">
         {hint}
         {typeof trend === "number" && trend !== 0 && (
-          <span className={`inline-flex items-center gap-0.5 font-bold ${trend > 0 ? "text-primary" : "text-destructive"}`}>
+          <span className={`inline-flex items-center gap-0.5 font-semibold ${trend > 0 ? "text-primary" : "text-destructive"}`}>
             {trend > 0 ? <TrendingUp size={12} /> : <TrendingDown size={12} />}{Math.abs(trend)}%
           </span>
         )}
@@ -415,11 +413,11 @@ function Kpi({ icon, label, value, hint, trend, accent }: {
 function Mini({ label, value, trend }: { label: string; value: string; trend?: number }) {
   return (
     <div className="rounded-xl border border-border p-3">
-      <div className="text-xs uppercase tracking-wider text-muted-foreground">{label}</div>
+      <div className="text-xs first-letter:uppercase text-muted-foreground">{label}</div>
       <div className="mt-1 flex items-baseline gap-2">
-        <span className="text-xl font-black text-foreground">{value}</span>
+        <span className="text-xl font-bold text-foreground">{value}</span>
         {typeof trend === "number" && trend !== 0 && (
-          <span className={`text-xs font-bold ${trend > 0 ? "text-primary" : "text-destructive"}`}>
+          <span className={`text-xs font-semibold ${trend > 0 ? "text-primary" : "text-destructive"}`}>
             {trend > 0 ? "+" : ""}{trend}%
           </span>
         )}
@@ -442,7 +440,7 @@ function Empty({ children }: { children: React.ReactNode }) {
 }
 
 function StatusChip({ row }: { row: DirectoryRow }) {
-  const cls = "rounded-md px-2 py-0.5 text-xs font-bold";
+  const cls = "rounded-md px-2 py-0.5 text-xs font-semibold";
   if (row.locked_at) {
     const temp = row.lock_until && new Date(row.lock_until) > new Date();
     return <span className={`${cls} bg-destructive/15 text-destructive`}>{temp ? "Stopped" : "Blocked"}</span>;
@@ -487,7 +485,7 @@ function PersonDrawer({ row, reveal, onClose }: { row: DirectoryRow; reveal: boo
       >
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h3 className="text-xl font-black text-foreground">{row.full_name || row.username}</h3>
+            <h3 className="text-xl font-bold text-foreground">{row.full_name || row.username}</h3>
             <p className="text-sm text-muted-foreground">@{row.username} · {mask(row.email, reveal)}</p>
           </div>
           <button onClick={onClose} className="rounded-lg border border-border p-1.5 hover:bg-muted"><X size={16} /></button>
@@ -512,7 +510,7 @@ function PersonDrawer({ row, reveal, onClose }: { row: DirectoryRow; reveal: boo
             <ul className="space-y-1 text-sm">
               {data!.courses.map((c) => (
                 <li key={c.course_id} className="flex justify-between gap-3">
-                  <span className="font-bold">{c.title ?? c.course_id}</span>
+                  <span className="font-semibold">{c.title ?? c.course_id}</span>
                   <span className="text-muted-foreground">{day(c.created_at)}</span>
                 </li>
               ))}
@@ -525,7 +523,7 @@ function PersonDrawer({ row, reveal, onClose }: { row: DirectoryRow; reveal: boo
             <ul className="space-y-1 text-sm">
               {data!.payments.map((p) => (
                 <li key={p.id} className="flex justify-between gap-3">
-                  <span className="font-bold">{money(p.amount_cents)} {p.currency ?? ""}</span>
+                  <span className="font-semibold">{money(p.amount_cents)} {p.currency ?? ""}</span>
                   <span className="text-muted-foreground">{p.status} · {day(p.created_at)}</span>
                 </li>
               ))}
@@ -561,8 +559,8 @@ function PersonDrawer({ row, reveal, onClose }: { row: DirectoryRow; reveal: boo
 function Fact({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-lg border border-border p-2">
-      <div className="text-[10px] uppercase tracking-wider text-muted-foreground">{label}</div>
-      <div className="font-bold text-foreground">{value}</div>
+      <div className="text-xs first-letter:uppercase text-muted-foreground">{label}</div>
+      <div className="font-semibold text-foreground">{value}</div>
     </div>
   );
 }
@@ -570,7 +568,7 @@ function Fact({ label, value }: { label: string; value: string }) {
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="mt-6">
-      <h4 className="mb-2 text-xs font-black uppercase tracking-widest text-muted-foreground">{title}</h4>
+      <h4 className="mb-2 text-xs font-bold first-letter:uppercase text-muted-foreground">{title}</h4>
       {children}
     </div>
   );
@@ -634,14 +632,14 @@ function BackupPanel() {
         <button
           onClick={doExport}
           disabled={!!busy}
-          className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-bold text-primary-foreground disabled:opacity-50"
+          className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-50"
         >
           <Download size={15} /> Export everything (JSON)
         </button>
         <button
           onClick={() => fileRef.current?.click()}
           disabled={!!busy}
-          className="inline-flex items-center gap-2 rounded-xl border-2 border-border px-4 py-2 text-sm font-bold hover:bg-muted disabled:opacity-50"
+          className="inline-flex items-center gap-2 rounded-xl border border-border px-4 py-2 text-sm font-semibold hover:bg-muted disabled:opacity-50"
         >
           <Upload size={15} /> Restore from a file
         </button>
@@ -668,7 +666,7 @@ function BackupPanel() {
 
       {(audit ?? []).length > 0 && (
         <div className="mt-5">
-          <h4 className="mb-2 text-xs font-black uppercase tracking-widest text-muted-foreground">Audit trail</h4>
+          <h4 className="mb-2 text-xs font-bold first-letter:uppercase text-muted-foreground">Audit trail</h4>
           <ul className="space-y-1 text-xs text-muted-foreground">
             {audit!.map((a) => (
               <li key={a.id}>

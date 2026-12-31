@@ -6,7 +6,6 @@ import {
   Search, Smartphone, Trash2, RotateCcw, Monitor, Tablet, Apple, ShieldAlert,
   Lock, Unlock, KeyRound, Save, Send, Users, AlertTriangle, Loader2, ShieldCheck,
 } from "lucide-react";
-import { SiteHeader } from "@/components/SiteHeader";
 import { useAuth } from "@/hooks/useAuth";
 import {
   adminListUsersAndDevices,
@@ -96,9 +95,9 @@ function fmt(d: string) {
 }
 
 const RISK_STYLE: Record<RiskLevel, string> = {
-  low: "bg-emerald-500/10 text-emerald-700 border-emerald-200",
-  watch: "bg-amber-500/10 text-amber-700 border-amber-200",
-  high: "bg-rose-500/10 text-rose-700 border-rose-200",
+  low: "bg-emerald-50 text-emerald-700 border-emerald-200",
+  watch: "bg-amber-50 text-amber-700 border-amber-200",
+  high: "bg-rose-50 text-rose-700 border-rose-200",
 };
 
 function AdminDevicesPage() {
@@ -327,13 +326,12 @@ function AdminDevicesPage() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <SiteHeader variant="light" />
       <main className="mx-auto max-w-6xl px-6 pt-32 pb-20">
         <div className="flex items-center gap-3 mb-2">
           <div className="h-11 w-11 rounded-2xl bg-primary/10 grid place-items-center">
             <ShieldCheck size={22} className="text-primary" />
           </div>
-          <h1 className="text-3xl md:text-4xl font-black tracking-tight">Device Security</h1>
+          <h1 className="text-3xl md:text-4xl font-bold tracking-tight">Device Security</h1>
         </div>
         <p className="text-muted-foreground mb-8 max-w-2xl">
           Cap how many devices each account can use, lock accounts that are being shared, and hand
@@ -352,7 +350,7 @@ function AdminDevicesPage() {
         <section className="rounded-2xl border border-border bg-card p-6 shadow-sm mb-8">
           <div className="flex items-center gap-2 mb-1">
             <KeyRound size={18} className="text-primary" />
-            <h2 className="font-bold">Reactivation code & contact links</h2>
+            <h2 className="font-semibold">Reactivation code & contact links</h2>
           </div>
           <p className="text-sm text-muted-foreground mb-5">
             Locked students see the contact links below. When they message you and you verify them,
@@ -401,7 +399,7 @@ function AdminDevicesPage() {
             <button
               onClick={() => handleSaveSecurity(false)}
               disabled={savingSec}
-              className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground hover:opacity-90 disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-50"
             >
               {savingSec ? <Loader2 size={15} className="animate-spin" /> : <Save size={15} />}
               Save
@@ -416,7 +414,7 @@ function AdminDevicesPage() {
                   handleSaveSecurity(true);
               }}
               disabled={savingSec}
-              className="inline-flex items-center gap-2 rounded-xl border border-border px-5 py-2.5 text-sm font-bold hover:bg-muted disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-xl border border-border px-5 py-2.5 text-sm font-semibold hover:bg-muted disabled:opacity-50"
             >
               Apply to all users
             </button>
@@ -479,12 +477,12 @@ function AdminDevicesPage() {
                         <div className="font-semibold flex items-center gap-2">
                           {u.full_name || u.username || u.email}
                           {admin && (
-                            <span className="rounded-full bg-primary/10 text-primary px-2 py-0.5 text-[10px] font-bold">
+                            <span className="rounded-full bg-primary/10 text-primary px-2 py-0.5 text-xs font-semibold">
                               ADMIN · unlimited
                             </span>
                           )}
                           {locked && (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-rose-500/10 text-rose-700 px-2 py-0.5 text-[10px] font-bold">
+                            <span className="inline-flex items-center gap-1 rounded-full bg-rose-50 text-rose-700 px-2 py-0.5 text-xs font-semibold">
                               <Lock size={10} /> {lockLabel(locks[u.id])}
                             </span>
                           )}
@@ -507,8 +505,8 @@ function AdminDevicesPage() {
                       <div
                         className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold border ${
                           over
-                            ? "bg-rose-500/10 text-rose-700 border-rose-200"
-                            : "bg-emerald-500/10 text-emerald-700 border-emerald-200"
+                            ? "bg-rose-50 text-rose-700 border-rose-200"
+                            : "bg-emerald-50 text-emerald-700 border-emerald-200"
                         }`}
                       >
                         <Smartphone size={12} />
@@ -545,8 +543,8 @@ function AdminDevicesPage() {
                           onClick={() => handleLock(u.id, !locked)}
                           className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold ${
                             locked
-                              ? "border-emerald-200 text-emerald-700 hover:bg-emerald-50"
-                              : "border-rose-200 text-rose-700 hover:bg-rose-50"
+                              ? "border-emerald-200 text-emerald-700 hover:bg-emerald-100"
+                              : "border-rose-200 text-rose-700 hover:bg-rose-100"
                           }`}
                         >
                           {locked ? <Unlock size={13} /> : <Lock size={13} />}
@@ -556,7 +554,7 @@ function AdminDevicesPage() {
                     </div>
 
                     {!admin && risk.reasons.length > 0 && (
-                      <div className="mt-2 text-[11px] text-muted-foreground">
+                      <div className="mt-2 text-xs text-muted-foreground">
                         {risk.reasons.join(" · ")}
                       </div>
                     )}
@@ -578,10 +576,10 @@ function AdminDevicesPage() {
                                     {d.nickname || friendlyDeviceName(d.user_agent, d.platform)}
                                   </span>
                                   <span
-                                    className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                                    className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
                                       admin || i < u.device_limit
-                                        ? "bg-emerald-500/10 text-emerald-700"
-                                        : "bg-amber-500/10 text-amber-700"
+                                        ? "bg-emerald-50 text-emerald-700"
+                                        : "bg-amber-50 text-amber-700"
                                     }`}
                                   >
                                     {admin || i < u.device_limit ? `Slot ${i + 1}` : "Over limit"}
@@ -599,7 +597,7 @@ function AdminDevicesPage() {
                                 </div>
                                 <button
                                   onClick={() => handleRevoke(d.id)}
-                                  className="inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-card px-2.5 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-50"
+                                  className="inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-card px-2.5 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-100"
                                 >
                                   <Trash2 size={13} /> Revoke
                                 </button>
@@ -620,7 +618,7 @@ function AdminDevicesPage() {
         <section className="mt-8 rounded-2xl border border-border bg-card p-6 shadow-sm">
           <div className="flex items-center gap-2 mb-4">
             <Send size={16} className="text-primary" />
-            <h2 className="font-bold">Recent reactivation attempts</h2>
+            <h2 className="font-semibold">Recent reactivation attempts</h2>
           </div>
           {attempts.length === 0 ? (
             <p className="text-sm text-muted-foreground">No code has been used yet.</p>
@@ -629,10 +627,10 @@ function AdminDevicesPage() {
               {attempts.map((a) => (
                 <li key={a.id} className="py-2.5 flex flex-wrap items-center gap-3">
                   <span
-                    className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
+                    className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                       a.success
-                        ? "bg-emerald-500/10 text-emerald-700"
-                        : "bg-rose-500/10 text-rose-700"
+                        ? "bg-emerald-50 text-emerald-700"
+                        : "bg-rose-50 text-rose-700"
                     }`}
                   >
                     {a.success ? "Unlocked" : "Wrong code"}
@@ -666,14 +664,14 @@ function StatCard({
   tone?: "rose" | "amber";
 }) {
   const toneCls =
-    tone === "rose" ? "text-rose-600" : tone === "amber" ? "text-amber-600" : "text-primary";
+    tone === "rose" ? "text-rose-700" : tone === "amber" ? "text-amber-700" : "text-primary";
   return (
     <div className="rounded-2xl border border-border bg-card p-4 shadow-sm">
       <div className={`flex items-center gap-2 text-xs font-semibold ${toneCls}`}>
         {icon}
         {label}
       </div>
-      <div className="mt-1 text-2xl font-black">{value}</div>
+      <div className="mt-1 text-2xl font-bold">{value}</div>
     </div>
   );
 }

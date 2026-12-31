@@ -64,7 +64,7 @@ export function ReferenceBookCard({ saved, onSave, resource, onSaveResource, dis
           <BookOpen size={16} />
         </span>
         <div className="min-w-0">
-          <p className="text-sm font-black">Use a reference textbook</p>
+          <p className="text-sm font-bold">Use a reference textbook</p>
           <p className="text-xs text-muted-foreground">
             Optional — answers and explanations will follow the book you name.
           </p>
@@ -100,20 +100,20 @@ export function ReferenceBookCard({ saved, onSave, resource, onSaveResource, dis
               type="button"
               onClick={() => void save()}
               disabled={disabled || busy || !text.trim() || text.trim() === saved}
-              className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-bold text-primary-foreground disabled:opacity-40"
+              className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-40"
             >
               {busy ? <Loader2 className="animate-spin" size={14} /> : <Check size={14} />} Save book
             </button>
           </div>
 
           {saved ? (
-            <div className="flex flex-wrap items-center gap-2 rounded-xl bg-emerald-500/10 px-3 py-2 text-xs font-bold text-emerald-700 dark:text-emerald-400">
+            <div className="flex flex-wrap items-center gap-2 rounded-xl bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
               <Check size={14} /> Answers will follow: {saved}
               <button
                 type="button"
                 onClick={() => void clear()}
                 disabled={disabled || busy}
-                className="ml-auto inline-flex items-center gap-1 rounded-lg bg-destructive px-3 py-1.5 font-bold text-destructive-foreground disabled:opacity-40"
+                className="ml-auto inline-flex items-center gap-1 rounded-lg bg-destructive px-3 py-1.5 font-semibold text-destructive-foreground disabled:opacity-40"
               >
                 <Trash2 size={13} /> Remove book
               </button>
@@ -128,12 +128,12 @@ export function ReferenceBookCard({ saved, onSave, resource, onSaveResource, dis
       <div className="border-t border-border pt-4">
         <div className="flex items-center gap-3">
           <span className="grid size-9 place-items-center rounded-xl bg-primary/10 text-primary"><FileText size={16} /></span>
-          <div><p className="text-sm font-black">Answer from a resource</p><p className="text-xs text-muted-foreground">Optional PDF, pasted text, or public link.</p></div>
+          <div><p className="text-sm font-bold">Answer from a resource</p><p className="text-xs text-muted-foreground">Optional PDF, pasted text, or public link.</p></div>
         </div>
         <div className="mt-3 flex flex-wrap gap-2">
           {(["text", "link", "pdf"] as const).map((mode) => (
             <button key={mode} type="button" onClick={() => setResourceMode(mode)} disabled={disabled || resourceBusy}
-              className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-bold ${resourceMode === mode ? "border-primary bg-primary/10 text-primary" : "border-border"}`}>
+              className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold ${resourceMode === mode ? "border-primary bg-primary/10 text-primary" : "border-border"}`}>
               {mode === "pdf" ? <Upload size={13} /> : mode === "link" ? <LinkIcon size={13} /> : <FileText size={13} />}
               {mode === "text" ? "Paste text" : mode === "link" ? "Public link" : "Upload PDF"}
             </button>
@@ -147,21 +147,21 @@ export function ReferenceBookCard({ saved, onSave, resource, onSaveResource, dis
             <input value={resourceValue} onChange={(e) => setResourceValue(e.target.value)} placeholder="https://…"
               className="min-w-0 flex-1 rounded-xl border border-border bg-background px-3 py-2 text-sm" />
           ) : (
-            <label className="min-w-0 flex-1 cursor-pointer rounded-xl border border-dashed border-border bg-muted/40 px-3 py-3 text-sm font-bold">
+            <label className="min-w-0 flex-1 cursor-pointer rounded-xl border border-dashed border-border bg-muted/40 px-3 py-3 text-sm font-semibold">
               {resourceFile?.name || resource?.name || "Choose a resource PDF (max 20 MB)"}
               <input type="file" accept="application/pdf" className="hidden" onChange={(e) => setResourceFile(e.target.files?.[0] ?? null)} />
             </label>
           )}
           <button type="button" onClick={() => void saveResource()} disabled={disabled || resourceBusy || (resourceMode === "pdf" ? !resourceFile : !resourceValue.trim())}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-bold text-primary-foreground disabled:opacity-40">
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-40">
             {resourceBusy ? <Loader2 className="animate-spin" size={14} /> : <Check size={14} />} Save resource
           </button>
         </div>
         {resource?.kind && (
-          <div className="mt-2 flex items-center gap-2 rounded-xl bg-emerald-500/10 px-3 py-2 text-xs font-bold text-emerald-700 dark:text-emerald-400">
+          <div className="mt-2 flex items-center gap-2 rounded-xl bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
             <Check size={14} /> Resource active: {resource.kind === "pdf" ? resource.name : resource.kind === "link" ? resource.url : "pasted text"}
             <button type="button" onClick={async () => { if (!onSaveResource) return; setResourceBusy(true); try { await onSaveResource(null); } finally { setResourceBusy(false); } }}
-              className="ml-auto inline-flex items-center gap-1 rounded-lg bg-destructive px-3 py-1.5 font-bold text-destructive-foreground"><Trash2 size={13} /> Remove</button>
+              className="ml-auto inline-flex items-center gap-1 rounded-lg bg-destructive px-3 py-1.5 font-semibold text-destructive-foreground"><Trash2 size={13} /> Remove</button>
           </div>
         )}
       </div>

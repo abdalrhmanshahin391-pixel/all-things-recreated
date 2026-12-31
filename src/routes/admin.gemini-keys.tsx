@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Key, Check, Loader2, Trash2, ArrowLeft, Zap, ExternalLink, AlertTriangle, PlugZap } from "lucide-react";
 import { toast } from "sonner";
-import { SiteHeader } from "@/components/SiteHeader";
 import { useAuth } from "@/hooks/useAuth";
 import { saveAiKey, deleteAiKey, listAiKeyStatus, testGeminiKey } from "@/lib/jarvis.functions";
 
@@ -125,52 +124,51 @@ function GeminiKeysPage() {
     }
   }
 
-  if (loading || !user || !isAdmin) return <div className="min-h-screen bg-black" />;
+  if (loading || !user || !isAdmin) return <div className="min-h-screen bg-background" />;
 
   const connected = slots.filter((s) => s.updatedAt).length;
   const firstConnected = slots.findIndex((s) => s.updatedAt);
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-black via-zinc-950 to-black text-white">
-      <SiteHeader />
+    <div className="min-h-screen bg-background text-foreground">
       <main className="mx-auto max-w-3xl px-6 pt-32 pb-20">
         <Link
           to="/admin/jarvis-batch-v2-ipad"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-white/50 hover:text-white mb-6"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground mb-6"
         >
           <ArrowLeft className="w-3 h-3" /> Back to iPad v2 batch
         </Link>
 
         <div className="flex items-center gap-3 mb-2">
-          <div className="grid place-items-center w-10 h-10 rounded-2xl bg-gradient-to-br from-sky-400 to-indigo-500 shadow-lg shadow-sky-500/30">
-            <Key className="w-5 h-5 text-white" />
+          <div className="grid place-items-center w-10 h-10 rounded-2xl bg-primary shadow-lg">
+            <Key className="w-5 h-5 text-foreground" />
           </div>
           <div>
-            <p className="text-[10px] font-bold tracking-[0.32em] text-sky-300 uppercase">Batch pipeline</p>
-            <h1 className="font-serif text-3xl md:text-4xl font-bold">Gemini batch keys</h1>
+            <p className="text-xs font-semibold text-primary first-letter:uppercase">Batch pipeline</p>
+            <h1 className="text-3xl md:text-4xl font-semibold">Gemini batch keys</h1>
           </div>
         </div>
-        <p className="text-sm text-white/55 max-w-2xl mb-6">
+        <p className="text-sm text-muted-foreground max-w-2xl mb-6">
           These keys power the iPad Jarvis batch tools (50% batch pricing). Add up to five — the pipeline
           rotates through them when one hits its daily quota.
         </p>
 
-        <div className="rounded-2xl border border-emerald-400/20 bg-emerald-500/[0.05] p-4 mb-6">
-          <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-emerald-300/90">
+        <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 mb-6">
+          <div className="flex items-center gap-2 text-xs font-semibold first-letter:uppercase text-emerald-700">
             <Zap className="w-3 h-3" /> Model locked
           </div>
-          <p className="text-xs text-white/70 mt-1">
-            The batch always runs on <code className="text-emerald-200">gemini-flash-lite-latest</code>. Nothing on
+          <p className="text-xs text-muted-foreground mt-1">
+            The batch always runs on <code className="text-emerald-700">gemini-flash-lite-latest</code>. Nothing on
             this page changes the model.
           </p>
         </div>
 
         <div className="flex items-center justify-between gap-3 mb-4">
           <div
-            className={`inline-flex items-center gap-2 text-xs font-bold px-3 py-1.5 rounded-full ${
+            className={`inline-flex items-center gap-2 text-xs font-semibold px-3 py-1.5 rounded-full ${
               connected > 0
-                ? "bg-emerald-500/15 text-emerald-300"
-                : "bg-rose-500/15 text-rose-300"
+                ? "bg-emerald-50 text-emerald-700"
+                : "bg-rose-50 text-rose-700"
             }`}
           >
             <PlugZap className="w-3.5 h-3.5" />
@@ -180,7 +178,7 @@ function GeminiKeysPage() {
             href="https://aistudio.google.com/app/apikey"
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-1 text-xs font-semibold text-sky-300 hover:text-sky-200"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:text-primary"
           >
             Get a key in Google AI Studio <ExternalLink className="w-3 h-3" />
           </a>
@@ -191,9 +189,9 @@ function GeminiKeysPage() {
             const isSet = !!s.updatedAt;
             const t = tests[i];
             return (
-              <div key={i} className="rounded-2xl border border-white/10 bg-black/30 p-4">
+              <div key={i} className="rounded-2xl border border-border bg-muted p-4">
                 <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-                  <span className="text-[11px] font-bold uppercase tracking-widest text-white/40 w-14 shrink-0">
+                  <span className="text-xs font-semibold first-letter:uppercase text-muted-foreground w-14 shrink-0">
                     Slot {i + 1}
                   </span>
                   <input
@@ -201,13 +199,13 @@ function GeminiKeysPage() {
                     value={drafts[i]}
                     onChange={(e) => setDrafts((d) => d.map((v, idx) => (idx === i ? e.target.value : v)))}
                     placeholder={isSet ? "•••••••••••• (paste to replace)" : "Paste an AIza… or AQ.… key"}
-                    className="flex-1 rounded-xl border border-white/15 bg-black/40 px-3 py-2.5 text-sm placeholder:text-white/30 outline-none focus:border-sky-400"
+                    className="flex-1 rounded-xl border border-border bg-card px-3 py-2.5 text-sm placeholder:text-muted-foreground outline-none focus:border-primary"
                   />
                   <div className="flex items-center gap-2">
                     <button
                       onClick={() => saveSlot(i)}
                       disabled={!drafts[i].trim() || busy === `save-${i}`}
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-sky-500 px-3 py-2 text-xs font-bold text-white disabled:opacity-40"
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground disabled:opacity-40"
                     >
                       {busy === `save-${i}` ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
                       Save
@@ -215,7 +213,7 @@ function GeminiKeysPage() {
                     <button
                       onClick={() => runTest(i)}
                       disabled={!isSet || busy === `test-${i}`}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 px-3 py-2 text-xs font-bold text-white/80 hover:bg-white/5 disabled:opacity-40"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-border px-3 py-2 text-xs font-semibold text-foreground hover:bg-muted disabled:opacity-40"
                     >
                       {busy === `test-${i}` ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <PlugZap className="w-3.5 h-3.5" />}
                       Test
@@ -223,21 +221,21 @@ function GeminiKeysPage() {
                     <button
                       onClick={() => removeSlot(i)}
                       disabled={!isSet || busy === `del-${i}`}
-                      className="rounded-xl border border-white/10 p-2 text-white/50 hover:text-rose-300 disabled:opacity-30"
+                      className="rounded-xl border border-border p-2 text-muted-foreground hover:text-rose-700 disabled:opacity-30"
                       aria-label={`Remove key in slot ${i + 1}`}
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
                   </div>
                 </div>
-                <div className="mt-2 flex flex-wrap items-center gap-3 text-[11px]">
-                  <span className={isSet ? "text-emerald-300 font-bold" : "text-white/35"}>
+                <div className="mt-2 flex flex-wrap items-center gap-3 text-xs">
+                  <span className={isSet ? "text-emerald-700 font-semibold" : "text-muted-foreground"}>
                     {isSet ? `Saved · ${new Date(s.updatedAt!).toLocaleString()}` : "Empty"}
                   </span>
                   {t && (
                     <span
                       className={`inline-flex items-center gap-1 font-semibold ${
-                        t.ok ? "text-emerald-300" : "text-rose-300"
+                        t.ok ? "text-emerald-700" : "text-rose-700"
                       }`}
                     >
                       {t.ok ? <Check className="w-3 h-3" /> : <AlertTriangle className="w-3 h-3" />}
@@ -250,7 +248,7 @@ function GeminiKeysPage() {
           })}
         </div>
 
-        <p className="mt-8 text-xs text-white/40">
+        <p className="mt-8 text-xs text-muted-foreground">
           Keys are stored in the admin-only keys table and are never sent to the browser — only the saved
           date is shown here. Rotate a key any time by pasting a new one over the same slot.
         </p>

@@ -246,11 +246,11 @@ export function QuestionListEditor({ subjectId }: { subjectId: string }) {
   if (!subjectId) return null;
 
   return (
-    <section className="rounded-2xl border border-white/10 bg-zinc-900 p-6">
+    <section className="rounded-2xl border border-border bg-card p-6">
       <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
         <div>
-          <h2 className="font-bold text-lg text-white">Questions in this subject</h2>
-          <p className="text-xs text-white/50 mt-0.5">
+          <h2 className="font-semibold text-lg text-foreground">Questions in this subject</h2>
+          <p className="text-xs text-muted-foreground mt-0.5">
             {loading ? "Loading…" : `${rows.length} question${rows.length === 1 ? "" : "s"}`}
           </p>
         </div>
@@ -260,7 +260,7 @@ export function QuestionListEditor({ subjectId }: { subjectId: string }) {
               type="button"
               onClick={() => deleteQuestions([...selected])}
               disabled={busy}
-              className="inline-flex items-center gap-2 rounded-lg border border-rose-500/50 px-3 py-2 text-xs font-bold text-rose-300 hover:bg-rose-500/10 disabled:opacity-40"
+              className="inline-flex items-center gap-2 rounded-lg border border-rose-200 px-3 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-100 disabled:opacity-40"
             >
               <Trash2 className="w-3.5 h-3.5" /> Delete selected ({selected.size})
             </button>
@@ -269,7 +269,7 @@ export function QuestionListEditor({ subjectId }: { subjectId: string }) {
             type="button"
             onClick={() => void load()}
             disabled={loading}
-            className="inline-flex items-center gap-2 rounded-lg border border-white/15 px-3 py-2 text-xs font-bold text-white/70 hover:bg-white/5 disabled:opacity-40"
+            className="inline-flex items-center gap-2 rounded-lg border border-border px-3 py-2 text-xs font-semibold text-muted-foreground hover:bg-muted disabled:opacity-40"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} /> Refresh
           </button>
@@ -277,16 +277,16 @@ export function QuestionListEditor({ subjectId }: { subjectId: string }) {
       </div>
 
       <div className="relative mb-4">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/30" />
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
         <input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search questions, options, explanations…"
-          className="w-full rounded-lg border border-white/15 bg-black/40 pl-9 pr-4 py-2.5 text-sm text-white placeholder:text-white/30 outline-none focus:border-amber-400"
+          className="w-full rounded-lg border border-border bg-card pl-9 pr-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground outline-none focus:border-primary"
         />
       </div>
 
-      <div className="mb-4 grid gap-3 rounded-xl border border-white/10 bg-black/30 p-4 md:grid-cols-[1fr_1fr_auto]">
+      <div className="mb-4 grid gap-3 rounded-xl border border-border bg-muted p-4 md:grid-cols-[1fr_1fr_auto]">
         <Select value={provider} onValueChange={(value: "google" | "openai") => {
           setProvider(value); setModel(AMG_MODELS[value][0].id);
         }}>
@@ -301,15 +301,15 @@ export function QuestionListEditor({ subjectId }: { subjectId: string }) {
           if (progress && progress.state !== "completed") void rewriteAll();
           else { setProgress(null); setConfirmOpen(true); }
         }} disabled={rewriting || !rows.length}>{rewriting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}{progress && progress.state !== "completed" ? "Continue rewriting" : "Rewrite explanations"}</Button>
-        <label className="flex items-center gap-2 text-xs text-white/70 md:col-span-3">
-          <input type="checkbox" checked={onlyEmpty} onChange={(event) => setOnlyEmpty(event.target.checked)} className="accent-amber-400" />
+        <label className="flex items-center gap-2 text-xs text-muted-foreground md:col-span-3">
+          <input type="checkbox" checked={onlyEmpty} onChange={(event) => setOnlyEmpty(event.target.checked)} className="accent-primary" />
           Only questions without an explanation
         </label>
 
         {confirmOpen && !rewriting && (
-          <div className="md:col-span-3 rounded-xl border border-amber-400/40 bg-amber-400/5 p-4 text-sm text-white/80">
-            <p className="font-bold text-white">Replace {onlyEmpty ? "missing" : "old"} explanations in this subject?</p>
-            <p className="mt-1 text-xs text-white/60">
+          <div className="md:col-span-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-foreground">
+            <p className="font-semibold text-foreground">Replace {onlyEmpty ? "missing" : "old"} explanations in this subject?</p>
+            <p className="mt-1 text-xs text-muted-foreground">
               Model: {AMG_MODELS[provider].find((m) => m.id === model)?.label ?? model} ({provider === "google" ? "Google AI Studio" : "OpenAI"}).
               Questions, options and answers will not change.
             </p>
@@ -321,24 +321,24 @@ export function QuestionListEditor({ subjectId }: { subjectId: string }) {
         )}
 
         {(rewriting || progress) && (
-          <div className="md:col-span-3 rounded-xl border border-white/10 bg-black/40 p-4 text-sm text-white/80">
+          <div className="md:col-span-3 rounded-xl border border-border bg-muted p-4 text-sm text-foreground">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="flex items-center gap-2">
-                {rewriting && <Loader2 className="h-4 w-4 animate-spin text-amber-300" />}
+                {rewriting && <Loader2 className="h-4 w-4 animate-spin text-amber-700" />}
                 {progress?.message ?? "Starting…"}
               </span>
               {rewriting
                 ? <Button variant="outline" onClick={() => { stopRef.current = true; }}>Stop</Button>
                 : <Button variant="outline" onClick={() => setProgress(null)}>Hide</Button>}
             </div>
-            {progress?.failed ? <p className="mt-2 text-xs text-amber-300">{progress.failed} question(s) failed.</p> : null}
-            {progress?.error ? <p className="mt-1 text-xs text-rose-300 break-words">{progress.error}</p> : null}
+            {progress?.failed ? <p className="mt-2 text-xs text-amber-700">{progress.failed} question(s) failed.</p> : null}
+            {progress?.error ? <p className="mt-1 text-xs text-rose-700 break-words">{progress.error}</p> : null}
           </div>
         )}
       </div>
 
       {!loading && filtered.length === 0 && (
-        <div className="rounded-lg border border-white/10 bg-black/30 px-4 py-6 text-center text-sm text-white/50">
+        <div className="rounded-lg border border-border bg-muted px-4 py-6 text-center text-sm text-muted-foreground">
           {rows.length === 0 ? "No questions in this subject yet." : "No questions match your search."}
         </div>
       )}
@@ -347,30 +347,30 @@ export function QuestionListEditor({ subjectId }: { subjectId: string }) {
         {filtered.map((q) => {
           const index = indexById.get(q.id) ?? 0;
           return (
-            <div key={q.id} className="rounded-xl border border-white/10 bg-black/30 p-4">
+            <div key={q.id} className="rounded-xl border border-border bg-muted p-4">
               <div className="flex items-start gap-3">
                 <input
                   type="checkbox"
                   checked={selected.has(q.id)}
                   onChange={() => toggle(q.id)}
-                  className="mt-1 accent-amber-400"
+                  className="mt-1 accent-primary"
                 />
                 <div className="min-w-0 flex-1">
-                  <div className="text-xs font-bold text-white/40">#{index + 1}</div>
-                  <div className="text-sm text-white whitespace-pre-wrap break-words">{formatQuestionStem(q.stem)}</div>
+                  <div className="text-xs font-semibold text-muted-foreground">#{index + 1}</div>
+                  <div className="text-sm text-foreground whitespace-pre-wrap break-words">{formatQuestionStem(q.stem)}</div>
                   <ul className="mt-2 space-y-1">
                     {q.options.map((o) => (
                       <li
                         key={o.id ?? o.label}
-                        className={`text-xs flex items-start gap-2 ${o.is_correct ? "text-emerald-300" : "text-white/60"}`}
+                        className={`text-xs flex items-start gap-2 ${o.is_correct ? "text-emerald-700" : "text-muted-foreground"}`}
                       >
-                        <span className="font-bold">{o.label}.</span>
+                        <span className="font-semibold">{o.label}.</span>
                         <span className="break-words"><ChemText text={o.text} /></span>
                         {o.is_correct && <CheckCircle2 className="w-3.5 h-3.5 shrink-0 mt-0.5" />}
                       </li>
                     ))}
                   </ul>
-                  <div className="mt-2 text-[11px] text-white/35">
+                  <div className="mt-2 text-xs text-muted-foreground">
                     {q.explanation?.trim() ? "Has explanation" : "No explanation"}
                   </div>
                 </div>
@@ -379,7 +379,7 @@ export function QuestionListEditor({ subjectId }: { subjectId: string }) {
                     type="button"
                     onClick={() => setEditing(q)}
                     title="Edit question"
-                    className="p-1.5 rounded-md text-white/60 hover:text-amber-300 hover:bg-white/10"
+                    className="p-1.5 rounded-md text-muted-foreground hover:text-amber-700 hover:bg-muted"
                   >
                     <Pencil className="w-4 h-4" />
                   </button>
@@ -388,7 +388,7 @@ export function QuestionListEditor({ subjectId }: { subjectId: string }) {
                     onClick={() => deleteQuestions([q.id])}
                     disabled={busy}
                     title="Delete question"
-                    className="p-1.5 rounded-md text-white/60 hover:text-rose-400 hover:bg-white/10 disabled:opacity-40"
+                    className="p-1.5 rounded-md text-muted-foreground hover:text-rose-700 hover:bg-muted disabled:opacity-40"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
@@ -397,7 +397,7 @@ export function QuestionListEditor({ subjectId }: { subjectId: string }) {
                     onClick={() => move(index, -1)}
                     disabled={busy || index === 0 || !!query.trim()}
                     title="Move up"
-                    className="p-1.5 rounded-md text-white/60 hover:text-sky-300 hover:bg-white/10 disabled:opacity-25"
+                    className="p-1.5 rounded-md text-muted-foreground hover:text-primary hover:bg-muted disabled:opacity-25"
                   >
                     <ArrowUp className="w-4 h-4" />
                   </button>
@@ -406,7 +406,7 @@ export function QuestionListEditor({ subjectId }: { subjectId: string }) {
                     onClick={() => move(index, 1)}
                     disabled={busy || index === rows.length - 1 || !!query.trim()}
                     title="Move down"
-                    className="p-1.5 rounded-md text-white/60 hover:text-sky-300 hover:bg-white/10 disabled:opacity-25"
+                    className="p-1.5 rounded-md text-muted-foreground hover:text-primary hover:bg-muted disabled:opacity-25"
                   >
                     <ArrowDown className="w-4 h-4" />
                   </button>
@@ -528,28 +528,28 @@ export function EditQuestionDialog({
   }
 
   return (
-    <div className="fixed inset-0 z-[80] grid place-items-center bg-black/70 backdrop-blur-sm p-4">
-      <div className="w-full max-w-2xl rounded-2xl border border-white/10 bg-zinc-900 text-white overflow-hidden">
-        <div className="flex items-center justify-between px-5 py-4 border-b border-white/10">
-          <div className="font-bold">Edit question</div>
-          <button type="button" onClick={onClose} className="p-1 text-white/60 hover:text-white">
+    <div className="fixed inset-0 z-[80] grid place-items-center bg-black/50 backdrop-blur-sm p-4">
+      <div className="w-full max-w-2xl rounded-2xl border border-border bg-card text-foreground overflow-hidden">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-border">
+          <div className="font-semibold">Edit question</div>
+          <button type="button" onClick={onClose} className="p-1 text-muted-foreground hover:text-foreground">
             <X size={18} />
           </button>
         </div>
 
         <div className="p-5 space-y-4 max-h-[70vh] overflow-y-auto">
           {err && (
-            <div className="rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
+            <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
               {err}
             </div>
           )}
 
           <label className="block space-y-2">
-            <span className="text-xs font-bold uppercase tracking-widest text-white/50">Question</span>
+            <span className="text-xs font-semibold first-letter:uppercase text-muted-foreground">Question</span>
             <textarea
               value={stem}
               onChange={(e) => setStem(e.target.value)}
-              className="min-h-28 w-full rounded-lg border border-white/15 bg-black/40 px-4 py-3 text-sm outline-none focus:border-amber-400"
+              className="min-h-28 w-full rounded-lg border border-border bg-card px-4 py-3 text-sm outline-none focus:border-primary"
             />
           </label>
 
@@ -558,10 +558,10 @@ export function EditQuestionDialog({
 
           <div className="space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs font-bold uppercase tracking-widest text-white/50">
+              <span className="text-xs font-semibold first-letter:uppercase text-muted-foreground">
                 {multi ? "Choices · tick every correct one" : "Choices · pick the correct one"}
               </span>
-              <label className="inline-flex items-center gap-2 text-xs text-white/70">
+              <label className="inline-flex items-center gap-2 text-xs text-muted-foreground">
                 <input
                   type="checkbox"
                   checked={multi}
@@ -575,7 +575,7 @@ export function EditQuestionDialog({
                       });
                     }
                   }}
-                  className="accent-emerald-400"
+                  className="accent-primary"
                 />
                 More than one answer
               </label>
@@ -592,10 +592,10 @@ export function EditQuestionDialog({
                     )
                   }
                   title="Mark as correct"
-                  className={`grid place-items-center h-9 w-9 shrink-0 rounded-md border text-xs font-bold transition ${
+                  className={`grid place-items-center h-9 w-9 shrink-0 rounded-md border text-xs font-semibold transition ${
                     o.is_correct
-                      ? "border-emerald-400 bg-emerald-400 text-black"
-                      : "border-white/15 bg-black/40 text-white/50 hover:border-emerald-400/50"
+                      ? "border-primary bg-primary text-primary-foreground"
+                      : "border-border bg-muted text-muted-foreground hover:border-emerald-200"
                   }`}
                 >
                   {LETTERS[i] ?? i + 1}
@@ -606,14 +606,14 @@ export function EditQuestionDialog({
                     setOptions((curr) => curr.map((x, j) => (j === i ? { ...x, text: e.target.value } : x)))
                   }
                   placeholder={`Choice ${LETTERS[i] ?? i + 1}`}
-                  className="flex-1 rounded-lg border border-white/15 bg-black/40 px-3 py-2 text-sm outline-none focus:border-amber-400"
+                  className="flex-1 rounded-lg border border-border bg-card px-3 py-2 text-sm outline-none focus:border-primary"
                 />
                 <button
                   type="button"
                   onClick={() => setOptions((curr) => curr.filter((_, j) => j !== i))}
                   disabled={options.length <= 2}
                   title="Remove choice"
-                  className="p-1.5 rounded-md text-white/50 hover:text-rose-400 hover:bg-white/10 disabled:opacity-25"
+                  className="p-1.5 rounded-md text-muted-foreground hover:text-rose-700 hover:bg-muted disabled:opacity-25"
                 >
                   <Trash2 className="w-4 h-4" />
                 </button>
@@ -628,7 +628,7 @@ export function EditQuestionDialog({
                     { label: LETTERS[curr.length], text: "", is_correct: false, sort_order: curr.length },
                   ])
                 }
-                className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 px-3 py-1.5 text-xs font-bold text-white/70 hover:bg-white/5"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs font-semibold text-muted-foreground hover:bg-muted"
               >
                 <Plus className="w-3.5 h-3.5" /> Add choice
               </button>
@@ -636,21 +636,21 @@ export function EditQuestionDialog({
           </div>
 
           <label className="block space-y-2">
-            <span className="text-xs font-bold uppercase tracking-widest text-white/50">Explanation</span>
+            <span className="text-xs font-semibold first-letter:uppercase text-muted-foreground">Explanation</span>
             <textarea
               value={explanation}
               onChange={(e) => setExplanation(e.target.value)}
-              className="min-h-24 w-full rounded-lg border border-white/15 bg-black/40 px-4 py-3 text-sm outline-none focus:border-amber-400"
+              className="min-h-24 w-full rounded-lg border border-border bg-card px-4 py-3 text-sm outline-none focus:border-primary"
             />
           </label>
         </div>
 
-        <div className="flex items-center justify-end gap-2 px-5 py-4 border-t border-white/10">
+        <div className="flex items-center justify-end gap-2 px-5 py-4 border-t border-border">
           <button
             type="button"
             onClick={onClose}
             disabled={saving}
-            className="rounded-lg px-4 py-2 text-sm font-bold text-white/60 hover:text-white hover:bg-white/5"
+            className="rounded-lg px-4 py-2 text-sm font-semibold text-muted-foreground hover:text-foreground hover:bg-muted"
           >
             Cancel
           </button>
@@ -658,7 +658,7 @@ export function EditQuestionDialog({
             type="button"
             onClick={save}
             disabled={saving}
-            className="inline-flex items-center gap-2 rounded-lg bg-amber-400 px-5 py-2 text-sm font-bold text-black hover:bg-amber-300 disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
           >
             {saving && <Loader2 className="w-4 h-4 animate-spin" />} Save changes
           </button>

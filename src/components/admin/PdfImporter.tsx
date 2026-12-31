@@ -106,7 +106,7 @@ export function PdfImportButton({
         onClick={() => !disabled && setOpen(true)}
         disabled={disabled}
         title={disabled ? "Pick course, section & subject first" : "Import questions from a PDF"}
-        className="relative inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold text-white bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 shadow-lg shadow-emerald-500/30 hover:shadow-emerald-500/50 hover:scale-[1.02] transition disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:scale-100"
+        className="relative inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-primary-foreground bg-primary shadow-lg hover:scale-[1.02] transition disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:scale-100"
       >
         <FileText className="w-4 h-4" /> Import PDF
       </button>
@@ -612,70 +612,70 @@ function PdfImportModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 grid place-items-center bg-black/70 backdrop-blur-sm p-4"
+      className="fixed inset-0 z-50 grid place-items-center bg-black/50 backdrop-blur-sm p-4"
       onClick={() => canClose && onClose()}
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-3xl max-h-[92vh] overflow-y-auto rounded-3xl border border-white/10 bg-gradient-to-b from-zinc-900 to-black p-6 md:p-8 shadow-2xl shadow-emerald-500/10"
+        className="w-full max-w-3xl max-h-[92vh] overflow-y-auto rounded-2xl border border-border bg-background p-6 md:p-8 shadow-2xl"
       >
         <div className="flex items-start justify-between mb-6">
           <div className="flex items-center gap-3">
-            <div className="grid place-items-center w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-500 via-teal-500 to-cyan-500 shadow-lg shadow-emerald-500/40">
-              <FileText className="w-5 h-5 text-white" />
+            <div className="grid place-items-center w-10 h-10 rounded-2xl bg-primary shadow-lg">
+              <FileText className="w-5 h-5 text-foreground" />
             </div>
             <div>
-              <p className="text-[10px] font-bold tracking-[0.32em] text-emerald-300 uppercase">Jarvis · PDF</p>
-              <h2 className="font-bold text-xl text-white">Import questions from PDF</h2>
+              <p className="text-xs font-semibold text-emerald-700 first-letter:uppercase">Jarvis · PDF</p>
+              <h2 className="font-semibold text-xl text-foreground">Import questions from PDF</h2>
             </div>
           </div>
-          <button onClick={onClose} disabled={!canClose} className="text-white/40 hover:text-white disabled:opacity-30">
+          <button onClick={onClose} disabled={!canClose} className="text-muted-foreground hover:text-foreground disabled:opacity-30">
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {error && (
-          <div className="mb-4 rounded-lg border border-rose-400/40 bg-rose-500/10 px-4 py-3 text-sm text-rose-200">
+          <div className="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
             {error}
           </div>
         )}
 
         {/* Mode picker */}
         <div className="mb-5">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-white/40 mb-2">Extraction mode</p>
+          <p className="text-xs font-semibold first-letter:uppercase text-muted-foreground mb-2">Extraction mode</p>
           <div className="grid grid-cols-2 gap-2">
             <button
               type="button"
               disabled={running}
               onClick={() => setMode("text")}
-              className={`rounded-xl border px-3 py-2.5 text-xs font-bold text-left transition ${
+              className={`rounded-xl border px-3 py-2.5 text-xs font-semibold text-left transition ${
                 mode === "text"
-                  ? "border-emerald-400 bg-emerald-500/15 text-white"
-                  : "border-white/10 bg-white/[0.02] text-white/70 hover:border-white/30"
+                  ? "border-emerald-200 bg-emerald-50 text-foreground"
+                  : "border-border bg-muted text-muted-foreground hover:border-foreground/30"
               } disabled:opacity-40`}
             >
               <div className="flex items-center gap-1.5"><FileText className="w-3.5 h-3.5" /> Text PDF</div>
-              <div className="text-[10px] text-white/50 font-normal mt-0.5">Digital PDFs with real text</div>
+              <div className="text-xs text-muted-foreground font-normal mt-0.5">Digital PDFs with real text</div>
             </button>
             <button
               type="button"
               disabled={running || (!providerStatus.lovable && !providerStatus.gemini)}
               onClick={() => setMode("vision")}
-              className={`rounded-xl border px-3 py-2.5 text-xs font-bold text-left transition ${
+              className={`rounded-xl border px-3 py-2.5 text-xs font-semibold text-left transition ${
                 mode === "vision"
-                  ? "border-fuchsia-400 bg-fuchsia-500/15 text-white"
-                  : "border-white/10 bg-white/[0.02] text-white/70 hover:border-white/30"
+                  ? "border-primary/30 bg-primary/10 text-foreground"
+                  : "border-border bg-muted text-muted-foreground hover:border-foreground/30"
               } disabled:opacity-40`}
             >
               <div className="flex items-center gap-1.5"><ImageIcon className="w-3.5 h-3.5" /> Scanned / Image PDF (Vision)</div>
-              <div className="text-[10px] text-white/50 font-normal mt-0.5">Photos or scans — OCR with Gemini Vision (free) or Lovable AI</div>
+              <div className="text-xs text-muted-foreground font-normal mt-0.5">Photos or scans — OCR with Gemini Vision (free) or Lovable AI</div>
             </button>
           </div>
         </div>
 
         {/* Provider picker */}
         <div className="mb-5">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-white/40 mb-2">AI Provider</p>
+          <p className="text-xs font-semibold first-letter:uppercase text-muted-foreground mb-2">AI Provider</p>
           <div className="grid grid-cols-2 gap-2">
             {(["gemini", "lovable"] as Provider[]).map((p) => {
               const available =
@@ -689,15 +689,15 @@ function PdfImportModal({
                   type="button"
                   disabled={!available || running}
                   onClick={() => setProvider(p)}
-                  className={`rounded-xl border px-3 py-2.5 text-xs font-bold text-left transition ${
+                  className={`rounded-xl border px-3 py-2.5 text-xs font-semibold text-left transition ${
                     active
-                      ? "border-emerald-400 bg-emerald-500/15 text-white"
-                      : "border-white/10 bg-white/[0.02] text-white/70 hover:border-white/30"
+                      ? "border-emerald-200 bg-emerald-50 text-foreground"
+                      : "border-border bg-muted text-muted-foreground hover:border-foreground/30"
                   } disabled:opacity-40 disabled:cursor-not-allowed`}
                 >
                   <div>{label}</div>
                   {!available && (
-                    <div className="text-[10px] text-rose-300 font-normal mt-0.5">
+                    <div className="text-xs text-rose-700 font-normal mt-0.5">
                       {p === "gemini" ? "Add Gemini key in /admin/ai-keys" : "Key unavailable"}
                     </div>
                   )}
@@ -709,8 +709,8 @@ function PdfImportModal({
 
         {/* File picker */}
         <div className="mb-5">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-white/40 mb-2">PDF file</p>
-          <label className={`block rounded-2xl border-2 border-dashed border-white/15 bg-black/30 p-5 text-center transition ${parsing || running ? "opacity-60" : "cursor-pointer hover:border-emerald-400/60"}`}>
+          <p className="text-xs font-semibold first-letter:uppercase text-muted-foreground mb-2">PDF file</p>
+          <label className={`block rounded-2xl border border-dashed border-border bg-muted p-5 text-center transition ${parsing || running ? "opacity-60" : "cursor-pointer hover:border-emerald-200"}`}>
             <input
               type="file"
               accept="application/pdf,.pdf"
@@ -719,14 +719,14 @@ function PdfImportModal({
               onChange={(e) => onPick(e.target.files?.[0] ?? null)}
             />
             {!file ? (
-              <div className="flex flex-col items-center gap-2 text-white/50 py-3">
+              <div className="flex flex-col items-center gap-2 text-muted-foreground py-3">
                 <FileText className="w-8 h-8" />
-                <div className="text-sm"><span className="font-bold text-white">Click to upload</span> a PDF — up to {MAX_PAGES} pages, {MAX_BYTES / 1024 / 1024} MB</div>
+                <div className="text-sm"><span className="font-semibold text-foreground">Click to upload</span> a PDF — up to {MAX_PAGES} pages, {MAX_BYTES / 1024 / 1024} MB</div>
               </div>
             ) : (
-              <div className="text-sm text-white/80">
-                <div className="font-bold text-white truncate">{file.name}</div>
-                <div className="text-xs text-white/50 mt-1">
+              <div className="text-sm text-foreground">
+                <div className="font-semibold text-foreground truncate">{file.name}</div>
+                <div className="text-xs text-muted-foreground mt-1">
                   {(file.size / 1024 / 1024).toFixed(2)} MB
                   {parsing ? " · Reading…" : totalPages ? ` · ${totalPages} pages · ${chunks.length} chunk${chunks.length === 1 ? "" : "s"}` : ""}
                 </div>
@@ -737,33 +737,33 @@ function PdfImportModal({
 
         {/* Options */}
         <div className="mb-5 grid grid-cols-2 gap-3">
-          <label className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.02] px-3 py-2 text-xs text-white/80 cursor-pointer">
-            <input type="checkbox" checked={skipDuplicates} onChange={(e) => setSkipDuplicates(e.target.checked)} disabled={running} className="accent-emerald-400" />
+          <label className="flex items-center gap-2 rounded-xl border border-border bg-muted px-3 py-2 text-xs text-foreground cursor-pointer">
+            <input type="checkbox" checked={skipDuplicates} onChange={(e) => setSkipDuplicates(e.target.checked)} disabled={running} className="accent-primary" />
             Skip duplicates (similar stems)
           </label>
-          <label className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.02] px-3 py-2 text-xs text-white/80 cursor-pointer">
-            <input type="checkbox" checked={stopOnError} onChange={(e) => setStopOnError(e.target.checked)} disabled={running} className="accent-emerald-400" />
+          <label className="flex items-center gap-2 rounded-xl border border-border bg-muted px-3 py-2 text-xs text-foreground cursor-pointer">
+            <input type="checkbox" checked={stopOnError} onChange={(e) => setStopOnError(e.target.checked)} disabled={running} className="accent-primary" />
             Stop on first error
           </label>
         </div>
 
         {/* Hint */}
         <div className="mb-5">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-white/40 mb-2">Hint (optional)</p>
+          <p className="text-xs font-semibold first-letter:uppercase text-muted-foreground mb-2">Hint (optional)</p>
           <input
             value={hint}
             onChange={(e) => setHint(e.target.value)}
             disabled={running}
             placeholder="e.g. Translate explanation to English"
-            className="w-full rounded-xl border border-white/15 bg-black/40 px-4 py-3 text-sm placeholder:text-white/30 outline-none focus:border-emerald-400 disabled:opacity-50"
+            className="w-full rounded-xl border border-border bg-card px-4 py-3 text-sm placeholder:text-muted-foreground outline-none focus:border-primary disabled:opacity-50"
           />
         </div>
 
         {/* Time estimate */}
         {totalChunks > 0 && !running && !done && (
-          <div className="mb-5 rounded-2xl border border-emerald-400/30 bg-emerald-500/10 p-4 text-sm text-emerald-100">
-            <div className="font-bold mb-1">Estimated time: ~ {fmtEta(preEstimateSec)}</div>
-            <div className="text-xs text-emerald-200/80">
+          <div className="mb-5 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-700">
+            <div className="font-semibold mb-1">Estimated time: ~ {fmtEta(preEstimateSec)}</div>
+            <div className="text-xs text-emerald-700">
               {totalPages} pages in {totalChunks} chunk{totalChunks === 1 ? "" : "s"} · {(mode === "vision" ? VISION_CONCURRENCY : TEXT_CONCURRENCY)} in parallel · auto-retry on rate limits.
             </div>
           </div>
@@ -771,33 +771,33 @@ function PdfImportModal({
 
         {/* Progress */}
         {(running || done) && (
-          <div className="mb-5 rounded-2xl border border-white/10 bg-white/[0.03] p-4">
-            <div className="flex items-center justify-between text-xs text-white/70 mb-2">
-              <span className="font-bold">
+          <div className="mb-5 rounded-2xl border border-border bg-card p-4">
+            <div className="flex items-center justify-between text-xs text-muted-foreground mb-2">
+              <span className="font-semibold">
                 {running
                   ? `Chunk ${Math.min(completedChunks + 1, totalChunks)} of ${totalChunks}`
                   : `Done`}
               </span>
-              {running && <span className="font-mono text-emerald-300">~ {fmtEta(etaSec)} left</span>}
+              {running && <span className="font-mono text-emerald-700">~ {fmtEta(etaSec)} left</span>}
             </div>
-            <div className="h-2 rounded-full bg-white/10 overflow-hidden mb-3">
+            <div className="h-2 rounded-full bg-muted overflow-hidden mb-3">
               <div
-                className="h-full bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 transition-all"
+                className="h-full bg-primary transition-all"
                 style={{ width: `${totalChunks === 0 ? 0 : (completedChunks / totalChunks) * 100}%` }}
               />
             </div>
             <div className="grid grid-cols-3 gap-2 text-center">
-              <div className="rounded-xl bg-emerald-500/10 border border-emerald-400/30 py-2">
-                <div className="text-2xl font-black text-emerald-300 tabular-nums">{totals.added}</div>
-                <div className="text-[10px] uppercase tracking-widest text-emerald-200/70 font-bold">Added</div>
+              <div className="rounded-xl bg-emerald-50 border border-emerald-200 py-2">
+                <div className="text-2xl font-bold text-emerald-700 tabular-nums">{totals.added}</div>
+                <div className="text-xs first-letter:uppercase text-emerald-700 font-semibold">Added</div>
               </div>
-              <div className="rounded-xl bg-amber-500/10 border border-amber-400/30 py-2">
-                <div className="text-2xl font-black text-amber-300 tabular-nums">{totals.dup}</div>
-                <div className="text-[10px] uppercase tracking-widest text-amber-200/70 font-bold">Duplicates</div>
+              <div className="rounded-xl bg-amber-50 border border-amber-200 py-2">
+                <div className="text-2xl font-bold text-amber-700 tabular-nums">{totals.dup}</div>
+                <div className="text-xs first-letter:uppercase text-amber-700 font-semibold">Duplicates</div>
               </div>
-              <div className="rounded-xl bg-rose-500/10 border border-rose-400/30 py-2">
-                <div className="text-2xl font-black text-rose-300 tabular-nums">{totals.fail}</div>
-                <div className="text-[10px] uppercase tracking-widest text-rose-200/70 font-bold">Failed</div>
+              <div className="rounded-xl bg-rose-50 border border-rose-200 py-2">
+                <div className="text-2xl font-bold text-rose-700 tabular-nums">{totals.fail}</div>
+                <div className="text-xs first-letter:uppercase text-rose-700 font-semibold">Failed</div>
               </div>
             </div>
           </div>
@@ -805,7 +805,7 @@ function PdfImportModal({
 
         {/* Chunks list */}
         {chunks.length > 0 && (
-          <div className="mb-5 max-h-[40vh] overflow-y-auto rounded-2xl border border-white/10 bg-black/30">
+          <div className="mb-5 max-h-[40vh] overflow-y-auto rounded-2xl border border-border bg-muted">
             {chunks.map((c) => (
               <ChunkRow key={c.id} chunk={c} />
             ))}
@@ -817,7 +817,7 @@ function PdfImportModal({
           <button
             onClick={runAll}
             disabled={startDisabled}
-            className="flex-1 inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 px-5 py-3.5 text-sm font-bold text-white shadow-lg shadow-emerald-500/30 hover:shadow-emerald-500/50 disabled:opacity-40"
+            className="flex-1 inline-flex items-center justify-center gap-2 rounded-2xl bg-primary px-5 py-3.5 text-sm font-semibold text-primary-foreground shadow-lg disabled:opacity-40"
           >
             {running ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
             {running
@@ -831,7 +831,7 @@ function PdfImportModal({
               onClick={findFirstQuestion}
               disabled={startDisabled}
               title="Try one page at a time until at least one question is added, then stop"
-              className="inline-flex items-center justify-center gap-2 rounded-2xl border border-fuchsia-400/40 bg-fuchsia-500/10 px-4 py-3.5 text-sm font-bold text-fuchsia-100 hover:bg-fuchsia-500/20 disabled:opacity-40"
+              className="inline-flex items-center justify-center gap-2 rounded-2xl border border-primary/30 bg-primary/10 px-4 py-3.5 text-sm font-semibold text-primary hover:bg-primary/10 disabled:opacity-40"
             >
               <Zap className="w-4 h-4" /> Test 1 question
             </button>
@@ -840,13 +840,13 @@ function PdfImportModal({
             <>
               <button
                 onClick={() => { cancelRef.current = true; setRunning(false); }}
-                className="rounded-2xl border border-amber-400/40 bg-amber-500/10 px-5 py-3.5 text-sm font-bold text-amber-100 hover:bg-amber-500/20"
+                className="rounded-2xl border border-amber-200 bg-amber-50 px-5 py-3.5 text-sm font-semibold text-amber-700 hover:bg-amber-100"
               >
                 Stop
               </button>
               <button
                 onClick={() => { cancelRef.current = true; setRunning(false); onClose(); }}
-                className="rounded-2xl border border-white/15 px-5 py-3.5 text-sm font-bold text-white/80 hover:bg-white/5"
+                className="rounded-2xl border border-border px-5 py-3.5 text-sm font-semibold text-foreground hover:bg-muted"
               >
                 Close
               </button>
@@ -856,13 +856,13 @@ function PdfImportModal({
             <>
               <button
                 onClick={downloadReport}
-                className="rounded-2xl border border-white/15 px-5 py-3.5 text-sm font-bold text-white/80 hover:bg-white/5"
+                className="rounded-2xl border border-border px-5 py-3.5 text-sm font-semibold text-foreground hover:bg-muted"
               >
                 Download report
               </button>
               <button
                 onClick={onClose}
-                className="rounded-2xl border border-white/15 px-5 py-3.5 text-sm font-bold text-white/80 hover:bg-white/5"
+                className="rounded-2xl border border-border px-5 py-3.5 text-sm font-semibold text-foreground hover:bg-muted"
               >
                 Close
               </button>
@@ -877,10 +877,10 @@ function PdfImportModal({
 function ChunkRow({ chunk }: { chunk: ChunkRecord }) {
   const [open, setOpen] = useState(false);
   const statusColor = {
-    pending: "text-white/40",
-    extracting: "text-emerald-300",
-    done: "text-emerald-400",
-    failed: "text-rose-400",
+    pending: "text-muted-foreground",
+    extracting: "text-emerald-700",
+    done: "text-emerald-700",
+    failed: "text-rose-700",
   }[chunk.status];
   const StatusIcon =
     chunk.status === "done" ? CheckCircle2 :
@@ -893,37 +893,37 @@ function ChunkRow({ chunk }: { chunk: ChunkRecord }) {
     : `p. ${chunk.startPage}–${chunk.endPage}`;
 
   return (
-    <div className="border-b border-white/5 last:border-b-0">
-      <button onClick={() => setOpen((o) => !o)} className="w-full flex items-center gap-3 px-4 py-2.5 text-left hover:bg-white/[0.03]">
-        <span className="w-20 text-xs font-mono text-white/50 tabular-nums">{range}</span>
+    <div className="border-b border-border last:border-b-0">
+      <button onClick={() => setOpen((o) => !o)} className="w-full flex items-center gap-3 px-4 py-2.5 text-left hover:bg-muted">
+        <span className="w-20 text-xs font-mono text-muted-foreground tabular-nums">{range}</span>
         <StatusIcon className={`w-4 h-4 ${statusColor} ${spin ? "animate-spin" : ""}`} />
-        <span className="flex-1 text-xs text-white/80 truncate">
+        <span className="flex-1 text-xs text-foreground truncate">
           {chunk.status === "pending" && `waiting`}
           {chunk.status === "extracting" && `Sending to AI…`}
           {chunk.status === "done" && (
             <>
-              <span className="text-emerald-300">{chunk.added} added</span>
-              {chunk.duplicates > 0 && <span className="text-amber-300"> · {chunk.duplicates} dup</span>}
-              {chunk.failed > 0 && <span className="text-rose-300"> · {chunk.failed} failed</span>}
-              {chunk.added === 0 && chunk.duplicates === 0 && chunk.failed === 0 && <span className="text-white/50"> · no MCQs found</span>}
-              {chunk.durationMs && <span className="text-white/40"> · {(chunk.durationMs / 1000).toFixed(1)}s</span>}
+              <span className="text-emerald-700">{chunk.added} added</span>
+              {chunk.duplicates > 0 && <span className="text-amber-700"> · {chunk.duplicates} dup</span>}
+              {chunk.failed > 0 && <span className="text-rose-700"> · {chunk.failed} failed</span>}
+              {chunk.added === 0 && chunk.duplicates === 0 && chunk.failed === 0 && <span className="text-muted-foreground"> · no MCQs found</span>}
+              {chunk.durationMs && <span className="text-muted-foreground"> · {(chunk.durationMs / 1000).toFixed(1)}s</span>}
             </>
           )}
-          {chunk.status === "failed" && <span className="text-rose-300">{chunk.error}</span>}
+          {chunk.status === "failed" && <span className="text-rose-700">{chunk.error}</span>}
         </span>
         {chunk.questions.length > 0 && (
-          <span className="text-[10px] text-white/40">{open ? "▾" : "▸"}</span>
+          <span className="text-xs text-muted-foreground">{open ? "▾" : "▸"}</span>
         )}
       </button>
       {open && chunk.questions.length > 0 && (
         <ul className="px-4 pb-3 space-y-1">
           {chunk.questions.map((q, i) => (
-            <li key={i} className="flex items-start gap-2 text-[11px]">
-              <span className={`shrink-0 mt-0.5 ${q.status === "added" ? "text-emerald-400" : q.status === "duplicate" ? "text-amber-400" : "text-rose-400"}`}>
+            <li key={i} className="flex items-start gap-2 text-xs">
+              <span className={`shrink-0 mt-0.5 ${q.status === "added" ? "text-emerald-700" : q.status === "duplicate" ? "text-amber-700" : "text-rose-700"}`}>
                 {q.status === "added" ? "✓" : q.status === "duplicate" ? "⊘" : "✗"}
               </span>
-              <span className="text-white/70 truncate" title={q.stem}>{q.stem}</span>
-              {q.error && <span className="text-rose-300 truncate">— {q.error}</span>}
+              <span className="text-muted-foreground truncate" title={q.stem}>{q.stem}</span>
+              {q.error && <span className="text-rose-700 truncate">— {q.error}</span>}
             </li>
           ))}
         </ul>

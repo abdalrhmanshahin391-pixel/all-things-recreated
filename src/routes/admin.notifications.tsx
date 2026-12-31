@@ -6,7 +6,6 @@ import { toast } from "sonner";
 import { useAuth } from "@/hooks/useAuth";
 import { useCommitteeRole } from "@/hooks/useCommitteeRole";
 import { guardRedirect } from "@/lib/guard-redirect";
-import { SiteHeader } from "@/components/SiteHeader";
 import { supabase } from "@/integrations/supabase/client";
 import { useUserGroups } from "@/lib/user-groups";
 import {
@@ -29,7 +28,7 @@ export const Route = createFileRoute("/admin/notifications")({
   component: AdminNotifications,
 });
 
-const inputCls = "w-full rounded-xl border-2 border-border bg-background px-3 py-2 text-sm text-foreground";
+const inputCls = "w-full rounded-xl border border-border bg-background px-3 py-2 text-sm text-foreground";
 
 type Msg = {
   id: string;
@@ -169,12 +168,8 @@ function AdminNotifications() {
 
   return (
     <div className="min-h-screen bg-muted/40 text-foreground">
-      <SiteHeader />
       <main className="mx-auto max-w-5xl px-5 pt-28 pb-20">
-        <Link to="/admin" className="mb-4 inline-flex items-center gap-2 text-sm font-bold text-muted-foreground">
-          <ArrowLeft size={15} /> Administration site
-        </Link>
-        <h1 className="mb-1 inline-flex items-center gap-3 text-3xl font-black tracking-tight">
+        <h1 className="mb-1 inline-flex items-center gap-3 text-3xl font-bold tracking-tight">
           <Bell size={26} className="text-primary" /> Notifications
         </h1>
         <p className="mb-8 text-sm text-muted-foreground">
@@ -185,26 +180,26 @@ function AdminNotifications() {
           <section className="space-y-5 rounded-2xl border border-border bg-card p-6">
             <div className="grid gap-4 md:grid-cols-2">
               <div>
-                <label className="mb-1 block text-xs font-bold text-muted-foreground">English title</label>
+                <label className="mb-1 block text-xs font-semibold text-muted-foreground">English title</label>
                 <input className={inputCls} value={titleEn} maxLength={120} onChange={(e) => setTitleEn(e.target.value)} />
-                <label className="mt-3 mb-1 block text-xs font-bold text-muted-foreground">English message</label>
+                <label className="mt-3 mb-1 block text-xs font-semibold text-muted-foreground">English message</label>
                 <textarea className={`${inputCls} h-24`} value={bodyEn} maxLength={400} onChange={(e) => setBodyEn(e.target.value)} />
               </div>
               <div dir="rtl">
-                <label className="mb-1 block text-xs font-bold text-muted-foreground">العنوان بالعربية</label>
+                <label className="mb-1 block text-xs font-semibold text-muted-foreground">العنوان بالعربية</label>
                 <input className={inputCls} value={titleAr} maxLength={120} onChange={(e) => setTitleAr(e.target.value)} />
-                <label className="mt-3 mb-1 block text-xs font-bold text-muted-foreground">نص الإشعار</label>
+                <label className="mt-3 mb-1 block text-xs font-semibold text-muted-foreground">نص الإشعار</label>
                 <textarea className={`${inputCls} h-24`} value={bodyAr} maxLength={400} onChange={(e) => setBodyAr(e.target.value)} />
               </div>
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-bold text-muted-foreground">Link to open (optional)</label>
+              <label className="mb-1 block text-xs font-semibold text-muted-foreground">Link to open (optional)</label>
               <input className={inputCls} value={url} placeholder="/events/orientation" onChange={(e) => setUrl(e.target.value)} />
             </div>
 
             <div>
-              <p className="mb-2 text-xs font-bold text-muted-foreground">Audience — leave empty to reach everyone</p>
+              <p className="mb-2 text-xs font-semibold text-muted-foreground">Audience — leave empty to reach everyone</p>
               <div className="flex flex-wrap gap-2">
                 {(groups ?? []).map((g) => {
                   const on = groupIds.includes(g.id);
@@ -213,7 +208,7 @@ function AdminNotifications() {
                       key={g.id}
                       type="button"
                       onClick={() => toggleGroup(g.id)}
-                      className={`rounded-full border px-3 py-1.5 text-xs font-bold ${
+                      className={`rounded-full border px-3 py-1.5 text-xs font-semibold ${
                         on ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground"
                       }`}
                     >
@@ -222,7 +217,7 @@ function AdminNotifications() {
                   );
                 })}
                 {(groups ?? []).length === 0 && (
-                  <Link to="/admin/groups" className="text-xs font-bold text-primary">
+                  <Link to="/admin/groups" className="text-xs font-semibold text-primary">
                     Create your first group →
                   </Link>
                 )}
@@ -230,7 +225,7 @@ function AdminNotifications() {
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-bold text-muted-foreground">Send later (optional)</label>
+              <label className="mb-1 block text-xs font-semibold text-muted-foreground">Send later (optional)</label>
               <input type="datetime-local" className={inputCls} value={when} onChange={(e) => setWhen(e.target.value)} />
             </div>
 
@@ -238,7 +233,7 @@ function AdminNotifications() {
               <button
                 onClick={send}
                 disabled={busy !== null}
-                className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground disabled:opacity-60"
+                className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground disabled:opacity-60"
               >
                 {busy === "send" ? <Loader2 size={15} className="animate-spin" /> : when ? <Clock size={15} /> : <Send size={15} />}
                 {when ? "Schedule" : "Send now"}
@@ -246,7 +241,7 @@ function AdminNotifications() {
               <button
                 onClick={test}
                 disabled={busy !== null}
-                className="inline-flex items-center gap-2 rounded-xl border border-border px-4 py-2.5 text-sm font-bold disabled:opacity-60"
+                className="inline-flex items-center gap-2 rounded-xl border border-border px-4 py-2.5 text-sm font-semibold disabled:opacity-60"
               >
                 {busy === "test" ? <Loader2 size={15} className="animate-spin" /> : <Smartphone size={15} />}
                 Send test to me
@@ -255,7 +250,7 @@ function AdminNotifications() {
             </div>
 
             {(reach ?? 0) === 0 && (
-              <p className="rounded-xl border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs text-amber-700 dark:text-amber-300">
+              <p className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-700 dark:text-amber-300">
                 No device is registered for this audience yet, so sending now delivers to nobody. Every person must
                 open Profile → Phone notifications once on each phone, iPad or computer and tap Enable (on iPhone/iPad
                 the site must first be added to the Home Screen and opened from that icon).
@@ -265,20 +260,20 @@ function AdminNotifications() {
 
           <aside className="space-y-6">
             <div className="rounded-2xl border border-border bg-card p-5">
-              <p className="mb-3 text-xs font-bold text-muted-foreground">Preview</p>
+              <p className="mb-3 text-xs font-semibold text-muted-foreground">Preview</p>
               <div className="rounded-xl border border-border bg-background p-3 shadow-sm">
-                <p className="text-sm font-bold">{titleEn || "AquaQBank"}</p>
+                <p className="text-sm font-semibold">{titleEn || "AquaQBank"}</p>
                 <p className="text-xs text-muted-foreground">{bodyEn || "Your English message appears here."}</p>
               </div>
               <div className="mt-3 rounded-xl border border-border bg-background p-3 shadow-sm" dir="rtl">
-                <p className="text-sm font-bold">{titleAr || "أكوا كيو بانك"}</p>
+                <p className="text-sm font-semibold">{titleAr || "أكوا كيو بانك"}</p>
                 <p className="text-xs text-muted-foreground">{bodyAr || "يظهر نص الإشعار بالعربية هنا."}</p>
               </div>
             </div>
 
             {isAdmin && (
               <div className="rounded-2xl border border-border bg-card p-5">
-                <p className="mb-3 text-xs font-bold text-muted-foreground">Automatic notifications</p>
+                <p className="mb-3 text-xs font-semibold text-muted-foreground">Automatic notifications</p>
                 <div className="space-y-2">
                   {AUTO_TOGGLES.map((t) => {
                     const on = !!settings?.[t.key];
@@ -300,12 +295,12 @@ function AdminNotifications() {
           </aside>
         </div>
 
-        <h2 className="mt-10 mb-3 text-lg font-black">History</h2>
+        <h2 className="mt-10 mb-3 text-lg font-bold">History</h2>
         <div className="space-y-2">
           {(history ?? []).map((m) => (
             <div key={m.id} className="flex items-center gap-3 rounded-xl border border-border bg-card px-4 py-3">
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-bold">{m.title_en || m.title_ar}</p>
+                <p className="truncate text-sm font-semibold">{m.title_en || m.title_ar}</p>
                 <p className="truncate text-xs text-muted-foreground">
                   {m.status === "scheduled"
                     ? `Scheduled for ${new Date(m.scheduled_at ?? "").toLocaleString()}`
@@ -316,7 +311,7 @@ function AdminNotifications() {
                 </p>
               </div>
               {m.status === "scheduled" ? (
-                <button onClick={() => cancel(m.id)} className="inline-flex items-center gap-1 text-xs font-bold text-muted-foreground hover:text-destructive">
+                <button onClick={() => cancel(m.id)} className="inline-flex items-center gap-1 text-xs font-semibold text-muted-foreground hover:text-destructive">
                   <X size={13} /> Cancel
                 </button>
               ) : (

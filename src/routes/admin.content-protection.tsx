@@ -9,7 +9,6 @@ import {
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
-import { SiteHeader } from "@/components/SiteHeader";
 import { updateSiteSettings } from "@/lib/site-settings.functions";
 import {
   adminContentProtectionOverview,
@@ -184,20 +183,16 @@ function AdminContentProtection() {
   const totals = overview.data?.totals;
 
   return (
-    <div className="min-h-screen bg-[#FAFAF9] text-slate-900">
-      <SiteHeader />
+    <div className="min-h-screen bg-background text-foreground">
       <div className="max-w-6xl mx-auto px-5 md:px-6 pt-28 pb-24">
-        <Link to="/admin" className="inline-flex items-center gap-1.5 text-sm font-bold text-slate-600 hover:text-indigo-600">
-          <ArrowLeft size={14} /> Admin
-        </Link>
 
         <div className="mt-5 flex items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-50 text-rose-600 px-3 py-1 text-[11px] font-black uppercase tracking-widest">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-50 text-rose-700 px-3 py-1 text-xs font-bold first-letter:uppercase">
             <ShieldAlert size={13} /> Anti-leak
           </span>
         </div>
-        <h1 className="mt-3 text-3xl md:text-4xl font-black tracking-tight">Content Protection</h1>
-        <p className="mt-2 text-slate-600 max-w-2xl">
+        <h1 className="mt-3 text-3xl md:text-4xl font-bold tracking-tight">Content Protection</h1>
+        <p className="mt-2 text-muted-foreground max-w-2xl">
           Every protected page is stamped with the viewer's name, account code, time and IP. Capture attempts
           are detected, logged and scored — repeat offenders lock themselves out automatically.
         </p>
@@ -210,9 +205,9 @@ function AdminContentProtection() {
         </div>
 
         {/* Controls */}
-        <section className="mt-8 rounded-3xl border border-slate-100 bg-white p-6 shadow-sm">
-          <h2 className="font-black text-lg">Protection switches</h2>
-          <p className="text-sm text-slate-500 mt-1">These apply to every protected page instantly. Admins are never affected.</p>
+        <section className="mt-8 rounded-2xl border border-border bg-card p-6">
+          <h2 className="font-bold text-lg">Protection switches</h2>
+          <p className="text-sm text-muted-foreground mt-1">These apply to every protected page instantly. Admins are never affected.</p>
           <div className="mt-5 grid gap-3 sm:grid-cols-2">
             <Toggle label="Protection enabled" desc="Master switch for watermarks and detection" checked={toggles.protect_enabled} onChange={(v) => patch({ protect_enabled: v })} />
             <Toggle label="Protect lectures" desc="Watermarks and capture detection on lecture pages" checked={toggles.protect_lectures} onChange={(v) => patch({ protect_lectures: v })} />
@@ -227,7 +222,7 @@ function AdminContentProtection() {
 
           <div className="mt-6 grid gap-5 sm:grid-cols-2">
             <div>
-              <label className="text-xs font-black uppercase tracking-widest text-slate-500">
+              <label className="text-xs font-bold first-letter:uppercase text-muted-foreground">
                 Watermark strength ({Math.round(toggles.protect_watermark_opacity * 100)}%)
               </label>
               <input
@@ -237,33 +232,33 @@ function AdminContentProtection() {
                 onTouchEnd={() => patch({ protect_watermark_opacity: toggles.protect_watermark_opacity })}
                 onKeyUp={() => patch({ protect_watermark_opacity: toggles.protect_watermark_opacity })}
                 aria-label="Watermark strength"
-                className="mt-3 w-full accent-indigo-600"
+                className="mt-3 w-full accent-primary"
               />
             </div>
             <div>
-              <label className="text-xs font-black uppercase tracking-widest text-slate-500">Auto-lock sensitivity</label>
+              <label className="text-xs font-bold first-letter:uppercase text-muted-foreground">Auto-lock sensitivity</label>
               <input
                 type="number" min={0} max={100} value={toggles.protect_auto_lock_threshold}
                 onChange={(e) => setToggles((t) => ({ ...t, protect_auto_lock_threshold: Number(e.target.value) }))}
                 onBlur={() => patch({ protect_auto_lock_threshold: toggles.protect_auto_lock_threshold })}
-                className="mt-3 w-full rounded-xl border border-slate-200 px-3 py-2 font-bold"
+                className="mt-3 w-full rounded-xl border border-border px-3 py-2 font-semibold"
               />
-              <p className="mt-1 text-xs text-slate-500">Lower = locks faster. 0 disables auto-lock.</p>
+              <p className="mt-1 text-xs text-muted-foreground">Lower = locks faster. 0 disables auto-lock.</p>
             </div>
           </div>
 
           <div className="mt-6">
-            <label className="text-xs font-black uppercase tracking-widest text-slate-500">Warning text shown to users</label>
+            <label className="text-xs font-bold first-letter:uppercase text-muted-foreground">Warning text shown to users</label>
             <textarea
               rows={4}
               value={toggles.protect_terms_en}
               onChange={(e) => setToggles((t) => ({ ...t, protect_terms_en: e.target.value }))}
               placeholder="Leave empty to use the default warning."
-              className="mt-2 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
+              className="mt-2 w-full rounded-xl border border-border px-3 py-2 text-sm"
             />
             <button
               onClick={async () => { setSavingTerms(true); await patch({ protect_terms_en: toggles.protect_terms_en }); setSavingTerms(false); }}
-              className="mt-2 inline-flex items-center gap-2 rounded-xl bg-slate-900 text-white px-4 py-2 text-xs font-black uppercase tracking-widest"
+              className="mt-2 inline-flex items-center gap-2 rounded-xl bg-foreground text-background px-4 py-2 text-xs font-bold first-letter:uppercase"
             >
               {savingTerms && <Loader2 size={13} className="animate-spin" />} Save warning
             </button>
@@ -271,40 +266,40 @@ function AdminContentProtection() {
         </section>
 
         {/* Trace a leak */}
-        <section className="mt-6 rounded-3xl border border-slate-100 bg-white p-6 shadow-sm">
-          <h2 className="font-black text-lg flex items-center gap-2"><Fingerprint size={18} className="text-indigo-600" /> Trace a leaked screenshot or text</h2>
-          <p className="text-sm text-slate-500 mt-1">
-            Enter the code from the watermark (e.g. <span className="font-mono font-bold">3F9A21B0</span>), or paste any leaked question text copied from chat or Telegram. Invisible steganographic fingerprints are detected automatically.
+        <section className="mt-6 rounded-2xl border border-border bg-card p-6">
+          <h2 className="font-bold text-lg flex items-center gap-2"><Fingerprint size={18} className="text-primary" /> Trace a leaked screenshot or text</h2>
+          <p className="text-sm text-muted-foreground mt-1">
+            Enter the code from the watermark (e.g. <span className="font-mono font-semibold">3F9A21B0</span>), or paste any leaked question text copied from chat or Telegram. Invisible steganographic fingerprints are detected automatically.
           </p>
           <div className="mt-4 flex gap-2">
             <input
               value={code}
               onChange={(e) => setCode(e.target.value)}
               placeholder="Paste code or leaked text snippet…"
-              className="flex-1 rounded-xl border border-slate-200 px-3 py-2 font-mono text-sm"
+              className="flex-1 rounded-xl border border-border px-3 py-2 font-mono text-sm"
             />
-            <button onClick={trace} disabled={tracing} className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 text-white px-4 py-2 text-xs font-black uppercase tracking-widest disabled:opacity-50">
+            <button onClick={trace} disabled={tracing} className="inline-flex items-center gap-2 rounded-xl bg-primary text-primary-foreground px-4 py-2 text-xs font-bold first-letter:uppercase disabled:opacity-50">
               {tracing ? <Loader2 size={13} className="animate-spin" /> : <Search size={13} />} Trace
             </button>
           </div>
 
           {stegoInfo?.detected && (
-            <div className="mt-3 flex items-center gap-2 rounded-xl bg-indigo-50 border border-indigo-200 p-3 text-xs font-bold text-indigo-900">
-              <Sparkles size={16} className="text-indigo-600 shrink-0" />
+            <div className="mt-3 flex items-center gap-2 rounded-xl bg-primary/10 border border-primary/30 p-3 text-xs font-semibold text-primary">
+              <Sparkles size={16} className="text-primary shrink-0" />
               <span>
-                Detected invisible zero-width fingerprint: <code className="font-mono text-indigo-700 bg-white px-2 py-0.5 rounded border border-indigo-200">{stegoInfo.resolvedCode}</code>
+                Detected invisible zero-width fingerprint: <code className="font-mono text-primary bg-card px-2 py-0.5 rounded border border-primary/30">{stegoInfo.resolvedCode}</code>
               </span>
             </div>
           )}
           {matches?.map((m) => (
-            <div key={m.id} className="mt-3 rounded-2xl border border-rose-100 bg-rose-50 p-4">
-              <div className="font-black">{m.full_name || m.username}</div>
-              <div className="text-sm text-slate-600">@{m.username} · {m.email} {m.phone ? `· ${m.phone}` : ""}</div>
+            <div key={m.id} className="mt-3 rounded-2xl border border-rose-200 bg-rose-50 p-4">
+              <div className="font-bold">{m.full_name || m.username}</div>
+              <div className="text-sm text-muted-foreground">@{m.username} · {m.email} {m.phone ? `· ${m.phone}` : ""}</div>
               <div className="mt-3 flex gap-2">
-                <button onClick={() => setLock(m.id, true)} className="inline-flex items-center gap-1.5 rounded-lg bg-rose-600 text-white px-3 py-1.5 text-[11px] font-black uppercase tracking-widest">
+                <button onClick={() => setLock(m.id, true)} className="inline-flex items-center gap-1.5 rounded-lg bg-rose-700 text-primary-foreground px-3 py-1.5 text-xs font-bold first-letter:uppercase">
                   <Lock size={12} /> Lock account
                 </button>
-                <button onClick={() => setLock(m.id, false)} className="inline-flex items-center gap-1.5 rounded-lg bg-white border border-slate-200 px-3 py-1.5 text-[11px] font-black uppercase tracking-widest">
+                <button onClick={() => setLock(m.id, false)} className="inline-flex items-center gap-1.5 rounded-lg bg-card border border-border px-3 py-1.5 text-xs font-bold first-letter:uppercase">
                   <Unlock size={12} /> Unlock
                 </button>
               </div>
@@ -313,41 +308,41 @@ function AdminContentProtection() {
         </section>
 
         {/* Risk list */}
-        <section className="mt-6 rounded-3xl border border-slate-100 bg-white p-6 shadow-sm">
+        <section className="mt-6 rounded-2xl border border-border bg-card p-6">
           <div className="flex items-center justify-between gap-3 flex-wrap">
-            <h2 className="font-black text-lg flex items-center gap-2"><Activity size={18} className="text-rose-600" /> Leak risk (last 30 days)</h2>
+            <h2 className="font-bold text-lg flex items-center gap-2"><Activity size={18} className="text-rose-700" /> Leak risk (last 30 days)</h2>
             <input
               value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name, email, code…"
-              className="rounded-xl border border-slate-200 px-3 py-2 text-sm w-56"
+              className="rounded-xl border border-border px-3 py-2 text-sm w-56"
             />
           </div>
 
-          {overview.isLoading && <p className="mt-4 text-sm text-slate-500">Loading…</p>}
+          {overview.isLoading && <p className="mt-4 text-sm text-muted-foreground">Loading…</p>}
           {!overview.isLoading && rows.length === 0 && (
-            <p className="mt-4 text-sm text-slate-500">No capture activity recorded. Clean so far.</p>
+            <p className="mt-4 text-sm text-muted-foreground">No capture activity recorded. Clean so far.</p>
           )}
 
           <div className="mt-4 grid gap-3">
             {rows.map((r: any) => (
-              <div key={r.user_id} className="rounded-2xl border border-slate-100 p-4 flex flex-wrap items-center gap-3 justify-between">
+              <div key={r.user_id} className="rounded-2xl border border-border p-4 flex flex-wrap items-center gap-3 justify-between">
                 <div className="min-w-0">
-                  <div className="font-black truncate">{r.full_name || r.username}</div>
-                  <div className="text-xs text-slate-500 truncate">@{r.username} · {r.email} · <span className="font-mono">{r.code}</span></div>
+                  <div className="font-bold truncate">{r.full_name || r.username}</div>
+                  <div className="text-xs text-muted-foreground truncate">@{r.username} · {r.email} · <span className="font-mono">{r.code}</span></div>
                   <div className="mt-2 flex flex-wrap gap-1.5">
                     {Object.entries(r.breakdown).map(([k, n]) => (
-                      <span key={k} className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-600">
+                      <span key={k} className="rounded-full bg-muted px-2 py-0.5 text-xs font-semibold text-muted-foreground">
                         {KIND_LABEL[k] ?? k} × {n as number}
                       </span>
                     ))}
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className={`rounded-full px-3 py-1 text-[10px] font-black uppercase tracking-widest ${
-                    r.level === "high" ? "bg-rose-600 text-white" : r.level === "watch" ? "bg-amber-100 text-amber-700" : "bg-emerald-100 text-emerald-700"
+                  <span className={`rounded-full px-3 py-1 text-xs font-bold first-letter:uppercase ${
+                    r.level === "high" ? "bg-rose-700 text-primary-foreground" : r.level === "watch" ? "bg-amber-50 text-amber-700" : "bg-emerald-50 text-emerald-700"
                   }`}>
                     {r.level} · {r.score}
                   </span>
-                  <button onClick={() => setLock(r.user_id, !r.locked)} className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-[11px] font-black uppercase tracking-widest">
+                  <button onClick={() => setLock(r.user_id, !r.locked)} className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs font-bold first-letter:uppercase">
                     {r.locked ? <><Unlock size={12} /> Unlock</> : <><Lock size={12} /> Lock</>}
                   </button>
                 </div>
@@ -357,15 +352,15 @@ function AdminContentProtection() {
         </section>
 
         {/* Recent events */}
-        <section className="mt-6 rounded-3xl border border-slate-100 bg-white p-6 shadow-sm">
-          <h2 className="font-black text-lg">Recent events</h2>
-          <div className="mt-4 divide-y divide-slate-100 max-h-96 overflow-auto">
+        <section className="mt-6 rounded-2xl border border-border bg-card p-6">
+          <h2 className="font-bold text-lg">Recent events</h2>
+          <div className="mt-4 divide-y divide-border max-h-96 overflow-auto">
             {(overview.data?.recent ?? []).map((e: any, i: number) => (
               <div key={i} className="py-2 text-sm flex flex-wrap gap-x-3 gap-y-1">
-                <span className="font-bold">{KIND_LABEL[e.kind] ?? e.kind}</span>
-                <span className="text-slate-500">{e.context}</span>
-                <span className="text-slate-400 font-mono text-xs">{e.ip}</span>
-                <span className="text-slate-400 text-xs ml-auto">{new Date(e.created_at).toLocaleString()}</span>
+                <span className="font-semibold">{KIND_LABEL[e.kind] ?? e.kind}</span>
+                <span className="text-muted-foreground">{e.context}</span>
+                <span className="text-muted-foreground font-mono text-xs">{e.ip}</span>
+                <span className="text-muted-foreground text-xs ml-auto">{new Date(e.created_at).toLocaleString()}</span>
               </div>
             ))}
           </div>
@@ -377,9 +372,9 @@ function AdminContentProtection() {
 
 function Stat({ label, value, tone }: { label: string; value: number; tone?: "danger" | "warn" }) {
   return (
-    <div className="rounded-2xl border border-slate-100 bg-white p-4 shadow-sm">
-      <div className={`text-2xl font-black ${tone === "danger" ? "text-rose-600" : tone === "warn" ? "text-amber-600" : "text-slate-900"}`}>{value}</div>
-      <div className="text-[11px] font-black uppercase tracking-widest text-slate-500 mt-1">{label}</div>
+    <div className="rounded-2xl border border-border bg-card p-4">
+      <div className={`text-2xl font-bold ${tone === "danger" ? "text-rose-700" : tone === "warn" ? "text-amber-700" : "text-foreground"}`}>{value}</div>
+      <div className="text-xs font-bold first-letter:uppercase text-muted-foreground mt-1">{label}</div>
     </div>
   );
 }
@@ -388,14 +383,14 @@ function Toggle({ label, desc, checked, onChange }: { label: string; desc: strin
   return (
     <button
       onClick={() => onChange(!checked)}
-      className="text-left rounded-2xl border border-slate-100 p-4 flex items-start gap-3 hover:border-indigo-200 transition-colors"
+      className="text-left rounded-2xl border border-border p-4 flex items-start gap-3 hover:border-primary/30 transition-colors"
     >
-      <span className={`mt-0.5 h-6 w-11 rounded-full shrink-0 relative transition-colors ${checked ? "bg-emerald-500" : "bg-slate-300"}`}>
-        <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white transition-all ${checked ? "left-[22px]" : "left-0.5"}`} />
+      <span className={`mt-0.5 h-6 w-11 rounded-full shrink-0 relative transition-colors ${checked ? "bg-primary" : "bg-muted"}`}>
+        <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-card transition-all ${checked ? "left-[22px]" : "left-0.5"}`} />
       </span>
       <span>
-        <span className="block font-black text-sm">{label}</span>
-        <span className="block text-xs text-slate-500">{desc}</span>
+        <span className="block font-bold text-sm">{label}</span>
+        <span className="block text-xs text-muted-foreground">{desc}</span>
       </span>
     </button>
   );
