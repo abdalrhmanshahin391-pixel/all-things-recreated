@@ -1,23 +1,38 @@
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import { useLang } from "@/components/LanguageProvider";
-import { COPY, yearName } from "@/components/home/front/copy";
-import { sharesOf } from "@/components/home/front/heart-dots";
-import { Heart } from "@/components/home/front/Heart";
-import { useCourseYears } from "@/hooks/useCourseYears";
+import { Drawing } from "@/components/auth/Drawing";
+import { COPY } from "@/components/home/front/copy";
+import { NIGHT_PHOTO } from "@/components/home/front/photos";
 
-const num = (n: number) => n.toLocaleString("en-US");
+/** The emblems are the universities' own files, as they are on the team's other site. */
+const EMBLEMS = [
+  { id: "mutah", src: "/universities/mutah-emblem.webp", width: 559, height: 640 },
+  { id: "ysmu", src: "/universities/ysmu-emblem.webp", width: 640, height: 640 },
+] as const;
 
-/** The opening screen: the words, and a heart drawn with a dot for each question of the bank. */
+/**
+ * The opening screen: a night of studying above a city, and an X-ray that draws itself as if held up
+ * to the window. Under the words, the two universities where the team studies.
+ */
 export function Opening({ bar, signedIn }: { bar: ReactNode; signedIn: boolean }) {
   const { lang } = useLang();
   const c = COPY[lang].opening;
-  const shares = sharesOf(useCourseYears(), (y) => yearName(y, lang));
-  const [picked, setPicked] = useState<number | null>(null);
-  const active = shares.find((s) => s.id === picked) ?? shares[0] ?? null;
   return (
     <section className="hp-open" aria-labelledby="hp-open-title">
+      <picture>
+        <source media="(width < 768px)" srcSet={NIGHT_PHOTO.phone} />
+        <img
+          src={NIGHT_PHOTO.src}
+          srcSet={NIGHT_PHOTO.srcSet}
+          sizes="100vw"
+          width={NIGHT_PHOTO.width}
+          height={NIGHT_PHOTO.height}
+          alt=""
+          fetchPriority="high"
+        />
+      </picture>
       {bar}
       <div className="fp-wrap hp-open-in">
         <div className="hp-open-words">
@@ -31,21 +46,26 @@ export function Opening({ bar, signedIn }: { bar: ReactNode; signedIn: boolean }
             {signedIn ? c.buttonUser : c.button}
             <ArrowRight size={18} strokeWidth={2.4} aria-hidden="true" />
           </Link>
-          {active && (
-            <p className="hp-open-note">
-              <i aria-hidden="true" />
-              {c.note(active.name, num(active.to - active.from))}
-            </p>
-          )}
         </div>
-        <Heart
-          shares={shares}
-          active={active}
-          onPick={setPicked}
-          alt={c.heart}
-          label={c.key}
-          countOf={num}
-        />
+        <div className="hp-xray">
+          <Drawing name="hand" alt={c.xray} />
+        </div>
+        <div className="hp-unis">
+          <ul aria-label={c.unis}>
+            {EMBLEMS.map(({ id, ...emblem }) => (
+              <li key={id}>
+                <span data-uni={id}>
+                  <img {...emblem} alt="" />
+                </span>
+                <div>
+                  <strong>{c.places[id][0]}</strong>
+                  <small>{c.places[id][1]}</small>
+                </div>
+              </li>
+            ))}
+          </ul>
+          <p>{c.own}</p>
+        </div>
       </div>
     </section>
   );

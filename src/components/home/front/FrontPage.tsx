@@ -8,7 +8,6 @@ import { Closing } from "@/components/home/front/Closing";
 import { FrontBar } from "@/components/home/front/FrontBar";
 import { Makers } from "@/components/home/front/Makers";
 import { Opening } from "@/components/home/front/Opening";
-import { Spotter } from "@/components/home/front/Spotter";
 import { Years } from "@/components/home/front/Years";
 import { useAuth } from "@/hooks/useAuth";
 import "@/components/home/front/front.css";
@@ -34,7 +33,6 @@ export function FrontPage({ tree }: { tree?: SectionNode[] }) {
       {/* The years stand where the universities did, and keep their switch. For the cards of the
           universities again, put back <Universities /> from Universities.tsx. */}
       {on("universities") && <Years totals={false} />}
-      <Spotter />
       {on("feature2") && <Makers />}
       {added.map((node) => (
         <div key={node.id} className="fp-wrap fp-sec">
