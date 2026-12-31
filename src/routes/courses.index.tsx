@@ -174,6 +174,12 @@ function CoursesPage() {
     };
   }, [user, authLoading]);
 
+  // A year's card on the home page links here as #year-3; its section exists only once the list is in.
+  useEffect(() => {
+    if (loading || !/^#year-\d+$/.test(window.location.hash)) return;
+    document.getElementById(window.location.hash.slice(1))?.scrollIntoView();
+  }, [loading]);
+
   const options = useCourseOptions();
 
   const byYear = useMemo(() => {
@@ -306,7 +312,7 @@ function CourseSection({
   }, [courses, canHaveSemester, semesterFilter]);
 
   return (
-    <section>
+    <section id={`year-${year}`} className="scroll-mt-28">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-border pb-4">
         <div className="flex min-w-0 items-baseline gap-4">
           <h2

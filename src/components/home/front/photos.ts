@@ -41,3 +41,27 @@ export const UNIVERSITY_PHOTOS: Record<string, HomePhoto | undefined> = {
     focus: "30% 50%",
   },
 };
+
+/**
+ * One per year of study, by the year's number, "zero" or "all": what that year puts in front of a
+ * student. All seven are free of rights (CC0 or public domain), so no credit is owed. Sources:
+ * zero: test tubes, Sgt. Aaron Ellerman, U.S. Army. 1: normal chest X-ray, Mikael Haggstrom.
+ * 2: skin under the microscope, Kilbad. 3: immunostained tissue, CMMI (scikit-image sample).
+ * 4: stethoscope, Darko Stojanovic. 5: retina, scikit-image sample from Wikimedia.
+ * 6: operating room, Stephane Belcher, U.S. Navy.
+ */
+const yearPhoto = (name: string, width: number, height: number): HomePhoto => ({
+  src: `/photos/years/${name}.webp`,
+  width,
+  height,
+  alt: { en: "", ar: "" },
+});
+export const YEAR_PHOTOS: Record<string | number, HomePhoto | undefined> = {
+  zero: yearPhoto("zero", 840, 764),
+  1: yearPhoto("1", 804, 731),
+  2: yearPhoto("2", 840, 764),
+  3: yearPhoto("3", 512, 465),
+  4: yearPhoto("4", 790, 718),
+  5: yearPhoto("5", 840, 764),
+  6: yearPhoto("6", 840, 764),
+};
