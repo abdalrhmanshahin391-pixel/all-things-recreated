@@ -155,7 +155,6 @@ function LoginPage() {
   return (
     <AuthShell
       screen="login"
-      state={loading ? "busy" : error && "error"}
       title={t("cms.login.title")}
       subtitle={t("cms.login.subtitle")}
       footer={

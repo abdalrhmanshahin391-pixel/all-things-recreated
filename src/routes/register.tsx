@@ -150,7 +150,6 @@ function RegisterPage() {
     return (
       <AuthShell
         screen="register"
-        state="done"
         title={say("Check your inbox")}
         subtitle={say("One last step before you can sign in.")}
         footer={
@@ -189,7 +188,6 @@ function RegisterPage() {
   return (
     <AuthShell
       screen="register"
-      state={loading ? "busy" : error && "error"}
       wide
       title={t("cms.register.title")}
       subtitle={t("cms.register.subtitle")}
