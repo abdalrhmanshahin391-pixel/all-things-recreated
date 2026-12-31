@@ -1,3 +1,5 @@
+import type { CourseYear } from "@/hooks/useCourseYears";
+
 /**
  * Every word of the home page, in one place. Short, exact, and only what is true:
  * the figures are the team's own (20,000+ questions, 200 sources, 400+ students).
@@ -6,10 +8,13 @@
 export const COPY = {
   en: {
     opening: {
-      title: ["20,000 questions.", "One exam: yours."],
-      text: "Practise what your own university asks, with every answer explained by medical students who passed before you. The lectures and 200 sources are here too, by year and subject.",
+      title: ["Know it", "by heart."],
+      text: "This heart is drawn with 20,000 dots, and behind every dot is a question. Medical students wrote them for the exams you are about to sit, each with its explanation.",
       button: "Start practising",
       buttonUser: "Continue studying",
+      note: (year: string, count: string) => `In blue: the ${count} questions of ${year}.`,
+      key: "Questions in each year",
+      heart: "A human heart from the front, drawn in dots like a plate in an anatomy book",
     },
     years: {
       title: ["Every year, in order.", "Start with yours."],
@@ -44,23 +49,51 @@ export const COPY = {
       title: "The explanation is the lesson.",
       text: "A score tells you where you stand. The reasoning is what you carry into the exam hall. Try one from Anatomy.",
     },
+    spotter: {
+      question: "Which letter marks the artery most often blocked in a heart attack?",
+      ask: "Choose a letter on the heart.",
+      why: {
+        A: {
+          name: "A is the ascending aorta.",
+          text: "It carries blood from the left ventricle to the whole body. The arteries that feed the heart itself leave it just above its valve, so look lower.",
+        },
+        B: {
+          name: "B is the pulmonary trunk.",
+          text: "It takes blood from the right ventricle to the lungs. Block it and you have a pulmonary embolism, not a heart attack.",
+        },
+        C: {
+          name: "C, the left anterior descending artery.",
+          text: "It feeds the front of the left ventricle and most of the septum, so a blockage here takes a large part of the muscle that pumps to the body.",
+        },
+        D: {
+          name: "D is the right coronary artery.",
+          text: "Close. It is the second most often blocked, and it usually gives an inferior infarct. The answer lies on the front of the heart, between the two ventricles.",
+        },
+      },
+      last: "That is how a question ends here: with the reason.",
+      heart: "The same heart with four structures marked A to D",
+    },
     makers: {
       title: "Written by students who sat where you sit.",
       text: "They sat the same midterms and finals, so they know what gets asked. Each question is written by one of them, then read by three more before it reaches you.",
+      more: "Who we are",
+      figures: [
+        ["20,000+", "Questions, each explained"],
+        ["200", "Sources behind them"],
+        ["400+", "Students studying with us"],
+      ],
     },
     faq: { title: "Good to know." },
-    end: {
-      title: "Your next exam starts with one question.",
-      button: "Create your account",
-      buttonUser: "Go to your dashboard",
-    },
   },
   ar: {
     opening: {
-      title: ["20,000 سؤال،", "لامتحانك وحده."],
-      text: "تدرّب على ما تسأله جامعتك فعلًا، مع شرح لكل إجابة كتبه طلاب طب اجتازوا الطريق قبلك. والمحاضرات و200 مصدر هنا أيضًا، مرتّبة حسب السنة والمادة.",
+      title: ["احفظها", "عن ظهر قلب."],
+      text: "هذا القلب مرسوم بـ20,000 نقطة، ووراء كل نقطة سؤال. كتبها طلاب طب للامتحانات التي تنتظرك، ومع كل سؤال شرحه.",
       button: "ابدأ التدرّب",
       buttonUser: "تابع دراستك",
+      note: (year: string, count: string) => `بالأزرق: ${count} سؤال، ${year}.`,
+      key: "عدد الأسئلة في كل سنة",
+      heart: "قلب إنسان من الأمام، مرسوم بالنقاط كلوحات كتب التشريح",
     },
     years: {
       title: ["لكل سنة مكانها.", "ابدأ بسنتك."],
@@ -103,18 +136,50 @@ export const COPY = {
       title: "الشرح هو الدرس.",
       text: "العلامة تخبرك أين أنت، أما المنطق خلف الإجابة فهو ما تدخل به قاعة الامتحان. جرّب سؤالًا من التشريح.",
     },
+    spotter: {
+      question: "أي حرف يشير إلى الشريان الأكثر انسدادًا في الجلطة القلبية؟",
+      ask: "اختر حرفًا على القلب.",
+      why: {
+        A: {
+          name: "A هو الأبهر الصاعد.",
+          text: "ينقل الدم من البطين الأيسر إلى الجسم كله. الشرايين التي تغذّي القلب نفسه تخرج منه فوق صمامه مباشرة، فانظر إلى الأسفل.",
+        },
+        B: {
+          name: "B هو الجذع الرئوي.",
+          text: "ينقل الدم من البطين الأيمن إلى الرئتين. انسداده انصمام رئوي، لا جلطة قلبية.",
+        },
+        C: {
+          name: "C، الشريان الأمامي النازل الأيسر.",
+          text: "يغذّي مقدمة البطين الأيسر ومعظم الحاجز، فانسداده يصيب جزءًا كبيرًا من العضلة التي تضخ الدم إلى الجسم.",
+        },
+        D: {
+          name: "D هو الشريان التاجي الأيمن.",
+          text: "قريب. هو الثاني في الانسداد، ويسبب عادة احتشاءً سفليًا. الجواب على مقدمة القلب بين البطينين.",
+        },
+      },
+      last: "هكذا ينتهي السؤال هنا: بالسبب.",
+      heart: "القلب نفسه وعليه أربع بنى من A إلى D",
+    },
     makers: {
       title: "كتبها طلاب جلسوا في مقعدك.",
       text: "قدّموا نفس امتحانات النصف والنهائي، ويعرفون ما الذي يُسأل فعلًا. يكتب السؤال واحد منهم، ثم يراجعه ثلاثة آخرون قبل أن يصل إليك.",
+      more: "من نحن",
+      figures: [
+        ["20,000+", "سؤال، ومع كل سؤال شرحه"],
+        ["200", "مصدر وراءها"],
+        ["400+", "طالب يدرسون معنا"],
+      ],
     },
     faq: { title: "يهمّك أن تعرف." },
-    end: {
-      title: "امتحانك القادم يبدأ بسؤال واحد.",
-      button: "أنشئ حسابك",
-      buttonUser: "إلى لوحتك",
-    },
   },
 };
+
+/** What a year is called on its card and beside the heart. */
+export function yearName(item: CourseYear, lang: "en" | "ar") {
+  const c = COPY[lang].years;
+  if (item.kind === "zero") return c.zero;
+  return item.kind === "all" ? c.every : (c.names[item.year] ?? item.label);
+}
 
 /** The answers keep to what the site offers today. The English list is also sent to search engines. */
 export const FRONT_FAQ = {

@@ -125,3 +125,28 @@ export async function loadCandidates(
   (res?.questions ?? []).forEach(add);
   return out;
 }
+
+/**
+ * The questions of one topic, in the team's order, to be read with their answers. The options are
+ * mixed as in a session, the same way every time, so the right one is not always the first.
+ */
+export async function loadTopic(courseId: string, topicId: string): Promise<RoomQuestion[]> {
+  let raw: RawQuestion[] = [];
+  try {
+    const res = await loadCourseRunQuestionsServerFn({ data: { courseId, subjectIds: [topicId] } });
+    if (res?.ok) raw = res.questions as RawQuestion[];
+  } catch (e) {
+    console.warn("[study-room] the server did not give the topic, asking directly", e);
+  }
+  if (!raw.length) {
+    const { data, error } = await questions()
+      .select(SELECT)
+      .eq("subject_id", topicId)
+      .order("sort_order");
+    if (error) throw error;
+    raw = (data ?? []) as RawQuestion[];
+  }
+  return [...raw]
+    .sort((a, b) => (Number(a.sort_order) || 0) - (Number(b.sort_order) || 0))
+    .map((q) => forSession(q, "read"));
+}

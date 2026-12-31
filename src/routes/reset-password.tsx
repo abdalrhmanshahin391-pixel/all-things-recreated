@@ -76,7 +76,6 @@ function ResetPasswordPage() {
   return (
     <AuthShell
       screen="reset"
-      state={done ? "done" : loading ? "busy" : error && "error"}
       title={say(done ? "Password updated" : "Set a new password")}
       subtitle={say(
         done ? "Taking you to the sign-in page…" : "You will use it the next time you sign in.",

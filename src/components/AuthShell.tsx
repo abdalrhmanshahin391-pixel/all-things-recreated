@@ -1,25 +1,23 @@
-import { useEffect, useId, useState, type ComponentPropsWithoutRef, type ReactNode } from "react";
+import { useId, type ComponentPropsWithoutRef, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowLeft, Eye, EyeOff } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 import { useLang } from "@/components/LanguageProvider";
-import { AquaGreeter } from "@/components/auth/AquaGreeter";
-import { AUTH_LINES, useSay, type AuthScreen } from "@/components/auth/copy";
-import type { Mood } from "@/components/auth/greeter";
+import { Drawing } from "@/components/auth/Drawing";
+import { AUTH_FACTS, AUTH_FIGURES, useSay, type AuthScreen } from "@/components/auth/copy";
 import "@/components/home/front/front.css";
 import "@/components/auth/auth.css";
 
 /**
- * The frame of sign in, create account, forgot and new password, and finishing a profile: a large
- * sentence and the water girl on one side, the form on a white card on the other. She answers what
- * happens in the form; nothing is told by her alone.
+ * The frame of sign in, create account, forgot and new password, and finishing a profile: a drawing
+ * with a short fact under it on one side, and the form on the open page on the other. On a phone the
+ * drawing is small, beside the title, and the fact comes after the form.
  */
 export function AuthShell({
   screen,
   title,
   subtitle,
   wide = false,
-  state,
   children,
   footer,
 }: {
@@ -28,91 +26,60 @@ export function AuthShell({
   subtitle: string;
   /** A longer form: from 640px its short fields stand two in a row. */
   wide?: boolean;
-  /** Where the form is: being sent, refused, or done. */
-  state?: "busy" | "error" | "done" | "" | null;
   children: ReactNode;
   footer: ReactNode;
 }) {
   const { lang } = useLang();
   const say = useSay();
   const ar = lang === "ar";
-  const words = AUTH_LINES[lang][screen];
+  const { alt, name, fact } = AUTH_FACTS[lang][screen];
   const makesAccount = screen === "register" || screen === "welcome";
-
-  const [mood, setMood] = useState<Mood>("hello");
-  const [look, setLook] = useState(0);
-  useEffect(() => {
-    if (state) setMood(state === "done" ? "yes" : "ask");
-    else setMood((m) => (m === "yes" || m === "ask" ? "wait" : m));
-  }, [state]);
-
-  /** What she makes of the field a person is in. */
-  function follow(target: EventTarget) {
-    const input = (target as Element).closest(".au-box")?.querySelector("input");
-    if (!input) return setMood((m) => (m === "read" || m === "hide" || m === "peek" ? "wait" : m));
-    const secret = input.autocomplete.endsWith("password");
-    setMood(!secret ? "read" : input.type === "password" ? "hide" : "peek");
-    setLook(Math.min(1, input.value.length / 26));
-  }
 
   return (
     <div className="fp au min-h-screen">
       <header className="fp-bar">
-        <div className="fp-wrap fp-bar-in">
+        <div className="fp-wrap au-bar">
+          <Link to="/" className="fp-bar-link">
+            <ArrowLeft size={20} strokeWidth={2.4} aria-hidden="true" />
+            <span>{say("Back to home")}</span>
+          </Link>
           <Link to="/" aria-label="AquaQBank">
             <Logo className="fp-logo" />
           </Link>
-          <div className="fp-bar-end">
-            <Link to="/" className="fp-bar-link">
-              <ArrowLeft size={18} strokeWidth={2.4} aria-hidden="true" />
-              {say("Back to home")}
-            </Link>
-          </div>
         </div>
       </header>
 
-      <main className="au-main fp-wrap">
-        <div className="au-words">
-          <p className="au-line">
-            {words.line[0]}
-            <br />
-            {words.line[1]}
+      <main className="au-main fp-wrap" data-wide={wide ? "" : undefined}>
+        <div className="au-figure">
+          <Drawing key={screen} name={AUTH_FIGURES[screen]} alt={alt} />
+          <p className="au-fact">
+            <b>{name}</b>
+            {fact}
           </p>
-          <p className="au-more">{words.more}</p>
-          <AquaGreeter mood={mood} look={look} />
         </div>
-        <div
-          className="au-card"
-          data-wide={wide ? "" : undefined}
-          onFocus={(e) => follow(e.target)}
-          onInput={(e) => follow(e.target)}
-          onBlur={() => setMood((m) => (m === "read" || m === "hide" || m === "peek" ? "wait" : m))}
-          // the eye of a password: by then the field has changed
-          onClick={(e) => {
-            const { target } = e;
-            if ((target as Element).closest(".au-eye")) setTimeout(() => follow(target));
-          }}
-        >
+        <div className="au-side">
           <div className="au-head">
             <h1>{title}</h1>
             <p>{subtitle}</p>
           </div>
-          {children}
-          <div className="au-below">
-            <div>{footer}</div>
-            {makesAccount && (
-              <p className="au-small">
-                {ar ? "بإنشاء حساب فأنت توافق على " : "By creating an account you agree to our "}
-                <Link to="/terms" target="_blank">
-                  {ar ? "الشروط" : "terms"}
-                </Link>
-                {ar ? " و" : " and "}
-                <Link to="/privacy" target="_blank">
-                  {ar ? "سياسة الخصوصية" : "privacy policy"}
-                </Link>
-                .
-              </p>
-            )}
+          <div className="au-body">
+            {children}
+            <div className="au-below">
+              <div>{footer}</div>
+              {makesAccount && (
+                <p className="au-small">
+                  {ar ? "بإنشاء حساب فأنت توافق على " : "By creating an account you agree to our "}
+                  <Link to="/terms" target="_blank">
+                    {ar ? "الشروط" : "terms"}
+                  </Link>
+                  {ar ? " و" : " and "}
+                  <Link to="/privacy" target="_blank">
+                    {ar ? "سياسة الخصوصية" : "privacy policy"}
+                  </Link>
+                  .
+                </p>
+              )}
+            </div>
           </div>
         </div>
       </main>

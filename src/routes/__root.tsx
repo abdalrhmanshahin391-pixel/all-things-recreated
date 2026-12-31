@@ -26,7 +26,6 @@ import { ThemeDecor } from "@/components/ThemeDecor";
 import { SantaSeason } from "@/components/SantaDecor";
 import { AnnouncementBar } from "@/components/AnnouncementBar";
 import { SiteFooter } from "@/components/SiteFooter";
-import { useCommitteeVersion } from "@/lib/committee-version";
 import { useAuth } from "@/hooks/useAuth";
 import { needsOnboarding } from "@/lib/onboarding";
 import { Toaster } from "@/components/ui/sonner";
@@ -148,11 +147,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: "https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500..800&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&family=Manrope:wght@400;500;600;700&family=Tajawal:wght@400;500;700;800;900&family=Aref+Ruqaa:wght@400;700&family=Cinzel+Decorative:wght@700&display=swap",
       },
-      { rel: "icon", type: "image/x-icon", href: "/favicon.ico?v=3" },
-      { rel: "shortcut icon", type: "image/x-icon", href: "/favicon.ico?v=3" },
-      { rel: "icon", type: "image/png", sizes: "48x48", href: "/favicon-48.png?v=3" },
-      { rel: "icon", type: "image/png", sizes: "192x192", href: "/favicon-192.png?v=3" },
-      { rel: "apple-touch-icon", sizes: "180x180", href: "/apple-touch-icon.png?v=3" },
+      { rel: "icon", type: "image/x-icon", href: "/favicon.ico?v=4" },
+      { rel: "shortcut icon", type: "image/x-icon", href: "/favicon.ico?v=4" },
+      { rel: "icon", type: "image/png", sizes: "48x48", href: "/favicon-48.png?v=4" },
+      { rel: "icon", type: "image/png", sizes: "192x192", href: "/favicon-192.png?v=4" },
+      { rel: "apple-touch-icon", sizes: "180x180", href: "/apple-touch-icon.png?v=4" },
       { rel: "manifest", href: "/manifest.webmanifest" },
     ],
     scripts: [
@@ -365,25 +364,21 @@ const NO_FOOTER = [
   "/forgot-password",
   "/reset-password",
   "/.lovable",
+  // The study room has a side menu of its own.
+  "/dashboard",
+  "/notes",
+  "/profile",
 ];
 
+/** /courses and a course's own page are in the study room only for a student: site-footer.css sees to them. */
 function GlobalFooter() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const hidden =
     NO_FOOTER.some((p) => pathname === p || pathname.startsWith(p + "/")) ||
-    /\/(run|exam|match|tap|checkout)(\/|$)/.test(pathname);
-  const { isAqua } = useCommitteeVersion();
+    /\/(run|exam|match|tap|checkout)(\/|$)/.test(pathname) ||
+    /^\/courses\/[^/]+\/(new|session)(\/|$)/.test(pathname);
   if (hidden) return null;
-  // The AQUA version of the committee pages (home, year, subject) has its own gold, purple and black look; the
-  // footer under it follows. "contents" keeps the footer a direct child of the page layout.
-  const aquaPage = isAqua && /^\/committee(\/\d+(\/[^/]+)?)?\/?$/.test(pathname);
-  return aquaPage ? (
-    <div className="aqua-theme contents">
-      <SiteFooter />
-    </div>
-  ) : (
-    <SiteFooter />
-  );
+  return <SiteFooter />;
 }
 
 function DeviceTracker() {

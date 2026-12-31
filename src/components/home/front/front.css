@@ -1,7 +1,6 @@
 /*
- * The home page (.fp), started again from nothing on 30 Dec 2026.
- * Photographs of the students' own places carry it, and the real question bank stands in front of
- * them. Uzywa's colours: white, ink and one blue, used for the main button only. Inter, large and
+ * The base of the new pages (.fp): type, colours, spacing, buttons, the bar and the years' cards.
+ * What only the home page has is in home.css. Uzywa's colours: white, ink and one blue, used for the main button only. Inter, large and
  * close. No patterns, labels over titles, icon tiles or gradients used as decoration.
  */
 .fp {
@@ -59,7 +58,7 @@
   line-height: 1.3;
   letter-spacing: 0;
 }
-.fp :is(.fp-open-in, .fp-head) > p {
+.fp .fp-head > p {
   max-width: 33em;
   margin: 12px 0 0;
   font-size: 18px;
@@ -160,60 +159,6 @@
 .fp-menu .fp-bar-link {
   min-height: 52px;
   font-size: 20px;
-}
-
-/* ---- 1. The opening screen ------------------------------------------------------------------ */
-.fp-open {
-  position: relative;
-  overflow: hidden;
-  background: #dcebf6;
-}
-.fp-open-in {
-  padding: 20px 0 48px;
-}
-.fp-open .fp-btn {
-  margin-top: 22px;
-}
-/* The sky goes on above the photograph in the colours of its own top edge. */
-.fp-open[data-photo] {
-  background: linear-gradient(
-    to right,
-    #6991c8 -1.8%,
-    #7098cb 5.7%,
-    #789bd0 13.3%,
-    #7d9fd1 20.8%,
-    #84a4d5 35.9%,
-    #8da8d7 50.8%,
-    #94b0d8 65.9%,
-    #99b2db 73.4%,
-    #9fb5da 80.8%,
-    #a9b8d9 88.4%,
-    #b0bede 95.9%,
-    #b8c3df 103.4%
-  );
-}
-/* On a phone the photograph is cut at the sides, so that the statue stands large. */
-.fp-open[data-photo] .fp-open-in {
-  padding-bottom: calc(85vw + 12px);
-}
-.fp-open-photo {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  width: 100%;
-  max-width: none;
-  height: auto;
-  aspect-ratio: 1 / 0.85;
-  object-fit: cover;
-  object-position: 20% 0;
-}
-.fp-open-credit {
-  position: absolute;
-  right: var(--fp-side);
-  bottom: 12px;
-  color: #ffffff;
-  font-size: 13px;
-  text-shadow: 0 1px 3px rgb(0 0 0 / 0.7);
 }
 
 /* ---- 2. The universities --------------------------------------------------------------------- */
@@ -581,14 +526,6 @@
   cursor: default;
 }
 
-/* ---- 4. Who writes it ------------------------------------------------------------------------------ */
-.fp-makers > p {
-  margin: 0;
-  color: var(--fp-muted);
-  font-size: 18px;
-  line-height: 1.55;
-}
-
 /* ---- 5. Questions people ask, and the last word ------------------------------------------------------- */
 .fp-faq details {
   border-top: 1px solid var(--fp-line);
@@ -674,32 +611,6 @@
   .fp-bar-in {
     height: 84px;
   }
-  .fp-open[data-photo] {
-    background: linear-gradient(
-      to right,
-      #6991c8 2.9%,
-      #7098cb 8.8%,
-      #789bd0 14.7%,
-      #7d9fd1 20.6%,
-      #84a4d5 32.4%,
-      #8da8d7 44.1%,
-      #94b0d8 55.9%,
-      #99b2db 61.8%,
-      #9fb5da 67.6%,
-      #a9b8d9 73.5%,
-      #b0bede 79.4%,
-      #b8c3df 85.3%,
-      #c1c8e0 91.2%,
-      #c9cee2 97.1%
-    );
-  }
-  /* From here the whole width shows, and only the foot of the picture is cut off. */
-  .fp-open[data-photo] .fp-open-in {
-    padding-bottom: calc(100vw * 0.595 - 8px);
-  }
-  .fp-open-photo {
-    aspect-ratio: 1 / 0.595;
-  }
   .fp-unis {
     grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
   }
@@ -758,71 +669,6 @@
   .fp-bar-menu {
     display: none;
   }
-  /*
-   * The words stand in the middle of the photograph, right of the statue, in both languages. They are
-   * white, and the photograph darkens behind them like the end of the day. The bit of sky above it
-   * keeps the statue's head clear of the bar.
-   */
-  .fp-open[data-photo] {
-    --fp-sky: max(0px, 96px - 4vw);
-    display: flex;
-    flex-direction: column;
-    height: min(100vw * 0.595 + var(--fp-sky), 940px);
-    min-height: 640px;
-    color: #ffffff;
-  }
-  .fp-open[data-photo] > .fp-wrap {
-    display: grid;
-    flex: 1;
-    align-items: center;
-    width: 100%;
-  }
-  .fp-open[data-photo] .fp-open-in {
-    width: 60%;
-    margin-left: auto;
-    padding: 0 0 32px;
-  }
-  .fp-open[data-photo] h1 {
-    font-size: min(6.5vw, 82px);
-  }
-  .fp-open[data-photo] .fp-open-in > p {
-    margin-top: 20px;
-    font-size: 21px;
-  }
-  .fp-open[data-photo] .fp-btn {
-    min-height: 58px;
-    margin-top: 30px;
-    padding-inline: 32px;
-    font-size: 18px;
-  }
-  .fp-open[data-photo] :is(.fp-logo, .fp-bar-link) {
-    color: #ffffff;
-  }
-  .fp-open-photo {
-    height: calc(100% - var(--fp-sky));
-    aspect-ratio: auto;
-  }
-  .fp-open[data-photo]::before {
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    background:
-      linear-gradient(to bottom, rgb(13 20 42 / 0.5), rgb(13 20 42 / 0) 220px),
-      linear-gradient(
-        to right,
-        rgb(13 20 42 / 0) 6%,
-        rgb(13 20 42 / 0.07) 16%,
-        rgb(13 20 42 / 0.21) 27%,
-        rgb(13 20 42 / 0.39) 37%,
-        rgb(13 20 42 / 0.52) 46%,
-        rgb(13 20 42 / 0.6) 58%,
-        rgb(13 20 42 / 0.64)
-      );
-    content: "";
-  }
-  .fp-open[data-photo] > :is(.fp-wrap, .fp-open-credit) {
-    z-index: 2;
-  }
   .fp-sec,
   .fp-pale + .fp-sec:not(.fp-pale) {
     padding-block: 112px;
@@ -873,9 +719,6 @@
   .fp-one .fp-head > p {
     margin-top: 18px;
     font-size: 20px;
-  }
-  .fp-makers > p {
-    font-size: 21px;
   }
   .fp-two {
     grid-template-columns: 5fr 7fr;

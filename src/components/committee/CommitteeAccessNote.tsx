@@ -1,4 +1,3 @@
-import { Info } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useCommitteeRole } from "@/hooks/useCommitteeRole";
 
@@ -16,13 +15,10 @@ export function CommitteeAccessNote() {
   const adminModeOff = isRealAdmin && !isRealCommittee;
 
   return (
-    <div className="mb-4 flex items-start gap-2 rounded-xl border border-border bg-muted/50 px-3 py-2 text-xs text-muted-foreground">
-      <Info size={14} className="mt-0.5 shrink-0" />
-      <p>
-        {adminModeOff
-          ? "Editing tools are hidden because admin mode is off. Turn it back on from the account menu."
-          : "You are viewing this section as a student. Editing is limited to members of the Medicine and Surgery Committee — ask the committee head to add you to the team."}
-      </p>
-    </div>
+    <p className="cm-small">
+      {adminModeOff
+        ? "Editing tools are hidden because admin mode is off. Turn it back on from the account menu."
+        : "You are viewing this section as a student. Editing is limited to members of the Medicine and Surgery Committee: ask the committee head to add you to the team."}
+    </p>
   );
 }

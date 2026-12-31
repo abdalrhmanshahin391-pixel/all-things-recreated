@@ -3,7 +3,13 @@ import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Check, FileText, Search, Video, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { CommitteeDialog, Field, inputCls, primaryBtn, primaryBtnStyle } from "@/components/committee/Dialog";
+import {
+  CommitteeDialog,
+  Field,
+  inputCls,
+  primaryBtn,
+  primaryBtnStyle,
+} from "@/components/committee/Dialog";
 
 export type LibraryFile = {
   id: string;
@@ -51,8 +57,12 @@ export function useCommitteeLibrary(enabled = true) {
         supabase.from("committee_subjects").select("id,name,year_id"),
         supabase.from("committee_years").select("id,display_name,year_number"),
       ]);
-      const yearMap = new Map((years ?? []).map((y: any) => [y.id, y.display_name || `Year ${y.year_number}`]));
-      const subMap = new Map((subs ?? []).map((s: any) => [s.id, { name: s.name, year: yearMap.get(s.year_id) ?? "" }]));
+      const yearMap = new Map(
+        (years ?? []).map((y: any) => [y.id, y.display_name || `Year ${y.year_number}`]),
+      );
+      const subMap = new Map(
+        (subs ?? []).map((s: any) => [s.id, { name: s.name, year: yearMap.get(s.year_id) ?? "" }]),
+      );
       const catMap = new Map(
         (cats ?? []).map((c: any) => {
           const s = subMap.get(c.subject_id);
@@ -60,7 +70,9 @@ export function useCommitteeLibrary(enabled = true) {
         }),
       );
       return ((res ?? []) as Row[])
-        .filter((r) => (r.kind === "pdf" || r.kind === "video") && (!!r.file_path || !!r.drive_file_id))
+        .filter(
+          (r) => (r.kind === "pdf" || r.kind === "video") && (!!r.file_path || !!r.drive_file_id),
+        )
         .map((r) => ({
           id: r.id,
           title: r.title,
@@ -158,10 +170,14 @@ export function ExistingFilePicker({
   return (
     <CommitteeDialog title="Add existing file" onClose={onClose}>
       <p className="text-xs text-muted-foreground -mt-1">
-        Link a PDF or video that is already in the library. It is stored once and can appear in as many places as you like.
+        Link a PDF or video that is already in the library. It is stored once and can appear in as
+        many places as you like.
       </p>
       <div className="relative">
-        <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+        <Search
+          size={15}
+          className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+        />
         <input
           value={q}
           onChange={(e) => setQ(e.target.value)}
@@ -170,7 +186,10 @@ export function ExistingFilePicker({
           className={`${inputCls} pl-9 pr-8`}
         />
         {q && (
-          <button onClick={() => setQ("")} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground">
+          <button
+            onClick={() => setQ("")}
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+          >
             <X size={13} />
           </button>
         )}
@@ -194,10 +213,20 @@ export function ExistingFilePicker({
               >
                 <span
                   className={`grid place-items-center h-8 w-8 rounded-lg shrink-0 ${
-                    on ? "bg-primary text-primary-foreground" : isVideo ? "bg-violet-100 text-violet-600" : "bg-red-100 text-red-600"
+                    on
+                      ? "bg-primary text-primary-foreground"
+                      : isVideo
+                        ? "bg-muted text-muted-foreground"
+                        : "bg-muted text-muted-foreground"
                   }`}
                 >
-                  {on ? <Check size={15} /> : isVideo ? <Video size={15} /> : <FileText size={15} />}
+                  {on ? (
+                    <Check size={15} />
+                  ) : isVideo ? (
+                    <Video size={15} />
+                  ) : (
+                    <FileText size={15} />
+                  )}
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block font-bold text-sm truncate">{f.title}</span>
@@ -209,7 +238,12 @@ export function ExistingFilePicker({
         )}
       </div>
 
-      <button onClick={save} disabled={saving || picked.size === 0} className={primaryBtn} style={primaryBtnStyle}>
+      <button
+        onClick={save}
+        disabled={saving || picked.size === 0}
+        className={primaryBtn}
+        style={primaryBtnStyle}
+      >
         {saving ? "Adding…" : `Add ${picked.size || ""} selected`.trim()}
       </button>
     </CommitteeDialog>
@@ -251,12 +285,19 @@ export function CopyToDialog({
         supabase.from("committee_subjects").select("id,name,year_id"),
         supabase.from("committee_years").select("id,display_name,year_number"),
       ]);
-      const yearMap = new Map((years ?? []).map((y: any) => [y.id, y.display_name || `Year ${y.year_number}`]));
-      const subMap = new Map((subs ?? []).map((s: any) => [s.id, { name: s.name, year: yearMap.get(s.year_id) ?? "" }]));
+      const yearMap = new Map(
+        (years ?? []).map((y: any) => [y.id, y.display_name || `Year ${y.year_number}`]),
+      );
+      const subMap = new Map(
+        (subs ?? []).map((s: any) => [s.id, { name: s.name, year: yearMap.get(s.year_id) ?? "" }]),
+      );
       return ((cats ?? []) as any[])
         .map((c) => {
           const s = subMap.get(c.subject_id);
-          return { id: c.id as string, label: [s?.year, s?.name, c.name].filter(Boolean).join(" › ") };
+          return {
+            id: c.id as string,
+            label: [s?.year, s?.name, c.name].filter(Boolean).join(" › "),
+          };
         })
         .sort((a, b) => a.label.localeCompare(b.label));
     },
@@ -309,8 +350,16 @@ export function CopyToDialog({
       </p>
       <Field label="Destination sections">
         <div className="relative mb-2">
-          <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search sections…" className={`${inputCls} pl-9`} />
+          <Search
+            size={15}
+            className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+          />
+          <input
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder="Search sections…"
+            className={`${inputCls} pl-9`}
+          />
         </div>
         <div className="max-h-[280px] overflow-y-auto rounded-xl border border-border divide-y divide-border">
           {isLoading ? (
@@ -333,7 +382,9 @@ export function CopyToDialog({
                   }
                   className={`w-full flex items-center gap-2.5 p-2.5 text-left text-sm ${on ? "bg-primary/10 font-bold" : "hover:bg-muted"}`}
                 >
-                  <span className={`grid place-items-center h-6 w-6 rounded-md shrink-0 ${on ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"}`}>
+                  <span
+                    className={`grid place-items-center h-6 w-6 rounded-md shrink-0 ${on ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"}`}
+                  >
                     {on ? <Check size={13} /> : null}
                   </span>
                   <span className="truncate">{t.label}</span>
@@ -343,8 +394,18 @@ export function CopyToDialog({
           )}
         </div>
       </Field>
-      <button onClick={save} disabled={saving || picked.size === 0} className={primaryBtn} style={primaryBtnStyle}>
-        {saving ? "Copying…" : `Copy to ${picked.size || ""} section${picked.size === 1 ? "" : "s"}`.replace("  ", " ")}
+      <button
+        onClick={save}
+        disabled={saving || picked.size === 0}
+        className={primaryBtn}
+        style={primaryBtnStyle}
+      >
+        {saving
+          ? "Copying…"
+          : `Copy to ${picked.size || ""} section${picked.size === 1 ? "" : "s"}`.replace(
+              "  ",
+              " ",
+            )}
       </button>
     </CommitteeDialog>
   );

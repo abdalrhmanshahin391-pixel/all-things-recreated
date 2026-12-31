@@ -1,0 +1,267 @@
+/* My notes (.nt), inside the study room (room.css). */
+.nt-head .sr-search button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 44px;
+  margin-inline-end: -8px;
+}
+.nt-courses {
+  margin-top: 22px;
+}
+.nt-none {
+  padding: 40px 0 20px;
+  font-size: 19px;
+}
+.nt-topic {
+  margin-top: 44px;
+}
+.nt-topic-head p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 14px;
+  margin-top: 2px;
+  color: var(--sr-muted);
+}
+.nt-topic-head a {
+  color: var(--sr-ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--sr-line);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+/* ---- The page: print on one side, the margin on the other ------------------------------------ */
+.nt-page {
+  margin-top: 16px;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow:
+    0 0 0 1px rgb(18 17 23 / 0.08),
+    0 20px 40px -24px rgb(18 17 23 / 0.35);
+}
+.nt-note {
+  display: grid;
+  gap: 16px;
+  padding: 22px 20px 12px;
+}
+.nt-note + .nt-note {
+  border-top: 1px solid var(--sr-line);
+}
+.nt-print {
+  min-width: 0;
+}
+.nt-text {
+  overflow-x: auto;
+  font-size: 16px;
+  line-height: 1.6;
+}
+.nt-text[data-cut] {
+  overflow: hidden;
+  mask-image: linear-gradient(#000 calc(100% - 56px), transparent);
+}
+/* What was saved carries its own sizes and colours; here it is all one print. */
+.nt-text * {
+  color: var(--sr-ink) !important;
+  font-family: inherit !important;
+}
+.nt-text > :first-child,
+.nt-text > :first-child > table {
+  margin-top: 0 !important;
+}
+.nt-text > :last-child {
+  margin-bottom: 0 !important;
+}
+.nt-text :is(h1, h2, h3, h4) {
+  margin: 14px 0 4px;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.nt-text svg {
+  display: none;
+}
+.nt-text :is(ul, ol) {
+  margin: 8px 0;
+  padding-inline-start: 20px;
+  list-style: disc;
+}
+.nt-text ol {
+  list-style: decimal;
+}
+.nt-text li {
+  padding: 2px 0;
+}
+.nt-text table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px !important;
+}
+.nt-text :is(th, td) {
+  padding: 9px 12px 9px 0 !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--sr-line) !important;
+  background: none !important;
+  text-align: start !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  vertical-align: top;
+}
+.nt-text table > :first-child > tr:first-child > * {
+  padding-top: 0 !important;
+}
+.nt-text th {
+  border-bottom-color: var(--sr-ink) !important;
+  font-size: 15px !important;
+  font-weight: 700 !important;
+}
+.nt-margin {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  gap: 14px;
+}
+.nt-margin > div {
+  grid-column: 2;
+  align-self: center;
+  min-width: 0;
+}
+.nt-bracket {
+  grid-row: 1;
+  grid-column: 1;
+  width: 18px;
+  height: 100%;
+  overflow: visible;
+}
+.nt-bracket path {
+  fill: none;
+  stroke: var(--sr-blue);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+.nt-ink {
+  color: var(--sr-blue);
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.nt-write {
+  min-height: 44px;
+  color: var(--sr-blue);
+  font-size: 16px;
+  font-weight: 600;
+  text-align: start;
+}
+.nt-margin textarea {
+  display: block;
+  width: 100%;
+  min-height: 124px;
+  padding: 12px 14px;
+  border: 1px solid var(--sr-blue);
+  border-radius: 10px;
+  outline: none;
+  box-shadow: 0 0 0 4px rgb(43 109 240 / 0.16);
+  color: var(--sr-blue);
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.45;
+  resize: vertical;
+}
+.nt-failed {
+  margin-top: 10px !important;
+  color: #a50f35;
+  font-size: 15px;
+}
+.nt-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 16px;
+  color: var(--sr-muted);
+  font-size: 14.5px;
+}
+.nt-tools button {
+  min-height: 44px;
+  color: var(--sr-muted);
+  font-weight: 600;
+}
+.nt-tools [data-main] {
+  color: var(--sr-blue);
+  font-weight: 700;
+}
+
+/* ---- On its way here, from an explanation (SaveNoteDialog) --------------------------------------- */
+.nt-saving {
+  overflow-y: auto;
+  max-height: 34vh;
+  margin-top: 20px;
+  padding: 16px 0;
+  border-block: 1px solid var(--sr-line);
+}
+.nt-yours {
+  margin-top: 18px;
+}
+.nt-yours textarea {
+  color: var(--sr-blue) !important;
+  font-weight: 500;
+}
+
+/* ---- Before the first note ------------------------------------------------------------------- */
+.nt-lead {
+  max-width: 34em;
+  margin-top: 10px !important;
+  color: var(--sr-muted);
+  font-size: 18px;
+}
+.nt-first {
+  display: grid;
+  gap: 18px;
+  margin-top: 28px;
+  padding: 18px 20px 24px;
+}
+.nt-first li {
+  display: flex;
+  gap: 16px;
+  padding: 10px 0;
+  font-size: 17px;
+}
+.nt-first b {
+  flex: none;
+  width: 1ch;
+  font-weight: 700;
+}
+.nt-first .nt-margin {
+  min-height: 84px;
+}
+.nt-choose {
+  margin-top: 24px;
+}
+
+@media (width >= 768px) {
+  .nt-head .sr-search {
+    width: 280px;
+  }
+  .nt-topic {
+    margin-top: 52px;
+  }
+  .nt-note {
+    grid-template-columns: minmax(0, 1fr) minmax(220px, 290px);
+    gap: 30px;
+    padding: 28px 28px 20px 34px;
+  }
+  .nt-first {
+    grid-template-columns: minmax(0, 1fr) minmax(200px, 260px);
+    gap: 30px;
+    margin-top: 40px;
+    padding: 28px 28px 28px 34px;
+  }
+}
+@media (hover: hover) {
+  .nt-tools button:hover,
+  .nt-write:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
