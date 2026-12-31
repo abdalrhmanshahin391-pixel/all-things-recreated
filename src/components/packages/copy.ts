@@ -9,7 +9,7 @@ export const PACKAGES = {
   checkoutFailed: "The checkout could not be opened.",
   empty: {
     title: "The first packages are on\u00a0their\u00a0way.",
-    text: "Until they are here, every course is on the courses page.",
+    text: "Until then, have a look at the courses one by one.",
     button: "Browse courses",
   },
   forOne: "For one student",

@@ -79,9 +79,12 @@ export function SummariesView({
                     subtitle={r.subtitle}
                     plate={plateFor(r.title, r.subtitle)}
                     heading="h3"
-                    foot={[r.author_name, new Date(r.created_at).toLocaleDateString("en-GB", DAY)]
-                      .filter(Boolean)
-                      .join(", ")}
+                    foot={
+                      <>
+                        {r.author_name && <span>{r.author_name}, </span>}
+                        {new Date(r.created_at).toLocaleDateString("en-GB", DAY)}
+                      </>
+                    }
                   />
                 </Link>
                 <div className="sm-tools">

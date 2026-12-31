@@ -200,8 +200,8 @@ export function InstallAppBanner() {
       <div className="fp ia-banner sm:hidden">
         <img src="/apple-touch-icon.png" alt="" width={180} height={180} />
         <p>
-          <b>AquaQBank on your phone</b>
-          <span>Opens full screen, like an app.</span>
+          <b>Keep it on your phone</b>
+          <span>It opens like an app.</span>
         </p>
         <button type="button" onClick={() => (mode === "ios" ? setSheet(true) : install())}>
           Add

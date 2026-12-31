@@ -65,7 +65,7 @@ function SummaryViewer() {
               }}
             >
               <Link2 size={19} aria-hidden="true" />
-              <span>{c.share}</span>
+              <span className="sm-wide">{c.share}</span>
             </button>
           )}
           <button type="button" className="fp-btn" onClick={() => window.print()}>

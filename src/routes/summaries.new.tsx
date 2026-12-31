@@ -599,7 +599,7 @@ const SOURCE_ICONS = {
 };
 
 /** How many sheets lie under the cover. */
-const SHEETS = { short: 2, standard: 4, comprehensive: 8 };
+const SHEETS = { short: 2, standard: 4, comprehensive: 7 };
 
 function Select({
   label,

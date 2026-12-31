@@ -128,7 +128,7 @@ export const DAY = { day: "numeric", month: "short", year: "numeric" } as const;
 
 /** About how much fits on a sheet, by the kind of block. */
 function paginate(content: SummaryContent): Numbered[][] {
-  const BUDGET = 14;
+  const BUDGET = 25;
   const pages: Numbered[][] = [];
   let current: Numbered[] = [];
   let used = 0;

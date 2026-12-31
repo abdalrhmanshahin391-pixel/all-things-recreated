@@ -43,6 +43,14 @@ function ProfilePage() {
     if (!loading && !user) navigate({ to: "/login", search: { next: "/profile" }, replace: true });
   }, [loading, user, navigate]);
 
+  // "Notifications" in the account menu opens this page at that part, which is only here once the account is.
+  const here = !loading && !!user;
+  useEffect(() => {
+    if (here && window.location.hash === "#notifications") {
+      document.getElementById("notifications")?.scrollIntoView();
+    }
+  }, [here]);
+
   const meta = (user?.user_metadata ?? {}) as Record<string, string | undefined>;
   const given = {
     full_name: meta.full_name || meta.name || "",

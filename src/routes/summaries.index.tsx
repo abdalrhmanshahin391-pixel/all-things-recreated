@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { useServerFn } from "@tanstack/react-start";
 import { deleteSummary, toggleSummaryPublic } from "@/lib/summaries.functions";
+import { FrontBar } from "@/components/home/front/FrontBar";
 import { SiteHeader } from "@/components/SiteHeader";
 import {
   SummariesGuest,
@@ -70,7 +71,7 @@ function SummariesHub() {
   if (!loading && !user) {
     return (
       <div className="fp sm min-h-screen">
-        <SiteHeader />
+        <FrontBar />
         <SummariesGuest />
       </div>
     );

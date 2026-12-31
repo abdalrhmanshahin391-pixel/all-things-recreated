@@ -100,6 +100,13 @@
   white-space: nowrap;
 }
 
+/* A small cover has room for the day only. */
+@container (width < 210px) {
+  .sm-cover-foot > span {
+    display: none;
+  }
+}
+
 /* ---- The list --------------------------------------------------------------------------------- */
 .sm-top {
   display: grid;
@@ -130,8 +137,8 @@
 }
 .sm-list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
-  gap: 36px 24px;
+  grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+  gap: 28px 16px;
   margin-top: 24px;
 }
 .sm-list a {
@@ -217,9 +224,6 @@
   background: #eeeff1;
 }
 .sm-bar {
-  position: sticky;
-  top: 0;
-  z-index: 30;
   border-bottom: 1px solid var(--fp-line);
   background: #ffffff;
 }
@@ -244,6 +248,7 @@
   font-size: 16px;
   font-weight: 600;
   text-decoration: none;
+  white-space: nowrap;
 }
 .sm-quiet {
   display: inline-flex;
@@ -268,6 +273,22 @@
   padding-inline: 18px;
   font-size: 16px;
   white-space: nowrap;
+}
+/* On a phone the bar says less: the words of the links are for whoever can't see the signs. */
+@media (width < 640px) {
+  .sm-bar .sm-wide {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .sm-bar .sm-quiet {
+    padding-inline: 14px;
+  }
+  .sm-bar .fp-btn svg {
+    display: none;
+  }
 }
 .sm-said {
   max-width: 24em;
@@ -380,13 +401,14 @@
 }
 
 /* A section: its number, its name, then its blocks. What is worth a mark has its word in the margin. */
-.sm :is(.sm-section, .sm-recap) {
+.sm-section,
+.sm-recap {
   scroll-margin-top: 84px;
 }
 .sm-section + .sm-section {
   margin-top: 44px;
 }
-.sm-section > * + * {
+.sm-section > :not(:first-child) {
   margin-top: 18px;
 }
 .sm-section-head {
@@ -629,6 +651,10 @@
   gap: 18px;
   margin-top: 26px;
 }
+.sm-halves {
+  display: grid;
+  gap: 18px;
+}
 .sm-field {
   display: block;
   min-width: 0;
@@ -856,14 +882,14 @@ textarea.sm-input {
   border-radius: 8px;
   background: #ffffff;
   box-shadow: 0 0 0 1px rgb(18 17 23 / 0.13);
-  translate: calc(var(--i) * 5px) calc(var(--i) * 5px);
+  translate: calc(var(--i) * 4px) calc(var(--i) * 4px);
   transition: translate 0.25s ease;
 }
 .sm-stack > .sm-cover {
   position: relative;
 }
 .sm-side > p {
-  margin: 58px 0 0;
+  margin: 50px 0 0;
   color: var(--fp-muted);
   font-size: 15px;
   line-height: 1.45;
@@ -878,12 +904,14 @@ textarea.sm-input {
     grid-column: 1 / -1;
   }
   .sm-halves {
-    display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 18px;
   }
 }
 @media (width >= 768px) {
+  .sm-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 40px 24px;
+  }
   .sm-main {
     padding-block: 56px 112px;
   }
@@ -891,13 +919,23 @@ textarea.sm-input {
     grid-template-columns: 1fr 1fr;
     padding: 40px 48px;
   }
+  /* under the site's own bar, which stays (site-bar.css: 76px) */
+  .sm-bar {
+    position: sticky;
+    top: 76px;
+    z-index: 30;
+  }
+  .sm-section,
+  .sm-recap {
+    scroll-margin-top: 170px;
+  }
   .sm-doc {
     gap: 28px;
     padding: 28px var(--fp-side) 88px;
   }
   .sm-page {
     min-height: calc(min(100vw - 72px, 888px) * 1.414);
-    padding: 64px 64px 30px;
+    padding: 64px 60px 30px;
   }
   .fp .sm-front h1 {
     font-size: 78px;
@@ -920,18 +958,13 @@ textarea.sm-input {
     break-inside: avoid;
   }
   /* The margin */
-  .sm-section > *,
   .sm-section-head,
   .sm-beside {
-    margin-inline-start: 0;
-  }
-  .sm-section-head,
-  .sm-beside {
-    grid-template-columns: 128px minmax(0, 1fr);
-    gap: 28px;
+    grid-template-columns: 146px minmax(0, 1fr);
+    gap: 26px;
   }
   .sm-section > :is(.sm-text, .sm-dots, .sm-table) {
-    margin-inline-start: 156px;
+    margin-inline-start: 172px;
   }
   .sm-section-head {
     align-items: baseline;
@@ -987,7 +1020,7 @@ textarea.sm-input {
   }
   .sm-side {
     position: sticky;
-    top: 40px;
+    top: 104px;
     width: 340px;
   }
 }
