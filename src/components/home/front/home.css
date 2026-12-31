@@ -10,7 +10,7 @@
   gap: 36px;
   padding-block: 12px 64px;
 }
-.hp h1 {
+.fp.hp h1 {
   font-size: min(60px, 15.4vw);
   line-height: 0.98;
   letter-spacing: -0.055em;
@@ -80,7 +80,7 @@
 }
 
 /* ---- 2. The question asked on a specimen --------------------------------------------------------- */
-.hp-spot {
+.hp .hp-spot {
   overflow: hidden;
 }
 .hp-spot-in {
@@ -279,7 +279,7 @@
 }
 
 @media (width >= 768px) {
-  .hp h1 {
+  .fp.hp h1 {
     font-size: 92px;
   }
   .hp-open-in {
@@ -371,7 +371,7 @@
     gap: 24px;
     padding-block: 0 20px;
   }
-  .hp h1 {
+  .fp.hp h1 {
     font-size: min(9.6vw, 118px);
     line-height: 0.95;
   }
@@ -406,7 +406,7 @@
   .hp-plate {
     --h: clamp(610px, 51vw, 720px);
   }
-  .hp-spot {
+  .hp .hp-spot {
     padding: 0;
   }
   .hp-spot-in {
@@ -417,7 +417,7 @@
   .hp-spot-words {
     padding-block: 112px;
   }
-  .hp-spot h2 {
+  .hp .hp-spot h2 {
     font-size: clamp(38px, 3.9vw, 54px);
   }
   .hp-spot-why,
@@ -443,7 +443,7 @@
     min-height: 560px;
     padding: 64px;
   }
-  .hp-city h2 {
+  .hp .hp-city h2 {
     max-width: 11em;
     font-size: 62px;
     line-height: 1.06;

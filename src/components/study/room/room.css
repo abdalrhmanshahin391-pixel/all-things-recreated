@@ -40,11 +40,12 @@
 .sr section {
   content-visibility: visible;
 }
-.sr :where(h1, h2, h3, p, ul, ol, dl, dd) {
+/* No weight, so that the pages' own files win whichever of them the browser reads first. */
+:where(.sr) :where(h1, h2, h3, p, ul, ol, dl, dd) {
   margin: 0;
   padding: 0;
 }
-.sr :where(ul, ol) {
+:where(.sr) :where(ul, ol) {
   list-style: none;
 }
 .sr :is(h1, h2, h3) {
