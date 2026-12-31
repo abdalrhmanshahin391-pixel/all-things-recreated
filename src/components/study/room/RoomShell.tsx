@@ -3,7 +3,6 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import {
   BookOpen,
   Eye,
-  Globe,
   LayoutGrid,
   ListChecks,
   LogOut,
@@ -33,7 +32,7 @@ export function RoomShell({
   course?: { id: string; title: string };
   children: ReactNode;
 }) {
-  const { lang, toggle } = useLang();
+  const { lang } = useLang();
   const { isAdmin } = useAuth();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
@@ -118,10 +117,6 @@ export function RoomShell({
           <UserRound size={19} aria-hidden="true" />
           {c.profile}
         </Link>
-        <button type="button" onClick={toggle} lang={lang === "ar" ? "en" : "ar"}>
-          <Globe size={19} aria-hidden="true" />
-          {c.language}
-        </button>
         <button type="button" onClick={signOut}>
           <LogOut size={19} aria-hidden="true" />
           {c.signOut}
