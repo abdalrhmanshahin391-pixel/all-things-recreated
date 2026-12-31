@@ -26,8 +26,9 @@ function SessionPage() {
   }, [id]);
   useEffect(() => {
     if (loading || id || student) return;
-    navigate({ to: "/login", search: { next: window.location.pathname }, replace: true });
-  }, [loading, id, student, navigate]);
+    const next = `/courses/${courseId}/session/${sessionId}`;
+    navigate({ to: "/login", search: { next }, replace: true });
+  }, [loading, id, student, courseId, sessionId, navigate]);
 
   if (!student) return <RoomWait words={ROOM[lang].play.loading} />;
   return (

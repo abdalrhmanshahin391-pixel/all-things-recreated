@@ -36,9 +36,12 @@ function NewSessionPage() {
 
   useEffect(() => {
     if (loading || user) return;
-    const next = window.location.pathname + window.location.search;
+    const kept = new URLSearchParams();
+    if (topics) kept.set("topics", topics);
+    if (only) kept.set("only", only);
+    const next = `/courses/${courseId}/new${kept.size ? `?${kept}` : ""}`;
     navigate({ to: "/login", search: { next }, replace: true });
-  }, [loading, user, navigate]);
+  }, [loading, user, courseId, topics, only, navigate]);
 
   async function start(choice: NewSessionChoice) {
     if (!user || !room.course || starting.current) return;
