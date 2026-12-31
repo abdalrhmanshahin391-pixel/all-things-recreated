@@ -88,7 +88,15 @@ export function blend(a: Glyph, b: Glyph, k: number): Glyph {
     dot: [0, 1, 2].map((i) => lerp(a.dot[i], b.dot[i], k)) as Glyph["dot"],
   };
 }
-export function glyph(S: Sheet, g: Glyph, [x, y]: Pt, turn: number, wob: number, k: number, size = 1) {
+export function glyph(
+  S: Sheet,
+  g: Glyph,
+  [x, y]: Pt,
+  turn: number,
+  wob: number,
+  k: number,
+  size = 1,
+) {
   const place = ([u, v]: Pt): Pt => {
     const [a, b] = rot(u * size * (1 + wob), v * size * (1 - wob), turn);
     return [x + a, y + b];
