@@ -6,6 +6,7 @@ import { homeCoursesQuery } from "@/components/home/CoursesStrip";
 import { homePackagesQuery } from "@/components/home/PackagesStrip";
 import { fetchPageTreeBySlug } from "@/lib/site-structure";
 import { homeUniversitiesQuery } from "@/hooks/useHomeUniversities";
+import { courseYearsQuery } from "@/hooks/useCourseYears";
 import { FRONT_FAQ } from "@/components/home/front/copy";
 import { InstallAppBanner } from "@/components/InstallAppButton";
 import { NotificationsPrompt } from "@/components/NotificationsPrompt";
@@ -31,6 +32,8 @@ export const Route = createFileRoute("/")({
       context.queryClient.ensureQueryData(homeCoursesQuery),
       context.queryClient.ensureQueryData(homePackagesQuery),
       context.queryClient.ensureQueryData(homeUniversitiesQuery),
+      // A failed read is left for the browser to try again, and does not hold the page back.
+      context.queryClient.prefetchQuery(courseYearsQuery),
     ]);
   },
   head: () => ({

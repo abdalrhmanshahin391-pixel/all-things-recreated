@@ -304,6 +304,7 @@
 }
 .fp-uni-facts strong {
   display: block;
+  width: max-content;
   font-size: 27px;
   font-weight: 700;
   line-height: 1.1;
@@ -321,6 +322,150 @@
   color: var(--fp-blue);
   font-size: 17px;
   font-weight: 700;
+}
+
+/* The years: the same card, for the courses of one year. */
+.fp-years-head {
+  display: grid;
+  gap: 14px;
+}
+.fp-years-all {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
+  min-height: 44px;
+  color: var(--fp-ink);
+  font-size: 18px;
+  font-weight: 600;
+  text-decoration: none;
+}
+/* On a phone the cards are a row to swipe, and the next one shows at the edge. */
+.fp-years {
+  display: grid;
+  grid-auto-columns: min(78%, 320px);
+  grid-auto-flow: column;
+  gap: 14px;
+  margin: 14px calc(-1 * var(--fp-side)) 0;
+  padding: 4px var(--fp-side) 44px;
+  overflow-x: auto;
+  list-style: none;
+  scroll-padding-inline: var(--fp-side);
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.fp-years::-webkit-scrollbar {
+  display: none;
+}
+.fp-years > li {
+  scroll-snap-align: start;
+}
+.fp-years .fp-uni {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.fp-years .fp-uni-photo b {
+  font-size: 34px;
+}
+.fp-years .fp-uni-photo b:lang(ar) {
+  line-height: 1.2;
+  letter-spacing: 0;
+}
+.fp-years .fp-uni-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+.fp-years .fp-uni-facts {
+  justify-content: flex-start;
+  gap: 36px;
+  margin: 0 0 14px;
+}
+.fp-years .fp-uni-go {
+  margin-top: auto;
+  padding-top: 18px;
+}
+.fp-year-tags {
+  position: absolute;
+  inset: 16px 16px auto;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+}
+.fp-year-tags span {
+  padding: 6px 11px;
+  border-radius: 6px;
+  background: rgb(10 21 28 / 0.78);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.fp-year-tags [data-soon] {
+  background: var(--fp-blue);
+}
+.fp-year-list {
+  color: var(--fp-muted);
+  font-size: 16px;
+  line-height: 1.5;
+}
+/* English names in an Arabic line: each stays in one piece, or its halves read as two courses. */
+[dir="rtl"] .fp-year-list > span {
+  display: inline-block;
+  max-width: 100%;
+}
+.fp-years-last a {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 22px;
+  border-radius: 16px;
+  background: var(--fp-night);
+  color: #ffffff;
+  font-size: 18px;
+  line-height: 1.4;
+  text-decoration: none;
+}
+.fp-years-last strong {
+  align-self: flex-start;
+  font-size: 72px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.05em;
+}
+.fp-years-last .fp-uni-go {
+  color: #ffffff;
+}
+[dir="rtl"] .fp .fp-years-all svg {
+  transform: scaleX(-1);
+}
+.fp-totals {
+  display: grid;
+  gap: 24px;
+  margin: 0;
+  padding: 32px 0 0;
+  border-top: 1px solid var(--fp-line);
+  list-style: none;
+}
+.fp-totals strong {
+  display: block;
+  width: max-content;
+  font-size: 46px;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.045em;
+}
+.fp-totals i {
+  color: var(--fp-blue);
+  font-style: normal;
+}
+.fp-totals span {
+  display: block;
+  margin-top: 6px;
+  color: var(--fp-muted);
+  font-size: 17px;
+  line-height: 1.4;
 }
 
 /* ---- 3. The dark ground, and the question (off the page for now, see QuestionBank.tsx) ------------------------------------------------------------ */
@@ -546,6 +691,27 @@
   .fp-unis {
     grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
   }
+  .fp-years-head {
+    grid-template-columns: 1fr auto;
+    align-items: end;
+  }
+  .fp-years {
+    grid-template-columns: 1fr 1fr;
+    grid-auto-flow: row;
+    gap: 24px;
+    margin: 40px 0 0;
+    padding: 0 0 72px;
+    overflow: visible;
+  }
+  .fp-totals {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0;
+    padding-top: 36px;
+  }
+  .fp-totals li {
+    padding-inline: 24px;
+    border-inline-start: 1px solid var(--fp-line);
+  }
   /* One university alone: the words on one side, its card on the other. */
   .fp-one {
     display: grid;
@@ -657,6 +823,26 @@
   }
   .fp-night {
     padding: 112px 0;
+  }
+  .fp-years {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  /* A full last line needs nothing to close it; the link over the cards says the same. */
+  .fp-years-last:nth-child(4n + 1) {
+    display: none;
+  }
+  .fp-years-head h2 {
+    font-size: 54px;
+    line-height: 1.1;
+  }
+  .fp-years .fp-uni-photo b {
+    font-size: 32px;
+  }
+  .fp-years .fp-uni-photo b:lang(ar) {
+    font-size: 28px;
+  }
+  .fp-totals strong {
+    font-size: 60px;
   }
   .fp-one {
     grid-template-columns: 1fr 380px;
