@@ -364,13 +364,19 @@ const NO_FOOTER = [
   "/forgot-password",
   "/reset-password",
   "/.lovable",
+  // The study room has a side menu of its own.
+  "/dashboard",
+  "/notes",
+  "/profile",
 ];
 
+/** /courses and a course's own page are in the study room only for a student: site-footer.css sees to them. */
 function GlobalFooter() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const hidden =
     NO_FOOTER.some((p) => pathname === p || pathname.startsWith(p + "/")) ||
-    /\/(run|exam|match|tap|checkout)(\/|$)/.test(pathname);
+    /\/(run|exam|match|tap|checkout)(\/|$)/.test(pathname) ||
+    /^\/courses\/[^/]+\/(new|session)(\/|$)/.test(pathname);
   if (hidden) return null;
   return <SiteFooter />;
 }

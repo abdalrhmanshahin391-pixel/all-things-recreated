@@ -32,6 +32,10 @@
     "Segoe UI",
     sans-serif;
 }
+/* No footer under the study room or while it opens: it has its own side menu. A visitor's /courses keeps it. */
+body:has(.sr > :is(.sr-room, .sr-wait), .sr[aria-busy]) .sf {
+  display: none;
+}
 /* Dark pages (the committee's own look, the night themes) keep a dark footer under them. */
 :is(.aqua-theme, .dark) .sf {
   --sf-paper: #0a151c;
