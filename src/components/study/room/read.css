@@ -207,8 +207,8 @@
   .rd-side button,
   .rd-side button:not(.sr-tool) {
     gap: 5px;
-    padding: 0 9px;
-    font-size: 14px;
+    padding: 0 7px;
+    font-size: 13.5px;
   }
 }
 /* The agreement keeps the distances that the room takes from plain elements. */
