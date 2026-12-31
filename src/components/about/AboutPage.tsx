@@ -89,7 +89,9 @@ export function AboutPage() {
                 width={ysmu.width}
                 height={ysmu.height}
                 alt={
-                  lang === "ar" ? "جامعة يريفان الطبية الحكومية" : "Yerevan State Medical University"
+                  lang === "ar"
+                    ? "جامعة يريفان الطبية الحكومية"
+                    : "Yerevan State Medical University"
                 }
                 loading="lazy"
                 style={{ objectPosition: ysmu.focus }}
