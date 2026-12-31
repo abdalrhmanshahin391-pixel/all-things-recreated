@@ -103,8 +103,11 @@ function Card({ item }: { item: CourseYear }) {
         <span className="fp-year-list">
           {item.courses.map((course, i) => (
             <Fragment key={i}>
-              {i > 0 && (lang === "ar" ? "، " : ", ")}
-              <bdi>{course}</bdi>
+              {i > 0 && " "}
+              <span>
+                <bdi>{course}</bdi>
+                {i < item.courses.length - 1 && (lang === "ar" ? " ·" : ",")}
+              </span>
             </Fragment>
           ))}
         </span>

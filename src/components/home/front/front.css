@@ -410,6 +410,11 @@
   font-size: 16px;
   line-height: 1.5;
 }
+/* English names in an Arabic line: each stays in one piece, or its halves read as two courses. */
+[dir="rtl"] .fp-year-list > span {
+  display: inline-block;
+  max-width: 100%;
+}
 .fp-years-last a {
   display: flex;
   flex-direction: column;
