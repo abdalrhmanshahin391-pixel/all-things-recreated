@@ -71,6 +71,7 @@ export const NOTES = {
     "Press Create Note and highlight the lines worth keeping.",
     "Press Capture, and add a word of your own.",
   ],
+  emptyMargin: "This side is yours.",
   emptyButton: "Choose a course",
   failed: "Your notes could not be loaded. They are safe, only the connection failed.",
 };

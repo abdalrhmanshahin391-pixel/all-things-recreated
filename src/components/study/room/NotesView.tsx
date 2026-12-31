@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import DOMPurify from "dompurify";
 import { Search, X } from "lucide-react";
-import { AquaGirl } from "@/components/aqua-girl/AquaGirl";
 import { NOTES as c } from "@/components/study/room/menu-copy";
 import { byTopic, findNotes, type Note } from "@/components/study/room/notes";
 import { Arrow } from "@/components/study/room/parts";
@@ -327,7 +326,12 @@ function NoNotes() {
             </li>
           ))}
         </ol>
-        <AquaGirl className="nt-girl" from={4.4} />
+        <div className="nt-margin">
+          <Bracket />
+          <div>
+            <p className="nt-ink">{c.emptyMargin}</p>
+          </div>
+        </div>
       </div>
       <Link to="/courses" className="sr-btn nt-choose">
         {c.emptyButton}

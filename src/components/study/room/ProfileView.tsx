@@ -1,6 +1,5 @@
 import { useState, type FormEvent, type ReactNode } from "react";
-import { Eye, EyeOff } from "lucide-react";
-import { AquaFace } from "@/components/brand/AquaFace";
+import { Eye, EyeOff, UserRound } from "lucide-react";
 import { PROFILE as c } from "@/components/study/room/menu-copy";
 import "@/components/study/room/profile.css";
 
@@ -78,7 +77,9 @@ function Badge({
       <Clip />
       <div className="pf-badge" data-role={role}>
         <span className="pf-slot" aria-hidden="true" />
-        <AquaFace className="pf-face" />
+        <span className="pf-photo" aria-hidden="true">
+          {initials(name) || <UserRound strokeWidth={1.6} />}
+        </span>
         <div>
           <p className="pf-name" data-empty={name ? undefined : ""}>
             <bdi>{name || c.noName}</bdi>
@@ -99,7 +100,17 @@ function Badge({
   );
 }
 
-/** The metal clip between the strap and the badge, in the line the girl is drawn with. */
+/** The first letters of the first and the last name. The space keeps two Arabic letters apart. */
+function initials(name: string) {
+  const words = name.split(/\s+/).filter(Boolean);
+  const [first, last] = [words[0], words.length > 1 ? words[words.length - 1] : undefined];
+  return [first, last]
+    .map((w) => (w ? [...w][0]!.toUpperCase() : ""))
+    .filter(Boolean)
+    .join(/[\u0600-\u06FF]/.test(name) ? "\u2009" : "");
+}
+
+/** The metal clip between the strap and the badge, drawn in one line. */
 function Clip() {
   return (
     <svg className="pf-clip" viewBox="0 0 40 46" fill="none" aria-hidden="true">

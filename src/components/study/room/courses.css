@@ -331,7 +331,7 @@
   }
 }
 @media (hover: hover) {
-  .cs-slide:is(a):hover .cs-label b {
+  .cs-slide:is(a):not([aria-current]):hover .cs-label b {
     text-decoration: underline;
     text-underline-offset: 3px;
   }

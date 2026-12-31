@@ -245,7 +245,8 @@ function Paper({
     return () => near.disconnect();
   }, [more, upTo]);
   return (
-    <>
+    // One wrapper for the whole paper, so its agreement is asked once and not in every question.
+    <ProtectedContent context="quiz" scope="card" consentScope={`course:${course.id}`}>
       <ol className="rd-list">
         {questions.slice(0, upTo).map((q, i) => (
           <Question
@@ -262,7 +263,7 @@ function Paper({
         ))}
       </ol>
       {more && <div ref={end} aria-hidden="true" style={{ height: 200 }} />}
-    </>
+    </ProtectedContent>
   );
 }
 
@@ -303,30 +304,28 @@ function Question({
         {n}
       </span>
       <article aria-label={`${n}`}>
-        <ProtectedContent context="quiz" scope="card" consentScope={`course:${courseId}`}>
-          {q.image && (
-            <div className="sr-q-photo">
-              <QuestionImage path={q.image} />
-            </div>
-          )}
-          {(q.stem.trim() || !q.image) && (
-            <div className="rd-stem" {...words}>
-              <ChemText text={t?.stem ?? q.stem} />
-            </div>
-          )}
-          {q.multiple && <p className="rd-hint">{c.several}</p>}
-          <ul className="rd-options" {...words}>
-            {q.options.map((o) => (
-              <li key={o.id} data-right={open && o.right ? "" : undefined}>
-                <b>{o.label}</b>
-                <span>
-                  <ChemText text={t?.options[o.id] ?? o.text} />
-                </span>
-                {open && o.right && <Check size={20} strokeWidth={3} aria-label={c.marked} />}
-              </li>
-            ))}
-          </ul>
-        </ProtectedContent>
+        {q.image && (
+          <div className="sr-q-photo">
+            <QuestionImage path={q.image} />
+          </div>
+        )}
+        {(q.stem.trim() || !q.image) && (
+          <div className="rd-stem" {...words}>
+            <ChemText text={t?.stem ?? q.stem} />
+          </div>
+        )}
+        {q.multiple && <p className="rd-hint">{c.several}</p>}
+        <ul className="rd-options" {...words}>
+          {q.options.map((o) => (
+            <li key={o.id} data-right={open && o.right ? "" : undefined}>
+              <b>{o.label}</b>
+              <span>
+                <ChemText text={t?.options[o.id] ?? o.text} />
+              </span>
+              {open && o.right && <Check size={20} strokeWidth={3} aria-label={c.marked} />}
+            </li>
+          ))}
+        </ul>
         <div className="rd-tools">
           {!open ? (
             <button type="button" className="rd-main" onClick={() => setOpen(true)}>

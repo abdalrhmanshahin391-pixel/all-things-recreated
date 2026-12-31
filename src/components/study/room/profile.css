@@ -121,10 +121,23 @@
   background: #e9e9ec;
   box-shadow: inset 0 1px 2px rgb(18 17 23 / 0.28);
 }
-.pf-face {
-  width: 76px;
-  height: 76px;
+/* Where the photo goes: the initials, until the site keeps photos. */
+.pf-photo {
+  display: grid;
+  place-items: center;
+  width: 66px;
+  height: 82px;
   margin-inline-start: 20px;
+  border-radius: 8px;
+  background: #dfe9fd;
+  color: var(--sr-ink);
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+.pf-photo svg {
+  width: 56%;
+  height: auto;
 }
 .pf-badge > div {
   padding-inline-end: 20px;
@@ -290,10 +303,12 @@
     height: 13px;
     margin-bottom: 26px;
   }
-  .pf-face {
-    width: 116px;
-    height: 116px;
+  .pf-photo {
+    width: 104px;
+    height: 130px;
     margin-inline-start: 24px;
+    border-radius: 10px;
+    font-size: 42px;
   }
   .pf-badge > div {
     padding: 22px 24px 0;
