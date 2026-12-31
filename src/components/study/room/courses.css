@@ -142,6 +142,10 @@
   height: 100%;
   object-fit: cover;
 }
+/* On a height that isn't a whole pixel the dark ground would show as a line under the picture. */
+.cs-photo > img {
+  height: calc(100% + 1px);
+}
 .cs-photo > div {
   background: var(--sr-night) !important;
 }

@@ -108,7 +108,7 @@
   letter-spacing: 0 !important;
   vertical-align: top;
 }
-.nt-text tr:first-child > * {
+.nt-text table > :first-child > tr:first-child > * {
   padding-top: 0 !important;
 }
 .nt-text th {

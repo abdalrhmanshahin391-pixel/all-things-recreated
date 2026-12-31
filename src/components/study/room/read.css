@@ -186,6 +186,22 @@
   align-items: center;
   gap: 8px;
 }
+/* The two buttons the old pages share stand here beside a room button: same size, same words. */
+.rd-side button:not(.sr-tool) {
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.rd-side button:not(.sr-tool) svg {
+  width: 16px;
+  height: 16px;
+}
+/* The agreement keeps the distances that the room takes from plain elements. */
+.rd-paper .max-w-lg > * + * {
+  margin-top: 14px;
+}
 .rd-why {
   margin: 8px 0 12px;
 }
