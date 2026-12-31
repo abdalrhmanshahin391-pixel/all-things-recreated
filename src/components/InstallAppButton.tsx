@@ -1,5 +1,8 @@
-import { useEffect, useState } from "react";
-import { Download, Share, PlusSquare, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { Download, Share, SquarePlus, X } from "lucide-react";
+import "@/components/home/front/front.css";
+import "@/components/install-app.css";
 
 type BIPEvent = Event & {
   prompt: () => Promise<void>;
@@ -52,13 +55,7 @@ export function useInstallApp() {
     };
   }, []);
 
-  const mode: "prompt" | "ios" | null = installed
-    ? null
-    : deferred
-      ? "prompt"
-      : ios
-        ? "ios"
-        : null;
+  const mode: "prompt" | "ios" | null = installed ? null : deferred ? "prompt" : ios ? "ios" : null;
 
   async function install() {
     if (!deferred) return false;
@@ -71,58 +68,81 @@ export function useInstallApp() {
   return { mode, install };
 }
 
+/**
+ * The way onto the Home Screen of an iPhone or an iPad: the screen itself, with the icon arriving, and
+ * the taps that put it there. It is drawn at the end of the page, not inside the account menu that opens
+ * it; data-account-menu keeps that menu from closing (and taking this with it) at the first touch.
+ */
 function IosSheet({ onClose }: { onClose: () => void }) {
-  return (
+  const box = useRef<HTMLDivElement>(null);
+  const close = useRef(onClose);
+  close.current = onClose;
+  useEffect(() => {
+    box.current?.focus({ preventScroll: true });
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && close.current();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+  const pad = Math.min(window.innerWidth, window.innerHeight) >= 600;
+
+  return createPortal(
     <div
-      className="fixed inset-0 z-[200] flex items-end justify-center bg-black/50 p-4 sm:items-center"
-      onClick={onClose}
+      className="ia-over"
+      data-account-menu
+      onClick={(e) => e.target === e.currentTarget && onClose()}
     >
       <div
-        className="w-full max-w-sm rounded-3xl bg-card p-6 text-foreground shadow-2xl"
-        onClick={(e) => e.stopPropagation()}
+        ref={box}
+        className="fp ia"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="ia-title"
+        tabIndex={-1}
       >
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <img
-              src="/favicon-192.png"
-              alt="AquaQBank Academy icon"
-              className="h-12 w-12 rounded-xl border border-border bg-white"
-            />
-            <div>
-              <p className="text-base font-black leading-tight">Add to Home Screen</p>
-              <p className="text-xs text-muted-foreground">Opens full screen, like an app.</p>
-            </div>
+        <button type="button" className="ia-x" onClick={onClose} aria-label="Close">
+          <X size={22} aria-hidden="true" />
+        </button>
+        <div className="ia-shelf" aria-hidden="true">
+          <div className="ia-screen" data-pad={pad || undefined}>
+            {Array.from({ length: pad ? 8 : 5 }, (_, i) => (
+              <i key={i} />
+            ))}
+            <span>
+              <img src="/apple-touch-icon.png" alt="" width={180} height={180} />
+              AquaQBank
+            </span>
           </div>
-          <button onClick={onClose} aria-label="Close" className="text-muted-foreground">
-            <X size={18} />
-          </button>
         </div>
-
-        <ol className="mt-5 space-y-3 text-sm">
-          <li className="flex items-center gap-3">
-            <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-muted text-xs font-black">
-              1
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              Tap the <Share size={16} className="text-sky-600" /> Share button in Safari
-            </span>
-          </li>
-          <li className="flex items-center gap-3">
-            <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-muted text-xs font-black">
-              2
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              Choose <PlusSquare size={16} className="text-sky-600" /> “Add to Home Screen”
-            </span>
-          </li>
-        </ol>
-
-        <p className="mt-4 text-xs text-muted-foreground">
-          Apple does not let websites do this automatically — these two taps are the only way on
-          iPhone.
-        </p>
+        <div className="ia-in">
+          <h2 id="ia-title">AquaQBank on your Home{"\u00a0"}Screen.</h2>
+          <p>
+            It opens full screen, like an app. Notifications on iPhone and iPad work only from
+            there.
+          </p>
+          <ol>
+            <li>
+              <span>
+                Tap <b>Share</b> in Safari
+                <small>If you don't see it, it is behind the three dots.</small>
+              </span>
+              <Share size={24} aria-hidden="true" />
+            </li>
+            <li>
+              <span>
+                Choose <b>Add to Home Screen</b>
+              </span>
+              <SquarePlus size={24} aria-hidden="true" />
+            </li>
+            <li>
+              <span>
+                Tap <b>Add</b>
+              </span>
+            </li>
+          </ol>
+        </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 
@@ -142,7 +162,7 @@ export function InstallAppButton({ className }: { className?: string }) {
           "w-full flex items-center gap-3 px-4 py-2.5 text-sm text-foreground hover:bg-muted transition-colors"
         }
       >
-        <Download size={16} className="text-cyan-600" />
+        <Download size={16} aria-hidden="true" />
         Install app
       </button>
       {sheet && <IosSheet onClose={() => setSheet(false)} />}
@@ -177,33 +197,18 @@ export function InstallAppBanner() {
 
   return (
     <>
-      <div className="fixed inset-x-3 bottom-3 z-[150] sm:hidden">
-        <div className="flex items-center gap-3 rounded-2xl border border-border bg-card p-3 shadow-xl">
-          <img
-            src="/favicon-192.png"
-            alt=""
-            className="h-10 w-10 shrink-0 rounded-xl border border-border bg-white"
-          />
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-black text-foreground">Add AquaQBank to your phone</p>
-            <p className="truncate text-xs text-muted-foreground">One tap to open it like an app.</p>
-          </div>
-          <button
-            type="button"
-            onClick={() => (mode === "ios" ? setSheet(true) : install())}
-            className="shrink-0 rounded-full bg-foreground px-4 py-2 text-xs font-black text-background"
-          >
-            Add
-          </button>
-          <button
-            type="button"
-            onClick={close}
-            aria-label="Dismiss"
-            className="shrink-0 text-muted-foreground"
-          >
-            <X size={16} />
-          </button>
-        </div>
+      <div className="fp ia-banner sm:hidden">
+        <img src="/apple-touch-icon.png" alt="" width={180} height={180} />
+        <p>
+          <b>AquaQBank on your phone</b>
+          <span>Opens full screen, like an app.</span>
+        </p>
+        <button type="button" onClick={() => (mode === "ios" ? setSheet(true) : install())}>
+          Add
+        </button>
+        <button type="button" onClick={close} aria-label="Dismiss" className="ia-x">
+          <X size={20} aria-hidden="true" />
+        </button>
       </div>
       {sheet && <IosSheet onClose={() => setSheet(false)} />}
     </>

@@ -1,15 +1,17 @@
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { Bell, X } from "lucide-react";
+import { X } from "lucide-react";
 import { useLang } from "@/components/LanguageProvider";
 import { useAuth } from "@/hooks/useAuth";
 import { currentSubscription, isInstalled, isIos, pushSupported } from "@/lib/push-client";
+import "@/components/home/front/front.css";
+import "@/components/install-app.css";
 
 const KEY = "aq.push-prompt.dismissed";
 
 /**
- * Quiet one-time invitation to switch phone notifications on. Devices only
- * receive pushes after this step, so it must be easy to find.
+ * Quiet one-time invitation to switch phone notifications on, in the shape of the thing itself: a
+ * notification. Devices only receive pushes after this step, so it must be easy to find.
  */
 export function NotificationsPrompt() {
   const { lang } = useLang();
@@ -26,7 +28,8 @@ export function NotificationsPrompt() {
     currentSubscription()
       .then((sub) => {
         if (!alive) return;
-        const granted = typeof Notification !== "undefined" && Notification.permission === "granted";
+        const granted =
+          typeof Notification !== "undefined" && Notification.permission === "granted";
         if (!sub || !granted) setShow(true);
       })
       .catch(() => setShow(true));
@@ -43,33 +46,29 @@ export function NotificationsPrompt() {
   }
 
   return (
-    <div className="mx-auto mt-4 max-w-6xl px-4">
-      <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-primary/30 bg-primary/5 px-4 py-3">
-        <Bell size={18} className="shrink-0 text-primary" />
-        <p className="min-w-0 flex-1 text-sm">
-          <span className="font-bold">{ar ? "فعّل إشعارات الهاتف" : "Turn on phone notifications"}</span>{" "}
-          <span className="text-muted-foreground">
+    <aside className="fp np" aria-label={ar ? "إشعارات الهاتف" : "Phone notifications"}>
+      <div className="np-note">
+        <img src="/apple-touch-icon.png" alt="" width={180} height={180} />
+        <p>
+          <b>{ar ? "فعّل إشعارات الهاتف" : "Turn on phone notifications"}</b>
+          <span>
             {ar
               ? "لتصلك الإعلانات والفعاليات والمواد الجديدة على هذا الجهاز."
-              : "Get announcements, events and new material on this device."}
+              : "Announcements, events and new material reach you like this, on this device."}
           </span>
         </p>
-        <Link
-          to="/profile"
-          hash="notifications"
-          className="rounded-lg bg-primary px-3.5 py-1.5 text-xs font-bold text-primary-foreground"
-        >
-          {ar ? "تفعيل" : "Enable"}
+        <Link to="/profile" hash="notifications">
+          {ar ? "تفعيل" : "Turn on"}
         </Link>
         <button
           type="button"
           onClick={dismiss}
           aria-label={ar ? "إغلاق" : "Dismiss"}
-          className="rounded-lg p-1.5 text-muted-foreground hover:bg-muted"
+          className="ia-x"
         >
-          <X size={15} />
+          <X size={20} aria-hidden="true" />
         </button>
       </div>
-    </div>
+    </aside>
   );
 }
