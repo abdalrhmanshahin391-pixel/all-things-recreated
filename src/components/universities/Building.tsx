@@ -115,7 +115,11 @@ export function Building({
         <div className="un-inside" id="un-floor" aria-live="polite">
           <h3>{nameOf(year)}</h3>
           <p>
-            {inside.length > 0 ? inside.join(", ") : courses ? "Its courses are coming soon" : ""}
+            {inside.length > 0
+              ? inside.join(", ")
+              : courses && year.courses.length > 0
+                ? `${count(year.courses.length, "course")} coming soon`
+                : ""}
           </p>
           {courses && year.courses.length > 0 && (
             <ul>

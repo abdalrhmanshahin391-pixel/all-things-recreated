@@ -42,6 +42,7 @@ export function Photo({ uni, first }: { uni: University; first?: boolean }) {
   return (
     <span
       className="un-photo"
+      data-uni={uni.slug}
       style={{ viewTransitionName: `uni-${uni.slug.replace(/[^\w-]/g, "-")}` } as CSSProperties}
     >
       {src && (
@@ -103,7 +104,8 @@ export function Place({ uni, next }: { uni: University; next?: NextHub }) {
           <div className="un-place-end">
             {!!counts?.courses && (
               <p className="un-fact">
-                <strong>{counts.courses}</strong> {counts.courses === 1 ? "course" : "courses"}
+                <strong>{counts.courses}</strong>{" "}
+                {counts.courses === 1 ? "course open" : "courses open"}
               </p>
             )}
             {!!counts?.resources && (

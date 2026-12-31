@@ -78,14 +78,15 @@ export function universityQuery(slug: string) {
   });
 }
 
+/** Open courses and coming ones apart, so the same number is said everywhere: a lit window is open. */
 export function universityCountsQuery(id: string) {
   return queryOptions({
-    queryKey: ["university-counts", id],
+    queryKey: ["university-counts", id, "open"],
     queryFn: async () => {
       const [courses, resources] = await Promise.all([
         supabase
           .from("courses")
-          .select("id", { count: "exact", head: true })
+          .select("coming_soon")
           .eq("university_id", id)
           .eq("published", true)
           .eq("kind", "questions")
@@ -95,7 +96,9 @@ export function universityCountsQuery(id: string) {
           .select("id", { count: "exact", head: true })
           .eq("university_id", id),
       ]);
-      return { courses: courses.count ?? 0, resources: resources.count ?? 0 };
+      const rows = courses.data ?? [];
+      const soon = rows.filter((c) => c.coming_soon).length;
+      return { courses: rows.length - soon, soon, resources: resources.count ?? 0 };
     },
     staleTime: 2 * 60_000,
   });

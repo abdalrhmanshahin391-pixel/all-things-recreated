@@ -210,7 +210,7 @@ a.un-place:hover .un-photo img {
   z-index: 1;
   background:
     linear-gradient(to bottom, rgb(10 21 28 / 0.72), rgb(10 21 28 / 0) 150px),
-    linear-gradient(to bottom, rgb(10 21 28 / 0.1) 20%, rgb(10 21 28 / 0.72) 62%, var(--fp-night));
+    linear-gradient(to bottom, rgb(10 21 28 / 0.1) 20%, rgb(10 21 28 / 0.76) 58%, var(--fp-night));
   content: "";
 }
 .un-top > .fp-wrap {
@@ -704,5 +704,32 @@ a.un-place:hover .un-photo img {
   .un-place .un-photo img,
   .un :is(.un-floor, .un-windows i) {
     transition: none;
+  }
+}
+
+/*
+ * How the cover of YSMU is cut (the night view, set in the admin): its lit sign stays clear of the
+ * words. Another cover for YSMU needs these looked at again; other universities are cut in the middle.
+ */
+@media (width < 768px) {
+  .un-photo[data-uni="ysmu"] img {
+    object-position: 86% 50%;
+  }
+}
+@media (768px <= width < 1024px) {
+  .un-top .un-photo[data-uni="ysmu"] img {
+    position: absolute;
+    bottom: 0;
+    height: 130%;
+  }
+}
+@media (width >= 1024px) {
+  .un-top .un-photo[data-uni="ysmu"] img {
+    object-position: 50% 92%;
+  }
+}
+@media (width >= 1400px) {
+  .un-top .un-photo[data-uni="ysmu"] img {
+    object-position: 50% 70%;
   }
 }

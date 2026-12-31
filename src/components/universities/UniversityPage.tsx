@@ -183,11 +183,10 @@ function Door({
   const soon =
     pickText(tile.lock_note_en ?? "", tile.lock_note_ar ?? "", lang).trim() || "Coming soon";
   const n = tile.kind === "courses" ? counts?.courses : counts?.resources;
+  const soonToo = counts?.soon ? `, ${counts.soon} coming soon` : "";
   const label =
     tile.kind === "courses"
-      ? n === 1
-        ? "course"
-        : "courses"
+      ? `${n === 1 ? "course" : "courses"} open${soonToo}`
       : n === 1
         ? "year available"
         : "years available";
