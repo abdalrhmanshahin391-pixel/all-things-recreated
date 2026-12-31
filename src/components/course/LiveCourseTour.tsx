@@ -1,4 +1,3 @@
-import { ENGLISH_ONLY } from "@/i18n";
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -418,17 +417,15 @@ export function LiveCourseTour({
               </div>
 
               <div className="flex shrink-0 items-center gap-1.5">
-                {!ENGLISH_ONLY && (
-                  <button
-                    type="button"
-                    onClick={() => setLang(isArabic ? "en" : "ar")}
-                    className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-accent px-3 py-1 text-xs font-bold text-accent-foreground transition-opacity hover:opacity-90"
-                    title={isArabic ? "Switch to English" : "التحويل إلى العربية"}
-                  >
-                    <Languages size={13} />
-                    <span>{isArabic ? "English" : "العربية"}</span>
-                  </button>
-                )}
+                <button
+                  type="button"
+                  onClick={() => setLang(isArabic ? "en" : "ar")}
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-accent px-3 py-1 text-xs font-bold text-accent-foreground transition-opacity hover:opacity-90"
+                  title={isArabic ? "Switch to English" : "التحويل إلى العربية"}
+                >
+                  <Languages size={13} />
+                  <span>{isArabic ? "English" : "العربية"}</span>
+                </button>
 
                 <button
                   type="button"

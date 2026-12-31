@@ -6,15 +6,8 @@ import { DEFAULT_AR, DEFAULT_EN, toResourceBundle } from "@/lib/site-content-cat
 
 export const LANG_STORAGE_KEY = "ysmu-lang";
 
-/**
- * The site is in English only (the owner, 31 December 2026). A choice of Arabic saved earlier is
- * neither read nor cleared, the language buttons are hidden, and the Arabic words stay in the code:
- * set this to false and all of it is back.
- */
-export const ENGLISH_ONLY: boolean = true;
-
 function readInitialLang(): "en" | "ar" {
-  if (ENGLISH_ONLY || typeof window === "undefined") return "en";
+  if (typeof window === "undefined") return "en";
   try {
     const v = localStorage.getItem(LANG_STORAGE_KEY);
     return v === "ar" ? "ar" : "en";

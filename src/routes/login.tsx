@@ -1,15 +1,20 @@
 import { createFileRoute, Link, useNavigate, useRouter } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { ArrowRight } from "lucide-react";
+import { Eye, EyeOff, LogIn } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import {
   loadRememberedLogin,
   saveRememberedLogin,
   clearRememberedLogin,
 } from "@/lib/remember-login";
-import { AuthShell, ErrorBox, Field, PasswordField } from "@/components/AuthShell";
-import { useSay } from "@/components/auth/copy";
+import {
+  AuthShell,
+  FormField,
+  inputClass,
+  buttonClass,
+  ErrorBox,
+} from "@/components/AuthShell";
 import { GoogleButton, AuthDivider } from "@/components/auth/GoogleButton";
 
 export const Route = createFileRoute("/login")({
@@ -30,7 +35,6 @@ export const Route = createFileRoute("/login")({
 
 function LoginPage() {
   const { t } = useTranslation();
-  const say = useSay();
   const navigate = useNavigate();
   const router = useRouter();
   const { next } = Route.useSearch();
@@ -154,36 +158,44 @@ function LoginPage() {
 
   return (
     <AuthShell
-      screen="login"
+      eyebrow={t("cms.login.eyebrow")}
       title={t("cms.login.title")}
       subtitle={t("cms.login.subtitle")}
       footer={
         <>
           {t("cms.login.footerText")}{" "}
-          <Link to="/register" className="au-link">
+          <Link to="/register" className="text-primary font-semibold hover:underline">
             {t("cms.login.footerLink")}
           </Link>
         </>
       }
     >
       {blocked && (
-        <div role="dialog" aria-modal="true" aria-labelledby="au-stop-title" className="au-stop">
-          <div>
-            <h2 id="au-stop-title">
-              {say(
-                blocked.kind === "suspend"
-                  ? "Your account is temporarily stopped"
-                  : "Your account has been blocked",
-              )}
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 grid place-items-center bg-black/60 p-5"
+        >
+          <div className="w-full max-w-md rounded-2xl border-2 border-border bg-card p-6 text-center">
+            <h2 className="text-xl font-black text-foreground">
+              {blocked.kind === "suspend"
+                ? "Your account is temporarily stopped"
+                : "Your account has been blocked"}
             </h2>
-            {blocked.message && <p className="au-text whitespace-pre-wrap">{blocked.message}</p>}
+            {blocked.message && (
+              <p className="mt-3 whitespace-pre-wrap text-sm text-foreground">{blocked.message}</p>
+            )}
             {blocked.kind === "suspend" && blocked.until && (
-              <p className="au-text">
-                {say("Access returns on")} <b>{new Date(blocked.until).toLocaleString()}</b>
+              <p className="mt-3 text-sm font-bold text-muted-foreground">
+                Access returns on {new Date(blocked.until).toLocaleString()}
               </p>
             )}
-            <button type="button" onClick={() => setBlocked(null)} className="fp-btn">
-              {say("Close")}
+            <button
+              type="button"
+              onClick={() => setBlocked(null)}
+              className="mt-6 w-full rounded-xl border-2 border-border bg-primary px-4 py-2.5 text-sm font-black text-primary-foreground"
+            >
+              Close
             </button>
           </div>
         </div>
@@ -194,56 +206,80 @@ function LoginPage() {
       <GoogleButton next={next || undefined} onError={setError} />
       <AuthDivider />
 
-      <form onSubmit={handleSubmit} className="au-form">
-        <Field
-          label={t("cms.login.emailLabel")}
-          type="email"
-          dir="ltr"
-          autoComplete="email"
-          value={identifier}
-          onChange={(e) => setIdentifier(e.target.value)}
-          placeholder="you@example.com"
-        />
-        <PasswordField
-          label={t("cms.login.passwordLabel")}
-          aside={
-            <Link to="/forgot-password" className="au-link">
-              {say("Forgot password?")}
-            </Link>
-          }
-          autoComplete="current-password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          placeholder={say("Enter your password")}
-          shown={showPw}
-          onToggle={() => setShowPw((v) => !v)}
-        />
+      <form onSubmit={handleSubmit} className="space-y-5">
 
-        <label className="au-check">
+        <FormField label={t("cms.login.emailLabel")}>
           <input
-            type="checkbox"
-            checked={remember}
-            onChange={(e) => {
-              setRemember(e.target.checked);
-              if (!e.target.checked) clearRememberedLogin();
-            }}
+            type="email"
+            autoComplete="email"
+            className={inputClass}
+            value={identifier}
+            onChange={(e) => setIdentifier(e.target.value)}
+            placeholder="you@example.com"
           />
-          {say("Keep me signed in on this device")}
-        </label>
+        </FormField>
 
-        <button type="submit" disabled={loading} className="fp-btn">
-          {loading ? t("cms.login.submitting") : t("cms.login.submit")}
-          {!loading && <ArrowRight size={18} strokeWidth={2.4} aria-hidden="true" />}
+        <FormField label={t("cms.login.passwordLabel")}>
+          <div className="relative">
+            <input
+              type={showPw ? "text" : "password"}
+              autoComplete="current-password"
+              className={inputClass + " pr-12"}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="••••••••"
+            />
+            <button
+              type="button"
+              onClick={() => setShowPw((v) => !v)}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
+              aria-label={showPw ? "Hide password" : "Show password"}
+            >
+              {showPw ? <EyeOff size={18} /> : <Eye size={18} />}
+            </button>
+          </div>
+        </FormField>
+
+        <div className="-mt-3">
+          <Link
+            to="/forgot-password"
+            className="text-xs font-bold text-muted-foreground hover:text-foreground underline"
+          >
+            forgot your password?
+          </Link>
+        </div>
+
+
+        <div className="flex items-center justify-between gap-3 -mt-1">
+          <label className="flex items-center gap-2 text-xs font-bold text-foreground cursor-pointer select-none">
+            <input
+              type="checkbox"
+              checked={remember}
+              onChange={(e) => {
+                setRemember(e.target.checked);
+                if (!e.target.checked) clearRememberedLogin();
+              }}
+              className="h-4 w-4 rounded border-2 border-border accent-[var(--primary)]"
+            />
+            keep me signed in on this device
+          </label>
+          {hasSaved && (
+            <button
+              type="button"
+              onClick={clearSaved}
+              className="text-xs font-bold text-muted-foreground hover:text-foreground underline"
+            >
+              not you? use another email
+            </button>
+          )}
+        </div>
+
+        <button type="submit" disabled={loading} className={buttonClass}>
+          <span className="inline-flex items-center justify-center gap-2">
+            <LogIn size={16} />
+            {loading ? t("cms.login.submitting") : t("cms.login.submit")}
+          </span>
         </button>
-
-        {hasSaved && (
-          <button type="button" onClick={clearSaved} className="au-link justify-self-center">
-            {say("Not you? Use another email")}
-          </button>
-        )}
-        <Link to="/support" className="au-help justify-self-center">
-          {say("Can't sign in? Message us")}
-        </Link>
       </form>
     </AuthShell>
   );

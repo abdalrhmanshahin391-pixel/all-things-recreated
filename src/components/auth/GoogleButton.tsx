@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { useSay } from "@/components/auth/copy";
 import { lovable } from "@/integrations/lovable/index";
 
 function GoogleMark({ size = 18 }: { size?: number }) {
@@ -41,7 +40,6 @@ export function GoogleButton({
 }) {
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
-  const say = useSay();
 
   async function handleClick() {
     setLoading(true);
@@ -70,14 +68,27 @@ export function GoogleButton({
   }
 
   return (
-    <button type="button" className="au-google" onClick={handleClick} disabled={loading}>
-      <GoogleMark size={20} />
-      {say(loading ? "Opening Google…" : label)}
+    <button
+      type="button"
+      onClick={handleClick}
+      disabled={loading}
+      className="w-full h-12 rounded-2xl border-2 border-border bg-card px-4 flex items-center justify-center gap-3 text-sm font-black text-foreground transition-colors hover:bg-muted/50 disabled:opacity-60"
+      style={{ boxShadow: "0 3px 0 var(--border)" }}
+    >
+      <GoogleMark />
+      {loading ? "Opening Google…" : label}
     </button>
   );
 }
 
-export function AuthDivider() {
-  const say = useSay();
-  return <div className="au-or">{say("or")}</div>;
+export function AuthDivider({ label = "or continue with email" }: { label?: string }) {
+  return (
+    <div className="my-6 flex items-center gap-3">
+      <span className="h-px flex-1 bg-border" />
+      <span className="text-[10px] font-black uppercase tracking-[0.18em] text-muted-foreground">
+        {label}
+      </span>
+      <span className="h-px flex-1 bg-border" />
+    </div>
+  );
 }
