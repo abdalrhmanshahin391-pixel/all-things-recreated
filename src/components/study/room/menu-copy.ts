@@ -8,8 +8,10 @@ export const COURSES = {
   courses: (n: number) => plural(n, "course"),
   questions: (n: number) => plural(n, "question"),
   topics: (n: number) => plural(n, "topic"),
+  zero: "Zero",
+  every: "All years",
   all: "All",
-  semester: { 1: "First semester", 2: "Second semester" } as Record<number, string>,
+  semester: { 1: "Semester 1", 2: "Semester 2" } as Record<number, string>,
   bySemester: "Show by semester",
   start: "Start",
   go: "Continue",
@@ -73,6 +75,13 @@ export const NOTES = {
   failed: "Your notes could not be loaded. They are safe, only the connection failed.",
 };
 
+export const SAVE_NOTE = {
+  title: "Save to My notes",
+  text: "Add a word of your own beside it. You will find both in My notes.",
+  save: "Save note",
+  failed: "The note was not saved. Try again.",
+};
+
 export const PROFILE = {
   title: "Profile",
   text: "Your name here is the name on your badge.",
@@ -100,6 +109,7 @@ export const PROFILE = {
   save: "Save changes",
   saving: "Saving",
   saved: "Saved.",
+  signedOut: "You are signed out. Sign in again to save.",
   usernameTaken: "That username is already taken.",
   phoneTaken: "That phone number is already in use.",
   notifications: "Notifications",
@@ -135,6 +145,7 @@ export const READ = {
   topicOf: (i: number, n: number) => `Topic ${i} of ${n}`,
   questions: (n: number) => plural(n, "question"),
   answer: "Show the answer",
+  marked: "Right answer",
   explain: "Why",
   hide: "Hide the explanation",
   noExplanation: "This question has no explanation yet.",

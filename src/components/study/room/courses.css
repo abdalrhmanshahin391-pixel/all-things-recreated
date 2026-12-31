@@ -48,7 +48,10 @@
   overflow: hidden;
   height: var(--glass);
   border-radius: 6px 6px 0 0;
-  background: var(--sr-night);
+  background: var(--sr-pale);
+}
+.cs-glass[data-kind="all"] img {
+  object-position: 72% 50%;
 }
 .cs-glass img {
   width: 100%;
@@ -315,7 +318,10 @@
     grid-auto-columns: auto;
   }
   .cs-year {
-    margin-top: 56px;
+    margin-top: 52px;
+  }
+  .cs-tray + .cs-year {
+    margin-top: 32px;
   }
   .cs-recall {
     grid-template-columns: minmax(0, 1fr) auto;

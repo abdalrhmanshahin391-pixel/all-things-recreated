@@ -87,8 +87,13 @@ export function CoursesView({
   );
 }
 
+/** The picture of a year. What belongs to every year has the city they all live in. */
+const CITY = { src: "/photos/yerevan-dusk.webp", width: 1546, height: 1261 };
 const photoOf = (y: { kind: string; year: number }) =>
-  YEAR_PHOTOS[y.kind === "year" ? y.year : y.kind];
+  YEAR_PHOTOS[y.kind === "year" ? y.year : y.kind] ?? (y.kind === "all" ? CITY : YEAR_PHOTOS.zero);
+/** A label has room for two short words. */
+const shortName = (y: CatalogueYear) =>
+  y.kind === "zero" ? c.zero : y.kind === "all" ? c.every : y.name;
 
 /** Which year is being read: the last one whose heading has passed under the labels. */
 function useYearInView(years: CatalogueYear[]) {
@@ -138,11 +143,11 @@ function Slides({ years }: { years: CatalogueYear[] }) {
           const photo = photoOf(y);
           const inside = (
             <>
-              <span className="cs-glass">
+              <span className="cs-glass" data-kind={y.kind}>
                 {photo && <img src={photo.src} width={photo.width} height={photo.height} alt="" />}
               </span>
               <span className="cs-label">
-                <b>{y.name}</b>
+                <b>{shortName(y)}</b>
                 <small>{c.courses(y.courses.length)}</small>
               </span>
             </>
@@ -214,12 +219,7 @@ function Year({
       <ul className="cs-grid">
         {courses.map((x) => (
           <li key={x.id}>
-            <Card
-              course={x}
-              photo={photoOf(item)?.src ?? YEAR_PHOTOS.zero?.src}
-              mine={mine.get(x.id)}
-              isAdmin={isAdmin}
-            />
+            <Card course={x} photo={photoOf(item)?.src} mine={mine.get(x.id)} isAdmin={isAdmin} />
           </li>
         ))}
       </ul>
