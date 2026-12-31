@@ -11,24 +11,20 @@ concurrency:
 jobs:
   shots:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    env:
+      HOME: /root
+    timeout-minutes: 8
+    container: mcr.microsoft.com/playwright:v1.62.1-noble
     steps:
       - uses: actions/checkout@v4
-      - uses: oven-sh/setup-bun@v2
+      - run: npm install -g --no-audit --no-fund bun@1.4.5
       - run: |
           sed -E -i 's#https://europe-west[14]-npm\.pkg\.dev/lovable-core-prod/[a-z0-9-]+/#https://registry.npmjs.org/#g' bun.lock
           bun install --frozen-lockfile --ignore-scripts
           cp .shots/room.tsx src/routes/room-shot.tsx
       - run: |
-          npm install --prefix "$RUNNER_TEMP/pw" --no-audit --no-fund playwright@1.62.1
-          npx --prefix "$RUNNER_TEMP/pw" playwright install --with-deps chromium webkit
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm install --prefix "$RUNNER_TEMP/pw" --no-audit --no-fund playwright@1.62.1
       - run: |
           (bunx vite dev --port 8080 --host 127.0.0.1 > dev.log 2>&1 &)
           for i in $(seq 60); do curl -s -o /dev/null http://localhost:8080/about && break; sleep 1; done
           PLAYWRIGHT_MODULE="$RUNNER_TEMP/pw/node_modules/playwright/index.mjs" node .shots/shoot.mjs || (tail -40 dev.log; exit 1)
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: pics
-          path: pics
-          retention-days: 5
