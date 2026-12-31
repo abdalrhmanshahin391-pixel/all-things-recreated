@@ -137,7 +137,10 @@ test("options keep their places on every device, and ids for answers repeat", ()
     firsts.set(f, (firsts.get(f) ?? 0) + 1);
   }
   for (const n of firsts.values()) assert.ok(n > 850 && n < 1150, `uneven: ${n}`);
-  assert.match(attemptId("s1", "q1"), /^[0-9a-f]{8}-[0-9a-f]{4}-8[0-9a-f]{3}-a[0-9a-f]{3}-[0-9a-f]{12}$/);
+  assert.match(
+    attemptId("s1", "q1"),
+    /^[0-9a-f]{8}-[0-9a-f]{4}-8[0-9a-f]{3}-a[0-9a-f]{3}-[0-9a-f]{12}$/,
+  );
   const ids = new Set(Array.from({ length: 50000 }, (_, i) => attemptId("s", `q${i}`)));
   assert.equal(ids.size, 50000);
 });
@@ -150,7 +153,12 @@ test("figures come from the answers and nothing else", () => {
   const now = day(31);
   assert.deepEqual(figures([], now), { questions: 0, today: 0, percent: null, days: 0 });
   const f = figures(
-    [at("q1", false, day(29)), at("q1", true, day(30)), at("q2", true, day(31, 1)), at("q3", true, day(27))],
+    [
+      at("q1", false, day(29)),
+      at("q1", true, day(30)),
+      at("q2", true, day(31, 1)),
+      at("q3", true, day(27)),
+    ],
     now,
   );
   assert.deepEqual(f, { questions: 3, today: 1, percent: 75, days: 3 });
@@ -159,8 +167,18 @@ test("figures come from the answers and nothing else", () => {
 });
 
 test("progress goes by the latest answer, and counts for each filter agree with it", () => {
-  const attempts = [at("q1", false, 1), at("q1", true, 2), at("q2", true, 1), at("q2", false, 3), at("q9", true, 1, null)];
-  const p = topicProgress(attempts, [{ questionId: "q1", subjectId: "t1" }], new Map([["q9", "t2"]]));
+  const attempts = [
+    at("q1", false, 1),
+    at("q1", true, 2),
+    at("q2", true, 1),
+    at("q2", false, 3),
+    at("q9", true, 1, null),
+  ];
+  const p = topicProgress(
+    attempts,
+    [{ questionId: "q1", subjectId: "t1" }],
+    new Map([["q9", "t2"]]),
+  );
   assert.deepEqual(p.get("t1"), { done: 2, right: 1, wrong: 1, flagged: 1 });
   assert.deepEqual(p.get("t2"), { done: 1, right: 1, wrong: 0, flagged: 0 });
   assert.equal(countFor("new", 10, p.get("t1")), 8);
@@ -415,7 +433,15 @@ test("the last ten, newest first, finished and unfinished, by course", async () 
 test("a full or blocked storage never stops the student", async () => {
   const a = account();
   const full = memoryShelf();
-  const st = open(a.remote, { ...full, get length() { return 0; }, setItem() { throw new Error("full"); } });
+  const st = open(a.remote, {
+    ...full,
+    get length() {
+      return 0;
+    },
+    setItem() {
+      throw new Error("full");
+    },
+  });
   const s = answer(make(), "q1", "a", "a", 2);
   st.save(s);
   assert.equal(tally(st.peek("s1")!).answered, 1);

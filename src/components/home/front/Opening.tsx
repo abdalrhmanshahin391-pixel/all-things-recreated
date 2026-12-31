@@ -40,7 +40,7 @@ export function Opening({ bar, signedIn }: { bar: ReactNode; signedIn: boolean }
             {c.title[1]}
           </h1>
           <p>{c.text}</p>
-          <Link to={signedIn ? "/universities" : "/register"} className="fp-btn">
+          <Link to={signedIn ? "/dashboard" : "/register"} className="fp-btn">
             {signedIn ? c.buttonUser : c.button}
             <ArrowRight size={18} strokeWidth={2.4} aria-hidden="true" />
           </Link>

@@ -1,7 +1,10 @@
 import { useEffect, useMemo, type ReactNode } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { ChallengeBanner } from "@/components/challenge/ChallengeBanner";
-import { challengeIsVisible, useChallengeStatusState } from "@/components/challenge/useChallengeStatus";
+import {
+  challengeIsVisible,
+  useChallengeStatusState,
+} from "@/components/challenge/useChallengeStatus";
 import { useLang } from "@/components/LanguageProvider";
 import { ROOM } from "@/components/study/room/copy";
 import { CourseView } from "@/components/study/room/CourseView";
@@ -27,7 +30,7 @@ export function useCourseRoom(courseId: string) {
   const { user, isAdmin } = useAuth();
   const navigate = useNavigate();
   const room = useRoomCourse(user?.id, courseId);
-  const { status } = useChallengeStatusState(courseId);
+  const { status, loaded: challengeKnown } = useChallengeStatusState(courseId);
   const challengeTopics = useMemo(() => new Set(restrictedSubjectIds(status)), [status]);
   const course = (room.page.data?.course ?? null) as Course | null;
   useSendWaiting(user?.id);
@@ -51,6 +54,7 @@ export function useCourseRoom(courseId: string) {
     user,
     status,
     challengeTopics,
+    challengeKnown,
     course: course && { ...course, title: capitalizeFirst(course.title) },
     closed,
   };
@@ -134,6 +138,7 @@ export function CourseRoom({ courseId }: { courseId: string }) {
           onDeviceOnly={sessions.data?.onDeviceOnly ?? false}
         />
       )}
+      <p className="sr-legal">{ROOM[lang].legal}</p>
     </CourseFrame>
   );
 }

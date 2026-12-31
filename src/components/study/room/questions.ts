@@ -32,8 +32,7 @@ type RawQuestion = {
   answer_mode: string | null;
   sort_order: number | null;
   question_options:
-    | { id: string; label: string; text: string; is_correct: boolean; sort_order: number }[]
-    | null;
+    { id: string; label: string; text: string; is_correct: boolean; sort_order: number }[] | null;
 };
 
 /** The options in this session's own order: mixed, but the same every time it is opened, anywhere. */
@@ -60,8 +59,9 @@ export function forSession(q: RawQuestion, sessionId: string): RoomQuestion {
 }
 
 export const rightIds = (q: RoomQuestion) => q.options.filter((o) => o.right).map((o) => o.id);
+/** The stored letters of the chosen options, which mean the same whatever order the screen had. */
 export const lettersOf = (q: RoomQuestion, optionIds: string[]) =>
-  q.options.filter((o) => optionIds.includes(o.id)).map((o) => o.label);
+  q.options.filter((o) => optionIds.includes(o.id)).map((o) => o.origLabel);
 
 const SELECT =
   "id,subject_id,stem,explanation,image_url,answer_mode,sort_order,question_options(id,label,text,is_correct,sort_order)";

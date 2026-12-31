@@ -187,11 +187,7 @@ export function nextOpen(s: StudySession, from: number): number {
  * Ends the session. In an exam this is when the answers are marked; `correct` gives the right
  * options of each question. A question with no answer stays without one.
  */
-export function finish(
-  s: StudySession,
-  correct: Map<string, string[]>,
-  now: number,
-): StudySession {
+export function finish(s: StudySession, correct: Map<string, string[]>, now: number): StudySession {
   if (s.status === "finished") return s;
   let answers = s.answers;
   if (s.mode === "exam") {

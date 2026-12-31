@@ -46,7 +46,9 @@ function NewSessionPage() {
     setBusy(true);
     setProblem(null);
     try {
-      const open = room.groups.flatMap((g) => g.topics).filter((t) => !room.challengeTopics.has(t.id));
+      const open = room.groups
+        .flatMap((g) => g.topics)
+        .filter((t) => !room.challengeTopics.has(t.id));
       const chosen = choice.topics.length ? open.filter((t) => choice.topics.includes(t.id)) : open;
       const questionIds = pickQuestions({
         candidates: await loadCandidates(courseId, chosen),
@@ -92,7 +94,7 @@ function NewSessionPage() {
   }
 
   // The choices show how many questions each leaves, so they wait for the student's own answers.
-  const ready = !!user && !room.attempts.isPending && !room.flags.isPending;
+  const ready = !!user && room.challengeKnown && !room.attempts.isPending && !room.flags.isPending;
   return (
     <CourseFrame room={room} place="new">
       {room.course && ready && (

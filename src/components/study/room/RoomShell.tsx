@@ -21,7 +21,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { ROOM } from "@/components/study/room/copy";
 import "@/components/study/room/room.css";
 
-export type RoomPlace = "dashboard" | "overview" | "new";
+export type RoomPlace = "dashboard" | "overview" | "new" | "session";
 
 /** The frame around the dashboard and the course pages: a side bar, or a top bar on a phone. */
 export function RoomShell({
@@ -87,7 +87,14 @@ export function RoomShell({
           <Link
             to="/courses/$courseId/run"
             params={{ courseId: course.id }}
-            search={{ mode: "study", subjects: "all", timed: 0, duration: 0, pool: "all", t: undefined }}
+            search={{
+              mode: "study",
+              subjects: "all",
+              timed: 0,
+              duration: 0,
+              pool: "all",
+              t: undefined,
+            }}
             onClick={close}
           >
             <Eye size={19} aria-hidden="true" />

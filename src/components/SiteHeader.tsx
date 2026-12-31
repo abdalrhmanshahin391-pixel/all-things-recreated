@@ -274,6 +274,9 @@ export function SiteHeader(_props: { variant?: "dark" | "light" } = {}) {
                   </span>
                 </button>
               )}
+              <MenuLink to="/dashboard" icon={<LayoutGrid size={16} />} onClick={() => setOpen(false)}>
+                {lang === "ar" ? "لوحتي" : "Dashboard"}
+              </MenuLink>
               <MenuLink to="/profile" icon={<Settings size={16} />} onClick={() => setOpen(false)}>
                 {t("cms.header.profileSettings")}
               </MenuLink>

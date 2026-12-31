@@ -104,6 +104,7 @@ import { Route as GuidesSlugRouteImport } from './routes/guides.$slug'
 import { Route as LecturesIndexRouteImport } from './routes/lectures.index'
 import { Route as LecturesCourseIdRouteImport } from './routes/lectures.$courseId'
 import { Route as MyCoursesRouteImport } from './routes/my.courses'
+import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as MyLecturesRouteImport } from './routes/my.lectures'
 import { Route as PSlugRouteImport } from './routes/p.$slug'
 import { Route as PackagesIndexRouteImport } from './routes/packages.index'
@@ -137,6 +138,8 @@ import { Route as CoursesCourseIdIndexRouteImport } from './routes/courses.$cour
 import { Route as CoursesCourseIdChallengeRouteImport } from './routes/courses.$courseId.challenge'
 import { Route as CoursesCourseIdCheckoutRouteImport } from './routes/courses.$courseId.checkout'
 import { Route as CoursesCourseIdRunRouteImport } from './routes/courses.$courseId.run'
+import { Route as CoursesCourseIdNewRouteImport } from './routes/courses.$courseId.new'
+import { Route as CoursesCourseIdSessionSessionIdRouteImport } from './routes/courses.$courseId.session.$sessionId'
 import { Route as GermanCourseIdIndexRouteImport } from './routes/german.$courseId.index'
 import { Route as GermanCourseIdExamRouteImport } from './routes/german.$courseId.exam'
 import { Route as GermanCourseIdMatchRouteImport } from './routes/german.$courseId.match'
@@ -637,6 +640,11 @@ const MyCoursesRoute = MyCoursesRouteImport.update({
   path: '/my/courses',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DashboardRoute = DashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MyLecturesRoute = MyLecturesRouteImport.update({
   id: '/my/lectures',
   path: '/my/lectures',
@@ -803,6 +811,16 @@ const CoursesCourseIdCheckoutRoute = CoursesCourseIdCheckoutRouteImport.update({
 const CoursesCourseIdRunRoute = CoursesCourseIdRunRouteImport.update({
   id: '/run',
   path: '/run',
+  getParentRoute: () => CoursesCourseIdRoute,
+} as any)
+const CoursesCourseIdNewRoute = CoursesCourseIdNewRouteImport.update({
+  id: '/new',
+  path: '/new',
+  getParentRoute: () => CoursesCourseIdRoute,
+} as any)
+const CoursesCourseIdSessionSessionIdRoute = CoursesCourseIdSessionSessionIdRouteImport.update({
+  id: '/session/$sessionId',
+  path: '/session/$sessionId',
   getParentRoute: () => CoursesCourseIdRoute,
 } as any)
 const GermanCourseIdIndexRoute = GermanCourseIdIndexRouteImport.update({
@@ -1009,6 +1027,7 @@ export interface FileRoutesByFullPath {
   '/guides/$slug': typeof GuidesSlugRoute
   '/lectures/$courseId': typeof LecturesCourseIdRouteWithChildren
   '/my/courses': typeof MyCoursesRoute
+  '/dashboard': typeof DashboardRoute
   '/my/lectures': typeof MyLecturesRoute
   '/p/$slug': typeof PSlugRoute
   '/study-hub/exams': typeof StudyHubExamsRoute
@@ -1040,6 +1059,8 @@ export interface FileRoutesByFullPath {
   '/courses/$courseId/challenge': typeof CoursesCourseIdChallengeRoute
   '/courses/$courseId/checkout': typeof CoursesCourseIdCheckoutRoute
   '/courses/$courseId/run': typeof CoursesCourseIdRunRoute
+  '/courses/$courseId/new': typeof CoursesCourseIdNewRoute
+  '/courses/$courseId/session/$sessionId': typeof CoursesCourseIdSessionSessionIdRoute
   '/german/$courseId/exam': typeof GermanCourseIdExamRoute
   '/german/$courseId/match': typeof GermanCourseIdMatchRoute
   '/german/$courseId/review': typeof GermanCourseIdReviewRouteWithChildren
@@ -1150,6 +1171,7 @@ export interface FileRoutesByTo {
   '/events/$slug': typeof EventsSlugRoute
   '/guides/$slug': typeof GuidesSlugRoute
   '/my/courses': typeof MyCoursesRoute
+  '/dashboard': typeof DashboardRoute
   '/my/lectures': typeof MyLecturesRoute
   '/p/$slug': typeof PSlugRoute
   '/study-hub/exams': typeof StudyHubExamsRoute
@@ -1180,6 +1202,8 @@ export interface FileRoutesByTo {
   '/courses/$courseId/challenge': typeof CoursesCourseIdChallengeRoute
   '/courses/$courseId/checkout': typeof CoursesCourseIdCheckoutRoute
   '/courses/$courseId/run': typeof CoursesCourseIdRunRoute
+  '/courses/$courseId/new': typeof CoursesCourseIdNewRoute
+  '/courses/$courseId/session/$sessionId': typeof CoursesCourseIdSessionSessionIdRoute
   '/german/$courseId/exam': typeof GermanCourseIdExamRoute
   '/german/$courseId/match': typeof GermanCourseIdMatchRoute
   '/german/$courseId/run': typeof GermanCourseIdRunRoute
@@ -1300,6 +1324,7 @@ export interface FileRoutesById {
   '/guides/$slug': typeof GuidesSlugRoute
   '/lectures/$courseId': typeof LecturesCourseIdRouteWithChildren
   '/my/courses': typeof MyCoursesRoute
+  '/dashboard': typeof DashboardRoute
   '/my/lectures': typeof MyLecturesRoute
   '/p/$slug': typeof PSlugRoute
   '/study-hub/exams': typeof StudyHubExamsRoute
@@ -1331,6 +1356,8 @@ export interface FileRoutesById {
   '/courses/$courseId/challenge': typeof CoursesCourseIdChallengeRoute
   '/courses/$courseId/checkout': typeof CoursesCourseIdCheckoutRoute
   '/courses/$courseId/run': typeof CoursesCourseIdRunRoute
+  '/courses/$courseId/new': typeof CoursesCourseIdNewRoute
+  '/courses/$courseId/session/$sessionId': typeof CoursesCourseIdSessionSessionIdRoute
   '/german/$courseId/exam': typeof GermanCourseIdExamRoute
   '/german/$courseId/match': typeof GermanCourseIdMatchRoute
   '/german/$courseId/review': typeof GermanCourseIdReviewRouteWithChildren
@@ -1453,6 +1480,7 @@ export interface FileRouteTypes {
     | '/guides/$slug'
     | '/lectures/$courseId'
     | '/my/courses'
+    | '/dashboard'
     | '/my/lectures'
     | '/p/$slug'
     | '/study-hub/exams'
@@ -1484,6 +1512,8 @@ export interface FileRouteTypes {
     | '/courses/$courseId/challenge'
     | '/courses/$courseId/checkout'
     | '/courses/$courseId/run'
+    | '/courses/$courseId/new'
+    | '/courses/$courseId/session/$sessionId'
     | '/german/$courseId/exam'
     | '/german/$courseId/match'
     | '/german/$courseId/review'
@@ -1594,6 +1624,7 @@ export interface FileRouteTypes {
     | '/events/$slug'
     | '/guides/$slug'
     | '/my/courses'
+    | '/dashboard'
     | '/my/lectures'
     | '/p/$slug'
     | '/study-hub/exams'
@@ -1624,6 +1655,8 @@ export interface FileRouteTypes {
     | '/courses/$courseId/challenge'
     | '/courses/$courseId/checkout'
     | '/courses/$courseId/run'
+    | '/courses/$courseId/new'
+    | '/courses/$courseId/session/$sessionId'
     | '/german/$courseId/exam'
     | '/german/$courseId/match'
     | '/german/$courseId/run'
@@ -1743,6 +1776,7 @@ export interface FileRouteTypes {
     | '/guides/$slug'
     | '/lectures/$courseId'
     | '/my/courses'
+    | '/dashboard'
     | '/my/lectures'
     | '/p/$slug'
     | '/study-hub/exams'
@@ -1774,6 +1808,8 @@ export interface FileRouteTypes {
     | '/courses/$courseId/challenge'
     | '/courses/$courseId/checkout'
     | '/courses/$courseId/run'
+    | '/courses/$courseId/new'
+    | '/courses/$courseId/session/$sessionId'
     | '/german/$courseId/exam'
     | '/german/$courseId/match'
     | '/german/$courseId/review'
@@ -1889,6 +1925,7 @@ export interface RootRouteChildren {
   EventsSlugRoute: typeof EventsSlugRoute
   GuidesSlugRoute: typeof GuidesSlugRoute
   MyCoursesRoute: typeof MyCoursesRoute
+  DashboardRoute: typeof DashboardRoute
   MyLecturesRoute: typeof MyLecturesRoute
   PSlugRoute: typeof PSlugRoute
   SummariesSummaryIdRoute: typeof SummariesSummaryIdRoute
@@ -2590,6 +2627,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MyCoursesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/dashboard': {
+      id: '/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof DashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/my/lectures': {
       id: '/my/lectures'
       path: '/my/lectures'
@@ -2821,6 +2865,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CoursesCourseIdRunRouteImport
       parentRoute: typeof CoursesCourseIdRoute
     }
+    '/courses/$courseId/new': {
+      id: '/courses/$courseId/new'
+      path: '/new'
+      fullPath: '/courses/$courseId/new'
+      preLoaderRoute: typeof CoursesCourseIdNewRouteImport
+      parentRoute: typeof CoursesCourseIdRoute
+    }
+    '/courses/$courseId/session/$sessionId': {
+      id: '/courses/$courseId/session/$sessionId'
+      path: '/session/$sessionId'
+      fullPath: '/courses/$courseId/session/$sessionId'
+      preLoaderRoute: typeof CoursesCourseIdSessionSessionIdRouteImport
+      parentRoute: typeof CoursesCourseIdRoute
+    }
     '/german/$courseId/': {
       id: '/german/$courseId/'
       path: '/german/$courseId'
@@ -3009,6 +3067,8 @@ interface CoursesCourseIdRouteChildren {
   CoursesCourseIdChallengeRoute: typeof CoursesCourseIdChallengeRoute
   CoursesCourseIdCheckoutRoute: typeof CoursesCourseIdCheckoutRoute
   CoursesCourseIdRunRoute: typeof CoursesCourseIdRunRoute
+  CoursesCourseIdNewRoute: typeof CoursesCourseIdNewRoute
+  CoursesCourseIdSessionSessionIdRoute: typeof CoursesCourseIdSessionSessionIdRoute
   CoursesCourseIdIndexRoute: typeof CoursesCourseIdIndexRoute
 }
 
@@ -3016,6 +3076,8 @@ const CoursesCourseIdRouteChildren: CoursesCourseIdRouteChildren = {
   CoursesCourseIdChallengeRoute: CoursesCourseIdChallengeRoute,
   CoursesCourseIdCheckoutRoute: CoursesCourseIdCheckoutRoute,
   CoursesCourseIdRunRoute: CoursesCourseIdRunRoute,
+  CoursesCourseIdNewRoute: CoursesCourseIdNewRoute,
+  CoursesCourseIdSessionSessionIdRoute: CoursesCourseIdSessionSessionIdRoute,
   CoursesCourseIdIndexRoute: CoursesCourseIdIndexRoute,
 }
 
@@ -3250,6 +3312,7 @@ const rootRouteChildren: RootRouteChildren = {
   EventsSlugRoute: EventsSlugRoute,
   GuidesSlugRoute: GuidesSlugRoute,
   MyCoursesRoute: MyCoursesRoute,
+  DashboardRoute: DashboardRoute,
   MyLecturesRoute: MyLecturesRoute,
   PSlugRoute: PSlugRoute,
   SummariesSummaryIdRoute: SummariesSummaryIdRoute,

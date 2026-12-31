@@ -38,7 +38,9 @@ export function QuestionBody({
   const t = inArabic ? translated.data : null;
   const right = q.options.filter((o) => o.right);
   const correct =
-    chosen.length === right.length && right.every((o) => chosen.includes(o.id)) && chosen.length > 0;
+    chosen.length === right.length &&
+    right.every((o) => chosen.includes(o.id)) &&
+    chosen.length > 0;
   const explanation = t?.explanation
     ? remapExplanationLetters(t.explanation, q.options)
     : q.explanation;

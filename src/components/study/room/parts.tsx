@@ -17,8 +17,8 @@ export function Bar({ value, of }: { value: number; of: number }) {
 /** What a session is about: its topics, the first two by name. */
 export function sessionName(s: StudySession, c: RoomCopy): string {
   if (!s.topics.length) return c.whole;
-  const shown = s.topics.slice(0, 2).join(", ");
-  return s.topics.length > 2 ? `${shown} ${c.more(s.topics.length - 2)}` : shown;
+  const shown = s.topics.slice(0, 2).join(c.comma);
+  return s.topics.length > 2 ? `${shown}${c.more(s.topics.length - 2)}` : shown;
 }
 
 /** The last sessions. Pressing one continues it, or opens its answers when it is finished. */

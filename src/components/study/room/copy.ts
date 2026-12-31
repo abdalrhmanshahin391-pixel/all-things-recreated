@@ -10,8 +10,7 @@ function count(n: number, one: string, two: string, few: string, many: string, h
   if (r >= 3 && r <= 10) return `${n} ${few}`;
   return `${n} ${r >= 11 ? many : hundred}`;
 }
-const asQuestions = (n: number) =>
-  count(n, "سؤال واحد", "سؤالان", "أسئلة", "سؤالًا", "سؤال");
+const asQuestions = (n: number) => count(n, "سؤال واحد", "سؤالان", "أسئلة", "سؤالًا", "سؤال");
 
 const en = {
   nav: {
@@ -32,7 +31,9 @@ const en = {
   hello: (name: string) => (name ? `Welcome back, ${name}.` : "Welcome back."),
   trouble: "This page could not be loaded. Check your connection.",
   whole: "Whole course",
-  more: (n: number) => `+${n} more`,
+  more: (n: number) => ` +${n} more`,
+  comma: ", ",
+  legal: "This content is protected, and publishing it may expose you to legal liability.",
   mode: { practice: "Practice", exam: "Exam" },
   filter: {
     all: "All questions",
@@ -47,7 +48,8 @@ const en = {
     continue: "Continue",
     another: "Start a new one",
     firstTitle: "Your first session is a few taps away.",
-    firstText: "Choose a course, choose how many questions, and stop whenever you like. It waits for you.",
+    firstText:
+      "Choose a course, choose how many questions, and stop whenever you like. It waits for you.",
     choose: "Choose a course",
     doneTitle: "Nothing left open.",
     doneText: "Every session you started is finished. Begin the next one.",
@@ -126,7 +128,8 @@ const en = {
       flagged: "You have not flagged a question here yet.",
     } satisfies Record<StudyFilter, string>,
     failed: "The session could not start. Check your connection and try again.",
-    challengeOut: "The course challenge has its own questions. Finish it first to practise them here.",
+    challengeOut:
+      "The course challenge has its own questions. Finish it first to practise them here.",
   },
   play: {
     leave: "Leave, it stays saved",
@@ -159,6 +162,7 @@ const en = {
       "signed-out": "You are signed out. Your answers are kept on this device.",
     },
     signIn: "Sign in again",
+    flagFailed: "The flag was not saved. Try again.",
     loading: "Opening your session",
     failed: "The questions could not be loaded. Your answers are safe.",
     retry: "Try again",
@@ -209,7 +213,14 @@ const ar: typeof en = {
   hello: (name) => (name ? `أهلًا بعودتك، ${name}.` : "أهلًا بعودتك."),
   trouble: "تعذّر تحميل الصفحة. تحقّق من اتصالك.",
   whole: "الدورة كاملة",
-  more: (n) => `و${n} أخرى`,
+  more: (n) =>
+    n === 1
+      ? " وموضوع آخر"
+      : n === 2
+        ? " وموضوعان آخران"
+        : ` و${count(n, "", "", "مواضيع أخرى", "موضوعًا آخر", "موضوع آخر")}`,
+  comma: "، ",
+  legal: "هذا المحتوى محمي، ونشره قد يعرضك للمساءلة القانونية.",
   mode: { practice: "تدريب", exam: "امتحان" },
   filter: {
     all: "كل الأسئلة",
@@ -334,6 +345,7 @@ const ar: typeof en = {
       "signed-out": "انتهى تسجيل دخولك. إجاباتك محفوظة على هذا الجهاز.",
     },
     signIn: "سجّل الدخول",
+    flagFailed: "لم تُحفظ العلامة. حاول مرة أخرى.",
     loading: "نفتح جلستك",
     failed: "تعذّر تحميل الأسئلة. إجاباتك محفوظة.",
     retry: "حاول مرة أخرى",

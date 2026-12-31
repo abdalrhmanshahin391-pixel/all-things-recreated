@@ -41,9 +41,13 @@ import { exportSectionQuestionsForNotebookLmServerFn } from "@/lib/course-export
 import { NotebookLmExportModal } from "@/components/course/NotebookLmExportModal";
 import { MergeSubjectDialog } from "@/components/course/MergeSubjectDialog";
 import { EditTopicDialog, SpecialBadge, type EditSource } from "@/components/course/EditTopicDialog";
+import { CourseRoom } from "@/components/study/room/CourseRoom";
+import { RoomWait } from "@/components/study/room/RoomWait";
 import { MoveToCourseDialog, type MoveSource } from "@/components/course/MoveToCourseDialog";
 
 export const Route = createFileRoute("/courses/$courseId/")({
+  validateSearch: (s: Record<string, unknown>): { manage?: 1 } =>
+    s.manage === 1 || s.manage === "1" ? { manage: 1 } : {},
   loader: async ({ params }) => {
     try {
       const { data } = await supabase
@@ -88,8 +92,21 @@ export const Route = createFileRoute("/courses/$courseId/")({
       ],
     };
   },
-  component: CourseDetailPage,
+  component: CoursePage,
 });
+
+/**
+ * A signed-in student gets the study room. Visitors see what the course holds, and an admin who
+ * opens "Edit this course" (?manage=1) gets the page with the editing tools.
+ */
+function CoursePage() {
+  const { courseId } = Route.useParams();
+  const { manage } = Route.useSearch();
+  const { user, isAdmin, loading } = useAuth();
+  if (loading) return <RoomWait words="" />;
+  if (user && !(isAdmin && manage)) return <CourseRoom courseId={courseId} />;
+  return <CourseDetailPage />;
+}
 
 type Course = {
   id: string;

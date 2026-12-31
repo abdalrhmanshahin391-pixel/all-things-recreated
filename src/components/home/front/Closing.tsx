@@ -28,7 +28,7 @@ export function Closing({ signedIn }: { signedIn: boolean }) {
       <section className="fp-night fp-end" aria-labelledby="fp-end-title">
         <div className="fp-wrap">
           <h2 id="fp-end-title">{c.end.title}</h2>
-          <Link to={signedIn ? "/universities" : "/register"} className="fp-btn">
+          <Link to={signedIn ? "/dashboard" : "/register"} className="fp-btn">
             {signedIn ? c.end.buttonUser : c.end.button}
             <ArrowRight size={18} strokeWidth={2.4} aria-hidden="true" />
           </Link>

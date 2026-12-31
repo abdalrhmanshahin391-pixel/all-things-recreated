@@ -6,7 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { coursePageKey, fetchCoursePage } from "@/lib/course-page";
 import { topicProgress, type Attempt } from "@/lib/study-room/progress";
 import { accountRemote, fetchAttempts, fetchFlags } from "@/lib/study-room/remote";
-import { createStudyStore, memoryShelf, type StudyStore } from "@/lib/study-room/store";
+import { createStudyStore, memoryShelf, type Shelf, type StudyStore } from "@/lib/study-room/store";
 import { capitalizeFirst } from "@/lib/text";
 
 const stores = new Map<string, StudyStore>();
@@ -15,7 +15,7 @@ const stores = new Map<string, StudyStore>();
 export function storeFor(userId: string): StudyStore {
   let s = stores.get(userId);
   if (!s) {
-    let shelf: Storage | ReturnType<typeof memoryShelf>;
+    let shelf: Shelf;
     try {
       shelf = window.localStorage;
     } catch {
@@ -117,12 +117,19 @@ async function fetchMyCourses(userId: string) {
     .in("id", [...ids])
     .order("year");
   if (error) throw error;
-  const courses = (data ?? []) as { id: string; title: string; image_url: string | null }[];
+  const courses = (data ?? []) as {
+    id: string;
+    title: string;
+    image_url: string | null;
+    year: number | null;
+  }[];
   if (!courses.length) return [];
   const list = courses.map((x) => x.id);
   const [counts, topics] = await Promise.all([
     supabase.rpc("get_course_real_counts", { _course_ids: list }),
-    from("subjects").select("id,subject_groups!inner(course_id)").in("subject_groups.course_id", list),
+    from("subjects")
+      .select("id,subject_groups!inner(course_id)")
+      .in("subject_groups.course_id", list),
   ]);
   const size = new Map(
     ((counts.data ?? []) as { course_id: string; questions_count: number }[]).map((r) => [
@@ -140,8 +147,9 @@ async function fetchMyCourses(userId: string) {
     id: x.id,
     title: capitalizeFirst(x.title),
     image: x.image_url,
+    year: x.year,
     questions: size.get(x.id) ?? 0,
-    topics: list.length ? [...owner].filter(([, c]) => c === x.id).map(([t]) => t) : [],
+    topics: [...owner].filter(([, c]) => c === x.id).map(([t]) => t),
   }));
 }
 

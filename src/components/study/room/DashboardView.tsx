@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { CourseImage } from "@/components/common/CourseImage";
-import { OPENING_PHOTO } from "@/components/home/front/photos";
+import { OPENING_PHOTO, YEAR_PHOTOS } from "@/components/home/front/photos";
 import { clock, num, ROOM } from "@/components/study/room/copy";
 import {
   Arrow,
@@ -16,7 +16,9 @@ import { tally, type StudySession } from "@/lib/study-room/session";
 export type RoomCourse = {
   id: string;
   title: string;
+  /** The cover set in the admin. */
   image: string | null;
+  year: number | null;
   questions: number;
   done: number;
 };
@@ -76,7 +78,8 @@ export function DashboardView({
                     {x.image ? (
                       <CourseImage value={x.image} alt="" />
                     ) : (
-                      <span aria-hidden="true">{x.title.charAt(0)}</span>
+                      // No cover yet: the picture of its year, as on the home page.
+                      <img src={yearPhoto(x.year)} alt="" loading="lazy" />
                     )}
                   </span>
                   <span className="sr-course-body">
@@ -97,6 +100,8 @@ export function DashboardView({
     </>
   );
 }
+
+const yearPhoto = (year: number | null) => (YEAR_PHOTOS[year ?? "zero"] ?? YEAR_PHOTOS.zero)?.src;
 
 /** The one thing to do next, on the city from the home page. */
 function Now({
