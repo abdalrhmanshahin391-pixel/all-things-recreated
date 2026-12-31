@@ -11,7 +11,11 @@ async function open(ctx, path) {
   page.on("console", (m) => /hydrat/i.test(m.text()) && console.log("HYDRATION", path, m.text().slice(0, 300)));
   await page.goto(base + path, { waitUntil: "load", timeout: 90000 });
   await page.waitForSelector(".sf", { timeout: 60000 });
-  await page.waitForTimeout(2500);
+  // The art says it is on the screen only once the page's code runs.
+  const t = Date.now();
+  await page.evaluate(() => scrollTo(0, 1e6));
+  await page.waitForSelector(".sf-art[data-live]", { timeout: 45000 }).then(() => console.log("live", path, Date.now() - t), () => console.log("PROBLEM not live", path));
+  await page.waitForTimeout(1500);
   await page.evaluate(() => document.fonts.ready);
   return page;
 }
