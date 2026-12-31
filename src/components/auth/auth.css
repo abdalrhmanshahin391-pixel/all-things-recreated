@@ -175,11 +175,11 @@
   }
   /* The key goes home, stays a moment, and comes back for another try. */
   .au-slide {
-    animation: au-slide 7s cubic-bezier(0.5, 0, 0.2, 1) 4.4s infinite;
+    animation: au-slide 7s cubic-bezier(0.5, 0, 0.2, 1) 4.8s infinite;
   }
   .au-swim {
     transform-origin: 50% 64%;
-    animation: au-swim 3.6s ease-in-out 4.6s infinite;
+    animation: au-swim 3.6s ease-in-out 5s infinite;
   }
 }
 @keyframes au-lay {
@@ -212,6 +212,11 @@
 }
 @keyframes au-write {
   0% {
+    opacity: 0; /* or Safari shows the round end of a stroke that has not begun */
+    stroke-dashoffset: 1;
+    animation-timing-function: step-start;
+  }
+  1% {
     opacity: 1;
     stroke-dashoffset: 1;
     animation-timing-function: cubic-bezier(0.4, 0.1, 0.4, 1);

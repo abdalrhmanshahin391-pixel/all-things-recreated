@@ -6,7 +6,7 @@ const BOX = "0 0 640 560";
 /** The heart moves about five litres a minute, which is all of the blood: one trip takes a minute. */
 const TRIP = 60_000;
 /** When a drawing is finished, in milliseconds. */
-const DRAWN = 4600;
+const DRAWN = 4800;
 
 /**
  * A drawing of the sign-in screens (/public/sign-in). It draws itself once when its screen opens, line by
