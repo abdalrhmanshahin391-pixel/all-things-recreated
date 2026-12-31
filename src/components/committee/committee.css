@@ -2104,8 +2104,9 @@ section[aria-label^="Notifications"] {
   .cm-people {
     grid-template-columns: 1fr 1fr;
   }
+  /* A tablet held upright has all the room these pages need. */
   .cm-tip {
-    margin-right: 0;
+    display: none;
   }
 }
 @media (width >= 768px) {
