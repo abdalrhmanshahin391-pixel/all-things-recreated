@@ -21,7 +21,10 @@ export const Route = createFileRoute("/admin/")({
   head: () => ({
     meta: [
       { title: "Administration Site — AquaQBank" },
-      { name: "description", content: "Central admin hub: content, navigation, pages, users, courses, theme and more." },
+      {
+        name: "description",
+        content: "Central admin hub: content, navigation, pages, users, courses, theme and more.",
+      },
       { name: "robots", content: "noindex" },
       { property: "og:title", content: "Administration Site — AquaQBank" },
       { property: "og:description", content: "Central admin hub for managing the whole site." },
@@ -29,8 +32,6 @@ export const Route = createFileRoute("/admin/")({
   }),
   component: AdminHome,
 });
-
-
 
 function AdminHome() {
   const { isAdmin, isCommitteeHead, loading } = useAuth();

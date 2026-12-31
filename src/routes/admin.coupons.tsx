@@ -116,7 +116,7 @@ function AdminCouponsPage() {
                 setEditing(null);
                 setShowForm(true);
               }}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-foreground text-background text-sm font-semibold hover:bg-foreground/90"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90"
             >
               <Plus size={16} /> New coupon
             </button>
@@ -462,7 +462,7 @@ function CouponForm({
           <button
             onClick={handleSubmit}
             disabled={saving}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-foreground text-background text-sm font-semibold hover:bg-foreground/90 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 disabled:opacity-50"
           >
             <Check size={14} /> {saving ? "Saving…" : coupon ? "Save changes" : "Create coupon"}
           </button>

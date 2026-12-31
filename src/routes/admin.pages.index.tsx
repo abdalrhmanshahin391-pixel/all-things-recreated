@@ -74,9 +74,6 @@ function AdminPages() {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <div className="max-w-4xl mx-auto px-6 pt-28 pb-24">
-        <Link to="/" className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted-foreground hover:text-primary">
-          <ArrowLeft size={14} /> Home
-        </Link>
         <h1 className="mt-6 text-3xl font-bold tracking-tight">Pages &amp; Sections</h1>
         <p className="mt-2 text-muted-foreground max-w-2xl">
           Build your own pages out of sections. Each section can hold text, images, PDFs, videos,
@@ -123,7 +120,7 @@ function AdminPages() {
                 <Link
                   to="/admin/pages/$pageId"
                   params={{ pageId: p.id }}
-                  className="px-3 py-1.5 rounded-lg bg-foreground text-background text-xs font-semibold"
+                  className="px-3 py-1.5 rounded-lg border border-border bg-card text-foreground text-xs font-semibold"
                 >
                   Edit
                 </Link>

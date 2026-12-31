@@ -413,7 +413,7 @@ function AdminCoursesPage() {
                 {error.toLowerCase().includes("semester") && (
                   <div className="rounded-lg bg-muted border border-border p-3 text-xs text-foreground space-y-2">
                     <p className="font-medium text-amber-700">
-                      💡 The Supabase database requires the 'semester' column migration to be executed once in your Supabase SQL Editor:
+                      The Supabase database requires the 'semester' column migration to be executed once in your Supabase SQL Editor:
                     </p>
                     <code className="block bg-muted p-2 rounded text-emerald-700 font-mono text-xs select-all overflow-x-auto">
                       ALTER TABLE public.courses ADD COLUMN IF NOT EXISTS semester smallint CHECK (semester IN (1, 2) OR semester IS NULL); NOTIFY pgrst, 'reload schema';
@@ -599,7 +599,7 @@ function AdminCoursesPage() {
                     key={k}
                     type="button"
                     onClick={() => setKindFilter(k)}
-                    className={`px-3 py-1 rounded transition-colors ${
+                    className={`capitalize px-3 py-1 rounded transition-colors ${
                       kindFilter === k ? "bg-card text-foreground font-semibold" : "text-muted-foreground hover:text-foreground"
                     }`}
                   >
@@ -749,7 +749,7 @@ function AdminCoursesPage() {
                       <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs">
                         {(c.kind ?? "questions") === "lectures" ? (
                           <span className="rounded-full bg-emerald-50 text-emerald-700 px-2 py-0.5 font-semibold first-letter:uppercase">
-                            ▶ Lectures
+                            Lectures
                           </span>
                         ) : (
                           <span className="rounded-full bg-primary/10 text-primary px-2 py-0.5 font-semibold first-letter:uppercase">
@@ -960,11 +960,6 @@ function AdminCoursesPage() {
           </div>
         </section>
 
-        <div className="mt-12 text-center">
-          <Link to="/" className="text-sm text-muted-foreground hover:text-foreground">
-            ← Back to home
-          </Link>
-        </div>
       </main>
 
       {editingCourse && (
@@ -1238,7 +1233,7 @@ function EditCourseModal({
                   value={paddlePriceId}
                   onChange={(e) => setPaddlePriceId(e.target.value)}
                   placeholder="Leave empty to auto-generate"
-                  className="flex-1 rounded-lg border border-border bg-card px-3 py-2 text-sm outline-none focus:border-primary"
+                  className="flex-1 min-w-0 rounded-lg border border-border bg-card px-3 py-2 text-sm outline-none focus:border-primary"
                 />
                 <button
                   type="button"
@@ -1247,12 +1242,12 @@ function EditCourseModal({
                   className="px-2.5 py-2 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold whitespace-nowrap transition-colors disabled:opacity-40"
                   title="Generate or sync price in Paddle"
                 >
-                  {syncingPaddle ? "Syncing…" : "⚡ Auto-Generate"}
+                  {syncingPaddle ? "Syncing…" : "Auto-Generate"}
                 </button>
               </div>
               {Number(price) > 0 && !paddlePriceId.trim() && (
                 <p className="mt-1 text-xs text-emerald-700">
-                  ⚡ Will be automatically generated in Paddle upon saving.
+                  Will be automatically generated in Paddle upon saving.
                 </p>
               )}
             </Field>

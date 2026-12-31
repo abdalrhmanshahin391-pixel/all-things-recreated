@@ -138,8 +138,7 @@ export function DriveMigrationPanel() {
         <button
           onClick={run}
           disabled={running || groups.length === 0}
-          className="px-4 py-2 rounded-xl text-sm font-bold text-white disabled:opacity-50"
-          style={{ background: "linear-gradient(135deg,#6366F1 0%,#4F46E5 100%)" }}
+          className="px-4 py-2 rounded-xl text-sm font-bold bg-primary text-primary-foreground disabled:opacity-50"
         >
           {running ? "Moving…" : "Start moving"}
         </button>

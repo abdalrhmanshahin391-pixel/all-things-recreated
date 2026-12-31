@@ -185,12 +185,6 @@ function AdminContentProtection() {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <div className="max-w-6xl mx-auto px-5 md:px-6 pt-28 pb-24">
-
-        <div className="mt-5 flex items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-50 text-rose-700 px-3 py-1 text-xs font-bold first-letter:uppercase">
-            <ShieldAlert size={13} /> Anti-leak
-          </span>
-        </div>
         <h1 className="mt-3 text-3xl md:text-4xl font-bold tracking-tight">Content Protection</h1>
         <p className="mt-2 text-muted-foreground max-w-2xl">
           Every protected page is stamped with the viewer's name, account code, time and IP. Capture attempts
@@ -258,7 +252,7 @@ function AdminContentProtection() {
             />
             <button
               onClick={async () => { setSavingTerms(true); await patch({ protect_terms_en: toggles.protect_terms_en }); setSavingTerms(false); }}
-              className="mt-2 inline-flex items-center gap-2 rounded-xl bg-foreground text-background px-4 py-2 text-xs font-bold first-letter:uppercase"
+              className="mt-2 inline-flex items-center gap-2 rounded-xl bg-primary text-primary-foreground px-4 py-2 text-xs font-bold first-letter:uppercase"
             >
               {savingTerms && <Loader2 size={13} className="animate-spin" />} Save warning
             </button>
@@ -385,7 +379,7 @@ function Toggle({ label, desc, checked, onChange }: { label: string; desc: strin
       onClick={() => onChange(!checked)}
       className="text-left rounded-2xl border border-border p-4 flex items-start gap-3 hover:border-primary/30 transition-colors"
     >
-      <span className={`mt-0.5 h-6 w-11 rounded-full shrink-0 relative transition-colors ${checked ? "bg-primary" : "bg-muted"}`}>
+      <span className={`mt-0.5 h-6 w-11 rounded-full shrink-0 relative transition-colors ${checked ? "bg-primary" : "bg-input"}`}>
         <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-card transition-all ${checked ? "left-[22px]" : "left-0.5"}`} />
       </span>
       <span>

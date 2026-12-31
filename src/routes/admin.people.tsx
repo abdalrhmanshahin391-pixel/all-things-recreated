@@ -105,7 +105,6 @@ function PeoplePage() {
       <main className="mx-auto max-w-7xl px-5 py-12">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="text-xs font-bold first-letter:uppercase text-primary">Admin · Intelligence</p>
             <h1 className="mt-2 text-3xl md:text-4xl font-bold tracking-tight text-foreground">People Intelligence</h1>
             <p className="mt-2 text-muted-foreground">
               Everyone who joined AquaQBank — growth, activity, money and retention in one console.

@@ -154,9 +154,6 @@ function AdminNavigation() {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <div className="max-w-4xl mx-auto px-6 pt-28 pb-24">
-        <Link to="/" className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted-foreground hover:text-primary">
-          <ArrowLeft size={14} /> Home
-        </Link>
         <h1 className="mt-6 text-3xl font-bold tracking-tight">Navigation &amp; Buttons</h1>
         <p className="mt-2 text-muted-foreground max-w-2xl">
           Decide which links appear in the top menu and which buttons appear in the home hero —
@@ -194,7 +191,7 @@ function AdminNavigation() {
                     <button
                       type="button"
                       onClick={() => addItem(p.key)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-foreground text-background text-xs font-semibold"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary text-primary-foreground text-xs font-semibold"
                     >
                       <Plus size={14} /> Add
                     </button>

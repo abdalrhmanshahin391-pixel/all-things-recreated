@@ -247,7 +247,7 @@ function AquaMcqForgeDashboard() {
                         onChange={(e) => setKeyInput({ ...keyInput, google: e.target.value })}
                         className="text-xs font-mono h-8 bg-card"
                       />
-                      <Button size="sm" onClick={() => handleSaveKey("google")} className="h-8 text-xs bg-foreground hover:bg-foreground/90 text-background">
+                      <Button size="sm" onClick={() => handleSaveKey("google")} className="h-8 text-xs bg-primary hover:bg-primary/90 text-primary-foreground">
                         Save
                       </Button>
                     </div>
@@ -270,7 +270,7 @@ function AquaMcqForgeDashboard() {
                         onChange={(e) => setKeyInput({ ...keyInput, openai: e.target.value })}
                         className="text-xs font-mono h-8 bg-card"
                       />
-                      <Button size="sm" onClick={() => handleSaveKey("openai")} className="h-8 text-xs bg-foreground hover:bg-foreground/90 text-background">
+                      <Button size="sm" onClick={() => handleSaveKey("openai")} className="h-8 text-xs bg-primary hover:bg-primary/90 text-primary-foreground">
                         Save
                       </Button>
                     </div>
@@ -387,10 +387,10 @@ function AquaMcqForgeDashboard() {
                           </Label>
                           <div className="flex items-center gap-1.5">
                             <Badge className="bg-emerald-600 text-primary-foreground font-mono text-xs">
-                              🔒 {strictCount} Strict PDF ({strictPct}%)
+                              {strictCount} Strict PDF ({strictPct}%)
                             </Badge>
                             <Badge className="bg-primary text-primary-foreground font-mono text-xs">
-                              🧠 {reasoningCount} AI Reasoning ({reasoningPct}%)
+                              {reasoningCount} AI Reasoning ({reasoningPct}%)
                             </Badge>
                           </div>
                         </div>
@@ -404,7 +404,7 @@ function AquaMcqForgeDashboard() {
                           <div className={`p-2.5 rounded-lg border transition ${strictCount > 0 ? "border-emerald-200 bg-emerald-50" : "border-border bg-card"}`}>
                             <div className="flex items-center justify-between">
                               <span className="font-semibold text-emerald-700 flex items-center gap-1">
-                                🔒 Strict Source Mode
+                                Strict Source Mode
                               </span>
                               <span className="font-mono font-semibold text-emerald-700 text-xs">{strictPct}%</span>
                             </div>
@@ -451,7 +451,7 @@ function AquaMcqForgeDashboard() {
                           <div className={`p-2.5 rounded-lg border transition ${reasoningCount > 0 ? "border-primary bg-primary/10" : "border-border bg-card"}`}>
                             <div className="flex items-center justify-between">
                               <span className="font-semibold text-primary flex items-center gap-1">
-                                🧠 Source + AI Reasoning
+                                Source + AI Reasoning
                               </span>
                               <span className="font-mono font-semibold text-primary text-xs">{reasoningPct}%</span>
                             </div>
@@ -521,7 +521,7 @@ function AquaMcqForgeDashboard() {
                             className="h-5 px-1.5 text-xs font-semibold border-border hover:bg-emerald-100 text-emerald-700"
                             onClick={() => setStrict(total)}
                           >
-                            🔒 100% Strict PDF
+                            100% Strict PDF
                           </Button>
                           <Button
                             type="button"
@@ -530,7 +530,7 @@ function AquaMcqForgeDashboard() {
                             className="h-5 px-1.5 text-xs font-semibold border-border hover:bg-primary/10 text-primary"
                             onClick={() => setStrict(Math.round(total * 0.5))}
                           >
-                            ⚖️ 50/50 Balanced
+                            50/50 Balanced
                           </Button>
                           <Button
                             type="button"
@@ -539,7 +539,7 @@ function AquaMcqForgeDashboard() {
                             className="h-5 px-1.5 text-xs font-semibold border-border hover:bg-primary/10 text-primary"
                             onClick={() => setStrict(0)}
                           >
-                            🧠 100% AI Reasoning
+                            100% AI Reasoning
                           </Button>
                         </div>
                       </div>
@@ -784,7 +784,7 @@ function AquaMcqForgeDashboard() {
                             : "bg-primary/10 text-primary border-primary/30 font-semibold"
                         }
                       >
-                        {job.source_mode === "strict" ? "🔒 Strict Source" : "🧠 Source + Reasoning"}
+                        {job.source_mode === "strict" ? "Strict Source" : "Source + Reasoning"}
                       </Badge>
                       <Badge variant="outline" className="text-xs font-mono capitalize">
                         {job.provider}
@@ -828,7 +828,7 @@ function AquaMcqForgeDashboard() {
                     {/* Action buttons */}
                     <div className="pt-2 border-t border-border flex items-center justify-between gap-2">
                       <Link to="/admin/aqua-mcq-forge/$jobId" params={{ jobId: job.id }} className="flex-1">
-                        <Button variant="default" size="sm" className="w-full bg-foreground hover:bg-foreground/90 text-background text-xs gap-1.5">
+                        <Button variant="default" size="sm" className="w-full bg-primary hover:bg-primary/90 text-primary-foreground text-xs gap-1.5">
                           <Sliders size={14} /> Open Studio
                         </Button>
                       </Link>

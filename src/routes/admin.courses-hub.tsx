@@ -628,7 +628,7 @@ function CoursesHubPage() {
                 <button
                   key={k}
                   onClick={() => setKindFilter(k)}
-                  className={`px-3 py-1.5 rounded-md transition-colors ${
+                  className={`capitalize px-3 py-1.5 rounded-md transition-colors ${
                     kindFilter === k
                       ? k === "lectures"
                         ? "bg-primary text-primary-foreground"
@@ -697,7 +697,7 @@ function CoursesHubPage() {
                         </div>
                         <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs">
                           {(c.kind ?? "questions") === "lectures" ? (
-                            <span className="rounded-full bg-emerald-50 text-emerald-700 px-2 py-0.5 font-semibold first-letter:uppercase">▶ Lectures</span>
+                            <span className="rounded-full bg-emerald-50 text-emerald-700 px-2 py-0.5 font-semibold first-letter:uppercase">Lectures</span>
                           ) : (
                             <span className="rounded-full bg-primary/10 text-primary px-2 py-0.5 font-semibold first-letter:uppercase">Questions</span>
                           )}
@@ -1099,13 +1099,13 @@ function Toggle({
         on
           ? danger
             ? "border-rose-200 bg-rose-50 text-rose-700"
-            : "border-emerald-200 bg-emerald-50 text-emerald-700"
-          : "border-border bg-muted text-muted-foreground"
+            : "border-border bg-card text-foreground"
+          : "border-border bg-card text-muted-foreground"
       }`}
     >
       <span
         className="inline-flex w-9 h-5 rounded-full p-0.5 shrink-0 transition-colors"
-        style={{ background: on ? (danger ? "#ef4444" : "#22c55e") : "rgba(255,255,255,0.25)" }}
+        style={{ background: on ? (danger ? "#be123c" : "var(--primary)") : "var(--input)" }}
       >
         <span className="w-4 h-4 rounded-full bg-card transition-transform" style={{ transform: on ? "translateX(16px)" : "none" }} />
       </span>
@@ -1337,7 +1337,7 @@ function EditCourseModal({
                   value={paddlePriceId}
                   onChange={(e) => setPaddlePriceId(e.target.value)}
                   placeholder="Leave empty to auto-generate"
-                  className="flex-1 rounded-lg border border-border bg-card px-3 py-2 text-sm outline-none focus:border-primary"
+                  className="flex-1 min-w-0 rounded-lg border border-border bg-card px-3 py-2 text-sm outline-none focus:border-primary"
                 />
                 <button
                   type="button"
@@ -1346,12 +1346,12 @@ function EditCourseModal({
                   className="px-2.5 py-2 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold whitespace-nowrap transition-colors disabled:opacity-40"
                   title="Generate or sync price in Paddle"
                 >
-                  {syncingPaddle ? "Syncing…" : "⚡ Auto-Generate"}
+                  {syncingPaddle ? "Syncing…" : "Auto-Generate"}
                 </button>
               </div>
               {Number(price) > 0 && !paddlePriceId.trim() && (
                 <p className="mt-1 text-xs text-emerald-700">
-                  ⚡ Will be automatically generated in Paddle upon saving.
+                  Will be automatically generated in Paddle upon saving.
                 </p>
               )}
             </Field>

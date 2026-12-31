@@ -183,13 +183,10 @@ function ManagePage() {
     <div className="min-h-screen bg-background text-foreground">
       <main className="mx-auto max-w-7xl px-4 md:px-8 pt-24 pb-24">
         {/* Hero */}
-        <section className="relative overflow-hidden rounded-2xl aurora-bg-soft border border-border px-6 md:px-10 py-7 mb-6">
+        <section className="relative overflow-hidden rounded-2xl bg-card border border-border px-6 md:px-10 py-7 mb-6">
           <Link to="/admin/german/$courseId" params={{ courseId }} className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-emerald-700">
             <ArrowLeft className="w-3 h-3" /> Back to course
           </Link>
-          <div className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold first-letter:uppercase text-emerald-700 bg-card border border-emerald-200 rounded-full px-3 py-1">
-            <Languages className="w-3 h-3" /> Content manager
-          </div>
           <h1 className="mt-3 text-3xl md:text-4xl font-bold tracking-tight capitalize text-foreground">
             {course?.title ?? "Loading…"}
           </h1>
@@ -578,7 +575,7 @@ function RightPane({
               }`}
             >
               <Icon className="w-3 h-3" /> {t.label}
-              <span className={`text-xs tabular-nums ${active ? "text-white/80" : "text-muted-foreground"}`}>{t.count}</span>
+              <span className={`text-xs tabular-nums ${active ? "text-primary-foreground" : "text-muted-foreground"}`}>{t.count}</span>
             </button>
           );
         })}
@@ -817,13 +814,12 @@ function QuizPanel({ questions, options, onAdd, onSavePrompt, onSaveOption, onSe
       )}
 
       {questions.length === 0 ? (
-        <div className="relative overflow-hidden rounded-2xl border border-foreground/30 bg-foreground p-12 text-center">
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(16,185,129,0.15),transparent_60%)]" />
+        <div className="relative overflow-hidden rounded-2xl border border-border bg-card p-12 text-center">
           <div className="relative">
             <div className="mx-auto w-14 h-14 rounded-2xl bg-emerald-50 grid place-items-center mb-4 ring-1 ring-emerald-200">
               <ListChecks className="w-7 h-7 text-emerald-700" />
             </div>
-            <div className="text-white text-xl font-bold mb-1">Create your first question</div>
+            <div className="text-foreground text-xl font-bold mb-1">Create your first question</div>
             <div className="text-muted-foreground text-sm mb-6">Like the live quiz card — a prompt and four answers.</div>
             <div className="inline-flex">{NewBtn}</div>
           </div>
@@ -868,8 +864,7 @@ function QuizCard({
   const padded: (QuizOpt | null)[] = [0, 1, 2, 3].map((i) => options[i] ?? null);
 
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-foreground/30 bg-foreground p-6 shadow-xl ring-1 ring-emerald-200">
-      <div className="absolute inset-x-0 top-0 h-px bg-primary" />
+    <div className="relative overflow-hidden rounded-2xl border border-border bg-card p-6">
 
       <div className="flex items-center gap-2 mb-3">
         <span className="text-xs font-bold first-letter:uppercase text-emerald-700">
@@ -896,7 +891,7 @@ function QuizCard({
         defaultValue={question.prompt}
         onBlur={(e) => { onSavePrompt(question.id, e.target.value); flashSaved(); }}
         placeholder="Type the German prompt…"
-        className="w-full bg-transparent text-3xl md:text-4xl font-bold text-white placeholder:text-muted-foreground outline-none mb-5 pb-2 border-b border-foreground/30 focus:border-primary transition"
+        className="w-full bg-transparent text-2xl font-semibold text-foreground placeholder:text-muted-foreground outline-none mb-5 pb-2 border-b border-border focus:border-primary transition"
       />
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -904,7 +899,7 @@ function QuizCard({
           const letter = String.fromCharCode(65 + oi);
           if (!o) {
             return (
-              <div key={oi} className="flex items-center gap-3 rounded-2xl border border-dashed border-foreground/30 bg-foreground/40 px-4 py-3.5 text-muted-foreground text-sm">
+              <div key={oi} className="flex items-center gap-3 rounded-2xl border border-dashed border-border bg-muted px-4 py-3.5 text-muted-foreground text-sm">
                 <span className="font-bold text-emerald-700">{letter}.</span>
                 <span className="italic">slot pending…</span>
               </div>
@@ -917,7 +912,7 @@ function QuizCard({
               className={`group flex items-center gap-3 rounded-2xl border px-4 py-3 transition ${
                 isCorrect
                   ? "border-emerald-200 bg-emerald-50"
-                  : "border-foreground/30 bg-foreground/60 hover:border-foreground/30"
+                  : "border-border bg-card hover:border-foreground/30"
               }`}
             >
               <button
@@ -926,7 +921,7 @@ function QuizCard({
                 className={`shrink-0 w-9 h-9 rounded-xl grid place-items-center font-bold text-sm transition ${
                   isCorrect
                     ? "bg-primary text-primary-foreground shadow-md"
-                    : "bg-foreground text-emerald-700 group-hover:bg-foreground/90"
+                    : "bg-muted text-foreground"
                 }`}
               >
                 {isCorrect ? <Check className="w-4 h-4" /> : letter}
@@ -935,7 +930,7 @@ function QuizCard({
                 defaultValue={o.body}
                 onBlur={(e) => { onSaveOption(o.id, e.target.value); flashSaved(); }}
                 placeholder={`Answer ${letter}`}
-                className="flex-1 bg-transparent text-base font-semibold text-white placeholder:text-muted-foreground outline-none"
+                className="flex-1 bg-transparent text-base font-semibold text-foreground placeholder:text-muted-foreground outline-none"
               />
               {!isCorrect && (
                 <button
@@ -960,7 +955,7 @@ function QuizCard({
             (document.activeElement as HTMLElement | null)?.blur?.();
             flashSaved();
           }}
-          className="inline-flex items-center gap-1.5 rounded-full bg-muted hover:bg-muted text-white text-xs font-semibold px-4 py-2 border border-border"
+          className="inline-flex items-center gap-1.5 rounded-full bg-card hover:bg-muted text-foreground text-xs font-semibold px-4 py-2 border border-border"
         >
           <Check className="w-3.5 h-3.5" /> Save
         </button>

@@ -65,10 +65,10 @@ type CourseLite = {
 
 const BADGE_PRESETS = [
   { label: "None", value: "" },
-  { label: "Hot Offer 🔥", value: "Hot Offer 🔥" },
-  { label: "Limited Time ⏳", value: "Limited Time ⏳" },
-  { label: "Best Value 💎", value: "Best Value 💎" },
-  { label: "Most Popular 🌟", value: "Most Popular 🌟" },
+  { label: "Hot Offer", value: "Hot Offer 🔥" },
+  { label: "Limited Time", value: "Limited Time ⏳" },
+  { label: "Best Value", value: "Best Value 💎" },
+  { label: "Most Popular", value: "Most Popular 🌟" },
 ];
 
 function AdminPackagesCenterPage() {
@@ -302,9 +302,6 @@ function AdminPackagesCenterPage() {
         {/* Top Header */}
         <div className="flex items-start justify-between gap-4 mb-8 flex-wrap">
           <div>
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-xs font-semibold first-letter:uppercase mb-2">
-              <PackageIcon className="w-3.5 h-3.5" /> Packages Center · مركز الباقات
-            </div>
             <h1 className="text-3xl md:text-4xl font-semibold">Manage Packages & Bundles</h1>
             <p className="text-sm text-muted-foreground mt-1 max-w-2xl">
               Create course bundles or lecture packs (fixed or student-choice), add cover images, set discounts with original prices, configure promotional badges (Hot Offer, Limited Time), and connect directly to Paddle.
@@ -613,7 +610,7 @@ function AdminPackagesCenterPage() {
               { id: "all", label: "All" },
               { id: "published", label: "Published" },
               { id: "draft", label: "Drafts" },
-              { id: "discounted", label: "Discounts & Offers 🔥" },
+              { id: "discounted", label: "Discounts & Offers" },
               { id: "choice", label: "Student Choice" },
             ].map((tab) => (
               <button
@@ -1019,7 +1016,7 @@ function PackageEditor({
           <input
             value={badgeText}
             onChange={(e) => setBadgeText(e.target.value)}
-            placeholder="e.g. Hot Offer 🔥 or Limited Time ⏳"
+            placeholder="e.g. Hot Offer or Limited Time "
             className="w-full rounded-xl bg-card border border-border px-3 py-2 text-xs outline-none focus:border-primary"
           />
         </Field>

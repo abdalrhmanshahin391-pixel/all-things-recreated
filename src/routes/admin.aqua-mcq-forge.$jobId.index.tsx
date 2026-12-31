@@ -295,10 +295,10 @@ function QuestionSourceSplitEditor({
         </Label>
         <div className="flex items-center gap-2">
           <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-            🔒 {strict} Strict PDF ({strictPct}%)
+            {strict} Strict PDF ({strictPct}%)
           </span>
           <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-primary/10 text-primary border border-primary/30">
-            🧠 {reasoning} AI Reasoning ({reasoningPct}%)
+            {reasoning} AI Reasoning ({reasoningPct}%)
           </span>
         </div>
       </div>
@@ -394,7 +394,7 @@ function QuestionSourceSplitEditor({
         <div className={`p-3.5 rounded-xl border transition shadow-xs space-y-2 ${strict > 0 ? "border-emerald-200 bg-card" : "border-border bg-muted"}`}>
           <div className="flex justify-between items-center text-xs">
             <span className="font-semibold text-emerald-700 flex items-center gap-1.5">
-              🔒 Strictly from PDF (Strict Mode)
+              Strictly from PDF (Strict Mode)
             </span>
             <Badge variant="outline" className="font-mono font-semibold text-emerald-700 bg-emerald-50 border-emerald-200">
               {strictPct}%
@@ -463,7 +463,7 @@ function QuestionSourceSplitEditor({
         <div className={`p-3.5 rounded-xl border transition shadow-xs space-y-2 ${reasoning > 0 ? "border-primary/30 bg-card" : "border-border bg-muted"}`}>
           <div className="flex justify-between items-center text-xs">
             <span className="font-semibold text-primary flex items-center gap-1.5">
-              🧠 Source + AI Reasoning
+              Source + AI Reasoning
             </span>
             <Badge variant="outline" className="font-mono font-semibold text-primary bg-primary/10 border-primary/30">
               {reasoningPct}%
@@ -533,10 +533,10 @@ function QuestionSourceSplitEditor({
       <div className="space-y-1.5 p-3 rounded-lg border border-border bg-card">
         <div className="flex justify-between items-center text-xs font-semibold">
           <span className="text-emerald-700 flex items-center gap-1">
-            🔒 {strict} Strict PDF ({strictPct}%)
+            {strict} Strict PDF ({strictPct}%)
           </span>
           <span className="text-primary flex items-center gap-1">
-            🧠 {reasoning} AI Reasoning ({reasoningPct}%)
+            {reasoning} AI Reasoning ({reasoningPct}%)
           </span>
         </div>
         <Slider
@@ -564,7 +564,7 @@ function QuestionSourceSplitEditor({
             className="h-6 px-2 text-xs font-semibold hover:bg-emerald-100 hover:text-emerald-700 border-border"
             onClick={() => commitStrict(total)}
           >
-            🔒 100% Strict PDF
+            100% Strict PDF
           </Button>
           <Button
             type="button"
@@ -573,7 +573,7 @@ function QuestionSourceSplitEditor({
             className="h-6 px-2 text-xs font-semibold hover:bg-emerald-100 hover:text-emerald-700 border-border"
             onClick={() => commitStrict(Math.round(total * 0.75))}
           >
-            🔒 75% PDF / 25% AI
+            75% PDF / 25% AI
           </Button>
           <Button
             type="button"
@@ -582,7 +582,7 @@ function QuestionSourceSplitEditor({
             className="h-6 px-2 text-xs font-semibold hover:bg-primary/10 hover:text-primary border-border"
             onClick={() => commitStrict(Math.round(total * 0.5))}
           >
-            ⚖️ 50% / 50% Balanced
+            50% / 50% Balanced
           </Button>
           <Button
             type="button"
@@ -591,7 +591,7 @@ function QuestionSourceSplitEditor({
             className="h-6 px-2 text-xs font-semibold hover:bg-primary/10 hover:text-primary border-border"
             onClick={() => commitStrict(Math.round(total * 0.25))}
           >
-            🧠 25% PDF / 75% AI
+            25% PDF / 75% AI
           </Button>
           <Button
             type="button"
@@ -600,7 +600,7 @@ function QuestionSourceSplitEditor({
             className="h-6 px-2 text-xs font-semibold hover:bg-primary/10 hover:text-primary border-border"
             onClick={() => commitStrict(0)}
           >
-            🧠 100% AI Reasoning
+            100% AI Reasoning
           </Button>
         </div>
       </div>
@@ -678,7 +678,7 @@ function DifficultyRatiosEditor({
             className="h-6 px-2 text-xs font-semibold hover:bg-primary/10 hover:text-primary border-border"
             onClick={() => applyPreset(34, 33, 33)}
           >
-            ⚖️ Balanced (34/33/33)
+            Balanced (34/33/33)
           </Button>
           <Button
             type="button"
@@ -687,7 +687,7 @@ function DifficultyRatiosEditor({
             className="h-6 px-2 text-xs font-semibold hover:bg-emerald-100 hover:text-emerald-700 border-border"
             onClick={() => applyPreset(20, 40, 40)}
           >
-            🎯 Clinical USMLE (20/40/40)
+            Clinical USMLE (20/40/40)
           </Button>
           <Button
             type="button"
@@ -696,7 +696,7 @@ function DifficultyRatiosEditor({
             className="h-6 px-2 text-xs font-semibold hover:bg-rose-100 hover:text-rose-700 border-border"
             onClick={() => applyPreset(10, 30, 60)}
           >
-            🔥 High Challenge (10/30/60)
+            High Challenge (10/30/60)
           </Button>
           <Button
             type="button"
@@ -705,7 +705,7 @@ function DifficultyRatiosEditor({
             className="h-6 px-2 text-xs font-semibold hover:bg-amber-100 hover:text-amber-700 border-border"
             onClick={() => applyPreset(50, 35, 15)}
           >
-            📖 Foundational (50/35/15)
+            Foundational (50/35/15)
           </Button>
         </div>
       </div>
@@ -714,7 +714,7 @@ function DifficultyRatiosEditor({
         {/* Easy */}
         <div className="p-3.5 rounded-xl border border-emerald-200 bg-card space-y-2.5">
           <div className="flex items-center justify-between">
-            <span className="text-emerald-700 font-semibold text-xs">🟢 Easy (Recall)</span>
+            <span className="text-emerald-700 font-semibold text-xs">Easy (Recall)</span>
             <div className="flex items-center gap-1">
               <Button
                 type="button"
@@ -774,7 +774,7 @@ function DifficultyRatiosEditor({
         {/* Medium */}
         <div className="p-3.5 rounded-xl border border-amber-200 bg-card space-y-2.5">
           <div className="flex items-center justify-between">
-            <span className="text-amber-700 font-semibold text-xs">🟡 Medium (2-step)</span>
+            <span className="text-amber-700 font-semibold text-xs">Medium (2-step)</span>
             <div className="flex items-center gap-1">
               <Button
                 type="button"
@@ -834,7 +834,7 @@ function DifficultyRatiosEditor({
         {/* Hard */}
         <div className="p-3.5 rounded-xl border border-rose-200 bg-card space-y-2.5">
           <div className="flex items-center justify-between">
-            <span className="text-rose-700 font-semibold text-xs">🔴 Hard (Multi-step)</span>
+            <span className="text-rose-700 font-semibold text-xs">Hard (Multi-step)</span>
             <div className="flex items-center gap-1">
               <Button
                 type="button"
@@ -896,16 +896,16 @@ function DifficultyRatiosEditor({
 }
 
 const QUESTION_OBJECTIVES_CONFIG = [
-  { id: "recall", label: "Direct Recall", icon: "🧠", color: "text-foreground", border: "border-border", bg: "bg-muted" },
-  { id: "understanding", label: "Understanding / Mechanism", icon: "⚙️", color: "text-primary", border: "border-primary/30", bg: "bg-primary/10" },
-  { id: "clinical_vignette", label: "Clinical Vignette (Case Scenario)", icon: "🏥", color: "text-emerald-700", border: "border-emerald-200", bg: "bg-emerald-50" },
-  { id: "tricky", label: "Tricky / Red-Herring", icon: "🪤", color: "text-rose-700", border: "border-rose-200", bg: "bg-rose-50" },
-  { id: "comparison", label: "Comparison / Differentiation", icon: "⚖️", color: "text-primary", border: "border-primary/30", bg: "bg-primary/10" },
-  { id: "application", label: "Application of Concepts", icon: "💡", color: "text-amber-700", border: "border-amber-200", bg: "bg-amber-50" },
-  { id: "identification", label: "Identification / Diagnosis", icon: "🔍", color: "text-primary", border: "border-primary/30", bg: "bg-primary/10" },
-  { id: "clinical_reasoning", label: "Clinical Case Reasoning", icon: "🩺", color: "text-primary", border: "border-primary/30", bg: "bg-primary/10" },
-  { id: "sequence", label: "Sequence / Step Progression", icon: "🔢", color: "text-amber-700", border: "border-amber-200", bg: "bg-amber-50" },
-  { id: "classification", label: "Classification / Taxonomy", icon: "🏷️", color: "text-primary", border: "border-primary/30", bg: "bg-primary/10" },
+  { id: "recall", label: "Direct Recall", icon: "", color: "text-foreground", border: "border-border", bg: "bg-muted" },
+  { id: "understanding", label: "Understanding / Mechanism", icon: "", color: "text-primary", border: "border-primary/30", bg: "bg-primary/10" },
+  { id: "clinical_vignette", label: "Clinical Vignette (Case Scenario)", icon: "", color: "text-emerald-700", border: "border-emerald-200", bg: "bg-emerald-50" },
+  { id: "tricky", label: "Tricky / Red-Herring", icon: "", color: "text-rose-700", border: "border-rose-200", bg: "bg-rose-50" },
+  { id: "comparison", label: "Comparison / Differentiation", icon: "", color: "text-primary", border: "border-primary/30", bg: "bg-primary/10" },
+  { id: "application", label: "Application of Concepts", icon: "", color: "text-amber-700", border: "border-amber-200", bg: "bg-amber-50" },
+  { id: "identification", label: "Identification / Diagnosis", icon: "", color: "text-primary", border: "border-primary/30", bg: "bg-primary/10" },
+  { id: "clinical_reasoning", label: "Clinical Case Reasoning", icon: "", color: "text-primary", border: "border-primary/30", bg: "bg-primary/10" },
+  { id: "sequence", label: "Sequence / Step Progression", icon: "", color: "text-amber-700", border: "border-amber-200", bg: "bg-amber-50" },
+  { id: "classification", label: "Classification / Taxonomy", icon: "", color: "text-primary", border: "border-primary/30", bg: "bg-primary/10" },
 ] as const;
 
 function QuestionTypeRatiosEditor({
@@ -1023,7 +1023,7 @@ function QuestionTypeRatiosEditor({
         <div className="flex items-center gap-2">
           {total === 0 ? (
             <Badge variant="outline" className="bg-muted text-foreground font-semibold border-border text-xs">
-              🎲 Random (All 0%)
+              Random (All 0%)
             </Badge>
           ) : (
             <Badge className="bg-primary/10 text-primary font-semibold border border-primary/30 text-xs">
@@ -1044,7 +1044,7 @@ function QuestionTypeRatiosEditor({
             className="h-6 px-2 text-xs font-semibold hover:bg-emerald-100 hover:text-emerald-700 border-border"
             onClick={() => applyPreset("clinical")}
           >
-            🏥 Clinical Vignettes Focus
+            Clinical Vignettes Focus
           </Button>
           <Button
             type="button"
@@ -1053,7 +1053,7 @@ function QuestionTypeRatiosEditor({
             className="h-6 px-2 text-xs font-semibold hover:bg-primary/10 hover:text-primary border-border"
             onClick={() => applyPreset("usmle")}
           >
-            📚 USMLE / Board Exam
+            USMLE / Board Exam
           </Button>
           <Button
             type="button"
@@ -1062,7 +1062,7 @@ function QuestionTypeRatiosEditor({
             className="h-6 px-2 text-xs font-semibold hover:bg-primary/10 hover:text-primary border-border"
             onClick={() => applyPreset("concepts")}
           >
-            ⚙️ Concepts &amp; Mechanisms
+            Concepts &amp; Mechanisms
           </Button>
           <Button
             type="button"
@@ -1071,7 +1071,7 @@ function QuestionTypeRatiosEditor({
             className="h-6 px-2 text-xs font-semibold hover:bg-primary/10 hover:text-primary border-border"
             onClick={() => applyPreset("balanced")}
           >
-            ⚖️ Equal 10% Each
+            Equal 10% Each
           </Button>
           <Button
             type="button"
@@ -1080,7 +1080,7 @@ function QuestionTypeRatiosEditor({
             className="h-6 px-2 text-xs font-semibold hover:bg-rose-100 hover:text-rose-700 border-border text-muted-foreground"
             onClick={() => applyPreset("reset")}
           >
-            🔄 Reset All (0%)
+            Reset All (0%)
           </Button>
         </div>
       </div>
@@ -1159,10 +1159,10 @@ function QuestionTypeRatiosEditor({
 }
 
 const LENGTH_STYLES_CONFIG = [
-  { id: "short_direct", label: "Short & Direct (1-2 sentences)", icon: "⚡", color: "text-emerald-700", border: "border-emerald-200", bg: "bg-emerald-50", desc: "Core definitions, hallmarks, recall. Fast-paced." },
-  { id: "medium_case", label: "Medium / Clinical (2-4 sentences)", icon: "🔬", color: "text-primary", border: "border-primary/30", bg: "bg-primary/10", desc: "Focused clinical presentations or mechanistic problems." },
-  { id: "long_vignette", label: "Long Board Vignette (5-7 sentences)", icon: "🏥", color: "text-rose-700", border: "border-rose-200", bg: "bg-rose-50", desc: "Full USMLE-style case with demographics, vitals, labs." },
-  { id: "tricky_trap", label: "Tricky / Confusing (Cognitive Trap)", icon: "🪤", color: "text-amber-700", border: "border-amber-200", bg: "bg-amber-50", desc: "One alluring wrong option. Requires careful reading." },
+  { id: "short_direct", label: "Short & Direct (1-2 sentences)", icon: "", color: "text-emerald-700", border: "border-emerald-200", bg: "bg-emerald-50", desc: "Core definitions, hallmarks, recall. Fast-paced." },
+  { id: "medium_case", label: "Medium / Clinical (2-4 sentences)", icon: "", color: "text-primary", border: "border-primary/30", bg: "bg-primary/10", desc: "Focused clinical presentations or mechanistic problems." },
+  { id: "long_vignette", label: "Long Board Vignette (5-7 sentences)", icon: "", color: "text-rose-700", border: "border-rose-200", bg: "bg-rose-50", desc: "Full USMLE-style case with demographics, vitals, labs." },
+  { id: "tricky_trap", label: "Tricky / Confusing (Cognitive Trap)", icon: "", color: "text-amber-700", border: "border-amber-200", bg: "bg-amber-50", desc: "One alluring wrong option. Requires careful reading." },
 ] as const;
 
 function LengthRatiosEditor({
@@ -1240,16 +1240,16 @@ function LengthRatiosEditor({
         <span className="text-muted-foreground font-medium text-xs">Quick Presets:</span>
         <div className="flex flex-wrap items-center gap-1.5">
           <Button type="button" size="sm" variant="outline" className="h-6 px-2 text-xs font-semibold hover:bg-primary/10 hover:text-primary border-border" onClick={() => applyPreset("balanced")}>
-            ⚖️ Balanced (40/40/10/10)
+            Balanced (40/40/10/10)
           </Button>
           <Button type="button" size="sm" variant="outline" className="h-6 px-2 text-xs font-semibold hover:bg-emerald-100 hover:text-emerald-700 border-border" onClick={() => applyPreset("short_heavy")}>
-            ⚡ Short-Heavy (60/30/5/5)
+            Short-Heavy (60/30/5/5)
           </Button>
           <Button type="button" size="sm" variant="outline" className="h-6 px-2 text-xs font-semibold hover:bg-rose-100 hover:text-rose-700 border-border" onClick={() => applyPreset("clinical")}>
-            🏥 Clinical-Heavy (10/30/50/10)
+            Clinical-Heavy (10/30/50/10)
           </Button>
           <Button type="button" size="sm" variant="outline" className="h-6 px-2 text-xs font-semibold hover:bg-muted border-border text-muted-foreground" onClick={() => applyPreset("reset")}>
-            🔄 Equal 25% Each
+            Equal 25% Each
           </Button>
         </div>
       </div>
@@ -1542,7 +1542,7 @@ function AquaMcqForgeStudio() {
     } catch {}
 
     const modeLabel = topics.length === 0 ? "Full Document Mode (Single Topic)" : `${topics.length} Sub-Topic Mode`;
-    const apiLabel = job?.api_mode === "batch" ? "💰 50% Batch API (Cost Saver)" : "⚡ Standard Realtime API";
+    const apiLabel = job?.api_mode === "batch" ? "50% Batch API (Cost Saver)" : "Standard Realtime API";
     setRunnerLog((prev) => [
       `[${new Date().toLocaleTimeString()}] Generation started [${modeLabel} • ${apiLabel}]...`,
       ...prev,
@@ -1558,26 +1558,26 @@ function AquaMcqForgeStudio() {
 
         if (res.failures?.length) {
           for (const f of res.failures) {
-            setRunnerLog((prev) => [`⚠️ ${f}`, ...prev.slice(0, 50)]);
+            setRunnerLog((prev) => [`${f}`, ...prev.slice(0, 50)]);
           }
         }
 
         if (res.newItems?.length) {
           for (const item of res.newItems) {
-            const imgBadge = item.hasImage ? " 🔬 [Real Medical Literature Image]" : "";
+            const imgBadge = item.hasImage ? " [Real Medical Literature Image]" : "";
             setRunnerLog((prev) => [
-              `✅ Authored #${item.order}: [${item.form === "B" ? "Combined" : "Standard"}] ${item.difficulty.toUpperCase()} — "${item.stem.slice(0, 60)}..."${imgBadge}`,
+              `Authored #${item.order}: [${item.form === "B" ? "Combined" : "Standard"}] ${item.difficulty.toUpperCase()} — "${item.stem.slice(0, 60)}..."${imgBadge}`,
               ...prev.slice(0, 50),
             ]);
           }
           await refresh();
         } else if (res.generatedCount > 0) {
-          setRunnerLog((prev) => [`✅ Authored ${res.generatedCount} question(s) — Total in job: ${res.totalItems}`, ...prev.slice(0, 50)]);
+          setRunnerLog((prev) => [`Authored ${res.generatedCount} question(s) — Total in job: ${res.totalItems}`, ...prev.slice(0, 50)]);
           await refresh();
         }
 
         if (res.totalItems >= targetCount) {
-          setRunnerLog((prev) => [`🎉 Target of ${targetCount} questions reached!`, ...prev.slice(0, 50)]);
+          setRunnerLog((prev) => [`Target of ${targetCount} questions reached!`, ...prev.slice(0, 50)]);
           toast.success("Target question count reached!");
           patchJobQuietly({ status: "completed" });
           try {
@@ -1593,7 +1593,7 @@ function AquaMcqForgeStudio() {
       }
     } catch (err: any) {
       toast.error(err?.message || "Generation error.");
-      setRunnerLog((prev) => [`❌ Error: ${err?.message}`, ...prev.slice(0, 50)]);
+      setRunnerLog((prev) => [`Error: ${err?.message}`, ...prev.slice(0, 50)]);
     } finally {
       setRunning(false);
       await refresh();
@@ -1625,7 +1625,7 @@ function AquaMcqForgeStudio() {
     if (isGenerating && currentTotal < targetCount && sources.length > 0) {
       autoResumedRef.current = true;
       setRunnerLog((prev) => [
-        `[${new Date().toLocaleTimeString()}] 🔄 Resumed active generation session (${currentTotal}/${targetCount} questions)...`,
+        `[${new Date().toLocaleTimeString()}] Resumed active generation session (${currentTotal}/${targetCount} questions)...`,
         ...prev,
       ]);
       void startGeneration();
@@ -1666,7 +1666,7 @@ function AquaMcqForgeStudio() {
                     : "bg-primary/10 text-primary border-primary/30"
                 }
               >
-                {job.source_mode === "strict" ? "🔒 Strict Source" : "🧠 Source + Reasoning"}
+                {job.source_mode === "strict" ? "Strict Source" : "Source + Reasoning"}
               </Badge>
               <Badge
                 variant="outline"
@@ -1676,14 +1676,14 @@ function AquaMcqForgeStudio() {
                     : "bg-muted text-foreground border-border font-medium"
                 }
               >
-                {job.api_mode === "batch" ? "💰 50% Batch API (Cost Saver)" : "⚡ Standard Realtime API"}
+                {job.api_mode === "batch" ? "50% Batch API (Cost Saver)" : "Standard Realtime API"}
               </Badge>
               <Badge variant="outline" className="bg-primary/10 text-primary border-primary/30">
-                {topics.length === 0 ? "📄 Full Document Mode (Single Topic)" : `📑 ${topics.length} Sub-Topics`}
+                {topics.length === 0 ? "Full Document Mode (Single Topic)" : `${topics.length} Sub-Topics`}
               </Badge>
               {job.include_images && (
                 <Badge variant="outline" className="bg-primary/10 text-primary border-primary/30">
-                  🎨 Pure AI Diagrams
+                  Pure AI Diagrams
                 </Badge>
               )}
             </h1>
@@ -2008,7 +2008,7 @@ function AquaMcqForgeStudio() {
                             : "bg-muted text-foreground"
                         }
                       >
-                        {job.api_mode === "batch" ? "💰 50% Batch Active" : "⚡ Standard Realtime"}
+                        {job.api_mode === "batch" ? "50% Batch Active" : "Standard Realtime"}
                       </Badge>
                     </div>
 
@@ -2040,7 +2040,7 @@ function AquaMcqForgeStudio() {
                         }`}
                       >
                         <div className="font-semibold text-sm text-amber-700 flex items-center gap-2">
-                          <span className="text-base">💰</span> 50% Batch API Mode
+                          <span className="text-base"></span> 50% Batch API Mode
                         </div>
                         <p className="text-xs text-muted-foreground mt-1">
                           Token-efficient batch authoring with multi-question sharing to save 50% on API costs.
@@ -2205,7 +2205,7 @@ function AquaMcqForgeStudio() {
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-semibold text-foreground">Generation Setup:</span>
                       <Badge variant="outline" className="bg-card border-border font-semibold text-foreground">
-                        {topics.length === 0 ? "📄 Full Document (Single Topic)" : `📑 ${topics.length} Sub-Topics`}
+                        {topics.length === 0 ? "Full Document (Single Topic)" : `${topics.length} Sub-Topics`}
                       </Badge>
                       <Badge
                         variant="outline"
@@ -2215,11 +2215,11 @@ function AquaMcqForgeStudio() {
                             : "bg-primary/10 text-primary border-primary/30 font-medium"
                         }
                       >
-                        {job.api_mode === "batch" ? "💰 50% Batch API" : "⚡ Standard Realtime"}
+                        {job.api_mode === "batch" ? "50% Batch API" : "Standard Realtime"}
                       </Badge>
                       {job.include_images && (
                         <Badge variant="outline" className="bg-emerald-50 text-emerald-700 border-emerald-200 font-semibold">
-                          🎨 AI Diagrams Active
+                          AI Diagrams Active
                         </Badge>
                       )}
                     </div>
@@ -2237,7 +2237,7 @@ function AquaMcqForgeStudio() {
                           patchJobQuietly({ api_mode: next });
                         }}
                       >
-                        {job.api_mode === "batch" ? "💰 Mode: 50% Batch" : "⚡ Mode: Standard"}
+                        {job.api_mode === "batch" ? "Mode: 50% Batch" : "Mode: Standard"}
                       </Button>
 
                       <Button
@@ -2314,7 +2314,7 @@ function AquaMcqForgeStudio() {
                           <Globe size={13} className="text-primary" /> Source Fidelity Split
                         </div>
                         <div className="text-sm font-semibold text-foreground mt-1">
-                          🔒 {job.strict_questions_count ?? (job.source_mode === "reasoning" ? 0 : (job.total_questions ?? 20))} Strict PDF / 🧠 {Math.max(0, (job.total_questions ?? 20) - (job.strict_questions_count ?? (job.source_mode === "reasoning" ? 0 : (job.total_questions ?? 20))))} AI Reasoning
+                          {job.strict_questions_count ?? (job.source_mode === "reasoning" ? 0 : (job.total_questions ?? 20))} Strict PDF / {Math.max(0, (job.total_questions ?? 20) - (job.strict_questions_count ?? (job.source_mode === "reasoning" ? 0 : (job.total_questions ?? 20))))} AI Reasoning
                         </div>
                         <p className="text-xs text-muted-foreground mt-0.5">
                           Total target: {job.total_questions ?? 20} questions

@@ -360,26 +360,17 @@ function SonicPage() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <section className="pt-28 pb-8 md:pt-32 md:pb-10">
-        <div className="mx-auto max-w-4xl px-4 md:px-8 text-center">
-          <span className="inline-flex items-center gap-2 rounded-full bg-card border border-primary/30 px-4 py-1.5 text-xs font-bold first-letter:uppercase text-primary">
-            <Zap size={12} strokeWidth={3} /> sonic · immediate import
-          </span>
-          <h1 className="mt-6 font-bold leading-[1.05] tracking-tight lowercase" style={{ fontSize: "clamp(2rem, 5.5vw, 4rem)" }}>
-            sonic overnight batch.
-          </h1>
-          <p className="mt-4 text-base md:text-lg text-muted-foreground max-w-2xl mx-auto">
-            queue multiple PDFs, each with its own course and section. Sonic reads 2 pages at a time, solves each question with Gemini right away, and imports it before the next page — no waiting on batch APIs.
-          </p>
-        </div>
+      <section className="ad-head mx-auto max-w-3xl">
+        <h1>Sonic overnight batch</h1>
+        <p>Queue multiple PDFs, each with its own course and section. Sonic reads 2 pages at a time, solves each question with Gemini right away, and imports it before the next page: no waiting on batch APIs.</p>
       </section>
 
       <section className="mx-auto max-w-4xl px-4 md:px-8 pb-24 space-y-6">
         {/* Key status */}
         <div className="rounded-2xl bg-card border p-4 flex items-center gap-3"
-             style={{ borderColor: keyStatus?.present ? "#c7d2fe" : "#fecaca" }}>
+             style={{ borderColor: keyStatus?.present ? "var(--border)" : "color-mix(in oklab, var(--destructive) 30%, white)" }}>
           <div className="grid place-items-center h-10 w-10 rounded-xl text-white shrink-0"
-               style={{ background: keyStatus?.present ? "#6366f1" : "#ef4444" }}>
+               style={{ background: keyStatus?.present ? "var(--primary)" : "var(--destructive)" }}>
             <KeyRound size={18} strokeWidth={2.5} />
           </div>
           <div className="flex-1 min-w-0">
@@ -388,7 +379,7 @@ function SonicPage() {
               : keyStatus.present ? <div className="text-sm font-semibold">Connected · slot {keyStatus.slot} <span className="font-mono text-xs text-muted-foreground">{keyStatus.masked}</span></div>
               : <div className="text-sm font-semibold text-rose-700">No key configured</div>}
           </div>
-          <a href="/admin/ai-keys" className="btn-chunky !py-1.5 !px-3 text-xs">{keyStatus?.present ? "Manage" : "Add key"}</a>
+          <a href="/admin/ai-keys" className="ad-quiet ad-quiet-s text-xs">{keyStatus?.present ? "Manage" : "Add key"}</a>
         </div>
 
         {/* Setup */}
@@ -487,7 +478,7 @@ function SonicPage() {
                     <select value={p.subjectId} disabled={busy || !p.groupId}
                             onChange={(e) => updatePdf(p.key, { subjectId: e.target.value })}
                             className={selectCls}>
-                      <option value="__auto__">✨ Auto-sort ({subjects.length} subjects)</option>
+                      <option value="__auto__">Auto-sort ({subjects.length} subjects)</option>
                       {subjects.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
                     </select>
                   </div>
@@ -499,9 +490,9 @@ function SonicPage() {
           <div className="flex flex-wrap items-center gap-3 pt-2">
             <button onClick={handleStart} disabled={!canStart}
                     className="btn-chunky btn-chunky--lg inline-flex items-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed"
-                    style={{ background: "#6366f1", color: "white" }}>
+                    style={{ background: "var(--primary)", color: "white" }}>
               {busy ? <Loader2 size={16} className="animate-spin" /> : <Zap size={16} strokeWidth={3} />}
-              {busy ? "running…" : "▶ Start queue"}
+              {busy ? "running…" : "Start queue"}
             </button>
             {busy && (
               <button onClick={stopQueue} className="btn-chunky inline-flex items-center gap-2 !bg-rose-50 !text-rose-700">
@@ -524,11 +515,11 @@ function SonicPage() {
         </div>
 
         {/* Recent jobs */}
-        <div className="rounded-2xl bg-card border p-4 md:p-6" style={{ borderColor: "#e0e7ff" }}>
+        <div className="rounded-2xl bg-card border p-4 md:p-6" style={{ borderColor: "var(--border)" }}>
           <div className="flex items-center justify-between mb-3">
             <h2 className="text-lg font-bold">Recent Sonic jobs</h2>
-            <button onClick={refreshJobs} className="btn-chunky !py-1 !px-3 text-xs inline-flex items-center gap-1">
-              <RefreshCw size={12} strokeWidth={3} /> refresh
+            <button onClick={refreshJobs} className="ad-quiet ad-quiet-s text-xs inline-flex items-center gap-1">
+              <RefreshCw size={12} strokeWidth={3} /> Refresh
             </button>
           </div>
           {jobs.length === 0 && <p className="text-sm text-muted-foreground">No jobs yet.</p>}

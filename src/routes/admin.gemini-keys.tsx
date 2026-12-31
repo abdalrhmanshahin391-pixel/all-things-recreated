@@ -144,7 +144,6 @@ function GeminiKeysPage() {
             <Key className="w-5 h-5 text-foreground" />
           </div>
           <div>
-            <p className="text-xs font-semibold text-primary first-letter:uppercase">Batch pipeline</p>
             <h1 className="text-3xl md:text-4xl font-semibold">Gemini batch keys</h1>
           </div>
         </div>

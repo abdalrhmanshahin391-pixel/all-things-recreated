@@ -420,10 +420,10 @@ function TransferPage() {
                   onClick={() => setMode(m.id)}
                   disabled={!!busy}
                   className={`text-left rounded-xl border p-4 transition ${
-                    active ? "border-emerald-200 bg-emerald-50 ring-2 ring-emerald-200" : "border-border hover:border-foreground/30"
+                    active ? "border-primary bg-primary/10 ring-1 ring-primary" : "border-border hover:border-foreground/30"
                   }`}
                 >
-                  <Icon size={18} className={active ? "text-emerald-700" : "text-muted-foreground"} />
+                  <Icon size={18} className={active ? "text-primary" : "text-muted-foreground"} />
                   <div className="mt-2 text-sm font-semibold">{m.title}</div>
                   <div className="text-xs text-muted-foreground mt-1 leading-snug">{m.note}</div>
                 </button>

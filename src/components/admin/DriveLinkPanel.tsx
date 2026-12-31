@@ -122,7 +122,7 @@ export function DriveLinkPanel() {
         <button
           onClick={handleSnapshot}
           disabled={busy !== null}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-foreground text-background text-sm font-semibold disabled:opacity-50"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-semibold disabled:opacity-50"
         >
           {busy === "snapshot" ? <Loader2 size={15} className="animate-spin" /> : <CloudUpload size={15} />}
           Update Drive snapshot

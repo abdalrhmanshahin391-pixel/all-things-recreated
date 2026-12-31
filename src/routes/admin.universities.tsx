@@ -599,7 +599,7 @@ function EditPanel({ u, onSaved }: { u: University; onSaved: () => void }) {
               <button
                 onClick={uploadLogo}
                 disabled={uploadingLogo}
-                className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-foreground text-background font-semibold text-xs hover:bg-foreground/90 disabled:opacity-50"
+                className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-primary text-primary-foreground font-semibold text-xs hover:bg-primary/90 disabled:opacity-50"
               >
                 <Upload size={12} /> {uploadingLogo ? "Uploading..." : "Replace logo"}
               </button>
@@ -754,7 +754,7 @@ function TagsPanel({
         </select>
         <button
           onClick={add}
-          className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-foreground text-background font-semibold text-xs hover:bg-foreground/90"
+          className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-primary text-primary-foreground font-semibold text-xs hover:bg-primary/90"
         >
           <Plus size={12} /> Add tag
         </button>

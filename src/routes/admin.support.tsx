@@ -295,7 +295,7 @@ function PageTab() {
           <div className="flex items-center justify-between">
             <h3 className="font-bold text-sm">Topics users can choose</h3>
             <button type="button" onClick={() => setS({ ...s, categories: [...s.categories, { key: `topic${s.categories.length + 1}`, en: "New topic", ar: "موضوع جديد" }] })}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-foreground text-background text-xs font-bold">
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary text-primary-foreground text-xs font-bold">
               <Plus size={13} /> Add
             </button>
           </div>
@@ -324,7 +324,7 @@ function PageTab() {
       <section className="rounded-2xl border border-border bg-card p-5">
         <div className="flex items-center justify-between">
           <h2 className="font-bold">Contact options</h2>
-          <button type="button" onClick={addChannel} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-foreground text-background text-xs font-bold">
+          <button type="button" onClick={addChannel} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary text-primary-foreground text-xs font-bold">
             <Plus size={13} /> Add
           </button>
         </div>

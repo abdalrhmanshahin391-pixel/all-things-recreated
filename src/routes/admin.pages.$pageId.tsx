@@ -303,7 +303,7 @@ function SectionEditor({
             <button
               type="button"
               onClick={addChild}
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-foreground text-background text-xs font-semibold"
+              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-primary text-primary-foreground text-xs font-semibold"
             >
               <Plus size={12} /> Sub-section
             </button>

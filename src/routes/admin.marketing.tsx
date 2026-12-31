@@ -56,11 +56,8 @@ function MarketingPage() {
       <main className="mx-auto max-w-6xl px-6 pt-32 pb-20">
         <div className="mb-10 flex items-end justify-between gap-4 flex-wrap">
           <div>
-            <p className="mb-3 text-xs font-semibold text-amber-700 first-letter:uppercase">
-              Admin · Marketing
-            </p>
             <h1 className="text-4xl md:text-5xl font-semibold flex items-center gap-3">
-              <BarChart3 className="w-9 h-9 text-amber-700" />
+              <BarChart3 className="w-9 h-9 " />
               Audience overview
             </h1>
           </div>
@@ -126,18 +123,14 @@ function BigCard({
   hint: string;
   tone: "emerald" | "amber" | "rose";
 }) {
-  const ring =
-    tone === "emerald"
-      ? "from-emerald-600 to-emerald-600 border-emerald-200 text-emerald-700"
-      : tone === "amber"
-        ? "from-amber-600 to-amber-600 border-amber-200 text-amber-700"
-        : "from-rose-600 to-rose-600 border-rose-200 text-rose-700";
+  const ink =
+    tone === "emerald" ? "text-emerald-700" : tone === "amber" ? "text-amber-700" : "text-primary";
   return (
-    <div className={`relative overflow-hidden rounded-2xl border bg-gradient-to-br ${ring} p-6`}>
-      <div className="flex items-center gap-2 text-xs first-letter:uppercase font-semibold opacity-80">
+    <div className={`rounded-2xl border bg-card p-6`}>
+      <div className={`flex items-center gap-2 text-sm font-semibold ${ink}`}>
         {icon} {label}
       </div>
-      <div className="mt-4 text-5xl font-bold text-foreground">{value.toLocaleString()}</div>
+      <div className="mt-4 text-5xl font-bold tabular-nums text-foreground">{value.toLocaleString()}</div>
       <div className="mt-2 text-xs text-muted-foreground">{hint}</div>
     </div>
   );

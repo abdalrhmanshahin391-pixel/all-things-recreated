@@ -166,7 +166,6 @@ function DatabaseUltimate() {
       <main className="mx-auto max-w-5xl px-5 py-12">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="text-xs font-bold first-letter:uppercase text-muted-foreground">Admin · Foundations</p>
             <h1 className="mt-2 flex items-center gap-3 text-3xl font-bold tracking-tight text-foreground md:text-4xl">
               <Database className="h-8 w-8 text-primary" /> Database Ultimate
             </h1>

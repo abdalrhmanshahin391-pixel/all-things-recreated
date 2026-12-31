@@ -98,9 +98,6 @@ function AdminSiteSettings() {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <div className="max-w-2xl mx-auto px-6 pt-28 pb-24">
-        <Link to="/" className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted-foreground hover:text-primary">
-          <ArrowLeft size={14} /> Home
-        </Link>
         <h1 className="mt-6 text-3xl font-bold tracking-tight">Site Settings</h1>
         <p className="mt-2 text-muted-foreground">
           Change the site name shown across the app — including every summary cover, watermark, and PDF.
@@ -133,7 +130,7 @@ function AdminSiteSettings() {
           <button
             onClick={save}
             disabled={saving}
-            className="inline-flex items-center gap-2 rounded-full bg-foreground px-6 py-3 text-sm font-semibold text-background disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground disabled:opacity-50"
           >
             <Save size={14} /> {saving ? "Saving…" : "Save changes"}
           </button>

@@ -373,11 +373,11 @@ function AquaMcqForgeReview() {
 
                         {item.objective === "tricky" ? (
                           <Badge className="bg-amber-50 text-amber-700 border-amber-200 gap-1 text-xs font-semibold">
-                            ⚠️ Cognitive Trap
+                            Cognitive Trap
                           </Badge>
                         ) : item.objective === "recall" ? (
                           <Badge className="bg-primary/10 text-primary border-primary/30 gap-1 text-xs font-semibold">
-                            ⚡ Direct PDF Recall
+                            Direct PDF Recall
                           </Badge>
                         ) : (
                           <Badge variant="outline" className="text-xs text-muted-foreground first-letter:uppercase">
@@ -459,31 +459,31 @@ function AquaMcqForgeReview() {
                           <div className="font-semibold text-foreground mb-2">7-Point Quality Checklist:</div>
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                             <div className="flex items-center gap-1.5">
-                              {checks.answer_supported_by_source ? "✅" : "❌"}{" "}
+                              {checks.answer_supported_by_source ? "✓" : "✕"}{" "}
                               <span>Answer supported by source</span>
                             </div>
                             <div className="flex items-center gap-1.5">
-                              {checks.exactly_one_correct_answer ? "✅" : "❌"}{" "}
+                              {checks.exactly_one_correct_answer ? "✓" : "✕"}{" "}
                               <span>Unambiguous single correct answer</span>
                             </div>
                             <div className="flex items-center gap-1.5">
-                              {checks.distractors_plausible ? "✅" : "❌"}{" "}
+                              {checks.distractors_plausible ? "✓" : "✕"}{" "}
                               <span>Distractors plausible & challenging</span>
                             </div>
                             <div className="flex items-center gap-1.5">
-                              {checks.explanation_agrees_with_source ? "✅" : "❌"}{" "}
+                              {checks.explanation_agrees_with_source ? "✓" : "✕"}{" "}
                               <span>Explanation agrees with source</span>
                             </div>
                             <div className="flex items-center gap-1.5">
-                              {checks.difficulty_matches_target ? "✅" : "❌"}{" "}
+                              {checks.difficulty_matches_target ? "✓" : "✕"}{" "}
                               <span>Difficulty matches target</span>
                             </div>
                             <div className="flex items-center gap-1.5">
-                              {checks.question_type_correct ? "✅" : "❌"}{" "}
+                              {checks.question_type_correct ? "✓" : "✕"}{" "}
                               <span>Form matches Standard/Combined</span>
                             </div>
                             <div className="flex items-center gap-1.5">
-                              {checks.no_information_outside_source ? "✅" : "❌"}{" "}
+                              {checks.no_information_outside_source ? "✓" : "✕"}{" "}
                               <span>Zero unverified outside information</span>
                             </div>
                           </div>

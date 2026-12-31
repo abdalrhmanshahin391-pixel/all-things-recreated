@@ -172,7 +172,7 @@ function BlockEditor({
               {block.kind === "stats" ? "Numbers" : block.kind === "team" ? "People" : "Cards"}
             </h3>
             <button type="button" onClick={() => setItems([...items, {}])}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-foreground text-background text-xs font-bold">
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary text-primary-foreground text-xs font-bold">
               <Plus size={13} /> Add
             </button>
           </div>

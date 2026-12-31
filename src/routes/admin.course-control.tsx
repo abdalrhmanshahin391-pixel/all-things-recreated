@@ -345,7 +345,7 @@ function CourseControlPage() {
                     <button
                       onClick={() => save(r)}
                       disabled={saving === r.id || !dirty[r.id]}
-                      className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-foreground text-background text-sm font-semibold disabled:opacity-40"
+                      className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-semibold disabled:opacity-40"
                     >
                       {saving === r.id ? <Loader2 size={15} className="animate-spin" /> : <Save size={15} />}
                       Save
@@ -387,14 +387,14 @@ function Toggle({
       onClick={() => onChange(!on)}
       className="w-full flex items-center gap-2 px-3 py-2 rounded-lg border text-sm font-semibold text-start transition-colors"
       style={{
-        borderColor: on ? (danger ? "#fecaca" : "#bbf7d0") : "#e2e8f0",
-        background: on ? (danger ? "#fef2f2" : "#f0fdf4") : "#fff",
-        color: on ? (danger ? "#b91c1c" : "#15803d") : "#475569",
+        borderColor: on && danger ? "#fecdd3" : "var(--border)",
+        background: on && danger ? "#fff1f2" : "#ffffff",
+        color: on ? (danger ? "#be123c" : "var(--foreground)") : "var(--muted-foreground)",
       }}
     >
       <span
         className="inline-flex w-9 h-5 rounded-full p-0.5 shrink-0 transition-colors"
-        style={{ background: on ? (danger ? "#ef4444" : "#22c55e") : "#cbd5e1" }}
+        style={{ background: on ? (danger ? "#be123c" : "var(--primary)") : "var(--input)" }}
       >
         <span
           className="w-4 h-4 rounded-full bg-card transition-transform"

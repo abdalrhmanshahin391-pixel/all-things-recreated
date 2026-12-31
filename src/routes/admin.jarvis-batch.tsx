@@ -315,7 +315,7 @@ function JarvisBatchPage() {
             onChange={(e) => setFile(e.target.files?.[0] ?? null)} className="sr-only" />
           <div className="mb-3 flex flex-wrap items-center gap-3 rounded-xl border border-border bg-muted p-3">
             <button type="button" onClick={() => fileRef.current?.click()} disabled={!!busy}
-              className="inline-flex items-center gap-2 rounded-lg bg-primary hover:bg-primary/90 disabled:opacity-50 px-4 py-2 text-sm font-semibold">
+              className="inline-flex items-center gap-2 rounded-lg bg-primary hover:bg-primary/90 disabled:opacity-50 px-4 py-2 text-sm font-semibold text-primary-foreground">
               <Upload className="w-4 h-4" /> Choose PDF
             </button>
             <span className="text-xs text-muted-foreground">{file ? file.name : "No PDF selected"}</span>
@@ -346,7 +346,7 @@ function JarvisBatchPage() {
           <label className="block text-xs first-letter:uppercase text-muted-foreground mb-1">Subject</label>
           <select value={subjectId} onChange={(e) => setSubjectId(e.target.value)} disabled={!groupId}
             className={`w-full rounded-lg border px-3 py-2 text-sm mb-3 disabled:opacity-50 ${autoSort ? "border-primary/30 bg-primary/10" : "border-border bg-muted"}`}>
-            <option value="__auto__" className="bg-card">🪄 Auto-sort by subject ({subjects.length || "all"} subjects in section)</option>
+            <option value="__auto__" className="bg-card">Auto-sort by subject ({subjects.length || "all"} subjects in section)</option>
             {subjects.map((s) => <option key={s.id} value={s.id} className="bg-card">{s.name}</option>)}
           </select>
 
@@ -368,7 +368,7 @@ function JarvisBatchPage() {
             className="w-full rounded-lg border border-border bg-muted px-3 py-2 text-sm mb-4" />
 
           <button onClick={onSubmit} disabled={!file || !!busy}
-            className="inline-flex items-center gap-2 rounded-lg bg-primary hover:bg-primary/90 disabled:opacity-50 px-4 py-2 font-semibold">
+            className="inline-flex items-center gap-2 rounded-lg bg-primary hover:bg-primary/90 disabled:opacity-50 px-4 py-2 font-semibold text-primary-foreground">
             {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
             {busy || "Submit batch"}
           </button>
@@ -418,10 +418,10 @@ function JarvisBatchPage() {
                         <FileText className="w-4 h-4 text-muted-foreground shrink-0" /> {j.pdf_name}
                       </div>
                       <div className="text-xs text-muted-foreground mt-0.5">
-                        {created} · {ageMin}min ago · {count} questions · {j.auto_sort ? "🪄 auto-sort" : "fixed subject"}
+                        {created} · {ageMin}min ago · {count} questions · {j.auto_sort ? "auto-sort" : "fixed subject"}
                         {isTwoPass && <span className="ml-1 text-primary">· 2-pass</span>}
                       </div>
-                      {j.last_error && <div className="mt-1 text-xs text-rose-700 break-words">⚠ {j.last_error.slice(0, 200)}</div>}
+                      {j.last_error && <div className="mt-1 text-xs text-rose-700 break-words">{j.last_error.slice(0, 200)}</div>}
                       {j.result_summary && (
                         <div className="mt-1 text-xs text-emerald-700">
                           ✓ Imported {j.result_summary.inserted ?? 0}
@@ -452,7 +452,7 @@ function JarvisBatchPage() {
                       </button>
                     )}
                     {isSolverDone && isTwoPass && !j.classifier_batch_id && (
-                      <button onClick={() => onSubmitClassifier(j.id)} className="inline-flex items-center gap-1.5 text-xs rounded-md bg-primary hover:bg-primary/90 px-2.5 py-1 font-semibold">
+                      <button onClick={() => onSubmitClassifier(j.id)} className="inline-flex items-center gap-1.5 text-xs rounded-md bg-primary hover:bg-primary/90 px-2.5 py-1 font-semibold text-primary-foreground">
                         <Brain className="w-3 h-3" /> Submit classifier batch
                       </button>
                     )}

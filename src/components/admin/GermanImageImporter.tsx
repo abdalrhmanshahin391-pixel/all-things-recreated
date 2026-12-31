@@ -160,7 +160,7 @@ export function GermanImageImporter({
                 key={p}
                 onClick={() => setProvider(p)}
                 className={`text-xs font-semibold px-3 py-1.5 rounded-full ${
-                  provider === p ? "bg-foreground text-background" : "bg-muted text-foreground"
+                  provider === p ? "bg-primary text-primary-foreground" : "bg-muted text-foreground"
                 }`}
               >
                 {p === "lovable" ? "Lovable AI" : "Gemini (saved key)"}
@@ -213,7 +213,7 @@ export function GermanImageImporter({
               <button
                 onClick={runSave}
                 disabled={saving}
-                className="inline-flex items-center gap-2 rounded-full bg-foreground text-background text-sm font-semibold px-4 py-2 disabled:opacity-50"
+                className="inline-flex items-center gap-2 rounded-full bg-primary text-primary-foreground text-sm font-semibold px-4 py-2 disabled:opacity-50"
               >
                 {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
                 Save {pairs.filter((p) => p._ok).length} {kind}

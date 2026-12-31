@@ -1368,7 +1368,7 @@ function JobRow({
               title={job.autoSort ? `Gemini will sort each question into one of ${subjects.length} subjects in this section` : undefined}
             >
               <option value="">Subject…</option>
-              <option value="__auto__">🪄 Auto-sort by subject ({subjects.length})</option>
+              <option value="__auto__">Auto-sort by subject ({subjects.length})</option>
               {subjects.map((s) => (
                 <option key={s.id} value={s.id}>{s.name}</option>
               ))}
@@ -1423,7 +1423,7 @@ function JobRow({
               {job.autoSort && job.perSubject && Object.keys(job.perSubject).length > 0 && (
                 <details className="text-primary" open>
                   <summary className="cursor-pointer">
-                    🪄 Auto-sorted into {Object.keys(job.perSubject).length} subject{Object.keys(job.perSubject).length === 1 ? "" : "s"}
+                    Auto-sorted into {Object.keys(job.perSubject).length} subject{Object.keys(job.perSubject).length === 1 ? "" : "s"}
                     {job.unknownSubject > 0 && (
                       <span className="text-amber-700"> · {job.unknownSubject} unknown → fallback</span>
                     )}
@@ -1439,7 +1439,7 @@ function JobRow({
               )}
               {job.warnings > 0 && job.warningLog && job.warningLog.length > 0 && (
                 <details className="text-amber-700">
-                  <summary className="cursor-pointer">⚠ {job.warnings} warning{job.warnings === 1 ? "" : "s"} — review</summary>
+                  <summary className="cursor-pointer">{job.warnings} warning{job.warnings === 1 ? "" : "s"} — review</summary>
                   <ul className="mt-1 ml-4 list-disc text-muted-foreground text-xs space-y-0.5">
                     {job.warningLog.slice(-8).map((w, i) => <li key={i}>{w}</li>)}
                   </ul>
@@ -1492,11 +1492,11 @@ function JobRow({
             </div>
           )}
           {job.status === "pending" && !job.subjectId && !job.autoSort && (
-            <div className="mt-2 text-xs text-amber-700">Pick course, section & subject — or use 🪄 Auto-sort to let Gemini split by subject.</div>
+            <div className="mt-2 text-xs text-amber-700">Pick course, section & subject — or use Auto-sort to let Gemini split by subject.</div>
           )}
           {job.status === "pending" && job.autoSort && (
             <div className="mt-2 text-xs text-primary">
-              🪄 Auto-sort on — Gemini will tag each question with one of the {subjects.length} subjects in <span className="text-foreground">{groups.find((g) => g.id === job.groupId)?.name || "this section"}</span>.
+              Auto-sort on — Gemini will tag each question with one of the {subjects.length} subjects in <span className="text-foreground">{groups.find((g) => g.id === job.groupId)?.name || "this section"}</span>.
             </div>
           )}
         </div>

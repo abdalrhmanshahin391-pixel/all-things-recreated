@@ -394,31 +394,18 @@ function VisionProBatch() {
   return (
     <div className="min-h-screen bg-background text-foreground">
 
-      <section className="relative pt-28 pb-10 md:pt-32 md:pb-14 overflow-hidden">
-        <div className="relative mx-auto max-w-3xl px-4 md:px-8 text-center">
-          <span
-            className="inline-flex items-center gap-2 rounded-full bg-card border px-4 py-1.5 text-xs font-bold first-letter:uppercase"
-            style={{ borderColor: "color-mix(in oklab, #7c3aed 30%, white)", color: "#7c3aed" }}
-          >
-            <Sparkles size={12} strokeWidth={3} />
-            vision pro · every question cut as a picture · gemini batch 50% off
-          </span>
-          <h1 className="mt-6 font-bold leading-[1.05] tracking-tight lowercase" style={{ fontSize: "clamp(2rem, 5.5vw, 4rem)" }}>
-            vision pro batch 50%.
-          </h1>
-          <p className="mt-4 text-base md:text-lg text-muted-foreground max-w-xl mx-auto">
-            the advanced scan importer: each page is photographed, every question is cut out as its own picture, then solved through the half-price batch queue.
-          </p>
-        </div>
+      <section className="ad-head mx-auto max-w-3xl">
+        <h1>Vision Pro batch 50%</h1>
+        <p>The advanced scan importer: each page is photographed, every question is cut out as its own picture, then solved through the half-price batch queue.</p>
       </section>
 
       <section className="mx-auto max-w-3xl px-4 md:px-8 pb-24 space-y-8">
         {/* Gemini key */}
         <div
           className="rounded-2xl bg-card border p-4 flex items-center gap-3"
-          style={{ borderColor: keyStatus?.present ? "color-mix(in oklab, var(--primary) 25%, white)" : "color-mix(in oklab, #ef4444 30%, white)" }}
+          style={{ borderColor: keyStatus?.present ? "color-mix(in oklab, var(--primary) 25%, white)" : "color-mix(in oklab, var(--destructive) 30%, white)" }}
         >
-          <div className="grid place-items-center h-10 w-10 rounded-xl shrink-0 text-white" style={{ background: keyStatus?.present ? "var(--primary)" : "#ef4444" }}>
+          <div className="grid place-items-center h-10 w-10 rounded-xl shrink-0 text-white" style={{ background: keyStatus?.present ? "var(--primary)" : "var(--destructive)" }}>
             <KeyRound size={18} strokeWidth={2.5} />
           </div>
           <div className="min-w-0 flex-1">
@@ -430,7 +417,7 @@ function VisionProBatch() {
                 </div>
               ) : <div className="text-sm font-semibold text-rose-700">No key configured</div>}
           </div>
-          <a href="/admin/gemini-keys" className="btn-chunky !py-1.5 !px-3 text-xs inline-flex items-center gap-1 shrink-0">
+          <a href="/admin/gemini-keys" className="ad-quiet ad-quiet-s text-xs inline-flex items-center gap-1 shrink-0">
             {keyStatus?.present ? "Manage" : "Add key"}
           </a>
         </div>
@@ -438,7 +425,7 @@ function VisionProBatch() {
         {/* Setup */}
         <div
           className="rounded-2xl bg-card border p-6 md:p-8 space-y-5"
-          style={{ borderColor: "color-mix(in oklab, #7c3aed 20%, white)" }}
+          style={{ borderColor: "color-mix(in oklab, var(--primary) 20%, white)" }}
         >
           <div className="grid gap-4 md:grid-cols-3">
             <label className="space-y-1.5">
@@ -472,7 +459,7 @@ function VisionProBatch() {
             <button
               type="button" onClick={() => fileRef.current?.click()} disabled={busy}
               className="w-full rounded-2xl border border-dashed px-4 py-8 text-center hover:bg-muted/40 transition disabled:opacity-50"
-              style={{ borderColor: "color-mix(in oklab, #7c3aed 30%, white)" }}
+              style={{ borderColor: "color-mix(in oklab, var(--primary) 30%, white)" }}
             >
               <ScanEye className="mx-auto mb-2 text-muted-foreground" size={26} />
               <div className="text-sm font-semibold">{file ? file.name : "Click to choose a PDF"}</div>
@@ -509,8 +496,8 @@ function VisionProBatch() {
         {/* Jobs */}
         <div className="space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="font-bold text-xl lowercase">recent vision pro jobs</h2>
-            <button type="button" onClick={refreshJobs} className="btn-chunky !py-1.5 !px-3 text-xs inline-flex items-center gap-1">
+            <h2 className="font-bold text-xl ">Recent Vision Pro jobs</h2>
+            <button type="button" onClick={refreshJobs} className="ad-quiet ad-quiet-s text-xs inline-flex items-center gap-1">
               <RefreshCw size={12} /> Refresh
             </button>
           </div>
@@ -522,7 +509,7 @@ function VisionProBatch() {
             const stats = summarize(chunks);
             const open = expanded === job.id;
             return (
-              <div key={job.id} className="rounded-2xl bg-card border p-4 space-y-3" style={{ borderColor: "color-mix(in oklab, #7c3aed 18%, white)" }}>
+              <div key={job.id} className="rounded-2xl bg-card border p-4 space-y-3" style={{ borderColor: "color-mix(in oklab, var(--primary) 18%, white)" }}>
                 <div className="flex flex-wrap items-center gap-2 justify-between">
                   <button
                     type="button"
@@ -535,10 +522,10 @@ function VisionProBatch() {
                     </div>
                   </button>
                   <div className="flex items-center gap-2">
-                    <button type="button" onClick={() => pollAndImport(job.id)} className="btn-chunky !py-1.5 !px-3 text-xs inline-flex items-center gap-1">
+                    <button type="button" onClick={() => pollAndImport(job.id)} className="ad-quiet ad-quiet-s text-xs inline-flex items-center gap-1">
                       <RefreshCw size={12} /> Check
                     </button>
-                    <button type="button" onClick={() => pollAndImport(job.id)} className="btn-chunky !py-1.5 !px-3 text-xs inline-flex items-center gap-1">
+                    <button type="button" onClick={() => pollAndImport(job.id)} className="ad-quiet ad-quiet-s text-xs inline-flex items-center gap-1">
                       <Download size={12} /> Import ready
                     </button>
                     <button type="button" onClick={() => removeJob(job.id)} className="text-rose-700 p-1.5" aria-label="Delete job">
@@ -567,7 +554,7 @@ function VisionProBatch() {
                           {c.imported_count > 0 && <span className="text-emerald-700 font-semibold">imported {c.imported_count}</span>}
                           {c.error && <span className="text-rose-700 truncate max-w-[45%]">{c.error}</span>}
                           {(c.status === "failed" || c.status === "text_failed") && (
-                            <button type="button" onClick={() => retryPage(job.id, c)} className="ml-auto btn-chunky !py-1 !px-2 text-xs inline-flex items-center gap-1">
+                            <button type="button" onClick={() => retryPage(job.id, c)} className="ml-auto ad-quiet ad-quiet-s text-xs inline-flex items-center gap-1">
                               <RotateCw size={10} /> retry
                             </button>
                           )}

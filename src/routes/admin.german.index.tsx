@@ -114,13 +114,10 @@ function AdminGermanPage() {
 
   return (
     <>
-      <div className="min-h-screen pt-28 pb-20 px-6 md:px-12 bg-card text-foreground">
+      <div className="min-h-screen bg-background text-foreground">
         <div className="max-w-6xl mx-auto">
           <div className="flex items-end justify-between mb-8 gap-4 flex-wrap">
             <div>
-              <div className="text-xs font-semibold first-letter:uppercase text-emerald-700 flex items-center gap-2">
-                <Languages size={14} /> Deutsch Lernen
-              </div>
               <h1 className="text-3xl md:text-4xl font-bold mt-2 text-foreground">
                 German Learning · Courses
               </h1>

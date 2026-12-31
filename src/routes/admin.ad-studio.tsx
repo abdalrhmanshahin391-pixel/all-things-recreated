@@ -507,7 +507,7 @@ function AdStudioPage() {
                     key={k.id}
                     onClick={() => { setKind(k.id); const first = TEMPLATES.find((t) => t.kind === k.id); if (first) applyTemplate(first.id); }}
                     title={k.hint}
-                    className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold ${kind === k.id ? "bg-foreground text-background" : "bg-muted text-muted-foreground"}`}
+                    className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold ${kind === k.id ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"}`}
                   >
                     {k.name}
                   </button>
@@ -560,7 +560,7 @@ function AdStudioPage() {
               <div className="flex gap-1.5">
                 {(["simple", "advanced"] as const).map((m) => (
                   <button key={m} onClick={() => setMode(m)}
-                    className={`rounded-lg px-3 py-1.5 text-xs font-bold capitalize ${mode === m ? "bg-foreground text-background" : "bg-muted text-muted-foreground"}`}>
+                    className={`rounded-lg px-3 py-1.5 text-xs font-bold capitalize ${mode === m ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"}`}>
                     {m}
                   </button>
                 ))}
@@ -749,7 +749,7 @@ function AlignPicker({ value, onChange }: { value: string | undefined; onChange:
     <div className="flex gap-1">
       {(["auto", "left", "center", "right"] as const).map((a) => (
         <button key={a} onClick={() => onChange(a)}
-          className={`rounded-md px-2 py-1 text-xs font-semibold capitalize ${(value ?? "auto") === a ? "bg-foreground text-background" : "bg-muted text-muted-foreground"}`}>
+          className={`rounded-md px-2 py-1 text-xs font-semibold capitalize ${(value ?? "auto") === a ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"}`}>
           {a}
         </button>
       ))}
@@ -829,7 +829,7 @@ function SourcePicker({ sources, onCourse, onPackage, onCoupon, onUniversity, on
       <div className="mt-2 flex flex-wrap gap-1.5">
         {(["courses", "packages", "coupons", "universities", "announcements"] as const).map((k) => (
           <button key={k} onClick={() => setSrc(k)}
-            className={`rounded-lg px-2.5 py-1 text-xs font-semibold capitalize ${src === k ? "bg-foreground text-background" : "bg-muted text-muted-foreground"}`}>
+            className={`rounded-lg px-2.5 py-1 text-xs font-semibold capitalize ${src === k ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"}`}>
             {k}
           </button>
         ))}
@@ -1167,7 +1167,7 @@ function BackgroundTab({
       <div className="flex flex-wrap gap-1.5">
         {(["gradient", "solid", "diagonal", "image"] as const).map((k) => (
           <button key={k} onClick={() => patch({ bg: { ...d.bg, type: k } })}
-            className={`rounded-lg px-2.5 py-1 text-xs font-semibold capitalize ${d.bg.type === k ? "bg-foreground text-background" : "bg-muted text-muted-foreground"}`}>
+            className={`rounded-lg px-2.5 py-1 text-xs font-semibold capitalize ${d.bg.type === k ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"}`}>
             {k}
           </button>
         ))}

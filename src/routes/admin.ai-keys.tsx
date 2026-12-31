@@ -29,7 +29,6 @@ const SINGLE_PROVIDERS: {
   name: string;
   tier: string;
   model: string;
-  color: string;
   url: string;
   steps: string[];
 }[] = [
@@ -38,7 +37,6 @@ const SINGLE_PROVIDERS: {
     name: "OpenAI",
     tier: "Cheap (< $1 / 1K images)",
     model: "gpt-4o-mini",
-    color: "from-emerald-600 to-primary",
     url: "https://platform.openai.com/api-keys",
     steps: [
       "Go to platform.openai.com → API keys.",
@@ -52,7 +50,6 @@ const SINGLE_PROVIDERS: {
     name: "Anthropic Claude",
     tier: "Premium ($5–$10 / 1K)",
     model: "claude-sonnet-4-5",
-    color: "from-primary to-rose-600",
     url: "https://console.anthropic.com/settings/keys",
     steps: [
       "Go to console.anthropic.com → Settings → API Keys.",
@@ -215,7 +212,6 @@ function AiKeysPage() {
             <Sparkles className="w-5 h-5 text-foreground" />
           </div>
           <div>
-            <p className="text-xs font-semibold text-primary first-letter:uppercase">Jarvis</p>
             <h1 className="text-3xl md:text-4xl font-semibold">AI keys</h1>
           </div>
         </div>
@@ -226,7 +222,7 @@ function AiKeysPage() {
         </p>
 
         {/* ────── Gemini multi-key card ────── */}
-        <div className="rounded-2xl border border-primary/30 bg-muted backdrop-blur p-6 md:p-7 mb-5">
+        <div className="rounded-2xl border border-border bg-card p-6 md:p-7 mb-5">
           <div className="flex items-start justify-between gap-4 mb-5">
             <div className="flex items-center gap-3">
               <div className="grid place-items-center w-11 h-11 rounded-2xl bg-primary">
@@ -343,7 +339,7 @@ function AiKeysPage() {
               >
                 <div className="flex items-start justify-between gap-4 mb-5">
                   <div className="flex items-center gap-3">
-                    <div className={`grid place-items-center w-11 h-11 rounded-2xl bg-gradient-to-br ${p.color}`}>
+                    <div className="grid place-items-center w-11 h-11 rounded-2xl bg-muted">
                       <Key className="w-5 h-5 text-foreground" />
                     </div>
                     <div>
@@ -500,7 +496,7 @@ function ModelLimitsEditor() {
   }
 
   return (
-    <div className="mt-8 rounded-2xl border border-amber-200 bg-amber-50 backdrop-blur p-6 md:p-7">
+    <div className="mt-8 rounded-2xl border border-border bg-card p-6 md:p-7">
       <div className="flex items-center gap-3 mb-4">
         <div className="grid place-items-center w-10 h-10 rounded-2xl bg-primary">
           <Sliders className="w-5 h-5 text-foreground" />
@@ -547,7 +543,7 @@ function ModelLimitsEditor() {
                   )}
                   {r.last_error && (
                     <div className="mt-1 text-xs text-rose-700 max-w-[260px] break-words">
-                      ⚠ {r.last_error.slice(0, 160)}
+                      {r.last_error.slice(0, 160)}
                     </div>
                   )}
                 </td>

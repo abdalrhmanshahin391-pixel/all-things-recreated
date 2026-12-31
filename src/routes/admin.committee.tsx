@@ -74,10 +74,6 @@ function AdminCommittee() {
     <div className="min-h-screen bg-background text-foreground">
       <main className="pt-28 pb-24 px-6 md:px-10 max-w-7xl mx-auto">
         <div className="flex items-center gap-3 mb-8">
-          <Link to="/" className="text-sm text-muted-foreground hover:text-foreground inline-flex items-center gap-1">
-            <ArrowLeft size={16} /> Home
-          </Link>
-          <span className="text-muted-foreground">/</span>
           <h1 className="text-3xl font-bold">Committee Admin</h1>
         </div>
 
@@ -634,10 +630,10 @@ function MembersPanel() {
         ))}
       </div>
       <style>{`
-        .input { padding:.5rem .75rem; border:1px solid rgb(226 232 240); border-radius:.625rem; font-size:.875rem; }
-        .input:focus { outline:none; border-color:rgb(99 102 241); box-shadow:0 0 0 3px rgb(99 102 241 / .15); }
-        .btn-primary { display:inline-flex; align-items:center; gap:.375rem; padding:.5rem 1rem; background:rgb(79 70 229); color:white; border-radius:.625rem; font-weight:700; font-size:.875rem; }
-        .btn-primary:hover { background:rgb(67 56 202); }
+        .input { padding:.5rem .75rem; border:1px solid #c4c4cb; border-radius:.625rem; font-size:.875rem; }
+        .input:focus { outline:none; border-color:#2b6df0; box-shadow:0 0 0 4px rgb(43 109 240 / .16); }
+        .btn-primary { display:inline-flex; align-items:center; gap:.375rem; padding:.5rem 1rem; background:#2b6df0; color:white; border-radius:.625rem; font-weight:700; font-size:.875rem; }
+        .btn-primary:hover { background:#1f5fe0; }
         .btn-primary:disabled { opacity:.5; }
       `}</style>
     </div>
@@ -653,10 +649,10 @@ function Modal({ title, onClose, children }: { title: string; onClose: () => voi
         {children}
       </div>
       <style>{`
-        .input { width:100%; padding:.5rem .75rem; border:1px solid rgb(226 232 240); border-radius:.625rem; font-size:.875rem; }
-        .input:focus { outline:none; border-color:rgb(99 102 241); box-shadow:0 0 0 3px rgb(99 102 241 / .15); }
-        .btn-primary { display:inline-flex; align-items:center; gap:.375rem; padding:.5rem 1rem; background:rgb(79 70 229); color:white; border-radius:.625rem; font-weight:700; font-size:.875rem; }
-        .btn-primary:hover { background:rgb(67 56 202); }
+        .input { width:100%; padding:.5rem .75rem; border:1px solid #c4c4cb; border-radius:.625rem; font-size:.875rem; }
+        .input:focus { outline:none; border-color:#2b6df0; box-shadow:0 0 0 4px rgb(43 109 240 / .16); }
+        .btn-primary { display:inline-flex; align-items:center; gap:.375rem; padding:.5rem 1rem; background:#2b6df0; color:white; border-radius:.625rem; font-weight:700; font-size:.875rem; }
+        .btn-primary:hover { background:#1f5fe0; }
         .btn-primary:disabled { opacity:.5; }
       `}</style>
     </div>

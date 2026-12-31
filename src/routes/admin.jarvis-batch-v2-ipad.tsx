@@ -878,25 +878,9 @@ function JarvisBatchV2Ipad() {
   return (
     <div className="min-h-screen bg-background text-foreground">
 
-      <section className="relative pt-28 pb-10 md:pt-32 md:pb-14 overflow-hidden">
-        <div className="relative mx-auto max-w-3xl px-4 md:px-8 text-center">
-          <span
-            className="inline-flex items-center gap-2 rounded-full bg-card border px-4 py-1.5 text-xs font-bold first-letter:uppercase"
-            style={{ borderColor: "color-mix(in oklab, var(--primary) 25%, white)", color: "var(--primary)" }}
-          >
-            <Sparkles size={12} strokeWidth={3} />
-            iPad safe · v2 · pre-split · gemini batch 50% off
-          </span>
-          <h1
-            className="mt-6 font-bold text-foreground leading-[1.05] tracking-tight lowercase"
-            style={{ fontSize: "clamp(2rem, 5.5vw, 4rem)" }}
-          >
-            jarvis batch v2 iPad.
-          </h1>
-          <p className="mt-4 text-base md:text-lg text-muted-foreground max-w-xl mx-auto">
-            same 50%-off batch pipeline as v2, but the PDF is split into 2-page pieces first so iPad Safari never has to open a big document.
-          </p>
-        </div>
+      <section className="ad-head mx-auto max-w-3xl">
+        <h1>Jarvis batch v2 iPad</h1>
+        <p>Same 50% off batch pipeline as v2, but the PDF is split into 2-page pieces first, so iPad Safari never has to open a big document.</p>
       </section>
 
       <section className="mx-auto max-w-3xl px-4 md:px-8 pb-24 space-y-8">
@@ -905,12 +889,12 @@ function JarvisBatchV2Ipad() {
           style={{
             borderColor: keyStatus?.present
               ? "color-mix(in oklab, var(--primary) 25%, white)"
-              : "color-mix(in oklab, #ef4444 30%, white)",
+              : "color-mix(in oklab, var(--destructive) 30%, white)",
           }}
         >
           <div
             className="grid place-items-center h-10 w-10 rounded-xl shrink-0 text-white"
-            style={{ background: keyStatus?.present ? "var(--primary)" : "#ef4444" }}
+            style={{ background: keyStatus?.present ? "var(--primary)" : "var(--destructive)" }}
           >
             <KeyRound size={18} strokeWidth={2.5} />
           </div>
@@ -931,7 +915,7 @@ function JarvisBatchV2Ipad() {
           </div>
           <a
             href="/admin/gemini-keys"
-            className="btn-chunky !py-1.5 !px-3 text-xs inline-flex items-center gap-1 shrink-0"
+            className="ad-quiet ad-quiet-s text-xs inline-flex items-center gap-1 shrink-0"
           >
             {keyStatus?.present ? "Manage" : "Add key"}
           </a>
@@ -949,8 +933,8 @@ function JarvisBatchV2Ipad() {
             <div
               className="rounded-2xl border p-4 flex items-start gap-3"
               style={{
-                borderColor: imageMode ? "color-mix(in oklab, #7c3aed 35%, white)" : "color-mix(in oklab, var(--primary) 18%, white)",
-                background: imageMode ? "color-mix(in oklab, #7c3aed 6%, white)" : "white",
+                borderColor: imageMode ? "color-mix(in oklab, var(--primary) 35%, white)" : "color-mix(in oklab, var(--primary) 18%, white)",
+                background: imageMode ? "color-mix(in oklab, var(--primary) 6%, white)" : "white",
               }}
             >
               <button
@@ -960,7 +944,7 @@ function JarvisBatchV2Ipad() {
                 disabled={busy}
                 onClick={() => setImageMode((v) => !v)}
                 className="mt-0.5 relative h-7 w-12 shrink-0 rounded-full transition-colors disabled:opacity-50"
-                style={{ background: imageMode ? "#7c3aed" : "#cbd5e1" }}
+                style={{ background: imageMode ? "var(--primary)" : "var(--input)" }}
               >
                 <span
                   className="absolute top-1 h-5 w-5 rounded-full bg-card transition-all"
@@ -997,7 +981,7 @@ function JarvisBatchV2Ipad() {
 
             <Field label="Subject sorting" icon={<Wand2 size={14} strokeWidth={2.5} />} step={3} disabled={!groupId}>
               <select value={subjectId} onChange={(e) => setSubjectId(e.target.value)} disabled={!groupId || busy} className={selectCls}>
-                <option value="__auto__">✨ Auto-sort by subject{groupId ? ` (${subjects.length} in section)` : ""}</option>
+                <option value="__auto__">Auto-sort by subject{groupId ? ` (${subjects.length} in section)` : ""}</option>
                 {subjects.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
               </select>
             </Field>
@@ -1063,7 +1047,7 @@ function JarvisBatchV2Ipad() {
                 title="Processes each queued PDF one at a time on our server, sends it to Gemini's 50%-off batch API, then starts the next PDF."
                 className="btn-chunky btn-chunky--lg inline-flex items-center gap-2 w-full sm:w-auto justify-center disabled:opacity-40 disabled:cursor-not-allowed">
                 {busy ? <Loader2 size={16} className="animate-spin" /> : <Sparkles size={16} strokeWidth={3} />}
-                {busy ? "working through the queue…" : queue.length > 1 ? `▶ Start queue (${queue.length} PDFs)` : "▶ Start import"}
+                {busy ? "working through the queue…" : queue.length > 1 ? `Start queue (${queue.length} PDFs)` : "Start import"}
               </button>
 
               {splitProgress && splitProgress.total > 0 && (
@@ -1096,8 +1080,8 @@ function JarvisBatchV2Ipad() {
              style={{ borderColor: "color-mix(in oklab, var(--primary) 15%, white)" }}>
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-lg font-bold">Recent jobs</h2>
-            <button onClick={refreshJobs} className="btn-chunky inline-flex items-center gap-1 !py-1 !px-3 text-xs">
-              <RefreshCw size={12} strokeWidth={3} /> refresh
+            <button onClick={refreshJobs} className="ad-quiet ad-quiet-s">
+              <RefreshCw size={12} strokeWidth={3} /> Refresh
             </button>
           </div>
           {jobs.length === 0 && <p className="text-sm text-muted-foreground">No jobs yet.</p>}
@@ -1128,14 +1112,14 @@ function JarvisBatchV2Ipad() {
                         title={imgJob
                           ? "Backup: ask Gemini if the question pictures are solved yet"
                           : "Backup button: manually check Gemini if automatic checking stops"}
-                        className="btn-chunky !py-1 !px-3 text-xs inline-flex items-center gap-1">
+                        className="ad-quiet ad-quiet-s text-xs inline-flex items-center gap-1">
                         <RefreshCw size={12} /> {imgJob ? "check pictures" : "backup check"}
                       </button>
                       <button onClick={() => importAllReady(j.id)}
                         title={imgJob
                           ? "Backup: import the solved question pictures into the course"
                           : "Backup button: manually import ready answers if automatic import stops"}
-                        className="btn-chunky !py-1 !px-3 text-xs inline-flex items-center gap-1">
+                        className="ad-quiet ad-quiet-s text-xs inline-flex items-center gap-1">
                         <Download size={12} /> {imgJob ? "import pictures" : "backup import"}
                       </button>
 
@@ -1212,7 +1196,7 @@ function JarvisBatchV2Ipad() {
                               <div className="flex items-center gap-1 shrink-0">
                                 {c.status === "ready" && (
                                   <button onClick={() => importChunk(j.id, c.id)}
-                                    className="btn-chunky !py-1 !px-3 text-xs inline-flex items-center gap-1">
+                                    className="ad-quiet ad-quiet-s text-xs inline-flex items-center gap-1">
                                     <Download size={11} /> {chunkIsImage ? "import picture" : "import"}
                                   </button>
                                 )}

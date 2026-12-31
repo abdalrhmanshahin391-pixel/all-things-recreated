@@ -146,12 +146,6 @@ function AdminContent() {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <div className="max-w-5xl mx-auto px-6 pt-28 pb-32">
-        <Link
-          to="/"
-          className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted-foreground hover:text-primary"
-        >
-          <ArrowLeft size={14} /> Home
-        </Link>
         <h1 className="mt-6 text-3xl font-bold tracking-tight">Website Text</h1>
         <p className="mt-2 text-muted-foreground max-w-2xl">
           Every word on the public pages, grouped by where it appears. Edit the English and

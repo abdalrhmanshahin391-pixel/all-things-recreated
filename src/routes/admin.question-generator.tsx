@@ -987,7 +987,6 @@ function QuestionGeneratorPage() {
     <div className="min-h-screen bg-muted/40">
       <main className="mx-auto max-w-5xl px-5 pt-28 pb-20">
         <header className="mb-8">
-          <p className="text-xs font-bold first-letter:uppercase text-primary">Admin</p>
           <h1 className="mt-2 text-3xl md:text-4xl font-bold tracking-tight text-foreground">Questions Generator</h1>
           <p className="mt-2 text-muted-foreground">
             Solve questions with Google NotebookLM or run in-app AI, review answers & explanations, then save directly into any course.
@@ -1007,7 +1006,7 @@ function QuestionGeneratorPage() {
           >
             <ClipboardPaste className="w-4 h-4" />
             <span>Paste from NotebookLM</span>
-            <span className="text-xs first-letter:uppercase font-bold bg-muted text-white px-2 py-0.5 rounded-full ml-1">
+            <span className="text-xs first-letter:uppercase font-bold bg-card text-primary px-2 py-0.5 rounded-full ml-1">
               Recommended
             </span>
           </button>

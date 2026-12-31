@@ -106,9 +106,48 @@ body.ad-on {
   line-height: 1.35;
   letter-spacing: -0.01em;
 }
-/* The icon beside a page's name is ink, not a coloured tile. */
-.ad h1 > svg {
+/* front.css takes every margin off titles: here the pages keep the ones they are written with. */
+.ad.ad :is(h1, h2) {
+  margin: revert-layer;
+}
+/* The icon beside a title is plain ink, not a coloured tile. */
+.ad :is(h1, h2, h3) > svg,
+.ad svg:has(+ :is(h1, h2)) {
+  flex: none;
   color: var(--fp-ink);
+}
+.ad
+  :is(div, span)[class*="bg-"]:has(> svg:only-child):is(
+    :has(+ :is(h1, h2, h3)),
+    :has(+ div > :is(h1, h2, h3)),
+    :has(+ div > div > :is(h1, h2, h3))
+  ) {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: auto;
+  height: auto;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--fp-ink);
+}
+.ad
+  :is(div, span)[class*="bg-"]:is(
+    :has(+ :is(h1, h2, h3)),
+    :has(+ div > :is(h1, h2, h3)),
+    :has(+ div > div > :is(h1, h2, h3))
+  )
+  > svg:only-child {
+  width: 24px;
+  height: 24px;
+  color: var(--fp-ink);
+}
+.ad
+  :is(div, span)[class*="bg-"]:is(:has(+ h1), :has(+ div > h1), :has(+ div > div > h1))
+  > svg:only-child {
+  width: 32px;
+  height: 32px;
 }
 @media (width >= 768px) {
   .ad.ad h1 {
@@ -117,7 +156,23 @@ body.ad-on {
 }
 
 .ad h1 + p {
+  max-width: 44em;
   margin-top: 10px;
+  color: var(--muted-foreground);
+  font-size: 17px;
+  line-height: 1.5;
+}
+.ad .min-h-screen > :is(main, div) > h1:first-child {
+  margin-top: 0;
+}
+/* The head of a page whose parts are sections. */
+.ad .ad-head {
+  padding: 24px var(--fp-side) 28px;
+}
+.ad .min-h-screen > section[class*="max-w-"] {
+  max-width: 1240px;
+  margin-inline: auto;
+  padding-inline: var(--fp-side);
 }
 
 /* ---- Fields ----------------------------------------------------------------------------------- */
@@ -172,6 +227,27 @@ body.ad-on {
   font-weight: 600;
 }
 
+/* A field inside a framed row takes the row's frame. */
+:is(.ad, .ad-on)
+  :is(input, textarea).bg-transparent:not(
+    .border,
+    [type="checkbox"],
+    [type="radio"],
+    [type="range"]
+  ) {
+  min-height: 0;
+  border-width: 0;
+  background-color: transparent;
+  box-shadow: none;
+}
+:is(.ad, .ad-on) input.bg-transparent.border-b {
+  border-bottom-width: 1px;
+  border-radius: 0;
+}
+:is(.ad, .ad-on) select.w-48 {
+  width: 12rem;
+}
+
 /* ---- Buttons ---------------------------------------------------------------------------------- */
 :is(.ad, .ad-on) :is(button, a, label):is(.rounded-md, .rounded-lg, .rounded-xl) {
   border-radius: 10px;
@@ -179,15 +255,47 @@ body.ad-on {
 :is(.ad, .ad-on) :is(button, a):is(.bg-primary, .bg-foreground, .bg-destructive, .bg-rose-700) {
   font-weight: 700;
 }
-:is(.ad, .ad-on) :is(button, a, label):is([class*="px-"], [class*="p-2"]):is(.rounded-md, .rounded-lg, .rounded-xl, .rounded-full) {
+:is(.ad, .ad-on)
+  :is(button, a, label):is([class*="px-"], [class*="p-2"]):is(
+    .rounded-md,
+    .rounded-lg,
+    .rounded-xl,
+    .rounded-full
+  ) {
   min-height: 40px;
 }
 /* A button that is only an icon. */
-:is(.ad, .ad-on) button:is([class~="p-1"], [class~="p-1.5"], [class~="p-2"], [class~="p-2.5"]):has(> svg) {
+:is(.ad, .ad-on)
+  button:is([class~="p-1"], [class~="p-1.5"], [class~="p-2"], [class~="p-2.5"]):has(> svg) {
   display: inline-grid;
   place-items: center;
   min-width: 40px;
   min-height: 40px;
+}
+/* The old site's thick button (.btn-chunky), as the new pages' main button. */
+:is(.ad, .ad-on) .btn-chunky {
+  min-height: 48px;
+  padding: 8px 22px;
+  border: 0;
+  border-radius: 10px;
+  background: #2b6df0;
+  box-shadow: none;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+  transform: none;
+}
+:is(.ad, .ad-on) .btn-chunky:hover {
+  background: #1f5fe0;
+}
+/* A finger has no hover: what shows on hover is always there on an iPad. */
+@media (hover: none) {
+  .ad .opacity-0[class*="group-hover:opacity"] {
+    opacity: 1;
+  }
 }
 :is(.ad, .ad-on) button:not(:disabled) {
   cursor: pointer;
@@ -231,6 +339,11 @@ body.ad-on {
   font-weight: 600;
   white-space: nowrap;
 }
+.ad-quiet-s {
+  min-height: 40px;
+  padding-inline: 14px;
+  font-size: 15px;
+}
 .ad-quiet:hover {
   background: #f4f4f6;
 }
@@ -252,4 +365,20 @@ body.ad-on {
 .ad .committee-chip {
   background: #fff1f2;
   color: #be123c;
+}
+
+/* A row of ways in: none of them is the page's main button, so all are quiet. */
+.ad .ad-tools > :is(a, button) {
+  min-height: 44px;
+  padding: 6px 16px;
+  border: 1px solid #d2d2d8;
+  border-radius: 10px;
+  background: #ffffff;
+  box-shadow: none;
+  color: #121117;
+  font-size: 15px;
+  font-weight: 600;
+}
+.ad .ad-tools > :is(a, button):hover {
+  background: #f4f4f6;
 }
