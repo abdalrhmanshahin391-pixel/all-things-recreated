@@ -18,7 +18,7 @@ export const Route = createFileRoute("/committee/manage-team")({
   head: () => ({
     meta: [
       { title: "Committee team — AquaQBank" },
-      { name: "description", content: "Add or remove members of لجنة الطب والجراحة." },
+      { name: "description", content: "Add or remove members of the Medicine and Surgery Committee." },
       { name: "robots", content: "noindex" },
     ],
   }),
@@ -120,8 +120,8 @@ function ManageTeamPage() {
         <h1 className="mb-2 inline-flex items-center gap-3 text-3xl font-black tracking-tight">
           <ShieldCheck size={26} className="text-primary" /> Committee team
         </h1>
-        <p className="mb-6 text-muted-foreground" dir="rtl">
-          إضافة أو إزالة أعضاء لجنة الطب والجراحة والتحكم في حالة ظهور الفريق للطلاب.
+        <p className="mb-6 text-muted-foreground">
+          Add or remove members of the Medicine and Surgery Committee, and choose whether students see the team.
         </p>
 
         <CommitteeVisibilityAdminToolbar

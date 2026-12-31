@@ -32,7 +32,7 @@ export function StateChip({ open }: { open: boolean }) {
     </span>
   ) : (
     <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-muted-foreground">
-      <Lock size={10} /> Coming soon · قريباً
+      <Lock size={10} /> Coming soon
     </span>
   );
 }
@@ -174,12 +174,10 @@ export function AquaNodeCard({
 }
 
 export function AquaHero({
-  titleAr,
   titleEn,
   subtitle,
   children,
 }: {
-  titleAr: string;
   titleEn: string;
   subtitle: string;
   children?: ReactNode;
@@ -190,14 +188,10 @@ export function AquaHero({
       <div className="relative">
         <AquaBadge />
         <h1
-          dir="rtl"
-          lang="ar"
           className="aqua-gold-text mt-5 text-4xl font-bold leading-tight tracking-tight md:text-6xl"
-          style={{ fontFamily: "'Tajawal','Inter',system-ui,sans-serif", letterSpacing: 0 }}
         >
-          {titleAr}
+          {titleEn}
         </h1>
-        <p className="mt-2 font-sans text-lg font-bold tracking-[0.18em] text-foreground/90 uppercase sm:text-xl md:text-2xl">{titleEn}</p>
         <p className="mx-auto mt-3 max-w-2xl text-base text-muted-foreground md:text-lg">{subtitle}</p>
         {children && <div className="mt-6 flex flex-wrap items-center justify-center gap-3">{children}</div>}
       </div>

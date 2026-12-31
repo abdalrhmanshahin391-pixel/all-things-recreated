@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, Plus } from "lucide-react";
+import { AquaGirl } from "@/components/aqua-girl/AquaGirl";
 import { useLang } from "@/components/LanguageProvider";
 import { COPY, FRONT_FAQ } from "@/components/home/front/copy";
 
@@ -33,6 +34,8 @@ export function Closing({ signedIn }: { signedIn: boolean }) {
             <ArrowRight size={18} strokeWidth={2.4} aria-hidden="true" />
           </Link>
         </div>
+        {/* She stands on the edge of the night, and answers one question herself. */}
+        <AquaGirl className="fp-end-girl" />
       </section>
     </>
   );

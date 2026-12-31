@@ -214,7 +214,7 @@ export function AquaSubjectPage({ year, subject }: { year: string; subject: stri
               <div className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-2xl bg-muted text-muted-foreground">
                 <FileText size={24} />
               </div>
-              <p className="text-lg font-bold">Coming soon · قريباً</p>
+              <p className="text-lg font-bold">Coming soon</p>
               <p className="mt-2 text-sm text-muted-foreground">The AQUA summaries for this subject are on the way.</p>
             </div>
           ) : isLoading ? (

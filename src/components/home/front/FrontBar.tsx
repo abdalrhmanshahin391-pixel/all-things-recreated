@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
+import { ENGLISH_ONLY } from "@/i18n";
 import { Logo } from "@/components/brand/Logo";
 import { EventEntryButtons } from "@/components/events/EventButtons";
 import { useLang } from "@/components/LanguageProvider";
@@ -22,7 +23,7 @@ export function FrontBar() {
   const [open, setOpen] = useState(false);
   const links = useNavItems("header").filter((l) => canSee(l, { signedIn: false, isAdmin: false }));
   const close = () => setOpen(false);
-  const language = (
+  const language = !ENGLISH_ONLY && (
     <button type="button" className="fp-bar-link" onClick={toggle} lang={ar ? "en" : "ar"}>
       {ar ? "English" : "العربية"}
     </button>
@@ -40,7 +41,7 @@ export function FrontBar() {
           ))}
         </nav>
         <div className="fp-bar-end">
-          <span className="fp-bar-wide">{language}</span>
+          {language && <span className="fp-bar-wide">{language}</span>}
           <Link to="/login" className="fp-bar-link">
             {ar ? "تسجيل الدخول" : "Sign in"}
           </Link>

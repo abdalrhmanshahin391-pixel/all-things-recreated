@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import i18n, { LANG_STORAGE_KEY } from "@/i18n";
+import i18n, { ENGLISH_ONLY, LANG_STORAGE_KEY } from "@/i18n";
 
 export type Lang = "en" | "ar";
 
@@ -16,6 +16,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 
   // Pick up the stored preference after hydration (SSR always renders English).
   useEffect(() => {
+    if (ENGLISH_ONLY) return;
     try {
       const stored = localStorage.getItem(LANG_STORAGE_KEY);
       if (stored === "ar") setLangState("ar");
@@ -25,6 +26,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
+    if (ENGLISH_ONLY) return;
     const root = document.documentElement;
     root.setAttribute("lang", lang);
     root.setAttribute("dir", lang === "ar" ? "rtl" : "ltr");
@@ -40,8 +42,8 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   // so there is no post-hydration content fetch here any more.
   const value: Ctx = {
     lang,
-    setLang: setLangState,
-    toggle: () => setLangState((l) => (l === "ar" ? "en" : "ar")),
+    setLang: ENGLISH_ONLY ? () => {} : setLangState,
+    toggle: ENGLISH_ONLY ? () => {} : () => setLangState((l) => (l === "ar" ? "en" : "ar")),
   };
 
   return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>;

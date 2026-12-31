@@ -1,3 +1,4 @@
+import { ENGLISH_ONLY } from "@/i18n";
 import { Sparkles, HelpCircle, Languages } from "lucide-react";
 import { useLang } from "@/components/LanguageProvider";
 
@@ -50,15 +51,17 @@ export function CourseSessionGuide({
         {/* Right buttons: Obvious Language switcher + Shining Live Tour */}
         <div className="flex items-center gap-2.5 self-end sm:self-center shrink-0">
           {/* Obvious Language Switch Button */}
-          <button
-            type="button"
-            onClick={() => setLang(isArabic ? "en" : "ar")}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-border/80 bg-background hover:bg-muted text-xs font-black text-foreground transition-all cursor-pointer shadow-sm hover:scale-105 active:scale-95"
-            title={isArabic ? "Switch language to English" : "تغيير اللغة إلى العربية"}
-          >
-            <Languages size={15} className="text-primary" />
-            <span>{isArabic ? "English" : "العربية"}</span>
-          </button>
+          {!ENGLISH_ONLY && (
+            <button
+              type="button"
+              onClick={() => setLang(isArabic ? "en" : "ar")}
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-border/80 bg-background hover:bg-muted text-xs font-black text-foreground transition-all cursor-pointer shadow-sm hover:scale-105 active:scale-95"
+              title={isArabic ? "Switch language to English" : "تغيير اللغة إلى العربية"}
+            >
+              <Languages size={15} className="text-primary" />
+              <span>{isArabic ? "English" : "العربية"}</span>
+            </button>
+          )}
 
           {/* Prominent Shining Live Tour Button */}
           {onStartTour && (
