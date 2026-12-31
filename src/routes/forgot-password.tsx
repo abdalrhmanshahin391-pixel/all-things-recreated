@@ -51,7 +51,6 @@ function ForgotPasswordPage() {
   return (
     <AuthShell
       screen="forgot"
-      state={sent ? "done" : loading ? "busy" : error && "error"}
       title={say(sent ? "Check your inbox" : "Reset your password")}
       subtitle={
         sent

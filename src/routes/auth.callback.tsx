@@ -99,8 +99,9 @@ function AuthCallback() {
   }, [navigate]);
 
   return (
-    <div className="fp au-hold min-h-screen" data-failed={failed ? "" : undefined}>
+    <div className="fp au-hold min-h-screen">
       <Logo className="fp-logo" />
+      {!failed && <img src="/sign-in/pulse.svg" alt="" width={320} height={104} />}
       <p className="au-text" role="status">
         {say(failed ? "We couldn't finish signing you in." : "Signing you in…")}
       </p>

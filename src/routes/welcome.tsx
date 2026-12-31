@@ -164,7 +164,6 @@ function WelcomePage() {
   return (
     <AuthShell
       screen="welcome"
-      state={saving ? "busy" : error && "error"}
       title={say("Finish your profile")}
       subtitle={email ? `${say("Signed in as")} ${email}` : " "}
       footer={

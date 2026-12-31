@@ -3,50 +3,77 @@ import { useLang } from "@/components/LanguageProvider";
 
 /**
  * The words of the sign-in screens that are not edited in the admin (those are cms.login.* and
- * cms.register.*). `line` is the large sentence, in its two rows, `more` the one under it on a computer.
+ * cms.register.*). Each screen has one drawing from a medical student's world that fits what is being
+ * done there, and one checked fact about it: blood comes home, a hand is raised, a memory is lost and
+ * found, a new key is cut, a person is told apart.
  */
 export type AuthScreen = "login" | "register" | "forgot" | "reset" | "welcome";
 
-export const AUTH_LINES: Record<
+/** In /public/sign-in. `alt` says what is drawn, `name` and `fact` stand under it. */
+export const AUTH_FIGURES: Record<AuthScreen, string> = {
+  login: "heart",
+  register: "hand",
+  forgot: "brain",
+  reset: "key",
+  welcome: "print",
+};
+
+export const AUTH_FACTS: Record<
   "en" | "ar",
-  Record<AuthScreen, { line: [string, string]; more: string }>
+  Record<AuthScreen, { alt: string; name: string; fact: string }>
 > = {
   en: {
     login: {
-      line: ["We saved", "your seat."],
-      more: "Your courses, lectures and notes are where you left them.",
+      alt: "A heart in cut paper, blue where the blood comes back and red where it leaves, and one line that goes out and returns.",
+      name: "The heart",
+      fact: "At rest it pumps about five litres a minute. That is roughly all your blood, out and back\u00a0again.",
     },
     register: {
-      line: ["Your seat", "is waiting."],
-      more: "One account for your courses, lectures and notes, arranged by year and subject.",
+      alt: "An X-ray of a hand, with one small bone of the wrist circled in red.",
+      name: "The hand",
+      fact: "Each one has 27 bones. Your two hands hold more than a quarter of the bones in your\u00a0body.",
     },
     forgot: {
-      line: ["We all", "forget one."],
-      more: "The link in your email brings you straight back.",
+      alt: "A brain in cut paper, with a small seahorse in a window in its side.",
+      name: "The hippocampus",
+      fact: "It helps you form new memories, and it takes its name from the Greek for\u00a0seahorse.",
     },
     reset: {
-      line: ["New key,", "same seat."],
-      more: "Your courses and notes have not moved.",
+      alt: "A red key on its way into a blue enzyme, which has a gap of the same shape.",
+      name: "The lock and key",
+      fact: "In 1894 Emil Fischer wrote that an enzyme and its substrate must fit each other like a lock and a\u00a0key.",
     },
     welcome: {
-      line: ["Whose seat", "is this?"],
-      more: "Your courses, notes and certificates carry the name you write here.",
+      alt: "A blue fingerprint on a card, with a red circle around some of its ridges.",
+      name: "The fingerprint",
+      fact: "Identical twins share the same DNA, and still their fingerprints are\u00a0different.",
     },
   },
   ar: {
-    login: { line: ["مقعدك", "محفوظ لك."], more: "موادك ومحاضراتك وملاحظاتك حيث تركتها." },
+    login: {
+      alt: "قلب من ورق مقصوص، أزرق حيث يعود الدم وأحمر حيث يخرج، وخط واحد يخرج منه ويعود إليه.",
+      name: "القلب",
+      fact: "يضخ في الراحة نحو خمسة لترات في الدقيقة، أي كل دمك تقريبًا، ذهابًا وإيابًا.",
+    },
     register: {
-      line: ["مقعدك", "بانتظارك."],
-      more: "حساب واحد لموادك ومحاضراتك وملاحظاتك، مرتّبة حسب السنة والمادة.",
+      alt: "صورة أشعة ليد، وحول عظمة صغيرة في الرسغ دائرة حمراء.",
+      name: "اليد",
+      fact: "في كل يد 27 عظمة. في يديك معًا أكثر من ربع عظام جسمك.",
     },
     forgot: {
-      line: ["كلنا", "ننسى."],
-      more: "افتح الرابط في بريدك، واختر كلمة مرور جديدة، وتعود إلى أسئلتك.",
+      alt: "دماغ من ورق مقصوص، وفي نافذة في جانبه حصان بحر صغير.",
+      name: "الحصين",
+      fact: "يساعدك على تكوين ذكريات جديدة، واسمه من الكلمة اليونانية لحصان البحر.",
     },
-    reset: { line: ["مفتاح جديد،", "والمقعد نفسه."], more: "موادك وملاحظاتك في مكانها." },
+    reset: {
+      alt: "مفتاح أحمر في طريقه إلى إنزيم أزرق فيه فراغ بالشكل نفسه.",
+      name: "القفل والمفتاح",
+      fact: "كتب إميل فيشر عام 1894 أن الإنزيم وركيزته يتطابقان كالقفل والمفتاح.",
+    },
     welcome: {
-      line: ["لمن", "هذا المقعد؟"],
-      more: "الاسم الذي تكتبه هنا يظهر على موادك وملاحظاتك وشهاداتك.",
+      alt: "بصمة زرقاء على بطاقة، ودائرة حمراء حول بعض خطوطها.",
+      name: "البصمة",
+      fact: "يتشارك التوأمان المتطابقان الحمض النووي نفسه، وتبقى بصماتهما مختلفة.",
     },
   },
 };
