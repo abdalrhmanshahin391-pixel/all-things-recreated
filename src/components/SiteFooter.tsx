@@ -49,7 +49,8 @@ export function SiteFooter() {
       <div className="sf-in">
         <div className="sf-top">
           <Link to="/" aria-label={c.home} className="sf-home">
-            <Logo name={settings.site_name} />
+            {/* The name alone: the mark is still the Aqua girl's head, and the footer has no girl. */}
+            <Logo name={settings.site_name} mark={false} />
           </Link>
           <button type="button" className="sf-up" onClick={toTop}>
             {c.top}

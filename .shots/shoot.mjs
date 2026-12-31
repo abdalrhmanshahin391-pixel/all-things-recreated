@@ -37,6 +37,7 @@ async function one(kind, engine) {
     const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 2, hasTouch: touch, isMobile: kind === "webkit" && size === "phone" });
     const about = await open(ctx, "/about");
     const r = await check(about, size); console.log(JSON.stringify(r)); problems.push(...r.bad.map((b) => size + ": " + b));
+    await about.evaluate(() => scrollTo(0, 1e6)); await about.waitForTimeout(1200);
     await about.locator(".sf").screenshot({ path: `${out}/${size}-footer.jpg`, type: "jpeg", quality: 82 });
     await about.evaluate(() => scrollTo(0, 1e6)); await about.waitForTimeout(700);
     await about.screenshot({ path: `${out}/${size}-screen.jpg`, type: "jpeg", quality: 82 });
@@ -48,13 +49,18 @@ async function one(kind, engine) {
       await p.close();
     }
     if (size === "phone") for (const w of [320, 375]) { await about.setViewportSize({ width: w, height: 700 }); await about.waitForTimeout(300); const q = await check(about, "w" + w); console.log(JSON.stringify(q)); problems.push(...q.bad.map((b) => w + ": " + b)); }
+    if (size === "ipad-portrait") { await about.evaluate(() => scrollTo(0, 1e6)); await about.waitForTimeout(300); await about.locator(".sf-up").tap(); await about.waitForTimeout(3000); console.log("back to top, webkit tap ->", await about.evaluate(() => scrollY)); }
     if (size === "ipad-landscape") for (const w of [640, 768, 1024]) { await about.setViewportSize({ width: w, height: 834 }); await about.waitForTimeout(300); const q = await check(about, "w" + w); console.log(JSON.stringify({ name: q.name, bad: q.bad })); problems.push(...q.bad.map((b) => w + ": " + b)); }
     if (size === "computer") {
       const art = about.locator(".sf-art");
       await about.setViewportSize({ width, height });
       for (let i = 0; i < 6; i++) { await art.screenshot({ path: `${out}/beat-${i}.jpg`, type: "jpeg", quality: 82, animations: "allow" }); await about.waitForTimeout(350); }
-      await about.locator(".sf-up").click(); await about.waitForTimeout(3500);
-      console.log("back to top ->", await about.evaluate(() => scrollY));
+      await about.evaluate(() => scrollTo(0, 1e6)); await about.waitForTimeout(300);
+      await about.locator(".sf-up").click(); const ys = [];
+      for (let i = 0; i < 12; i++) { ys.push(await about.evaluate(() => Math.round(scrollY))); await about.waitForTimeout(250); }
+      console.log("back to top ->", ys.join(" "), await about.evaluate(() => [matchMedia("(prefers-reduced-motion: reduce)").matches, document.scrollingElement.tagName, getComputedStyle(document.body).overflowY, getComputedStyle(document.documentElement).overflowY].join()));
+      await about.evaluate(() => scrollTo(0, 1e6)); await about.evaluate(() => scrollTo({ top: 0, behavior: "smooth" })); await about.waitForTimeout(2500);
+      console.log("back to top, plain smooth ->", await about.evaluate(() => scrollY));
     }
     await ctx.close();
   }));

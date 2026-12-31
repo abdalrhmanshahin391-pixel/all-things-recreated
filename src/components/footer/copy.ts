@@ -32,7 +32,7 @@ export const FOOTER = {
         ],
       },
       {
-        heading: "AquaQBank",
+        heading: "Site",
         links: [
           { label: "About us", to: "/about" },
           { label: "Support", to: "/support" },
@@ -74,7 +74,7 @@ export const FOOTER = {
         ],
       },
       {
-        heading: "AquaQBank",
+        heading: "الموقع",
         links: [
           { label: "من نحن", to: "/about" },
           { label: "الدعم", to: "/support" },
