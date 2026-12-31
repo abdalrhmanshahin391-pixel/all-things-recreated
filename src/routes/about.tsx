@@ -1,16 +1,25 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { AboutPage } from "@/components/about/AboutPage";
-
-const DESCRIPTION =
-  "AquaQBank is made by medical students: questions with their explanations, clinical cases and sources, by year and subject. Who we are, why we built it, and what we believe about patients.";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { SiteHeader } from "@/components/SiteHeader";
+import { useLang } from "@/components/LanguageProvider";
+import { EthicsBands } from "@/components/about/EthicsBands";
+import { useCommitteeRole } from "@/hooks/useCommitteeRole";
+import { AboutHero } from "@/components/about/AboutHero";
 
 export const Route = createFileRoute("/about")({
   head: () => ({
     meta: [
-      { title: "About us — AquaQBank" },
-      { name: "description", content: DESCRIPTION },
-      { property: "og:title", content: "About us — AquaQBank" },
-      { property: "og:description", content: DESCRIPTION },
+      { title: "About AquaQBank — built by two brothers in medicine" },
+      {
+        name: "description",
+        content:
+          "AquaQBank was built by Abdalrhman Shaheen and Laith Shaheen: practise with questions, meet real cases, and keep the ethics the Golden Age physicians left behind.",
+      },
+      { property: "og:title", content: "About AquaQBank — built by two brothers in medicine" },
+      {
+        property: "og:description",
+        content:
+          "Questions over slides, cases over abstraction, and physicians who studied humans, not only diseases.",
+      },
       { property: "og:type", content: "website" },
       { property: "og:url", content: "https://aquaqbank.com/about" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -41,3 +50,193 @@ export const Route = createFileRoute("/about")({
   }),
   component: AboutPage,
 });
+
+type Bi = { en: string; ar: string };
+const T = (lang: string, v: Bi) => (lang === "ar" ? v.ar : v.en);
+
+/* ---------------------------------------------------------------- data --- */
+
+const PHYSICIANS: { name: Bi; years: string; theme: Bi; quote: Bi; tone: number }[] = [
+  {
+    name: { en: "Al-Razi (Rhazes)", ar: "أبو بكر الرازي" },
+    years: "854 – 925",
+    theme: { en: "Observation, honestly recorded", ar: "الملاحظة المدوَّنة بصدق" },
+    quote: {
+      en: "“The physician's aim is to do good, even to our enemies.”",
+      ar: "«غاية الطبيب فعل الخير، حتى مع أعدائنا.»",
+    },
+    tone: 1,
+  },
+  {
+    name: { en: "Ibn Sina (Avicenna)", ar: "ابن سينا" },
+    years: "980 – 1037",
+    theme: { en: "Medicine as reasoning", ar: "الطب بوصفه استدلالًا" },
+    quote: {
+      en: "“Medicine considers the human body as to the means by which it is cured, and by which it is driven away from health.”",
+      ar: "«الطب علم يُتعرف منه أحوال بدن الإنسان من جهة ما يصحّ ويزول عن الصحة.»",
+    },
+    tone: 2,
+  },
+  {
+    name: { en: "Al-Zahrawi (Abulcasis)", ar: "أبو القاسم الزهراوي" },
+    years: "936 – 1013",
+    theme: { en: "Craft as a moral duty", ar: "الإتقان واجبٌ أخلاقي" },
+    quote: {
+      en: "“Whoever devotes himself to surgery must first be versed in anatomy; otherwise he will fall into error that costs lives.”",
+      ar: "«من تصدّى للجراحة فليتقن التشريح أولًا، وإلا وقع في خطأ تذهب فيه الأرواح.»",
+    },
+    tone: 3,
+  },
+  {
+    name: { en: "Ibn al-Nafis", ar: "ابن النفيس" },
+    years: "1213 – 1288",
+    theme: { en: "The courage to correct authority", ar: "شجاعة تصحيح السلطة" },
+    quote: {
+      en: "“In determining what we say, we depend on examination and honest study, not on what others have said.”",
+      ar: "«اعتمدنا في ما قلناه على المعاينة والنظر الصادق، لا على ما قاله غيرنا.»",
+    },
+    tone: 4,
+  },
+  {
+    name: { en: "Al-Ruhawi", ar: "إسحاق بن علي الرهاوي" },
+    years: "c. 9th century",
+    theme: { en: "The character of the physician", ar: "أخلاق الطبيب" },
+    quote: {
+      en: "“The physician must be a guardian of the body, and of the secret entrusted with it.”",
+      ar: "«على الطبيب أن يكون حافظًا للبدن وللسرّ المودَع معه.»",
+    },
+    tone: 5,
+  },
+];
+
+/* ------------------------------------------------------------ elements --- */
+
+const tone = (n: number) => `var(--chart-${n})`;
+
+function toneStyle(n: number) {
+  return {
+    background: `linear-gradient(150deg, color-mix(in oklab, ${tone(n)} 14%, var(--card)) 0%, var(--card) 62%)`,
+    borderColor: `color-mix(in oklab, ${tone(n)} 38%, var(--border))`,
+  } as React.CSSProperties;
+}
+
+function QuoteCard({ p, lang, i }: { p: (typeof PHYSICIANS)[number]; lang: string; i: number }) {
+  return <QuoteCardInner p={p} lang={lang} i={i} />;
+}
+
+function QuoteCardInner({ p, lang, i }: { p: (typeof PHYSICIANS)[number]; lang: string; i: number }) {
+  const wide = i === 4;
+  return (
+    <article
+      className={
+        "relative overflow-hidden rounded-[1.5rem] border-2 p-6 md:p-7 " +
+        (wide ? "sm:col-span-2" : "")
+      }
+      style={toneStyle(p.tone)}
+    >
+      <span
+        aria-hidden
+        className="pointer-events-none absolute -top-6 end-3 font-display text-[7rem] leading-none font-black opacity-15 select-none"
+        style={{ color: tone(p.tone) }}
+      >
+        ”
+      </span>
+      <span
+        aria-hidden
+        className="pointer-events-none absolute -bottom-10 -start-10 h-28 w-28 rounded-full"
+        style={{ background: `color-mix(in oklab, ${tone(p.tone)} 18%, transparent)` }}
+      />
+      <p className="relative text-xs font-black uppercase tracking-[0.16em]" style={{ color: tone(p.tone) }}>
+        {T(lang, p.theme)}
+      </p>
+      <blockquote className="relative mt-3 text-base md:text-lg font-bold leading-relaxed">
+        {T(lang, p.quote)}
+      </blockquote>
+      <footer className="relative mt-4 flex flex-wrap items-baseline gap-x-3">
+        <span className="font-display text-lg font-black">{T(lang, p.name)}</span>
+        <span className="text-xs font-bold uppercase tracking-widest text-muted-foreground">
+          {p.years}
+        </span>
+      </footer>
+    </article>
+  );
+}
+
+/* ---------------------------------------------------------------- page --- */
+
+function AboutPage() {
+  const { lang } = useLang();
+  const ar = lang === "ar";
+  const { canManageMembers: canManage } = useCommitteeRole();
+
+  return (
+    <div className="min-h-screen bg-background text-foreground flex flex-col">
+      <SiteHeader />
+      <main className="flex-1 mx-auto w-full max-w-6xl px-4 md:px-8 pt-28 pb-24 space-y-20 md:space-y-28">
+        {/* Big AquaQBank Logo & Sentence */}
+        <AboutHero ar={ar} canManage={canManage} />
+
+        {/* Images + ethics, alternating */}
+        <EthicsBands />
+
+        {/* Physicians */}
+        <section>
+          <div className="mx-auto max-w-2xl text-center">
+            <p className="text-xs font-black uppercase tracking-[0.22em] text-primary">
+              {T(lang, { en: "Golden Age physicians", ar: "أطباء العصر الذهبي" })}
+            </p>
+            <h2 className="mt-3 font-display text-2xl md:text-4xl font-black">
+              {T(lang, {
+                en: "Five voices we still study by.",
+                ar: "خمسة أصوات ما زلنا ندرس على هديها.",
+              })}
+            </h2>
+          </div>
+          <div className="mt-10 grid gap-5 sm:grid-cols-2">
+            {PHYSICIANS.map((p, i) => (
+              <QuoteCard key={p.name.en} p={p} lang={lang} i={i} />
+            ))}
+          </div>
+        </section>
+
+        {/* Statement */}
+        <section
+          className="relative overflow-hidden rounded-[2rem] border-2 px-6 py-14 md:px-16 md:py-20 text-center"
+          style={toneStyle(2)}
+        >
+          <span
+            aria-hidden
+            className="pointer-events-none absolute -top-16 -end-16 h-56 w-56 rounded-full"
+            style={{ background: `color-mix(in oklab, ${tone(2)} 16%, transparent)` }}
+          />
+          <span
+            aria-hidden
+            className="pointer-events-none absolute -bottom-20 -start-10 h-64 w-64 rounded-full"
+            style={{ background: `color-mix(in oklab, ${tone(3)} 14%, transparent)` }}
+          />
+          <p className="relative mx-auto max-w-3xl font-display text-xl md:text-3xl font-black leading-snug">
+            {T(lang, {
+              en: "“Science without compassion is incomplete. They didn't just study diseases — they studied humans.”",
+              ar: "«العلم بلا رحمة ناقص. لم يدرسوا الأمراض فحسب — بل درسوا البشر.»",
+            })}
+          </p>
+        </section>
+
+        {/* CTA */}
+        <section className="text-center">
+          <h2 className="font-display text-2xl md:text-3xl font-black">
+            {T(lang, { en: "Start with a question, not a slide.", ar: "ابدأ بسؤال، لا بشريحة." })}
+          </h2>
+          <div className="mt-6 flex flex-wrap justify-center gap-3">
+            <Link
+              to="/universities"
+              className="inline-block rounded-xl bg-primary px-6 py-3 text-sm font-black text-primary-foreground"
+            >
+              {ar ? "تصفّح الجامعات" : "Browse universities"}
+            </Link>
+          </div>
+        </section>
+      </main>
+    </div>
+  );
+}

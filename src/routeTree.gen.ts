@@ -13,7 +13,6 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as CommitteeRouteImport } from './routes/committee'
 import { Route as CoursesRouteImport } from './routes/courses'
-import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as LecturesRouteImport } from './routes/lectures'
 import { Route as LockedRouteImport } from './routes/locked'
@@ -137,7 +136,6 @@ import { Route as CommitteeYearSubjectRouteImport } from './routes/committee.$ye
 import { Route as CoursesCourseIdIndexRouteImport } from './routes/courses.$courseId.index'
 import { Route as CoursesCourseIdChallengeRouteImport } from './routes/courses.$courseId.challenge'
 import { Route as CoursesCourseIdCheckoutRouteImport } from './routes/courses.$courseId.checkout'
-import { Route as CoursesCourseIdNewRouteImport } from './routes/courses.$courseId.new'
 import { Route as CoursesCourseIdRunRouteImport } from './routes/courses.$courseId.run'
 import { Route as GermanCourseIdIndexRouteImport } from './routes/german.$courseId.index'
 import { Route as GermanCourseIdExamRouteImport } from './routes/german.$courseId.exam'
@@ -155,7 +153,6 @@ import { Route as AdminAquaMcqForgeJobIdImportRouteImport } from './routes/admin
 import { Route as AdminAquaMcqForgeJobIdReviewRouteImport } from './routes/admin.aqua-mcq-forge.$jobId.review'
 import { Route as AdminGermanCourseIdManageRouteImport } from './routes/admin.german.$courseId.manage'
 import { Route as ApiPublicPaymentsWebhookRouteImport } from './routes/api/public/payments/webhook'
-import { Route as CoursesCourseIdSessionSessionIdRouteImport } from './routes/courses.$courseId.session.$sessionId'
 import { Route as GermanCourseIdReviewIndexRouteImport } from './routes/german.$courseId.review.index'
 import { Route as GermanCourseIdReviewRunRouteImport } from './routes/german.$courseId.review.run'
 import { Route as LecturesCourseIdQuizQuizIdRouteImport } from './routes/lectures.$courseId.quiz.$quizId'
@@ -180,11 +177,6 @@ const CommitteeRoute = CommitteeRouteImport.update({
 const CoursesRoute = CoursesRouteImport.update({
   id: '/courses',
   path: '/courses',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DashboardRoute = DashboardRouteImport.update({
-  id: '/dashboard',
-  path: '/dashboard',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
@@ -808,11 +800,6 @@ const CoursesCourseIdCheckoutRoute = CoursesCourseIdCheckoutRouteImport.update({
   path: '/checkout',
   getParentRoute: () => CoursesCourseIdRoute,
 } as any)
-const CoursesCourseIdNewRoute = CoursesCourseIdNewRouteImport.update({
-  id: '/new',
-  path: '/new',
-  getParentRoute: () => CoursesCourseIdRoute,
-} as any)
 const CoursesCourseIdRunRoute = CoursesCourseIdRunRouteImport.update({
   id: '/run',
   path: '/run',
@@ -903,12 +890,6 @@ const ApiPublicPaymentsWebhookRoute =
     path: '/api/public/payments/webhook',
     getParentRoute: () => rootRouteImport,
   } as any)
-const CoursesCourseIdSessionSessionIdRoute =
-  CoursesCourseIdSessionSessionIdRouteImport.update({
-    id: '/session/$sessionId',
-    path: '/session/$sessionId',
-    getParentRoute: () => CoursesCourseIdRoute,
-  } as any)
 const GermanCourseIdReviewIndexRoute =
   GermanCourseIdReviewIndexRouteImport.update({
     id: '/',
@@ -942,7 +923,6 @@ export interface FileRoutesByFullPath {
   '/about': typeof AboutRoute
   '/committee': typeof CommitteeRouteWithChildren
   '/courses': typeof CoursesRouteWithChildren
-  '/dashboard': typeof DashboardRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/lectures': typeof LecturesRouteWithChildren
   '/locked': typeof LockedRoute
@@ -1059,7 +1039,6 @@ export interface FileRoutesByFullPath {
   '/committee/$year/$subject': typeof CommitteeYearSubjectRoute
   '/courses/$courseId/challenge': typeof CoursesCourseIdChallengeRoute
   '/courses/$courseId/checkout': typeof CoursesCourseIdCheckoutRoute
-  '/courses/$courseId/new': typeof CoursesCourseIdNewRoute
   '/courses/$courseId/run': typeof CoursesCourseIdRunRoute
   '/german/$courseId/exam': typeof GermanCourseIdExamRoute
   '/german/$courseId/match': typeof GermanCourseIdMatchRoute
@@ -1083,7 +1062,6 @@ export interface FileRoutesByFullPath {
   '/admin/aqua-mcq-forge/$jobId/review': typeof AdminAquaMcqForgeJobIdReviewRoute
   '/admin/german/$courseId/manage': typeof AdminGermanCourseIdManageRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
-  '/courses/$courseId/session/$sessionId': typeof CoursesCourseIdSessionSessionIdRoute
   '/german/$courseId/review/run': typeof GermanCourseIdReviewRunRoute
   '/lectures/$courseId/quiz/$quizId': typeof LecturesCourseIdQuizQuizIdRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
@@ -1094,7 +1072,6 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
-  '/dashboard': typeof DashboardRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/locked': typeof LockedRoute
   '/login': typeof LoginRoute
@@ -1202,7 +1179,6 @@ export interface FileRoutesByTo {
   '/committee/$year/$subject': typeof CommitteeYearSubjectRoute
   '/courses/$courseId/challenge': typeof CoursesCourseIdChallengeRoute
   '/courses/$courseId/checkout': typeof CoursesCourseIdCheckoutRoute
-  '/courses/$courseId/new': typeof CoursesCourseIdNewRoute
   '/courses/$courseId/run': typeof CoursesCourseIdRunRoute
   '/german/$courseId/exam': typeof GermanCourseIdExamRoute
   '/german/$courseId/match': typeof GermanCourseIdMatchRoute
@@ -1225,7 +1201,6 @@ export interface FileRoutesByTo {
   '/admin/aqua-mcq-forge/$jobId/review': typeof AdminAquaMcqForgeJobIdReviewRoute
   '/admin/german/$courseId/manage': typeof AdminGermanCourseIdManageRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
-  '/courses/$courseId/session/$sessionId': typeof CoursesCourseIdSessionSessionIdRoute
   '/german/$courseId/review/run': typeof GermanCourseIdReviewRunRoute
   '/lectures/$courseId/quiz/$quizId': typeof LecturesCourseIdQuizQuizIdRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
@@ -1239,7 +1214,6 @@ export interface FileRoutesById {
   '/about': typeof AboutRoute
   '/committee': typeof CommitteeRouteWithChildren
   '/courses': typeof CoursesRouteWithChildren
-  '/dashboard': typeof DashboardRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/lectures': typeof LecturesRouteWithChildren
   '/locked': typeof LockedRoute
@@ -1356,7 +1330,6 @@ export interface FileRoutesById {
   '/committee/$year/$subject': typeof CommitteeYearSubjectRoute
   '/courses/$courseId/challenge': typeof CoursesCourseIdChallengeRoute
   '/courses/$courseId/checkout': typeof CoursesCourseIdCheckoutRoute
-  '/courses/$courseId/new': typeof CoursesCourseIdNewRoute
   '/courses/$courseId/run': typeof CoursesCourseIdRunRoute
   '/german/$courseId/exam': typeof GermanCourseIdExamRoute
   '/german/$courseId/match': typeof GermanCourseIdMatchRoute
@@ -1380,7 +1353,6 @@ export interface FileRoutesById {
   '/admin/aqua-mcq-forge/$jobId/review': typeof AdminAquaMcqForgeJobIdReviewRoute
   '/admin/german/$courseId/manage': typeof AdminGermanCourseIdManageRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
-  '/courses/$courseId/session/$sessionId': typeof CoursesCourseIdSessionSessionIdRoute
   '/german/$courseId/review/run': typeof GermanCourseIdReviewRunRoute
   '/lectures/$courseId/quiz/$quizId': typeof LecturesCourseIdQuizQuizIdRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
@@ -1395,7 +1367,6 @@ export interface FileRouteTypes {
     | '/about'
     | '/committee'
     | '/courses'
-    | '/dashboard'
     | '/forgot-password'
     | '/lectures'
     | '/locked'
@@ -1512,7 +1483,6 @@ export interface FileRouteTypes {
     | '/committee/$year/$subject'
     | '/courses/$courseId/challenge'
     | '/courses/$courseId/checkout'
-    | '/courses/$courseId/new'
     | '/courses/$courseId/run'
     | '/german/$courseId/exam'
     | '/german/$courseId/match'
@@ -1536,7 +1506,6 @@ export interface FileRouteTypes {
     | '/admin/aqua-mcq-forge/$jobId/review'
     | '/admin/german/$courseId/manage'
     | '/api/public/payments/webhook'
-    | '/courses/$courseId/session/$sessionId'
     | '/german/$courseId/review/run'
     | '/lectures/$courseId/quiz/$quizId'
     | '/lovable/email/auth/preview'
@@ -1547,7 +1516,6 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/about'
-    | '/dashboard'
     | '/forgot-password'
     | '/locked'
     | '/login'
@@ -1655,7 +1623,6 @@ export interface FileRouteTypes {
     | '/committee/$year/$subject'
     | '/courses/$courseId/challenge'
     | '/courses/$courseId/checkout'
-    | '/courses/$courseId/new'
     | '/courses/$courseId/run'
     | '/german/$courseId/exam'
     | '/german/$courseId/match'
@@ -1678,7 +1645,6 @@ export interface FileRouteTypes {
     | '/admin/aqua-mcq-forge/$jobId/review'
     | '/admin/german/$courseId/manage'
     | '/api/public/payments/webhook'
-    | '/courses/$courseId/session/$sessionId'
     | '/german/$courseId/review/run'
     | '/lectures/$courseId/quiz/$quizId'
     | '/lovable/email/auth/preview'
@@ -1691,7 +1657,6 @@ export interface FileRouteTypes {
     | '/about'
     | '/committee'
     | '/courses'
-    | '/dashboard'
     | '/forgot-password'
     | '/lectures'
     | '/locked'
@@ -1808,7 +1773,6 @@ export interface FileRouteTypes {
     | '/committee/$year/$subject'
     | '/courses/$courseId/challenge'
     | '/courses/$courseId/checkout'
-    | '/courses/$courseId/new'
     | '/courses/$courseId/run'
     | '/german/$courseId/exam'
     | '/german/$courseId/match'
@@ -1832,7 +1796,6 @@ export interface FileRouteTypes {
     | '/admin/aqua-mcq-forge/$jobId/review'
     | '/admin/german/$courseId/manage'
     | '/api/public/payments/webhook'
-    | '/courses/$courseId/session/$sessionId'
     | '/german/$courseId/review/run'
     | '/lectures/$courseId/quiz/$quizId'
     | '/lovable/email/auth/preview'
@@ -1846,7 +1809,6 @@ export interface RootRouteChildren {
   AboutRoute: typeof AboutRoute
   CommitteeRoute: typeof CommitteeRouteWithChildren
   CoursesRoute: typeof CoursesRouteWithChildren
-  DashboardRoute: typeof DashboardRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   LecturesRoute: typeof LecturesRouteWithChildren
   LockedRoute: typeof LockedRoute
@@ -1989,13 +1951,6 @@ declare module '@tanstack/react-router' {
       path: '/courses'
       fullPath: '/courses'
       preLoaderRoute: typeof CoursesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/dashboard': {
-      id: '/dashboard'
-      path: '/dashboard'
-      fullPath: '/dashboard'
-      preLoaderRoute: typeof DashboardRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/forgot-password': {
@@ -2859,13 +2814,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CoursesCourseIdCheckoutRouteImport
       parentRoute: typeof CoursesCourseIdRoute
     }
-    '/courses/$courseId/new': {
-      id: '/courses/$courseId/new'
-      path: '/new'
-      fullPath: '/courses/$courseId/new'
-      preLoaderRoute: typeof CoursesCourseIdNewRouteImport
-      parentRoute: typeof CoursesCourseIdRoute
-    }
     '/courses/$courseId/run': {
       id: '/courses/$courseId/run'
       path: '/run'
@@ -2985,13 +2933,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicPaymentsWebhookRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/courses/$courseId/session/$sessionId': {
-      id: '/courses/$courseId/session/$sessionId'
-      path: '/session/$sessionId'
-      fullPath: '/courses/$courseId/session/$sessionId'
-      preLoaderRoute: typeof CoursesCourseIdSessionSessionIdRouteImport
-      parentRoute: typeof CoursesCourseIdRoute
-    }
     '/german/$courseId/review/': {
       id: '/german/$courseId/review/'
       path: '/'
@@ -3067,19 +3008,15 @@ const CommitteeRouteWithChildren = CommitteeRoute._addFileChildren(
 interface CoursesCourseIdRouteChildren {
   CoursesCourseIdChallengeRoute: typeof CoursesCourseIdChallengeRoute
   CoursesCourseIdCheckoutRoute: typeof CoursesCourseIdCheckoutRoute
-  CoursesCourseIdNewRoute: typeof CoursesCourseIdNewRoute
   CoursesCourseIdRunRoute: typeof CoursesCourseIdRunRoute
   CoursesCourseIdIndexRoute: typeof CoursesCourseIdIndexRoute
-  CoursesCourseIdSessionSessionIdRoute: typeof CoursesCourseIdSessionSessionIdRoute
 }
 
 const CoursesCourseIdRouteChildren: CoursesCourseIdRouteChildren = {
   CoursesCourseIdChallengeRoute: CoursesCourseIdChallengeRoute,
   CoursesCourseIdCheckoutRoute: CoursesCourseIdCheckoutRoute,
-  CoursesCourseIdNewRoute: CoursesCourseIdNewRoute,
   CoursesCourseIdRunRoute: CoursesCourseIdRunRoute,
   CoursesCourseIdIndexRoute: CoursesCourseIdIndexRoute,
-  CoursesCourseIdSessionSessionIdRoute: CoursesCourseIdSessionSessionIdRoute,
 }
 
 const CoursesCourseIdRouteWithChildren = CoursesCourseIdRoute._addFileChildren(
@@ -3232,7 +3169,6 @@ const rootRouteChildren: RootRouteChildren = {
   AboutRoute: AboutRoute,
   CommitteeRoute: CommitteeRouteWithChildren,
   CoursesRoute: CoursesRouteWithChildren,
-  DashboardRoute: DashboardRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
   LecturesRoute: LecturesRouteWithChildren,
   LockedRoute: LockedRoute,

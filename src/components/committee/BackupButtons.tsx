@@ -34,19 +34,7 @@ export function BackupButtons() {
       setPct(5);
       const { default: JSZip } = await import("jszip");
       const zip = new JSZip();
-      zip.file(
-        "manifest.json",
-        JSON.stringify(
-          {
-            format: data.format,
-            version: data.version,
-            exported_at: data.exported_at,
-            university: data.university,
-          },
-          null,
-          2,
-        ),
-      );
+      zip.file("manifest.json", JSON.stringify({ format: data.format, version: data.version, exported_at: data.exported_at, university: data.university }, null, 2));
       zip.file("data.json", JSON.stringify(data, null, 2));
       // Download files via signed urls in parallel (small concurrency)
       const filesFolder = zip.folder("files")!;
@@ -125,11 +113,9 @@ export function BackupButtons() {
           if (slash < 0) return;
           const bucket = relPath.slice(0, slash);
           const path = relPath.slice(slash + 1);
-          promises.push(
-            entry.async("arraybuffer").then((buf) => {
-              entries.push({ bucket, path, data: buf });
-            }),
-          );
+          promises.push(entry.async("arraybuffer").then((buf) => {
+            entries.push({ bucket, path, data: buf });
+          }));
         });
         await Promise.all(promises);
         // Upload in batches
@@ -184,24 +170,25 @@ export function BackupButtons() {
 
   return (
     <>
-      <button onClick={handleExport} disabled={busy !== null} type="button" className="cm-btn">
-        {busy === "export" ? (
-          <Loader2 size={16} className="animate-spin" />
-        ) : (
-          <Download size={16} />
-        )}
+      <button
+        onClick={handleExport}
+        disabled={busy !== null}
+        className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-muted disabled:opacity-50"
+      >
+        {busy === "export" ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}
         {busy === "export" ? `Exporting ${pct}%` : "Export backup"}
       </button>
       <button
         onClick={() => fileRef.current?.click()}
         disabled={busy !== null}
-        type="button"
-        className="cm-btn"
+        className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-muted disabled:opacity-50"
       >
         {busy === "import" ? <Loader2 size={16} className="animate-spin" /> : <Upload size={16} />}
         {busy === "import" ? `Importing ${pct}%` : "Import backup"}
       </button>
-      {busy && <span className="cm-small">{phase}</span>}
+      {busy && (
+        <span className="text-xs text-muted-foreground w-full sm:w-auto">{phase}</span>
+      )}
       <input
         ref={fileRef}
         type="file"

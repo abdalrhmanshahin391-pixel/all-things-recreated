@@ -1,8 +1,6 @@
 import { X, ExternalLink, Maximize2, Minimize2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import "@/components/home/front/front.css";
-import "@/components/committee/committee.css";
 
 export function VideoModal({
   src,
@@ -55,7 +53,9 @@ export function VideoModal({
   // Google Drive file viewer
   const isDriveFile = /drive\.google\.com\/file\/d\//.test(src);
   const driveFileId = isDriveFile ? src.match(/\/d\/([^/?]+)/)?.[1] : null;
-  const embedSrc = driveFileId ? `https://drive.google.com/file/d/${driveFileId}/preview` : src;
+  const embedSrc = driveFileId
+    ? `https://drive.google.com/file/d/${driveFileId}/preview`
+    : src;
 
   const isYouTube = /youtube\.com|youtu\.be/.test(src);
   const isVimeo = /vimeo\.com/.test(src);
@@ -63,7 +63,10 @@ export function VideoModal({
 
   let iframeSrc = embedSrc;
   if (isYouTube) {
-    const id = src.match(/[?&]v=([^&]+)/)?.[1] ?? src.match(/youtu\.be\/([^?]+)/)?.[1] ?? "";
+    const id =
+      src.match(/[?&]v=([^&]+)/)?.[1] ??
+      src.match(/youtu\.be\/([^?]+)/)?.[1] ??
+      "";
     iframeSrc = id ? `https://www.youtube.com/embed/${id}?autoplay=1` : src;
   } else if (isVimeo) {
     const id = src.match(/vimeo\.com\/(\d+)/)?.[1] ?? "";
@@ -71,32 +74,38 @@ export function VideoModal({
   }
 
   return createPortal(
-    <div className="cm-over" onClick={onClose}>
-      <div ref={containerRef} className="fp cm cm-video" onClick={(e) => e.stopPropagation()}>
-        <div className="cm-video-top">
-          <span>{title ?? "Video"}</span>
+    <div className="fixed inset-0 z-[100] grid place-items-center bg-foreground/25 p-3" onClick={onClose}>
+      <div
+        ref={containerRef}
+        className="w-full max-w-3xl rounded-xl overflow-hidden border border-border bg-card shadow-2xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-center gap-2 px-3 py-2 border-b border-border bg-card">
+          <span className="flex-1 min-w-0 truncate text-sm font-bold text-foreground">
+            {title ?? "Video"}
+          </span>
           <button
             onClick={toggleFullscreen}
-            className="cm-icon"
+            className="grid place-items-center h-8 w-8 rounded-full hover:bg-muted text-muted-foreground hover:text-foreground"
             aria-label={isFull ? "Exit fullscreen" : "Fullscreen"}
           >
-            {isFull ? (
-              <Minimize2 size={18} aria-hidden="true" />
-            ) : (
-              <Maximize2 size={18} aria-hidden="true" />
-            )}
+            {isFull ? <Minimize2 size={15} /> : <Maximize2 size={15} />}
           </button>
           {openUrl && (
             <button
               onClick={() => window.open(openUrl, "_blank", "noopener,noreferrer")}
-              className="cm-icon"
+              className="grid place-items-center h-8 w-8 rounded-full hover:bg-muted text-muted-foreground hover:text-foreground"
               aria-label="Open in new tab"
             >
-              <ExternalLink size={18} aria-hidden="true" />
+              <ExternalLink size={15} />
             </button>
           )}
-          <button onClick={onClose} className="cm-icon" aria-label="Close">
-            <X size={18} aria-hidden="true" />
+          <button
+            onClick={onClose}
+            className="grid place-items-center h-8 w-8 rounded-full hover:bg-muted text-muted-foreground hover:text-foreground"
+            aria-label="Close"
+          >
+            <X size={16} />
           </button>
         </div>
         <div className="relative w-full aspect-video bg-foreground">

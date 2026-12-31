@@ -166,12 +166,7 @@ const COOLDOWN_KEY = "support-last-send";
 
 export function cooldownLeft(): number {
   if (typeof window === "undefined") return 0;
-  let last = 0;
-  try {
-    last = Number(localStorage.getItem(COOLDOWN_KEY) ?? 0);
-  } catch {
-    /* a browser that keeps nothing must not stop the message */
-  }
+  const last = Number(localStorage.getItem(COOLDOWN_KEY) ?? 0);
   return Math.max(0, COOLDOWN_MS - (Date.now() - last));
 }
 
@@ -192,20 +187,15 @@ export type SupportDraft = {
   userId: string | null;
 };
 
-export type DraftField = "category" | "subject" | "message" | "name" | "email";
-
-/** What still stops a message from being sent, by field, in the order of the form. */
-export function draftProblems(d: SupportDraft): Partial<Record<DraftField, string>> {
-  const out: Partial<Record<DraftField, string>> = {};
-  const [subject, message, name, email] = [d.subject, d.message, d.name, d.email].map((v) =>
-    v.trim(),
-  );
-  if (!d.category) out.category = "Please choose what it is about.";
-  if (!subject) out.subject = "Please add a short subject.";
-  if (message.length < 10) out.message = "Please tell us a little more, at least 10 characters.";
-  if (!name) out.name = "Please enter your name.";
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) out.email = "Please enter a valid email address.";
-  return out;
+export function validateDraft(d: SupportDraft): string | null {
+  if (!d.name.trim() || d.name.trim().length > 120) return "Please enter your name (max 120 characters).";
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email.trim()) || d.email.length > 200)
+    return "Please enter a valid email address.";
+  if (!d.subject.trim() || d.subject.trim().length > 200) return "Please add a short subject (max 200 characters).";
+  const msg = d.message.trim();
+  if (msg.length < 10) return "Please describe the problem in at least 10 characters.";
+  if (msg.length > 4000) return "Your message is too long (max 4000 characters).";
+  return null;
 }
 
 export async function submitSupportRequest(d: SupportDraft): Promise<number | null> {

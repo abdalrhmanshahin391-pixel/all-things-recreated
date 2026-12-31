@@ -34,14 +34,9 @@ export const submitSupportRequestServerFn = createServerFn({ method: "POST" })
     const { userId, supabaseAdmin } = await getCaller();
     const db = supabaseAdmin as any;
 
-    // At most 3 requests per address (or account) in 10 minutes. Question reports and exam recalls
-    // share this table and don't count: a student who sent three of them can still ask for help.
+    // At most 3 requests per address (or account) in 10 minutes.
     const since = new Date(Date.now() - 10 * 60_000).toISOString();
-    const recentQuery = db
-      .from("support_requests")
-      .select("id", { count: "exact", head: true })
-      .gte("created_at", since)
-      .not("category", "in", "(question_report,question_removal,exam_recall)");
+    const recentQuery = db.from("support_requests").select("id", { count: "exact", head: true }).gte("created_at", since);
     const { count } = await (userId ? recentQuery.eq("user_id", userId) : recentQuery.eq("email", data.email));
     if ((count ?? 0) >= 3) throw new Error("Too many requests. Please wait a few minutes and try again.");
 

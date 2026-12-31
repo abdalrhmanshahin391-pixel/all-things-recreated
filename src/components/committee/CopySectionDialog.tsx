@@ -3,13 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Check, Search, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import {
-  CommitteeDialog,
-  Field,
-  inputCls,
-  primaryBtn,
-  primaryBtnStyle,
-} from "@/components/committee/Dialog";
+import { CommitteeDialog, Field, inputCls, primaryBtn, primaryBtnStyle } from "@/components/committee/Dialog";
 
 /**
  * Copy a whole section (category) — with every folder, PDF and link inside it —
@@ -33,9 +27,7 @@ export function CopySectionDialog({
     staleTime: 30_000,
     queryFn: async () => {
       const [{ data: subs }, { data: years }, { data: sems }, { data: mods }] = await Promise.all([
-        supabase
-          .from("committee_subjects")
-          .select("id,name,year_id,semester_id,module_id,sort_order"),
+        supabase.from("committee_subjects").select("id,name,year_id,semester_id,module_id,sort_order"),
         supabase.from("committee_years").select("id,display_name,year_number,sort_order"),
         supabase.from("committee_semesters").select("id,name,number,year_id,sort_order"),
         supabase.from("committee_modules").select("id,name,semester_id,sort_order"),
@@ -125,18 +117,13 @@ export function CopySectionDialog({
       const byParent = new Map<string | null, any[]>();
       for (const r of rows) {
         // A parent outside this section is treated as a root row.
-        const key =
-          r.parent_resource_id && ids.has(r.parent_resource_id) ? r.parent_resource_id : null;
+        const key = r.parent_resource_id && ids.has(r.parent_resource_id) ? r.parent_resource_id : null;
         const arr = byParent.get(key) ?? [];
         arr.push(r);
         byParent.set(key, arr);
       }
       for (const arr of byParent.values()) {
-        arr.sort(
-          (a, b) =>
-            (a.sort_order ?? 0) - (b.sort_order ?? 0) ||
-            String(a.title).localeCompare(String(b.title)),
-        );
+        arr.sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0) || String(a.title).localeCompare(String(b.title)));
       }
 
       // Where each new section should sit in the target sidebar.
@@ -225,8 +212,8 @@ export function CopySectionDialog({
   return (
     <CommitteeDialog title={`Copy section "${category.name}" to…`} onClose={onClose}>
       <p className="text-xs text-muted-foreground -mt-1">
-        The whole section — folders, PDFs and links — is added to the subjects you pick. Files are
-        reused, so no extra storage is used.
+        The whole section — folders, PDFs and links — is added to the subjects you pick. Files are reused, so no extra
+        storage is used.
       </p>
       <Field label="Destination subjects">
         {pickedList.length > 0 && (
@@ -245,10 +232,7 @@ export function CopySectionDialog({
           </div>
         )}
         <div className="relative mb-2">
-          <Search
-            size={15}
-            className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
-          />
+          <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
@@ -283,9 +267,7 @@ export function CopySectionDialog({
                           {on ? <Check size={13} /> : null}
                         </span>
                         <span className="truncate">
-                          {g.group ? (
-                            <span className="text-muted-foreground">{g.group} › </span>
-                          ) : null}
+                          {g.group ? <span className="text-muted-foreground">{g.group} › </span> : null}
                           <span className="font-bold">{t.name}</span>
                         </span>
                       </button>
@@ -297,18 +279,8 @@ export function CopySectionDialog({
           )}
         </div>
       </Field>
-      <button
-        onClick={save}
-        disabled={saving || picked.size === 0}
-        className={primaryBtn}
-        style={primaryBtnStyle}
-      >
-        {saving
-          ? "Copying…"
-          : `Copy section to ${picked.size || ""} subject${picked.size === 1 ? "" : "s"}`.replace(
-              "  ",
-              " ",
-            )}
+      <button onClick={save} disabled={saving || picked.size === 0} className={primaryBtn} style={primaryBtnStyle}>
+        {saving ? "Copying…" : `Copy section to ${picked.size || ""} subject${picked.size === 1 ? "" : "s"}`.replace("  ", " ")}
       </button>
     </CommitteeDialog>
   );

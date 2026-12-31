@@ -1,158 +1,184 @@
-import { useId, type ComponentPropsWithoutRef, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import { ArrowLeft, Eye, EyeOff } from "lucide-react";
-import { Logo } from "@/components/brand/Logo";
-import { useLang } from "@/components/LanguageProvider";
-import { Drawing } from "@/components/auth/Drawing";
-import { AUTH_FACTS, AUTH_FIGURES, useSay, type AuthScreen } from "@/components/auth/copy";
-import "@/components/home/front/front.css";
-import "@/components/auth/auth.css";
+import type { ReactNode } from "react";
+import { RaziWordmark } from "@/components/brand/RaziWordmark";
+import { FloatingMedicalBackdrop } from "@/components/home/FloatingMedicalBackdrop";
 
-/**
- * The frame of sign in, create account, forgot and new password, and finishing a profile: a drawing
- * with a short fact under it on one side, and the form on the open page on the other. On a phone the
- * drawing is small, beside the title, and the fact comes after the form.
- */
 export function AuthShell({
-  screen,
+  eyebrow,
   title,
   subtitle,
-  wide = false,
   children,
   footer,
 }: {
-  screen: AuthScreen;
+  eyebrow: string;
   title: string;
   subtitle: string;
-  /** A longer form: from 640px its short fields stand two in a row. */
-  wide?: boolean;
   children: ReactNode;
   footer: ReactNode;
 }) {
-  const { lang } = useLang();
-  const say = useSay();
-  const ar = lang === "ar";
-  const { alt, name, fact } = AUTH_FACTS[lang][screen];
-  const makesAccount = screen === "register" || screen === "welcome";
+  const isLogin = /welcome|sign in/i.test(eyebrow + title);
 
   return (
-    <div className="fp au min-h-screen">
-      <header className="fp-bar">
-        <div className="fp-wrap au-bar">
-          <Link to="/" className="fp-bar-link">
-            <ArrowLeft size={20} strokeWidth={2.4} aria-hidden="true" />
-            <span>{say("Back to home")}</span>
+    <div className="min-h-screen bg-background text-foreground grid lg:grid-cols-[1.05fr_1fr]">
+      {/* Left: form */}
+      <div className="flex flex-col">
+        <header className="flex items-center justify-between px-6 md:px-10 py-5 border-b border-border lg:border-b-0">
+          <Link to="/" className="flex items-center">
+            <RaziWordmark size={28} />
           </Link>
-          <Link to="/" aria-label="AquaQBank">
-            <Logo className="fp-logo" />
+          <Link
+            to="/"
+            className="text-xs font-bold text-muted-foreground hover:text-foreground transition-colors"
+          >
+            ← back home
           </Link>
-        </div>
-      </header>
+        </header>
 
-      <main className="au-main fp-wrap" data-wide={wide ? "" : undefined}>
-        <div className="au-figure">
-          <Drawing key={screen} name={AUTH_FIGURES[screen]} alt={alt} />
-          <p className="au-fact">
-            <b>{name}</b>
-            {fact}
+        <main className="flex-1 flex items-center justify-center px-6 py-10">
+          <div className="w-full max-w-md">
+            <span
+              className="inline-flex items-center gap-2 rounded-full bg-card border-2 px-3.5 py-1 text-[10px] font-black uppercase tracking-[0.18em]"
+              style={{ borderColor: "var(--primary-soft)", color: "var(--primary)", boxShadow: "0 3px 0 var(--primary-soft)" }}
+            >
+              <span className="h-1.5 w-1.5 rounded-full bg-[var(--primary)]" />
+              {eyebrow}
+            </span>
+            <h1
+              className="mt-4 font-display font-black tracking-tight text-foreground leading-[1.05] lowercase"
+              style={{ fontSize: "clamp(2rem, 4.5vw, 3rem)" }}
+            >
+              {title}
+            </h1>
+            <p className="mt-3 text-sm md:text-base text-muted-foreground leading-relaxed">
+              {subtitle}
+            </p>
+
+            <div className="mt-8">{children}</div>
+
+            <div className="mt-6 text-sm text-muted-foreground">{footer}</div>
+
+            {!isLogin && (
+              <p className="mt-6 text-xs text-muted-foreground/80">
+                by creating an account you agree to our terms and privacy policy.
+              </p>
+            )}
+          </div>
+        </main>
+      </div>
+
+      {/* Right: brand panel — navy surface + gold glow, all from theme tokens */}
+      <aside
+        className="hidden lg:flex relative overflow-hidden border-s border-border"
+        style={{
+          background:
+            "radial-gradient(120% 90% at 85% 0%, color-mix(in oklab, var(--primary) 16%, transparent) 0%, transparent 55%)," +
+            "radial-gradient(90% 70% at 10% 100%, color-mix(in oklab, var(--primary) 10%, transparent) 0%, transparent 60%)," +
+            "linear-gradient(160deg, var(--card) 0%, var(--background) 100%)",
+        }}
+      >
+        {/* faint gold grid */}
+        <div
+          aria-hidden
+          className="absolute inset-0"
+          style={{
+            backgroundImage:
+              "linear-gradient(to right, color-mix(in oklab, var(--primary) 10%, transparent) 1px, transparent 1px)," +
+              "linear-gradient(to bottom, color-mix(in oklab, var(--primary) 10%, transparent) 1px, transparent 1px)",
+            backgroundSize: "56px 56px",
+            maskImage: "radial-gradient(85% 75% at 50% 40%, black 40%, transparent 100%)",
+            WebkitMaskImage: "radial-gradient(85% 75% at 50% 40%, black 40%, transparent 100%)",
+          }}
+        />
+        <FloatingMedicalBackdrop tone="gold" />
+
+        <div className="relative z-10 flex flex-col justify-between p-12 w-full">
+          <div className="flex items-center gap-2">
+            <span
+              className="inline-flex items-center gap-2 rounded-full bg-card border-2 px-3.5 py-1 text-[10px] font-black uppercase tracking-[0.18em]"
+              style={{ borderColor: "var(--primary-soft)", color: "var(--primary)", boxShadow: "0 3px 0 var(--primary-soft)" }}
+            >
+              <span className="h-1.5 w-1.5 rounded-full bg-[var(--primary)]" />
+              AquaQBank academy
+            </span>
+          </div>
+
+          <div className="max-w-md">
+            <h2
+              className="font-display font-black text-foreground tracking-tight leading-[1.05] lowercase"
+              style={{ fontSize: "clamp(2rem, 3.6vw, 3rem)" }}
+            >
+              {isLogin
+                ? "welcome back to your study desk."
+                : "built for the rigor of medical school."}
+            </h2>
+          <p className="mt-5 text-sm md:text-base text-foreground/70 leading-relaxed">
+              {isLogin
+                ? "your courses, lectures, and committee summaries are exactly where you left them."
+                : "curated question banks, structured review, and lecture libraries — designed for students who want clarity, not noise."}
+            </p>
+
+            <ul className="mt-8 space-y-3 text-sm">
+              <BulletRow>curated university courses</BulletRow>
+              <BulletRow>structured video lectures</BulletRow>
+              <BulletRow>committee red-flag summaries</BulletRow>
+            </ul>
+          </div>
+
+          <p className="text-xs text-muted-foreground tracking-wide">
+            AquaQBank academy · your medical school, all in one place.
           </p>
         </div>
-        <div className="au-side">
-          <div className="au-head">
-            <h1>{title}</h1>
-            <p>{subtitle}</p>
-          </div>
-          <div className="au-body">
-            {children}
-            <div className="au-below">
-              <div>{footer}</div>
-              {makesAccount && (
-                <p className="au-small">
-                  {ar ? "بإنشاء حساب فأنت توافق على " : "By creating an account you agree to our "}
-                  <Link to="/terms" target="_blank">
-                    {ar ? "الشروط" : "terms"}
-                  </Link>
-                  {ar ? " و" : " and "}
-                  <Link to="/privacy" target="_blank">
-                    {ar ? "سياسة الخصوصية" : "privacy policy"}
-                  </Link>
-                  .
-                </p>
-              )}
-            </div>
-          </div>
-        </div>
-      </main>
-
-      {/* Finishing a profile has the site's full footer under it. */}
-      {screen !== "welcome" && (
-        <footer className="au-foot">
-          <div className="fp-wrap">
-            <span dir="ltr">© {new Date().getFullYear()} AquaQBank</span>
-            <nav aria-label={ar ? "روابط" : "Links"}>
-              <Link to="/privacy">{say("Privacy")}</Link>
-              <Link to="/terms">{say("Terms")}</Link>
-              <Link to="/support">{say("Support")}</Link>
-            </nav>
-          </div>
-        </footer>
-      )}
+      </aside>
     </div>
   );
 }
 
-type FieldProps = Omit<ComponentPropsWithoutRef<"input">, "id" | "className"> & {
+function BulletRow({ children }: { children: ReactNode }) {
+  return (
+    <li className="flex items-start gap-3">
+      <span
+        className="mt-1.5 grid place-items-center h-4 w-4 rounded-full text-white text-[10px] font-black shrink-0"
+        style={{ background: "var(--primary)" }}
+      >
+        ✓
+      </span>
+      <span className="text-foreground/85 font-medium">{children}</span>
+    </li>
+  );
+}
+
+export function FormField({
+  label,
+  required,
+  children,
+}: {
   label: string;
-  /** Stands at the end of the label's line. */
-  aside?: ReactNode;
-  /** Shares its row with the next field on a wide card. */
-  half?: boolean;
-};
-
-export function Field({ label, aside, half, children, ...input }: FieldProps) {
-  const id = useId();
+  required?: boolean;
+  children: ReactNode;
+}) {
   return (
-    <div className={half ? "au-half" : undefined}>
-      <div className="au-label">
-        <label htmlFor={id}>{label}</label>
-        {aside}
-      </div>
-      <div className="au-box">
-        <input id={id} className="au-input" {...input} />
-        {children}
-      </div>
-    </div>
+    <label className="block mb-4">
+      <span className="block text-xs font-bold text-foreground mb-1.5 lowercase tracking-wide">
+        {label} {required && <span className="text-destructive">*</span>}
+      </span>
+      {children}
+    </label>
   );
 }
 
-/** A password with the eye that shows it. `shown` belongs to the form, so two fields can share it. */
-export function PasswordField({
-  shown,
-  onToggle,
-  ...field
-}: Omit<FieldProps, "type" | "children"> & { shown: boolean; onToggle?: () => void }) {
-  const say = useSay();
-  return (
-    <Field {...field} type={shown ? "text" : "password"} dir="ltr">
-      {onToggle && (
-        <button
-          type="button"
-          className="au-eye"
-          onClick={onToggle}
-          aria-label={say(shown ? "Hide password" : "Show password")}
-        >
-          {shown ? <EyeOff size={20} /> : <Eye size={20} />}
-        </button>
-      )}
-    </Field>
-  );
-}
+export const inputClass =
+  "w-full rounded-2xl border-2 border-border bg-card px-4 h-12 text-sm text-foreground placeholder:text-muted-foreground outline-none transition-colors focus:border-[var(--primary)] focus:ring-4 focus:ring-[var(--primary-soft)]";
+
+export const buttonClass =
+  "btn-chunky btn-chunky--lg w-full";
 
 export function ErrorBox({ message }: { message: string }) {
-  const say = useSay();
   return (
-    <p role="alert" className="au-error">
-      {say(message)}
-    </p>
+    <div
+      role="alert"
+      className="mb-5 rounded-2xl border-2 border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive font-medium"
+    >
+      {message}
+    </div>
   );
 }
