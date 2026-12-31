@@ -210,6 +210,7 @@ a.un-place:hover .un-photo img {
   z-index: 1;
   background:
     linear-gradient(to bottom, rgb(10 21 28 / 0.72), rgb(10 21 28 / 0) 150px),
+    linear-gradient(to right, rgb(10 21 28 / 0.5), rgb(10 21 28 / 0) 70%),
     linear-gradient(to bottom, rgb(10 21 28 / 0.1) 20%, rgb(10 21 28 / 0.76) 58%, var(--fp-night));
   content: "";
 }
@@ -589,6 +590,13 @@ a.un-place:hover .un-photo img {
   .un-door {
     padding: 28px;
   }
+  /* two cards side by side leave no room for the count beside the button */
+  .un-door-end {
+    grid-template-columns: 1fr;
+  }
+  .un-door-end .fp-btn {
+    width: 100%;
+  }
   .un-door > svg {
     top: 32px;
     right: 28px;
@@ -665,6 +673,12 @@ a.un-place:hover .un-photo img {
   }
   .un .un-doors[data-count="3"] {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .un-door-end {
+    grid-template-columns: 1fr auto;
+  }
+  .un-door-end .fp-btn {
+    width: max-content;
   }
   /* The words and the chosen floor on one side, the building on the other, on the same ground. */
   .un-campus > .fp-wrap {
