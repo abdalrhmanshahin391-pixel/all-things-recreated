@@ -45,7 +45,7 @@ const AIR: Pt = [122, -236];
 const FALL = 900;
 
 /* ---------- a drop that becomes a question, and a tick ---------- */
-type Glyph = { line: Pt[]; r: number[]; dot: [number, number, number] };
+export type Glyph = { line: Pt[]; r: number[]; dot: [number, number, number] };
 const N = 26;
 /** N points at even steps along a run. */
 function even(p: Pt[]): Pt[] {
@@ -59,7 +59,7 @@ function even(p: Pt[]): Pt[] {
     return mix(p[i - 1], p[i], clamp((s - at[i - 1]) / (at[i] - at[i - 1] || 1)));
   });
 }
-const DROP: Glyph = {
+export const DROP: Glyph = {
   line: even([
     [0, -17],
     [0, 2],
@@ -67,12 +67,12 @@ const DROP: Glyph = {
   r: Array.from({ length: N }, (_, i) => 0.6 + 10 * (i / (N - 1))),
   dot: [0, 2, 0.1],
 };
-const ASK: Glyph = {
+export const ASK: Glyph = {
   line: even(trace("M-15 -16 C-15 -34 15 -36 15 -15 C15 -3 0 -4 0 11", 2)),
   r: Array.from({ length: N }, (_, i) => 5.2 + 1.1 * Math.sin((i / (N - 1)) * Math.PI)),
   dot: [0, 27, 6.4],
 };
-const TICK: Glyph = {
+export const TICK: Glyph = {
   line: even([
     [-19, 1],
     [-6, 15],
@@ -81,14 +81,14 @@ const TICK: Glyph = {
   r: Array.from({ length: N }, (_, i) => 5.6 + 0.9 * Math.sin((i / (N - 1)) * Math.PI)),
   dot: [-6, 15, 1],
 };
-function blend(a: Glyph, b: Glyph, k: number): Glyph {
+export function blend(a: Glyph, b: Glyph, k: number): Glyph {
   return {
     line: a.line.map((p, i) => mix(p, b.line[i], k)),
     r: a.r.map((r, i) => Math.max(0.4, lerp(r, b.r[i], k))),
     dot: [0, 1, 2].map((i) => lerp(a.dot[i], b.dot[i], k)) as Glyph["dot"],
   };
 }
-function glyph(S: Sheet, g: Glyph, [x, y]: Pt, turn: number, wob: number, k: number, size = 1) {
+export function glyph(S: Sheet, g: Glyph, [x, y]: Pt, turn: number, wob: number, k: number, size = 1) {
   const place = ([u, v]: Pt): Pt => {
     const [a, b] = rot(u * size * (1 + wob), v * size * (1 - wob), turn);
     return [x + a, y + b];
