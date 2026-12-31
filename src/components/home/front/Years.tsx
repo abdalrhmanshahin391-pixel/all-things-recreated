@@ -2,15 +2,16 @@ import { Fragment } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import { useLang } from "@/components/LanguageProvider";
-import { COPY } from "@/components/home/front/copy";
+import { COPY, yearName } from "@/components/home/front/copy";
 import { YEAR_PHOTOS } from "@/components/home/front/photos";
 import { useCourseYears, type CourseYear } from "@/hooks/useCourseYears";
 
 /**
  * The question courses, a card for each year, read from the site itself: a course added in the admin
- * shows here without a change. A row to swipe on a phone, four to a line on a computer.
+ * shows here without a change. A row to swipe on a phone, four to a line on a computer. The home page
+ * leaves out the totals under them, because it gives them further down.
  */
-export function Years() {
+export function Years({ totals = true }: { totals?: boolean }) {
   const { lang } = useLang();
   const c = COPY[lang].years;
   const years = useCourseYears();
@@ -49,17 +50,19 @@ export function Years() {
             </li>
           </ul>
         )}
-        <ul className="fp-totals">
-          {c.totals.map(([value, label]) => (
-            <li key={label}>
-              <strong dir="ltr">
-                {value.replace("+", "")}
-                {value.endsWith("+") && <i>+</i>}
-              </strong>
-              <span>{label}</span>
-            </li>
-          ))}
-        </ul>
+        {totals && (
+          <ul className="fp-totals">
+            {c.totals.map(([value, label]) => (
+              <li key={label}>
+                <strong dir="ltr">
+                  {value.replace("+", "")}
+                  {value.endsWith("+") && <i>+</i>}
+                </strong>
+                <span>{label}</span>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
     </section>
   );
@@ -69,12 +72,7 @@ function Card({ item }: { item: CourseYear }) {
   const { lang } = useLang();
   const c = COPY[lang].years;
   const photo = YEAR_PHOTOS[item.kind === "year" ? item.year : item.kind];
-  const name =
-    item.kind === "zero"
-      ? c.zero
-      : item.kind === "all"
-        ? c.every
-        : (c.names[item.year] ?? item.label);
+  const name = yearName(item, lang);
   const inner = (
     <>
       <span className="fp-uni-photo">

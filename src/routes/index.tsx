@@ -48,7 +48,7 @@ export const Route = createFileRoute("/")({
       { property: "og:image:height", content: "630" },
       {
         property: "og:image:alt",
-        content: "The AquaQBank logo: a drop of water in the shape of a Q",
+        content: "AquaQBank. Know it by heart. A human heart drawn in 20,000 dots",
       },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:image", content: "https://aquaqbank.com/aquaqbank-og.png" },

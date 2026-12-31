@@ -15,11 +15,7 @@ export type HomePhoto = {
   credit?: string;
 };
 
-/**
- * The opening screen: a wide picture whose right side is open sky. How it is cut, and the colours of
- * the sky that goes on above it, are in front.css under `.fp-open[data-photo]`; both belong to this
- * picture and change with it.
- */
+/** The city at dusk behind the study room's first card. The home page opened with it until 31 Dec 2026. */
 export const OPENING_PHOTO: HomePhoto | null = {
   src: "/photos/mother-armenia-2000.webp",
   srcSet: "/photos/mother-armenia-1000.webp 1000w, /photos/mother-armenia-2000.webp 2000w",
@@ -29,6 +25,14 @@ export const OPENING_PHOTO: HomePhoto | null = {
     en: "The Mother Armenia statue above Yerevan at dusk, with Mount Ararat on the horizon",
     ar: "تمثال أم أرمينيا فوق يريفان عند الغروب، وجبل أرارات في الأفق",
   },
+};
+
+/** The same city without the statue, behind the words about who writes the questions. */
+export const CITY_PHOTO: HomePhoto = {
+  src: "/photos/yerevan-dusk.webp",
+  width: 1546,
+  height: 1261,
+  alt: { en: "", ar: "" },
 };
 
 /** One per university, by the slug in its address (/u/slug). */
