@@ -266,7 +266,7 @@ html[data-committee-vt] .cm-named {
   font-size: 15px;
 }
 .cm-tools > p {
-  flex: 1 1 24em;
+  flex: 1 1 32em;
   margin: 0;
   color: var(--cm-muted);
   font-size: 15px;
@@ -410,6 +410,7 @@ html[data-committee-vt] .cm-named {
   padding-block: 14px 28px;
 }
 .cm-head > div > p {
+  text-wrap: pretty;
   max-width: 33em;
   margin: 14px 0 0;
   color: var(--cm-muted);
@@ -545,6 +546,9 @@ html[data-committee-vt] .cm-named {
 }
 .cm-year-words small span {
   display: block;
+}
+.cm-year-words small span::first-letter {
+  text-transform: uppercase;
 }
 .cm-years .cm-over-tools {
   top: 10px;
@@ -1437,7 +1441,7 @@ a.cm-book-link:hover .cm-book {
   font-size: 17px;
   font-weight: 600;
 }
-.cm-tools + .cm-jump {
+.cm-tools + :is(.cm-jump, .cm-btn) {
   margin-top: 20px;
 }
 .cm-jump a {
@@ -2160,6 +2164,9 @@ section[aria-label^="Notifications"] {
     left: auto;
     width: min(56%, 620px);
     background: none;
+  }
+  .cm-top .cm-photo img {
+    object-position: 50% 30%;
   }
   .cm-top .cm-photo::after {
     background: linear-gradient(to right, var(--fp-night), rgb(10 21 28 / 0) 62%);

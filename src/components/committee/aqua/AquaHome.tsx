@@ -139,7 +139,7 @@ export function AquaHome() {
                             `${stats.open} of ${count(stats.total, "subject")} open`,
                             !!stats.summaries && count(stats.summaries, "summary", "summaries"),
                           )
-                        : "Coming soon"
+                        : "coming soon"
                     }
                   />
                 </AquaCard>

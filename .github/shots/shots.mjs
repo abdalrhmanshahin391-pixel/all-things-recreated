@@ -4,7 +4,7 @@ const { chromium, webkit } = await import(process.env.PLAYWRIGHT_MODULE); const 
 function send(name, buf) { const b = buf.toString("base64"); let s = ""; for (let i = 0; i * 60000 < b.length; i++) s += `PIC ${name} ${i} ${b.slice(i * 60000, (i + 1) * 60000)}\n`; process.stdout.write(s); }
 const user = { id: "00000000-0000-4000-8000-000000000001", aud: "authenticated", role: "authenticated", email: "student@example.com", app_metadata: {}, user_metadata: {}, created_at: "2026-01-01T00:00:00Z" };
 const session = JSON.stringify({ access_token: "eyJhbGciOiJIUzI1NiJ9.eyJleHAiOjQxMDI0NDQ4MDAsInN1YiI6IjAwMDAwMDAwLTAwMDAtNDAwMC04MDAwLTAwMDAwMDAwMDAwMSJ9.x", refresh_token: "x", token_type: "bearer", expires_in: 999999, expires_at: 4102444800, user });
-const sizes = { land: [webkit, 1194, 834, 1.5], port: [webkit, 820, 1180, 1.5], phone: [webkit, 390, 844, 2], small: [webkit, 375, 667, 1], wide: [chromium, 1440, 900, 1.3] };
+const sizes = { land: [webkit, 1194, 834, 2], port: [webkit, 820, 1180, 2], phone: [webkit, 390, 844, 2], small: [webkit, 375, 667, 1], wide: [chromium, 1440, 900, 1.3] };
 const A = "admin", S = "student", X = "out"; const all = Object.keys(sizes);
 const tab = (t) => (p) => p.locator(".cm-tabs button", { hasText: t }).click();
 const press = (t) => (p) => p.getByRole("button", { name: t }).first().click();
@@ -39,7 +39,7 @@ async function open(j) {
 async function run(j) {
   const [ctx, p] = await open(j);
   if (j.act) { await j.act(p).catch((e) => p.errs.push("act: " + e.message.slice(0, 200))); await p.waitForTimeout(700); }
-  const high = await p.evaluate(() => document.documentElement.scrollHeight);
+  await p.evaluate(() => document.querySelectorAll('img[loading=lazy]').forEach((i) => { i.loading = 'eager'; })); await p.waitForTimeout(400); const high = await p.evaluate(() => document.documentElement.scrollHeight);
   for (let y = 0; y < high; y += 700) { await p.evaluate((v) => scrollTo(0, v), y); await p.waitForTimeout(60); } await p.evaluate(() => scrollTo(0, 0)); await p.waitForFunction(() => [...document.images].every((i) => i.complete), null, { timeout: 5000 }).catch(() => {}); await p.waitForTimeout(250);
   const m = await p.evaluate(() => {
     const vw = innerWidth, cut = [], small = []; const vis = (e) => { const r = e.getBoundingClientRect(); return r.width > 1 && r.height > 1; };
