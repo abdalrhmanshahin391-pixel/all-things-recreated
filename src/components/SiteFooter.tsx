@@ -41,6 +41,9 @@ export function SiteFooter() {
   );
   const policies = c.policies.filter((l) => !(home && l.to === "/refund-policy"));
 
+  // The tagline from the admin may open with the site's name; the small print says it once.
+  const taglineNamesSite = settings.tagline.startsWith(settings.site_name);
+
   return (
     <footer className="sf" aria-label={c.label}>
       <div className="sf-in">
@@ -103,9 +106,10 @@ export function SiteFooter() {
           </nav>
           <p className="sf-copy">
             <bdi>
-              © {new Date().getFullYear()} {settings.site_name}
+              © {new Date().getFullYear()} {!taglineNamesSite && settings.site_name}
+              {taglineNamesSite && settings.tagline}
             </bdi>
-            {settings.tagline && <span>{settings.tagline}</span>}
+            {!taglineNamesSite && settings.tagline && <span>{settings.tagline}</span>}
           </p>
           {settings.show_signature && <MadeByLaith className="sf-sign" />}
         </div>

@@ -69,13 +69,13 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 20px;
+  gap: 12px;
 }
 .sf-home {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  font-size: 24px;
+  font-size: min(24px, 6.4vw);
 }
 .sf-up {
   display: inline-flex;

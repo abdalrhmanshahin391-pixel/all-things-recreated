@@ -1,5 +1,5 @@
 // Pictures of the footer in real browsers, and checks for cut or overlapping text.
-import { mkdirSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync } from "node:fs";
 const { chromium, webkit } = await import(process.env.PLAYWRIGHT_MODULE);
 const out = "pics"; mkdirSync(out, { recursive: true });
 const base = "http://localhost:8080";
@@ -37,14 +37,14 @@ async function one(kind, engine) {
     const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 2, hasTouch: touch, isMobile: kind === "webkit" && size === "phone" });
     const about = await open(ctx, "/about");
     const r = await check(about, size); console.log(JSON.stringify(r)); problems.push(...r.bad.map((b) => size + ": " + b));
-    await about.locator(".sf").screenshot({ path: `${out}/${size}-footer.png` });
+    await about.locator(".sf").screenshot({ path: `${out}/${size}-footer.jpg`, type: "jpeg", quality: 82 });
     await about.evaluate(() => scrollTo(0, 1e6)); await about.waitForTimeout(700);
-    await about.screenshot({ path: `${out}/${size}-screen.png` });
+    await about.screenshot({ path: `${out}/${size}-screen.jpg`, type: "jpeg", quality: 82 });
     for (const path of size === "ipad-landscape" ? ["/", "/support", "/room-shot", "/committee"] : size === "phone" ? ["/"] : []) {
       const p = await open(ctx, path);
       await p.evaluate(() => { const f = document.querySelector(".sf"); scrollTo(0, scrollY + f.getBoundingClientRect().top - innerHeight * 0.55); });
       await p.waitForTimeout(900);
-      await p.screenshot({ path: `${out}/${size}-at-${path.slice(1) || "home"}.png` });
+      await p.screenshot({ path: `${out}/${size}-at-${path.slice(1) || "home"}.jpg`, type: "jpeg", quality: 82 });
       await p.close();
     }
     if (size === "phone") for (const w of [320, 375]) { await about.setViewportSize({ width: w, height: 700 }); await about.waitForTimeout(300); const q = await check(about, "w" + w); console.log(JSON.stringify(q)); problems.push(...q.bad.map((b) => w + ": " + b)); }
@@ -52,8 +52,8 @@ async function one(kind, engine) {
     if (size === "computer") {
       const art = about.locator(".sf-art");
       await about.setViewportSize({ width, height });
-      for (let i = 0; i < 6; i++) { await art.screenshot({ path: `${out}/beat-${i}.png`, animations: "allow" }); await about.waitForTimeout(350); }
-      await about.locator(".sf-up").click(); await about.waitForTimeout(1500);
+      for (let i = 0; i < 6; i++) { await art.screenshot({ path: `${out}/beat-${i}.jpg`, type: "jpeg", quality: 82, animations: "allow" }); await about.waitForTimeout(350); }
+      await about.locator(".sf-up").click(); await about.waitForTimeout(3500);
       console.log("back to top ->", await about.evaluate(() => scrollY));
     }
     await ctx.close();
@@ -62,3 +62,4 @@ async function one(kind, engine) {
 }
 await Promise.all([one("webkit", webkit), one("chromium", chromium)]);
 console.log(problems.length ? "PROBLEMS\n" + problems.join("\n") : "NO PROBLEMS");
+for (const f of readdirSync(out)) { const b = readFileSync(`${out}/${f}`).toString("base64"); for (let i = 0; i < b.length; i += 6000) console.log(`PIC ${f} ${b.slice(i, i + 6000)}`); }
