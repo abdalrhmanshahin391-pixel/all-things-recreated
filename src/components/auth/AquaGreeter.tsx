@@ -2,9 +2,12 @@ import { useEffect, useRef } from "react";
 import { BOX } from "@/components/aqua-girl/box";
 import type { Greeter, Mood } from "@/components/auth/greeter";
 
-/** Seconds she waves when she arrives, and seconds in which any pose has settled. */
+/**
+ * Seconds she waves when she arrives, and seconds in which any pose has settled. The second ends before
+ * her first blink (1.4 s), or she would be held with her eyes shut where nothing moves.
+ */
 const HELLO = 2.4;
-const SETTLED = 1.5;
+const SETTLED = 1.25;
 
 /**
  * The water girl beside the form. Her place is kept from the first paint and her drawing is fetched
