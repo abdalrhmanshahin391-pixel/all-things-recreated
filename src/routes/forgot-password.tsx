@@ -1,14 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
-import { MailCheck, Send } from "lucide-react";
+import { ArrowRight, MailCheck } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import {
-  AuthShell,
-  FormField,
-  inputClass,
-  buttonClass,
-  ErrorBox,
-} from "@/components/AuthShell";
+import { AuthShell, ErrorBox, Field } from "@/components/AuthShell";
+import { useSay } from "@/components/auth/copy";
 
 export const Route = createFileRoute("/forgot-password")({
   head: () => ({
@@ -28,6 +23,7 @@ export const Route = createFileRoute("/forgot-password")({
 });
 
 function ForgotPasswordPage() {
+  const say = useSay();
   const [email, setEmail] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
@@ -55,45 +51,46 @@ function ForgotPasswordPage() {
 
   return (
     <AuthShell
-      eyebrow="forgot password"
-      title="reset your password"
-      subtitle="Enter the email you signed up with and we'll send you a link to set a new password."
+      screen="forgot"
+      title={say(sent ? "Check your inbox" : "Reset your password")}
+      subtitle={
+        sent
+          ? email
+          : say("Write the email you signed up with. We send you a link to set a new password.")
+      }
       footer={
         <>
-          Remembered it?{" "}
-          <Link to="/login" className="font-semibold hover:underline text-[var(--primary)]">
-            back to sign in
+          {!sent && `${say("Remembered it?")} `}
+          <Link to="/login" className="au-link">
+            {say("Back to sign in")}
           </Link>
         </>
       }
     >
       {sent ? (
-        <div className="rounded-2xl border-2 border-border bg-card p-5 text-center">
-          <MailCheck className="mx-auto text-[var(--primary)]" size={28} />
-          <h2 className="mt-3 font-black text-foreground">Check your inbox</h2>
-          <p className="mt-2 text-sm text-muted-foreground">
-            If an account exists for <span className="font-bold">{email}</span>, a reset link is on
-            its way. The link opens a page where you can set a new password.
+        <div className="au-done">
+          <MailCheck size={40} strokeWidth={1.8} aria-hidden="true" />
+          <p className="au-text">
+            {say(
+              "If an account exists for this email, a reset link is on its way. It opens a page where you set a new password.",
+            )}
           </p>
         </div>
       ) : (
-        <form onSubmit={handleSubmit} className="space-y-5">
+        <form onSubmit={handleSubmit} className="au-form">
           {error && <ErrorBox message={error} />}
-          <FormField label="email">
-            <input
-              type="email"
-              autoComplete="email"
-              className={inputClass}
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@example.com"
-            />
-          </FormField>
-          <button type="submit" disabled={loading} className={buttonClass}>
-            <span className="inline-flex items-center justify-center gap-2">
-              <Send size={16} />
-              {loading ? "Sending…" : "Send reset link"}
-            </span>
+          <Field
+            label={say("Email")}
+            type="email"
+            dir="ltr"
+            autoComplete="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="you@example.com"
+          />
+          <button type="submit" disabled={loading} className="fp-btn">
+            {say(loading ? "Sending…" : "Send reset link")}
+            {!loading && <ArrowRight size={18} strokeWidth={2.4} aria-hidden="true" />}
           </button>
         </form>
       )}
