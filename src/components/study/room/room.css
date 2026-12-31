@@ -127,6 +127,147 @@
   transform: scaleX(-1);
 }
 
+/* ---- Fields and windows, the same on every page of the menu -------------------------------------- */
+.sr-fields {
+  display: grid;
+  gap: 18px;
+}
+.sr-field {
+  display: block;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.sr-field > :is(span, legend) {
+  display: block;
+  padding: 0;
+  margin-bottom: 7px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.sr-field em {
+  color: var(--sr-muted);
+  font-style: normal;
+  font-weight: 400;
+}
+.sr-field > small {
+  display: block;
+  margin-top: 6px;
+  color: var(--sr-muted);
+  font-size: 14px;
+}
+.sr-input,
+.sr-field > :is(input, select, textarea) {
+  width: 100%;
+  height: 52px;
+  padding: 0 16px;
+  border: 1px solid #c4c4cb;
+  border-radius: 10px;
+  background: #ffffff;
+  color: var(--sr-ink);
+  font-size: 16.5px;
+  outline: none;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+.sr-field > textarea {
+  min-height: 132px;
+  padding: 13px 16px;
+  line-height: 1.45;
+  resize: vertical;
+}
+.sr :is(input, textarea)::placeholder {
+  color: #76767c;
+  opacity: 1;
+}
+.sr-input:focus,
+.sr-field > :is(input, select, textarea):focus {
+  border-color: var(--sr-blue);
+  box-shadow: 0 0 0 4px rgb(43 109 240 / 0.16);
+}
+.sr-field > :is(input, select, textarea):disabled {
+  background: var(--sr-pale);
+  color: var(--sr-muted);
+}
+.sr-eye {
+  position: relative;
+  display: block;
+}
+.sr-eye .sr-input {
+  padding-inline-end: 54px;
+}
+.sr-eye button {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  border-radius: 10px;
+  color: var(--sr-muted);
+}
+.sr-say {
+  padding: 13px 16px;
+  border-radius: 10px;
+  background: #ecfdf5;
+  color: var(--sr-ok);
+  font-size: 15.5px;
+  font-weight: 500;
+  line-height: 1.45;
+}
+.sr-say[data-bad] {
+  background: #fff1f2;
+  color: #a50f35;
+}
+/* A window over the page (components/ui/dialog), which stands outside the room. */
+.sr.sr-dialog {
+  display: block;
+  width: calc(100% - 24px);
+  max-width: 560px;
+  min-height: 0;
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+  padding: 28px 22px 22px;
+  border: 0;
+  border-radius: 20px;
+}
+.sr-dialog h2 {
+  padding-inline-end: 32px;
+  font-size: 26px;
+  line-height: 1.15;
+}
+.sr-dialog h2 + p {
+  margin-top: 8px;
+  color: var(--sr-muted);
+  font-size: 16px;
+}
+.sr-dialog .sr-fields {
+  margin-top: 24px;
+}
+.sr-dialog-send {
+  width: 100%;
+  margin-top: 24px;
+}
+.sr-dialog-go {
+  display: grid;
+  gap: 10px;
+  margin-top: 24px;
+}
+.sr-dialog > button:last-child {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  top: 14px;
+  right: 12px;
+}
+.sr-dialog > button:last-child svg {
+  width: 20px;
+  height: 20px;
+}
+
 /* ---- The room: a side bar on a computer or an iPad on its side, a top bar on a phone -------------- */
 .sr-side {
   display: none;
@@ -1061,6 +1202,13 @@
   font-size: 19px;
 }
 
+/* Protected words can't be selected, except while the student is choosing lines for a note. */
+.sr .capture-active,
+.sr .capture-active * {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
 /* ---- Results --------------------------------------------------------------------------------------------------- */
 .sr-score {
   display: grid;
@@ -1149,6 +1297,19 @@
 }
 
 @media (width >= 640px) {
+  .sr-fields {
+    grid-template-columns: 1fr 1fr;
+  }
+  .sr-fields > :not(.sr-field-half) {
+    grid-column: 1 / -1;
+  }
+  .sr.sr-dialog {
+    padding: 32px 30px 30px;
+  }
+  .sr-dialog-go {
+    display: flex;
+    justify-content: flex-end;
+  }
   .sr-now-go,
   .sr-score-go {
     display: flex;

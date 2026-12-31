@@ -20,9 +20,10 @@ import { supabase } from "@/integrations/supabase/client";
 import { ROOM } from "@/components/study/room/copy";
 import "@/components/study/room/room.css";
 
-export type RoomPlace = "dashboard" | "overview" | "new" | "session";
+export type RoomPlace =
+  "dashboard" | "courses" | "notes" | "profile" | "overview" | "new" | "read" | "session";
 
-/** The frame around the dashboard and the course pages: a side bar, or a top bar on a phone. */
+/** The frame around the dashboard, the pages of its menu and the course pages: a side bar, or a top bar on a phone. */
 export function RoomShell({
   place,
   course,
@@ -51,11 +52,11 @@ export function RoomShell({
           <LayoutGrid size={19} aria-hidden="true" />
           {c.dashboard}
         </Link>
-        <Link to="/courses" onClick={close}>
+        <Link to="/courses" aria-current={here("courses")} onClick={close}>
           <BookOpen size={19} aria-hidden="true" />
           {c.courses}
         </Link>
-        <Link to="/notes" onClick={close}>
+        <Link to="/notes" aria-current={here("notes")} onClick={close}>
           <NotebookPen size={19} aria-hidden="true" />
           {c.notes}
         </Link>
@@ -94,6 +95,7 @@ export function RoomShell({
               pool: "all",
               t: undefined,
             }}
+            aria-current={here("read")}
             onClick={close}
           >
             <Eye size={19} aria-hidden="true" />
@@ -113,7 +115,7 @@ export function RoomShell({
         </nav>
       )}
       <nav className="sr-nav" aria-label={c.profile}>
-        <Link to="/profile" onClick={close}>
+        <Link to="/profile" aria-current={here("profile")} onClick={close}>
           <UserRound size={19} aria-hidden="true" />
           {c.profile}
         </Link>
