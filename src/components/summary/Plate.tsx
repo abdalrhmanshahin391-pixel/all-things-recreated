@@ -1,10 +1,11 @@
 import { useEffect, useRef } from "react";
 import "@/components/auth/auth.css";
+import "@/components/auth/drawing.css";
 import "@/components/summary/plate.css";
 
 /**
  * A drawing that draws itself once, line by line, as on the sign-in screens: the timing is in the file
- * and the movements are in auth.css. `pace` slows the pen (0.2 takes about twenty seconds). Until the
+ * and the movements are in drawing.css. `pace` slows the pen (0.2 takes about twenty seconds). Until the
  * file is there, without scripts, and for anyone who asked for less motion, it is an ordinary picture.
  */
 export function LivePlate({ file, alt, pace = 1 }: { file: string; alt: string; pace?: number }) {
