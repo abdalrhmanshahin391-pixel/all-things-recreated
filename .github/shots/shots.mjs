@@ -28,7 +28,7 @@ for (const [name, [url, who, at, act, night]] of Object.entries(pages)) for (con
 process.on("unhandledRejection", (e) => console.log("INFO unhandled", String(e.message).slice(0, 200))); const br = new Map(); for (const t of [webkit, chromium]) br.set(t, await t.launch()); let bad = 0;
 async function open(j) {
   const [type, width, height, deviceScaleFactor] = sizes[j.size];
-  const ctx = await br.get(type).newContext({ viewport: { width, height }, deviceScaleFactor, hasTouch: j.size !== "wide" }); const p = await ctx.newPage(); p.setDefaultTimeout(5000); p.errs = [];
+  const ctx = await br.get(type).newContext({ viewport: { width, height }, deviceScaleFactor, hasTouch: j.size !== "wide" }); const p = await ctx.newPage(); p.setDefaultTimeout(5000); p.setDefaultNavigationTimeout(40000); p.errs = [];
   p.on("pageerror", (e) => p.errs.push(e.message.slice(0, 220))); p.on("console", (m) => m.type() === "error" && !/Failed to load resource|favicon/.test(m.text()) && p.errs.push("console: " + m.text().slice(0, 260)));
   await p.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => (/fonts\.|googleapis|gstatic|images|qrserver/.test(r.request().url()) ? r.continue() : r.abort()));
   if (j.size === "phone" || j.size === "small") await p.addInitScript((v) => localStorage.setItem("ysmu-orientation-tip-dismissed", v), String(Date.now()));
