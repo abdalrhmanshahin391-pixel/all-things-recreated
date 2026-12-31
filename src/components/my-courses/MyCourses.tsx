@@ -247,7 +247,12 @@ function YearSection({
       <ul className="mc-list">
         {item.courses.map((x) => (
           <li key={x.id} id={`course-${x.id}`}>
-            <CourseRow course={x} detail={detail?.[x.id]} closed={x.comingSoon && !isAdmin} />
+            <CourseRow
+              course={x}
+              detail={detail?.[x.id]}
+              yearPhoto={photo?.src}
+              closed={x.comingSoon && !isAdmin}
+            />
           </li>
         ))}
       </ul>
@@ -258,10 +263,12 @@ function YearSection({
 function CourseRow({
   course,
   detail,
+  yearPhoto,
   closed,
 }: {
   course: MyCourse;
   detail?: CourseDetail;
+  yearPhoto?: string;
   closed: boolean;
 }) {
   const { lang } = useLang();
@@ -279,7 +286,12 @@ function CourseRow({
     <article className="mc-course">
       <div className="mc-course-main">
         <span className="mc-course-photo">
-          <CourseImage value={course.image} alt="" />
+          {/* A course with no picture of its own borrows its year's. */}
+          {course.image ? (
+            <CourseImage value={course.image} alt="" />
+          ) : (
+            yearPhoto && <img src={yearPhoto} alt="" loading="lazy" />
+          )}
         </span>
         <div className="mc-course-body">
           <h3>
