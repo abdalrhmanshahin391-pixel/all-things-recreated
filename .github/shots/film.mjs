@@ -6,7 +6,7 @@ const user = { id: "00000000-0000-4000-8000-000000000001", aud: "authenticated",
 const session = { access_token: "x.eyJleHAiOjQxMDI0NDQ4MDAsInN1YiI6IjAwMDAwMDAwLTAwMDAtNDAwMC04MDAwLTAwMDAwMDAwMDAwMSJ9.x", refresh_token: "x", token_type: "bearer", expires_in: 999999, expires_at: 4102444800, user };
 const send = (name, f) => { const b = fs.readFileSync(f).toString("base64"); for (let i = 0; i * 60000 < b.length; i++) console.log("PIC", name, i, b.slice(i * 60000, (i + 1) * 60000)); };
 const b = await webkit.launch();
-const pages = { login: ["/login", 11], register: ["/register", 10], forgot: ["/forgot-password", 9], reset: ["/reset-password", 11.6], welcome: ["/welcome", 10] };
+const pages = { login: ["/login", 11], register: ["/register", 10], forgot: ["/forgot-password", 9], reset: ["/reset-password", 12], welcome: ["/welcome", 10] };
 async function open(name, opts = {}) {
   const ctx = await b.newContext({ viewport: { width: 1194, height: 760 }, deviceScaleFactor: 1.5, hasTouch: true, ...opts });
   const p = await ctx.newPage(); p.on("pageerror", (e) => console.log(name, "FAILED", e.message.slice(0, 200)));
@@ -23,7 +23,7 @@ for (const [name, [url]] of Object.entries(pages)) {
   const gaps = await p.evaluate(() => new Promise((done) => { const t = []; const go = (n) => { t.push(n); n - t[0] < 8000 ? requestAnimationFrame(go) : done(t); }; requestAnimationFrame(go); }));
   const part = (a, z) => { const g = gaps.filter((t) => t - gaps[0] >= a && t - gaps[0] < z); const d = g.slice(1).map((t, i) => t - g[i]).sort((x, y) => x - y); return { perSecond: Math.round((g.length * 1000) / (z - a)), slow95: Math.round(d[Math.floor(d.length * 0.95)]), worst: Math.round(d.at(-1)) }; };
   console.log(name, '"path" evenness', JSON.stringify({ drawing: part(0, 4500), after: part(5000, 8000) }));
-  if (name === "login") { await p.fill("input[type=email]", "a@b.co"); console.log('"path" while writing', JSON.stringify(await p.evaluate(() => [...new Set(document.querySelector(".au-art").getAnimations({ subtree: true }).filter((a) => a.effect.getTiming().iterations === Infinity).map((a) => a.playbackRate))]))); }
+  if (name === "login") { await p.fill("input[type=email]", "a@b.co"); await p.waitForTimeout(400); console.log('"path" while writing', JSON.stringify(await p.evaluate(() => [...new Set(document.querySelector(".au-art").getAnimations({ subtree: true }).filter((a) => a.effect.getTiming().iterations === Infinity).map((a) => a.playbackRate))]))); }
   await c.close();
 }
 { const [p, c] = await open("login", { reducedMotion: "reduce" }); await p.goto(base + "/login"); await p.waitForSelector(".au-art svg"); await p.waitForTimeout(150);
