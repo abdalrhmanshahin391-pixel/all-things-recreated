@@ -15,6 +15,9 @@
   align-items: center;
   height: 68px;
 }
+.au-bar a:last-child {
+  display: flex;
+}
 .au-bar .fp-bar-link {
   justify-self: start;
   min-width: 44px;
@@ -31,6 +34,11 @@
 }
 [dir="rtl"] .au :is(.fp-bar-link, .fp-btn) svg {
   transform: scaleX(-1);
+}
+
+/* The site's list of notices is a section after the page, and styles.css holds 600px for it. */
+:is(.au, .au-hold) ~ section {
+  content-visibility: visible;
 }
 
 /* A phone: the title beside the drawing, the form, and the fact at the end. */
@@ -474,8 +482,8 @@
   .au :is(.au-figure, .au-side) {
     display: block;
   }
-  /* Beside a long form the drawing stays in view. */
-  .au-main[data-wide] .au-figure {
+  /* It keeps its place when an error makes the form longer, and stays in view beside a long one. */
+  .au-figure {
     position: sticky;
     top: 32px;
     align-self: start;
