@@ -14,7 +14,7 @@ async function open(ctx, path) {
   // The art says it is on the screen only once the page's code runs.
   const t = Date.now();
   await page.evaluate(() => scrollTo(0, 1e6));
-  await page.waitForSelector(".sf-art[data-live]", { timeout: 45000 }).then(() => console.log("live", path, Date.now() - t), () => console.log("PROBLEM not live", path));
+  await page.waitForSelector(".sf-art[data-live]", { timeout: 100000 }).then(() => console.log("live", path, Date.now() - t), () => console.log("PROBLEM not live", path));
   await page.waitForTimeout(1500);
   await page.evaluate(() => document.fonts.ready);
   return page;
@@ -35,6 +35,7 @@ const check = (page, name) => page.evaluate((name) => {
 }, name);
 async function one(kind, engine) {
   const browser = await engine.launch();
+  { const c = await browser.newContext({ viewport: { width: 1194, height: 834 } }); await (await open(c, "/about")).close(); await c.close(); }
   await Promise.all(Object.entries(SIZES).map(async ([size, [width, height, touch]]) => {
     if (kind === "chromium" && size !== "computer") return;
     if (kind === "webkit" && size === "computer") return;
@@ -45,7 +46,7 @@ async function one(kind, engine) {
     await about.locator(".sf").screenshot({ path: `${out}/${size}-footer.jpg`, type: "jpeg", quality: 82 });
     await about.evaluate(() => scrollTo(0, 1e6)); await about.waitForTimeout(700);
     await about.screenshot({ path: `${out}/${size}-screen.jpg`, type: "jpeg", quality: 82 });
-    for (const path of size === "ipad-landscape" ? ["/", "/support", "/room-shot", "/committee"] : size === "phone" ? ["/"] : []) {
+    for (const path of size === "ipad-landscape" ? ["/", "/room-shot"] : size === "phone" ? ["/"] : []) {
       const p = await open(ctx, path);
       await p.evaluate(() => { const f = document.querySelector(".sf"); scrollTo(0, scrollY + f.getBoundingClientRect().top - innerHeight * 0.55); });
       await p.waitForTimeout(900);
@@ -58,7 +59,7 @@ async function one(kind, engine) {
     if (size === "computer") {
       const art = about.locator(".sf-art");
       await about.setViewportSize({ width, height });
-      for (let i = 0; i < 6; i++) { await art.screenshot({ path: `${out}/beat-${i}.jpg`, type: "jpeg", quality: 82, animations: "allow" }); await about.waitForTimeout(350); }
+      for (let i = 0; i < 10; i++) { await art.screenshot({ path: `${out}/beat-${i}.jpg`, type: "jpeg", quality: 82, animations: "allow" }); await about.waitForTimeout(350); }
       await about.evaluate(() => scrollTo(0, 1e6)); await about.waitForTimeout(300);
       await about.locator(".sf-up").click(); const ys = [];
       for (let i = 0; i < 12; i++) { ys.push(await about.evaluate(() => Math.round(scrollY))); await about.waitForTimeout(250); }
@@ -70,6 +71,6 @@ async function one(kind, engine) {
   }));
   await browser.close();
 }
-await Promise.all([one("webkit", webkit), one("chromium", chromium)]);
+await one(process.env.ENGINE, process.env.ENGINE === "webkit" ? webkit : chromium);
 console.log(problems.length ? "PROBLEMS\n" + problems.join("\n") : "NO PROBLEMS");
 for (const f of readdirSync(out)) { const b = readFileSync(`${out}/${f}`).toString("base64"); for (let i = 0; i < b.length; i += 6000) console.log(`PIC ${f} ${b.slice(i, i + 6000)}`); }

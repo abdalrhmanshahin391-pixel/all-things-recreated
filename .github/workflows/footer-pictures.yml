@@ -11,8 +11,12 @@ concurrency:
 jobs:
   shots:
     runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        engine: [webkit, chromium]
     env:
       HOME: /root
+      ENGINE: ${{ matrix.engine }}
     timeout-minutes: 8
     container: mcr.microsoft.com/playwright:v1.62.1-noble
     steps:
