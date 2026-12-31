@@ -1,6 +1,8 @@
 // Pictures and simple measurements of the sign-in screens. Nothing is sent to the accounts service:
 // every call to it is answered here.
 import fs from "node:fs";
+// The pictures travel in the log, in pieces: PIC <name> <piece> <base64>
+function send(name, buf) { const b = buf.toString("base64"); for (let i = 0; i * 60000 < b.length; i++) console.log("PIC", name, i, b.slice(i * 60000, (i + 1) * 60000)); }
 const { chromium, webkit } = await import(process.env.PLAYWRIGHT_MODULE);
 const base = process.env.BASE || "http://127.0.0.1:5199"; const out = process.env.OUT || "shots";
 fs.mkdirSync(out, { recursive: true });
@@ -29,6 +31,8 @@ for (const [size, [type, w, h, scale]] of Object.entries(sizes)) for (const [nam
   jobs.push({ size, type, w, h, scale, name, ...page });
 }
 for (const t of [webkit, chromium]) browsers.set(t, await t.launch());
+// the dev server prepares its files at the first visit
+{ const p = await browsers.get(chromium).newPage(); for (const j of Object.values(pages)) { if (only.length && !only.includes("support")) continue; await p.goto(base + j.url).catch(() => {}); await p.waitForTimeout(2500); } await p.close(); }
 async function run(j) {
   const ctx = await browsers.get(j.type).newContext({ viewport: { width: j.w, height: j.h }, deviceScaleFactor: j.scale, hasTouch: j.size !== "computer" });
   const p = await ctx.newPage(); const errs = [];
@@ -43,19 +47,19 @@ async function run(j) {
   if (j.signed) await p.addInitScript(([ref, s]) => localStorage.setItem(`sb-${ref}-auth-token`, s), [process.env.REF, JSON.stringify(session)]);
   if (j.saved) await p.addInitScript(() => localStorage.setItem("aqua-remember-email", "student@example.com"));
   await p.goto(base + j.url, { waitUntil: "load" });
-  await p.waitForTimeout(j.wait ?? 3600);
+  await p.waitForTimeout(j.wait ?? 3200);
   if (j.act) { await j.act(p).catch((e) => errs.push("act: " + e.message.slice(0, 200))); await p.waitForTimeout(500); }
   const m = await p.evaluate(() => {
     const q = (s) => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return [r.left, r.top + scrollY, r.right, r.bottom + scrollY].map(Math.round); };
     return { path: location.pathname, over: document.documentElement.scrollWidth - innerWidth, high: document.documentElement.scrollHeight, font: document.fonts.check("600 16px Inter"),
-      art: q(".au-figure img"), loaded: document.querySelector(".au-figure img")?.naturalWidth, fact: q(".au-fact"), head: q(".au-head"), h1: q(".au-head h1"), body: q(".au-body"), button: q(".au-body .fp-btn"), foot: q(".au-foot") };
+      art: q(".au-figure img"), loaded: document.querySelector(".au-figure img")?.naturalWidth, fact: q(".au-fact"), head: q(".au-head"), h1: q(".au-head h1"), body: q(".au-body"), button: q(".au-body .fp-btn"), foot: q(".au-foot"), last: [...document.body.children].map((e) => e.tagName + "." + String(e.className).slice(0, 40) + ":" + e.offsetHeight).slice(-8), kids: [...(document.querySelector(".fp")?.parentElement?.children ?? [])].map((e) => e.tagName + "." + String(e.className?.baseVal ?? e.className).slice(0, 50) + ":" + e.offsetHeight) };
   });
-  await p.screenshot({ path: `${out}/${j.name}--${j.size}.png` });
-  if (m.high > j.h + 4) await p.screenshot({ path: `${out}/${j.name}--${j.size}--full.png`, fullPage: true });
+  send(`${out}/${j.name}--${j.size}`, await p.screenshot({ type: "jpeg", quality: 84 }));
+  if (m.high > j.h + 4) send(`${out}/${j.name}--${j.size}--full`, await p.screenshot({ type: "jpeg", quality: 74, fullPage: true }));
   if (m.over > 0 || errs.length) bad++;
   console.log(j.name, j.size, JSON.stringify(m), errs.join(" | "));
   await ctx.close();
 }
-await Promise.all([0, 1, 2].map(async () => { while (jobs.length) { const j = jobs.shift(); await run(j).catch((e) => { bad++; console.log(j.name, j.size, "FAILED", e.message.slice(0, 300)); }); } }));
+await Promise.all([0, 1, 2, 3].map(async () => { while (jobs.length) { const j = jobs.shift(); await run(j).catch((e) => { bad++; console.log(j.name, j.size, "FAILED", e.message.slice(0, 300)); }); } }));
 for (const b of browsers.values()) await b.close();
 console.log("problems:", bad);
