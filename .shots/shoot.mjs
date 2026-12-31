@@ -13,8 +13,9 @@ async function open(ctx, path) {
   await page.waitForSelector(".sf", { timeout: 60000 });
   // The art says it is on the screen only once the page's code runs.
   const t = Date.now();
-  await page.evaluate(() => scrollTo(0, 1e6));
-  await page.waitForSelector(".sf-art[data-live]", { timeout: 100000 }).then(() => console.log("live", path, Date.now() - t), () => console.log("PROBLEM not live", path));
+  let live = false;
+  while (!live && Date.now() - t < 60000) { await page.evaluate(() => scrollTo(0, 1e6)); await page.waitForTimeout(400); live = await page.evaluate(() => !!document.querySelector(".sf-art[data-live]")); }
+  console.log(live ? "live" : "PROBLEM not live", path, Date.now() - t);
   await page.waitForTimeout(1500);
   await page.evaluate(() => document.fonts.ready);
   return page;
