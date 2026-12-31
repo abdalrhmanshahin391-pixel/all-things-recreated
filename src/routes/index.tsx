@@ -43,15 +43,16 @@ export const Route = createFileRoute("/")({
       { property: "og:type", content: "website" },
       { property: "og:url", content: "https://aquaqbank.com/" },
 
-      { property: "og:image", content: "https://aquaqbank.com/aquaqbank-og.png" },
+      { property: "og:image", content: "https://aquaqbank.com/aquaqbank-og.png?v=2" },
       { property: "og:image:width", content: "1200" },
       { property: "og:image:height", content: "630" },
       {
         property: "og:image:alt",
-        content: "AquaQBank. Know it by heart. A human heart drawn in 20,000 dots",
+        content:
+          "AquaQBank. For the nights before the exam. An X-ray of a hand over a city at night",
       },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:image", content: "https://aquaqbank.com/aquaqbank-og.png" },
+      { name: "twitter:image", content: "https://aquaqbank.com/aquaqbank-og.png?v=2" },
     ],
     links: [{ rel: "canonical", href: "https://aquaqbank.com/" }],
     scripts: [

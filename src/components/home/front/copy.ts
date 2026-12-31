@@ -8,13 +8,17 @@ import type { CourseYear } from "@/hooks/useCourseYears";
 export const COPY = {
   en: {
     opening: {
-      title: ["Know it", "by heart."],
-      text: "This heart is drawn with 20,000 dots, and behind every dot is a question. Medical students wrote them for the exams you are about to sit, each with its explanation.",
+      title: ["For the nights", "before the exam."],
+      text: "20,000 questions written by medical students, in the order of your years and courses. Each one comes with its explanation.",
       button: "Start practising",
       buttonUser: "Continue studying",
-      note: (year: string, count: string) => `In blue: the ${count} questions of ${year}.`,
-      key: "Questions in each year",
-      heart: "A human heart from the front, drawn in dots like a plate in an anatomy book",
+      xray: "An X-ray of a hand, with one small bone of the wrist circled in red.",
+      unis: "Where we study",
+      places: {
+        mutah: ["Mutah University", "Al-Karak, Jordan"],
+        ysmu: ["Yerevan State Medical University", "Yerevan, Armenia"],
+      },
+      own: "The two universities where we study. AquaQBank is our own project; neither of them runs or endorses it.",
     },
     years: {
       title: ["Every year, in order.", "Start with yours."],
@@ -49,30 +53,6 @@ export const COPY = {
       title: "The explanation is the lesson.",
       text: "A score tells you where you stand. The reasoning is what you carry into the exam hall. Try one from Anatomy.",
     },
-    spotter: {
-      question: "Which letter marks the artery most often blocked in a heart attack?",
-      ask: "Choose a letter on the heart.",
-      why: {
-        A: {
-          name: "A is the ascending aorta.",
-          text: "It carries blood from the left ventricle to the whole body. The arteries that feed the heart itself leave it just above its valve, so look lower.",
-        },
-        B: {
-          name: "B is the pulmonary trunk.",
-          text: "It takes blood from the right ventricle to the lungs. Block it and you have a pulmonary embolism, not a heart attack.",
-        },
-        C: {
-          name: "C, the left anterior descending artery.",
-          text: "It feeds the front of the left ventricle and most of the septum, so a blockage here takes a large part of the muscle that pumps to the body.",
-        },
-        D: {
-          name: "D is the right coronary artery.",
-          text: "Close. It is the second most often blocked, and it usually gives an inferior infarct. The answer lies on the front of the heart, between the two ventricles.",
-        },
-      },
-      last: "That is how a question ends here: with the reason.",
-      heart: "The same heart with four structures marked A to D",
-    },
     makers: {
       title: "Written by students who sat where you sit.",
       text: "They sat the same midterms and finals, so they know what gets asked. Each question is written by one of them, then read by three more before it reaches you.",
@@ -87,13 +67,17 @@ export const COPY = {
   },
   ar: {
     opening: {
-      title: ["احفظها", "عن ظهر قلب."],
-      text: "هذا القلب مرسوم بـ20,000 نقطة، ووراء كل نقطة سؤال. كتبها طلاب طب للامتحانات التي تنتظرك، ومع كل سؤال شرحه.",
+      title: ["لليالي", "ما قبل الامتحان."],
+      text: "20,000 سؤال كتبها طلاب طب، مرتبة حسب سنواتك وموادك، ومع كل سؤال شرحه.",
       button: "ابدأ التدرّب",
       buttonUser: "تابع دراستك",
-      note: (year: string, count: string) => `بالأزرق: ${count} سؤال، ${year}.`,
-      key: "عدد الأسئلة في كل سنة",
-      heart: "قلب إنسان من الأمام، مرسوم بالنقاط كلوحات كتب التشريح",
+      xray: "صورة أشعة ليد، وحول عظمة صغيرة من الرسغ دائرة حمراء.",
+      unis: "أين ندرس",
+      places: {
+        mutah: ["جامعة مؤتة", "الكرك، الأردن"],
+        ysmu: ["جامعة يريفان الطبية الحكومية", "يريفان، أرمينيا"],
+      },
+      own: "هاتان الجامعتان اللتان ندرس فيهما. AquaQBank مشروعنا الخاص، ولا تديره ولا ترعاه أي منهما.",
     },
     years: {
       title: ["لكل سنة مكانها.", "ابدأ بسنتك."],
@@ -135,30 +119,6 @@ export const COPY = {
     question: {
       title: "الشرح هو الدرس.",
       text: "العلامة تخبرك أين أنت، أما المنطق خلف الإجابة فهو ما تدخل به قاعة الامتحان. جرّب سؤالًا من التشريح.",
-    },
-    spotter: {
-      question: "أي حرف يشير إلى الشريان الأكثر انسدادًا في الجلطة القلبية؟",
-      ask: "اختر حرفًا على القلب.",
-      why: {
-        A: {
-          name: "A هو الأبهر الصاعد.",
-          text: "ينقل الدم من البطين الأيسر إلى الجسم كله. الشرايين التي تغذّي القلب نفسه تخرج منه فوق صمامه مباشرة، فانظر إلى الأسفل.",
-        },
-        B: {
-          name: "B هو الجذع الرئوي.",
-          text: "ينقل الدم من البطين الأيمن إلى الرئتين. انسداده انصمام رئوي، لا جلطة قلبية.",
-        },
-        C: {
-          name: "C، الشريان الأمامي النازل الأيسر.",
-          text: "يغذّي مقدمة البطين الأيسر ومعظم الحاجز، فانسداده يصيب جزءًا كبيرًا من العضلة التي تضخ الدم إلى الجسم.",
-        },
-        D: {
-          name: "D هو الشريان التاجي الأيمن.",
-          text: "قريب. هو الثاني في الانسداد، ويسبب عادة احتشاءً سفليًا. الجواب على مقدمة القلب بين البطينين.",
-        },
-      },
-      last: "هكذا ينتهي السؤال هنا: بالسبب.",
-      heart: "القلب نفسه وعليه أربع بنى من A إلى D",
     },
     makers: {
       title: "كتبها طلاب جلسوا في مقعدك.",

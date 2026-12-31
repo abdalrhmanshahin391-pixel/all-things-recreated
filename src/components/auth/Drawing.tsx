@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { preload } from "react-dom";
+import "@/components/auth/drawing.css";
 
 const SVG = "http://www.w3.org/2000/svg";
 const BOX = "0 0 640 560";
@@ -9,8 +10,8 @@ const TRIP = 60_000;
 const DRAWN = 4800;
 
 /**
- * A drawing of the sign-in screens (/public/sign-in). It draws itself once when its screen opens, line by
- * line, and then moves a little: the timing is in the file, the movements are in auth.css. Each group of
+ * A drawing of the sign-in screens and the home page (/public/sign-in). It draws itself once when its screen opens, line by
+ * line, and then moves a little: the timing is in the file, the movements are in drawing.css. Each group of
  * the file becomes a picture of its own, laid over the others, so that a beating heart is not painted
  * again at every beat. For anyone who asked for less motion it is simply there.
  */

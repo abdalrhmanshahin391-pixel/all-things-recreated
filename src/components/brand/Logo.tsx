@@ -1,7 +1,6 @@
 /**
  * The AquaQBank mark: a Q made of the two circles every student knows from an answer sheet. The open
- * one is the bowl of the letter, the filled one is its tail. The same blue dot draws the heart on the
- * home page, where each dot is a question.
+ * one is the bowl of the letter, the filled one is its tail.
  * The ring takes the colour of the text around it: ink on white, white on a photograph or the night.
  * The icons and the share picture in /public are drawn from the same shape.
  */

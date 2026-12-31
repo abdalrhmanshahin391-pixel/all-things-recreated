@@ -15,6 +15,19 @@ export type HomePhoto = {
   credit?: string;
 };
 
+/**
+ * The home page's first screen: a night of studying above a city, taken by a friend of the team and
+ * given to it (31 Dec 2026). Only darkened and toned; `phone` is its left side, for a tall screen.
+ */
+export const NIGHT_PHOTO: HomePhoto & { phone: string } = {
+  src: "/photos/night-desk-2000.webp",
+  srcSet: "/photos/night-desk-1200.webp 1200w, /photos/night-desk-2000.webp 2000w",
+  phone: "/photos/night-desk-phone.webp",
+  width: 2000,
+  height: 1116,
+  alt: { en: "", ar: "" },
+};
+
 /** The city at dusk behind the study room's first card. The home page opened with it until 31 Dec 2026. */
 export const OPENING_PHOTO: HomePhoto | null = {
   src: "/photos/mother-armenia-2000.webp",
