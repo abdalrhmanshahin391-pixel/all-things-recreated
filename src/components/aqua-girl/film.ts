@@ -27,10 +27,6 @@ import { strand, tube } from "./water.ts";
 export const T = 13;
 /** The moment that stands for her when nothing may move. */
 export const STILL = 1.5;
-/** Her picture's frame: x, y, width, height, with her shoes standing on y = 0. */
-export const BOX = [-168, -398, 362, 412] as const;
-/** How much of that height is her, shoes to drop; the rest is room to hop and splash. */
-export const TALL_SHARE = 0.8;
 
 const WAVES: Pair2 = [0.75, 2.5],
   LEAPS = 3.6,
