@@ -83,16 +83,13 @@ export function OrientationTip() {
         <p className="text-base font-bold leading-snug text-foreground" dir="ltr">
           Rotate your phone for a better view
         </p>
-        <p className="mt-2 text-base font-bold leading-snug text-foreground" dir="rtl" lang="ar">
-          قم بتدوير هاتفك للحصول على عرض أفضل
-        </p>
 
         <button
           onClick={dismiss}
           type="button"
           className="mt-5 w-full rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground hover:opacity-90"
         >
-          Got it / حسناً
+          Got it
         </button>
       </div>
     </div>,

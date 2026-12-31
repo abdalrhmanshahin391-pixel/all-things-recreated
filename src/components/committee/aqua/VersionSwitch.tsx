@@ -49,21 +49,18 @@ function VersionCards({ className = "" }: { className?: string }) {
     id: CommitteeVersion;
     icon: typeof Library;
     title: string;
-    titleAr: string;
     text: string;
   }[] = [
     {
       id: "university",
       icon: Library,
       title: "University resources",
-      titleAr: "مصادر الجامعة",
       text: "Official books, lectures and files",
     },
     {
       id: "aqua",
       icon: Sparkles,
       title: "AQUA summaries",
-      titleAr: "تلاخيص أكوا",
       text: "High-yield summaries by the AQUA team",
     },
   ];
@@ -78,10 +75,6 @@ function VersionCards({ className = "" }: { className?: string }) {
       `}</style>
       <div className="mb-3 flex items-center justify-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-muted-foreground">
         <span>Choose a section</span>
-        <span aria-hidden>·</span>
-        <span dir="rtl" lang="ar" className="normal-case tracking-normal">
-          اختر القسم
-        </span>
       </div>
       <div role="tablist" aria-label="Resources section" className="grid grid-cols-2 gap-2.5 sm:gap-4">
         {cards.map((c) => {
@@ -118,9 +111,6 @@ function VersionCards({ className = "" }: { className?: string }) {
                 className={`mt-4 ${active ? "text-primary-foreground" : c.id === "aqua" ? "text-[color:var(--gold)]" : "text-primary"}`}
               />
               <span className="text-sm font-extrabold sm:text-base">{c.title}</span>
-              <span dir="rtl" lang="ar" className="text-sm font-bold sm:text-base">
-                {c.titleAr}
-              </span>
               <span className={`text-[11px] leading-snug sm:text-xs ${active ? "text-primary-foreground/80" : "text-muted-foreground"}`}>
                 {c.text}
               </span>
@@ -194,10 +184,9 @@ function VersionPill({ className = "" }: { className?: string }) {
               <X size={14} />
             </button>
             <button type="button" onClick={(e) => go("aqua", e)} className="block w-full text-center">
-              <span dir="rtl" className="block text-sm font-bold leading-snug text-foreground sm:text-base">
-                جرّب تلاخيص أكوا
+              <span className="block text-sm font-bold leading-snug text-foreground sm:text-base">
+                Try the Aqua summaries
               </span>
-              <span className="block text-xs font-semibold text-[color:var(--primary)] sm:text-sm">Try the Aqua summaries</span>
             </button>
             {/* the tail of the cloud, pointing down at the AQUA button */}
             <span

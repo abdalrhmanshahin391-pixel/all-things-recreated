@@ -311,8 +311,8 @@ function ProfilePage() {
               </div>
             )}
             {!isGolden && !isCommitteeEn && isCommittee && (
-              <div className="mt-1 text-xs font-semibold text-primary" dir="rtl">
-                عضو في لجنة الطب والجراحة
+              <div className="mt-1 text-xs font-semibold text-primary">
+                Member of the Medicine and Surgery Committee
               </div>
             )}
           </div>

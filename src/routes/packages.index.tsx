@@ -187,14 +187,11 @@ function PackagesPage() {
                   <PackageIcon className="w-8 h-8" />
                 </div>
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-black uppercase tracking-widest mb-3">
-                  <Sparkles className="w-3.5 h-3.5" /> Coming Soon · قريباً
+                  <Sparkles className="w-3.5 h-3.5" /> Coming Soon
                 </span>
                 <h2 className="text-2xl md:text-3xl font-bold tracking-tight text-foreground">
                   Exclusive Packages & Bundles Coming Soon
                 </h2>
-                <h3 className="text-lg md:text-xl font-serif text-muted-foreground mt-1">
-                  باقات دراسية شاملة قادمة قريباً
-                </h3>
                 <p className="mt-4 text-sm md:text-base text-muted-foreground leading-relaxed max-w-xl mx-auto">
                   We are preparing special discounted packages and custom study passes for question banks and lecture courses. Check back soon for exceptional multi-course savings!
                 </p>
@@ -204,7 +201,7 @@ function PackagesPage() {
                     to="/courses"
                     className="inline-flex items-center gap-2 rounded-xl bg-primary text-primary-foreground font-bold px-5 py-3 text-xs shadow hover:bg-primary/90 transition-all"
                   >
-                    <BookOpen className="w-4 h-4" /> Browse Courses · استعراض الدورات
+                    <BookOpen className="w-4 h-4" /> Browse Courses
                   </Link>
                 </div>
               </div>
