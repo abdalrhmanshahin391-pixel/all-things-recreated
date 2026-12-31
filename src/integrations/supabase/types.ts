@@ -5640,6 +5640,78 @@ export type Database = {
           },
         ]
       }
+      study_sessions: {
+        Row: {
+          answers: NonNullable<Json>
+          course_id: string
+          course_title: string
+          filter: string
+          finished_at: string | null
+          id: string
+          mode: string
+          position: number
+          question_ids: string[]
+          revision: number
+          seconds_left: number | null
+          seconds_total: number | null
+          started_at: string
+          status: string
+          subject_ids: string[]
+          topics: string[]
+          touched_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          answers?: NonNullable<Json>
+          course_id: string
+          course_title?: string
+          filter?: string
+          finished_at?: string | null
+          id: string
+          mode: string
+          position?: number
+          question_ids: string[]
+          revision?: number
+          seconds_left?: number | null
+          seconds_total?: number | null
+          started_at?: string
+          status?: string
+          subject_ids?: string[]
+          topics?: string[]
+          touched_at?: string
+          user_id: string
+        }
+        Update: {
+          answers?: NonNullable<Json>
+          course_id?: string
+          course_title?: string
+          filter?: string
+          finished_at?: string | null
+          id?: string
+          mode?: string
+          position?: number
+          question_ids?: string[]
+          revision?: number
+          seconds_left?: number | null
+          seconds_total?: number | null
+          started_at?: string
+          status?: string
+          subject_ids?: string[]
+          topics?: string[]
+          touched_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "study_sessions_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "courses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       study_subjects: {
         Row: {
           color: string

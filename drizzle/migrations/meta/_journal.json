@@ -15,6 +15,13 @@
       "when": 1791489455974,
       "tag": "0001_qbank_access",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798714035547,
+      "tag": "0002_study_sessions",
+      "breakpoints": true
     }
   ]
 }
