@@ -61,6 +61,19 @@
   padding-block: 72px;
 }
 
+/* The Aqua girl stands on the card: her shoes are 3.4% above the end of her picture. */
+.ab-room:has(.ab-girl) {
+  padding-top: 24px;
+}
+.ab-girl {
+  --h: 200px;
+  display: block;
+  width: auto;
+  height: var(--h);
+  margin-block: 0 calc(var(--h) * -0.034);
+  margin-inline: auto 4px;
+}
+
 /* 3. Where it began: the university's card from the home page, grown to the width of the page */
 .ab-card {
   display: grid;
@@ -207,6 +220,13 @@
   .ab-story,
   .ab-room {
     padding-block: 112px;
+  }
+  .ab-room:has(.ab-girl) {
+    padding-top: 40px;
+  }
+  .ab-girl {
+    --h: 250px;
+    margin-inline-end: 56px;
   }
   .ab-card-words {
     padding: 72px 56px;

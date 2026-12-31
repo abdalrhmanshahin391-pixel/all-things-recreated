@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import { SiteHeader } from "@/components/SiteHeader";
+import { AquaGirl } from "@/components/aqua-girl/AquaGirl";
 import { useLang } from "@/components/LanguageProvider";
 import { ABOUT } from "@/components/about/copy";
 import { FrontBar } from "@/components/home/front/FrontBar";
@@ -66,6 +67,7 @@ export function AboutPage() {
         </section>
 
         <section className="fp-wrap ab-room" aria-labelledby="ab-yerevan-title">
+          <AquaGirl className="ab-girl" />
           <div className="ab-card" data-photo={ysmu ? "" : undefined}>
             <div className="ab-card-words">
               <h2 id="ab-yerevan-title">{c.yerevan.title}</h2>

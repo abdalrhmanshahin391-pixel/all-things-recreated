@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Wrench, RefreshCw, Mail, ShieldCheck, Database, Clock } from "lucide-react";
+import { RefreshCw, Mail, ShieldCheck, Database, Clock } from "lucide-react";
+import { AquaGirl } from "@/components/aqua-girl/AquaGirl";
 import { Logo } from "@/components/brand/Logo";
 
 // Shown to every visitor while IS_MAINTENANCE_MODE is on. It must not depend on the database or on any
@@ -35,9 +36,7 @@ export function MaintenanceScreen() {
           <div className="rounded-3xl border border-border bg-card/80 backdrop-blur-xl shadow-2xl p-6 sm:p-10 text-center relative overflow-hidden">
             <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-teal-500 via-cyan-400 to-amber-400" />
 
-            <div className="mx-auto w-16 h-16 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary mb-6 shadow-inner">
-              <Wrench className="w-8 h-8 animate-pulse" />
-            </div>
+            <AquaGirl height={150} from={4.4} className="mx-auto mb-6" />
 
             <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-4 py-1.5 text-xs font-semibold text-primary mb-6">
               <Clock className="w-3.5 h-3.5" />
