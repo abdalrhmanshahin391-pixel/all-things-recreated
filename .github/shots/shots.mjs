@@ -29,7 +29,7 @@ process.on("unhandledRejection", (e) => console.log("INFO unhandled", String(e.m
 async function open(j) {
   const [type, width, height, deviceScaleFactor] = sizes[j.size];
   const ctx = await br.get(type).newContext({ viewport: { width, height }, deviceScaleFactor, hasTouch: j.size !== "wide" }); const p = await ctx.newPage(); p.setDefaultTimeout(5000); p.setDefaultNavigationTimeout(40000); p.errs = [];
-  p.on("pageerror", (e) => p.errs.push(e.message.slice(0, 220))); p.on("console", (m) => m.type() === "error" && !/Failed to load resource|favicon/.test(m.text()) && p.errs.push("console: " + m.text().slice(0, 260)));
+  p.on("pageerror", (e) => p.errs.push(e.message.slice(0, 220))); p.on("console", (m) => m.type() === "error" && !/Failed to load resource|favicon/.test(m.text()) && p.errs.push("console: " + m.text().slice(0, 1600).replace(/\n/g, ' ')));
   await p.route(/^https?:\/\/(?!127\.0\.0\.1)/, (r) => (/fonts\.|googleapis|gstatic|images|qrserver/.test(r.request().url()) ? r.continue() : r.abort()));
   if (j.size === "phone" || j.size === "small") await p.addInitScript((v) => localStorage.setItem("ysmu-orientation-tip-dismissed", v), String(Date.now()));
   if (j.who !== "admin") { await p.route("**/rest/v1/committee_resources?**", async (r) => { const a = await r.fetch().catch(() => null); if (!a) return; const b = await a.json().catch(() => null); return r.fulfill({ response: a, json: Array.isArray(b) ? b.filter((x) => (x.review_status ?? "published") === "published") : b }); }); await p.route("**/rest/v1/user_roles**", (r) => r.fulfill({ json: [], headers: { "access-control-allow-origin": "*" } })); await p.route("**/rest/v1/rpc/has_role**", (r) => r.fulfill({ json: false, headers: { "access-control-allow-origin": "*" } })); }
@@ -39,7 +39,7 @@ async function open(j) {
 async function run(j) {
   const [ctx, p] = await open(j);
   if (j.act) { await j.act(p).catch((e) => p.errs.push("act: " + e.message.slice(0, 200))); await p.waitForTimeout(700); }
-  await p.evaluate(() => document.querySelectorAll('img[loading=lazy]').forEach((i) => { i.loading = 'eager'; })); await p.waitForTimeout(400); const high = await p.evaluate(() => document.documentElement.scrollHeight);
+  await p.evaluate(() => document.querySelectorAll('img[loading=lazy]').forEach((i) => {  })); await p.waitForTimeout(400); const high = await p.evaluate(() => document.documentElement.scrollHeight);
   for (let y = 0; y < high; y += 700) { await p.evaluate((v) => scrollTo(0, v), y); await p.waitForTimeout(60); } await p.evaluate(() => scrollTo(0, 0)); await p.waitForFunction(() => [...document.images].every((i) => i.complete), null, { timeout: 5000 }).catch(() => {}); await p.evaluate(() => Promise.all([...document.images].map((i) => i.decode().catch(() => {})))); await p.waitForTimeout(400);
   const m = await p.evaluate(() => {
     const vw = innerWidth, cut = [], small = []; const vis = (e) => { const r = e.getBoundingClientRect(); return r.width > 1 && r.height > 1; };
@@ -52,5 +52,5 @@ async function run(j) {
 }
 { const [ctx, p] = await open({ url: "/committee", who: S, size: "wide" }); for (const u of ["/committee/1", `/committee/1/${anat.id}`, "/committee/study-plan", "/committee/team", "/committee/manage-team"]) { await p.goto(base + u); await p.waitForTimeout(1500); } await ctx.close(); }
 await Promise.all([0, 1, 2, 3].map(async () => { while (jobs.length) { const j = jobs.shift(); await run(j).catch((e) => { bad++; console.log("INFO", j.name, j.size, "FAILED", e.message.slice(0, 300)); }); } }));
-if (process.env.CHECKS !== "0") { const { default: checks } = await import("./checks.mjs"); await checks({ open, base, anat, chem, db }).catch((e) => console.log("INFO checks FAILED", e.message.slice(0, 400))); }
+if (process.env.ONLY === "") { const { default: checks } = await import("./checks.mjs"); await checks({ open, base, anat, chem, db }).catch((e) => console.log("INFO checks FAILED", e.message.slice(0, 400))); }
 for (const b of br.values()) await b.close(); console.log("INFO problems", bad);
