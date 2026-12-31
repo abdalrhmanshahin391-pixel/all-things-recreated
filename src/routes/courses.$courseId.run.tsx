@@ -567,7 +567,8 @@ function RunPageInner() {
 
   useEffect(() => {
     if (!finished || !user || mode === "study") return;
-    const rows = questions.map((q) => {
+    // A question left empty is not an answer, so it is not stored as a wrong one.
+    const rows = questions.filter((q) => answers[q.id]?.length).map((q) => {
        const sel = answers[q.id] ?? [];
       return {
         user_id: user.id,
@@ -579,7 +580,11 @@ function RunPageInner() {
       };
     });
     if (rows.length) {
-      (supabase.from as any)("question_attempts").insert(rows);
+      // The request only leaves when it is awaited.
+      void (async () => {
+        const { error } = await (supabase.from as any)("question_attempts").insert(rows);
+        if (error) console.error("[run] the answers were not stored", error);
+      })();
     }
   }, [finished]); // eslint-disable-line react-hooks/exhaustive-deps
 

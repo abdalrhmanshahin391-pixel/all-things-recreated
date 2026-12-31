@@ -52,7 +52,7 @@ export const COPY = {
     end: {
       title: "Your next exam starts with one question.",
       button: "Create your account",
-      buttonUser: "Go to your university",
+      buttonUser: "Go to your dashboard",
     },
   },
   ar: {
@@ -111,7 +111,7 @@ export const COPY = {
     end: {
       title: "امتحانك القادم يبدأ بسؤال واحد.",
       button: "أنشئ حسابك",
-      buttonUser: "إلى جامعتك",
+      buttonUser: "إلى لوحتك",
     },
   },
 };
