@@ -10,10 +10,8 @@ type Words = {
   story: { title: string; text: string[] };
   yerevan: { title: string; text: string; facts: [string, string][]; open: string };
   patient: { title: string; text: string; points: string[]; photo: string };
-  voices: { title: string; text: string; list: Voice[] };
   end: { title: string; button: string };
 };
-type Voice = { name: string; years: string; quote: string; theme: string };
 
 export const ABOUT: { en: Words; ar: Words } = {
   en: {
@@ -54,46 +52,6 @@ export const ABOUT: { en: Words; ar: Words } = {
       ],
       photo: "Yerevan at dusk, its windows lit, with Mount Ararat on the horizon",
     },
-    voices: {
-      title: "Five voices we still study by.",
-      text: "We don’t need their remedies back. We need the way they thought. They didn’t just study diseases, they studied humans.",
-      list: [
-        {
-          name: "Al-Razi (Rhazes)",
-          years: "854 – 925",
-          quote: "“The physician’s aim is to do good, even to our enemies.”",
-          theme: "Observation, honestly recorded",
-        },
-        {
-          name: "Ibn Sina (Avicenna)",
-          years: "980 – 1037",
-          quote:
-            "“Medicine considers the human body as to the means by which it is cured, and by which it is driven away from health.”",
-          theme: "Medicine as reasoning",
-        },
-        {
-          name: "Al-Zahrawi (Abulcasis)",
-          years: "936 – 1013",
-          quote:
-            "“Whoever devotes himself to surgery must first be versed in anatomy; otherwise he will fall into error that costs lives.”",
-          theme: "Craft as a moral duty",
-        },
-        {
-          name: "Ibn al-Nafis",
-          years: "1213 – 1288",
-          quote:
-            "“In determining what we say, we depend on examination and honest study, not on what others have said.”",
-          theme: "The courage to correct authority",
-        },
-        {
-          name: "Al-Ruhawi",
-          years: "c. 9th century",
-          quote:
-            "“The physician must be a guardian of the body, and of the secret entrusted with it.”",
-          theme: "The character of the physician",
-        },
-      ],
-    },
     end: { title: "Study hard. Someone will need\u00a0it.", button: "Create your account" },
   },
   ar: {
@@ -129,42 +87,6 @@ export const ABOUT: { en: Words; ar: Words } = {
       text: "يأتيك إنسان يحمل خوفًا وأهلًا وحياةً كان في منتصفها. ونحن ندرس من أجل اليوم الذي نلتقيه فيه.",
       points: ["أنصت قبل أن تسمّي.", "الصدق حين لا تعرف.", "الرحمة جزء من العلاج."],
       photo: "يريفان عند الغروب ونوافذها مضاءة، وجبل أرارات في الأفق",
-    },
-    voices: {
-      title: "خمسة أصوات ما زلنا ندرس على هديها.",
-      text: "لا نحتاج إلى عودة وصفاتهم، بل إلى عقليتهم. لم يدرسوا الأمراض فحسب، بل درسوا البشر.",
-      list: [
-        {
-          name: "أبو بكر الرازي",
-          years: "854 – 925",
-          quote: "«غاية الطبيب فعل الخير، حتى مع أعدائنا.»",
-          theme: "الملاحظة المدوَّنة بصدق",
-        },
-        {
-          name: "ابن سينا",
-          years: "980 – 1037",
-          quote: "«الطب علم يُتعرف منه أحوال بدن الإنسان من جهة ما يصحّ ويزول عن الصحة.»",
-          theme: "الطب بوصفه استدلالًا",
-        },
-        {
-          name: "أبو القاسم الزهراوي",
-          years: "936 – 1013",
-          quote: "«من تصدّى للجراحة فليتقن التشريح أولًا، وإلا وقع في خطأ تذهب فيه الأرواح.»",
-          theme: "الإتقان واجبٌ أخلاقي",
-        },
-        {
-          name: "ابن النفيس",
-          years: "1213 – 1288",
-          quote: "«اعتمدنا في ما قلناه على المعاينة والنظر الصادق، لا على ما قاله غيرنا.»",
-          theme: "شجاعة تصحيح السلطة",
-        },
-        {
-          name: "إسحاق بن علي الرهاوي",
-          years: "القرن التاسع تقريبًا",
-          quote: "«على الطبيب أن يكون حافظًا للبدن وللسرّ المودَع معه.»",
-          theme: "أخلاق الطبيب",
-        },
-      ],
     },
     end: { title: "اجتهد، سيحتاج أحدهم\u00a0ذلك.", button: "أنشئ حسابك" },
   },
