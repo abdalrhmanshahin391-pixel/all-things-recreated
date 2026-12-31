@@ -70,6 +70,7 @@ import {
   CommitteeShell,
   count,
   IconButton,
+  listed,
   Note,
   Tools,
   Waiting,
@@ -189,6 +190,7 @@ function SubjectPage() {
   });
 
   const categories = data?.categories ?? [];
+  const fileCount = (data?.resources ?? []).filter((r) => r.kind !== "folder").length;
 
   /** file_path -> how many library rows use it (across the whole committee). */
   const { data: fileRefs } = useQuery({
@@ -395,7 +397,7 @@ function SubjectPage() {
             name={subj?.name ?? "Subject"}
             icon={subj?.icon_key ?? "book"}
             cloth={subj?.sort_order}
-            text={yearLine(Number(year))}
+            text={listed(yearLine(Number(year)), fileCount > 0 && count(fileCount, "file"))}
             tag={<SubjectTag label={subj?.tag_label} color={subj?.tag_color} />}
           />
 

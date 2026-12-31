@@ -8,7 +8,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { aquaTreeQuery } from "@/lib/committee-aqua";
 import { useCommitteeRole } from "@/hooks/useCommitteeRole";
 import { useAuth } from "@/hooks/useAuth";
-import { useSiteSettings } from "@/hooks/useSiteSettings";
 import {
   CommitteeDialog,
   Field,
@@ -102,7 +101,6 @@ function CommitteePage() {
   const { user, loading: authLoading } = useAuth();
   const guest = !authLoading && !user;
   const [gateOpen, setGateOpen] = useState(false);
-  const settings = useSiteSettings();
   const qc = useQueryClient();
   const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState<Year | null>(null);
@@ -201,7 +199,6 @@ function CommitteePage() {
       )}
 
       <TelegramQrCard canManage={canManage} />
-      {settings.show_signature && <p className="cm-small">Made by Laith Shahin</p>}
 
       {(adding || editing) && (
         <YearForm

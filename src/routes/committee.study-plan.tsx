@@ -155,6 +155,7 @@ function StudyPlanPage() {
         <>
           {stages.length > 1 && (
             <nav className="cm-jump" aria-label="Stages">
+              <span aria-hidden="true">Year</span>
               {stages.map((stage, i) => (
                 <a key={stage.id} href={`#stage-${stage.id}`} title={stage.title_en}>
                   {i}

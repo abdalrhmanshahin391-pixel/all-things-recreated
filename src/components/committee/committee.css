@@ -663,7 +663,7 @@ html[data-committee-vt] .cm-named {
   position: relative;
   display: flex;
   min-height: 220px;
-  margin-top: 6px;
+  margin-top: 10px;
   overflow: hidden;
   border-radius: 20px;
   background: var(--fp-night);
@@ -879,6 +879,33 @@ a.cm-book-link:hover .cm-book {
 .cm-spines i:nth-child(5n + 4) {
   height: 90px;
 }
+/* The bands printed on a spine. */
+.cm-spines i:not([data-light="off"]) {
+  background-image: linear-gradient(
+    to bottom,
+    transparent 12px,
+    rgb(255 255 255 / 0.5) 12px 14px,
+    transparent 14px calc(100% - 14px),
+    rgb(255 255 255 / 0.5) calc(100% - 14px) calc(100% - 12px),
+    transparent calc(100% - 12px)
+  );
+}
+.cm-spines i:not([data-light="off"]):is([data-cloth="1"], [data-cloth="3"], [data-light="on"]) {
+  background-image: linear-gradient(
+    to bottom,
+    transparent 12px,
+    rgb(18 17 23 / 0.28) 12px 14px,
+    transparent 14px calc(100% - 14px),
+    rgb(18 17 23 / 0.28) calc(100% - 14px) calc(100% - 12px),
+    transparent calc(100% - 12px)
+  );
+}
+/* The last book leans on the others, as the last book on a shelf does. */
+.cm-spines i:nth-child(n + 3):last-child {
+  margin-left: 13px;
+  rotate: -8deg;
+  transform-origin: 0 100%;
+}
 .cm-spines [data-light="off"] {
   box-shadow: inset 0 0 0 1px #2b4150;
 }
@@ -936,6 +963,10 @@ a.cm-book-link:hover .cm-book {
 }
 .cm-years li:has(.cm-over-tools) .cm-closed-tag {
   top: 64px;
+}
+.cm-parts .cm-closed-tag {
+  right: 14px;
+  left: auto;
 }
 .cm-shelf .cm-closed-tag {
   top: auto;
@@ -1292,7 +1323,7 @@ a.cm-book-link:hover .cm-book {
 }
 .cm-file-name {
   display: flex;
-  flex: 1 1 14em;
+  flex: 1 1 11em;
   align-items: center;
   gap: 14px;
   min-width: 0;
@@ -1358,7 +1389,6 @@ a.cm-book-link:hover .cm-book {
 .cm-saving {
   position: relative;
   overflow: hidden;
-  min-width: 64px;
   font-variant-numeric: tabular-nums;
 }
 .cm-saving > span:not(.cm-saved) {
@@ -1398,8 +1428,17 @@ a.cm-book-link:hover .cm-book {
 /* ---- The study plan ------------------------------------------------------------------------------- */
 .cm-jump {
   display: flex;
+  align-items: center;
   gap: 6px;
   margin-top: 4px;
+}
+.cm-jump > span {
+  margin-right: 8px;
+  font-size: 17px;
+  font-weight: 600;
+}
+.cm-tools + .cm-jump {
+  margin-top: 20px;
 }
 .cm-jump a {
   display: grid;
@@ -1921,6 +1960,7 @@ p.cm-hits {
   padding: 6px 6px 6px 16px;
   border-radius: 14px;
   background: var(--fp-night);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.22);
   color: #ffffff;
 }
 .cm-tip svg {
@@ -1930,7 +1970,7 @@ p.cm-hits {
 .cm-tip p {
   flex: 1;
   margin: 0;
-  font-size: 15px;
+  font-size: 14.5px;
   line-height: 1.35;
 }
 .cm-tip button {
@@ -1938,6 +1978,12 @@ p.cm-hits {
   padding: 0 14px;
   font-size: 15px;
   font-weight: 700;
+}
+
+/* The site's message corner is a <section>, and the site keeps 600px for sections that are off the screen:
+   on these pages that was an empty strip under the footer. */
+section[aria-label^="Notifications"] {
+  content-visibility: visible;
 }
 
 /* Which book is the first of its line, at each width. */
@@ -1981,8 +2027,47 @@ p.cm-hits {
 }
 
 @media (width < 640px) {
-  .cm-wide {
+  .cm-wide,
+  .cm-way .cm-switch em {
     display: none;
+  }
+  .cm-year-words b {
+    font-size: 18px;
+  }
+  .cm-closed-tag {
+    display: block;
+    line-height: 1.35;
+  }
+  .cm-closed-tag svg {
+    display: inline;
+    vertical-align: -1px;
+  }
+  .cm-closed-tag small {
+    display: block;
+  }
+  .cm-courses li:has(.cm-over-tools) .cm-course {
+    padding-bottom: 60px;
+  }
+  /* A person beside their photograph. */
+  .cm-person {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr);
+    column-gap: 16px;
+    align-content: start;
+    justify-items: start;
+  }
+  .cm-person > * {
+    grid-column: 2;
+  }
+  .cm-person > .cm-person-photo {
+    grid-row: 1 / span 6;
+    grid-column: 1;
+    width: 96px;
+    font-size: 30px;
+  }
+  .cm-person h3 {
+    margin-top: 2px;
+    font-size: 20px;
   }
   .cm-file .cm-btn:has(.cm-wide) {
     width: 44px;
@@ -1992,7 +2077,9 @@ p.cm-hits {
     margin-left: auto;
   }
   .cm-way .cm-switch button {
-    padding-inline: 12px;
+    gap: 6px;
+    padding-inline: 10px;
+    font-size: 15.5px;
   }
 }
 @media (width >= 640px) {
@@ -2064,7 +2151,17 @@ p.cm-hits {
     padding: 22px;
   }
   .cm-top {
-    min-height: 260px;
+    min-height: 280px;
+    margin-top: 14px;
+  }
+  /* The photograph keeps its size and comes out of the dark, instead of being stretched to a strip. */
+  .cm-top .cm-photo {
+    left: auto;
+    width: min(56%, 620px);
+    background: none;
+  }
+  .cm-top .cm-photo::after {
+    background: linear-gradient(to right, var(--fp-night), rgb(10 21 28 / 0) 62%);
   }
   .cm-top-words {
     padding: 32px;

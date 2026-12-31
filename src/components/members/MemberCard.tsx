@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { Pencil, Trash2, ArrowLeft, ArrowRight } from "lucide-react";
 import { IconButton } from "@/components/committee/parts";
-import { GoldenBadge } from "@/components/GoldenBadge";
 import {
   countryName,
   flagOf,
@@ -57,7 +56,11 @@ export function MemberCard({
       {photo && <MemberPhoto member={member} />}
       <h3>
         {name}
-        {member.is_golden && <GoldenBadge />}
+        {member.is_golden && (
+          <span className="cm-tag" data-color="amber">
+            Golden
+          </span>
+        )}
       </h3>
       <p className="cm-person-facts">
         <img
