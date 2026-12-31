@@ -126,7 +126,7 @@ function StudyPlanPage() {
             to="/committee"
             className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground"
           >
-            <ArrowLeft size={15} /> Back to لجنة الطب والجراحة
+            <ArrowLeft size={15} /> Back to the committee
           </Link>
         </div>
 

@@ -339,7 +339,7 @@ function SubjectPage() {
               </div>
               {canManage && (
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-semibold uppercase tracking-widest bg-primary text-primary-foreground shrink-0">
-                  <Shield size={11} /> {isAdmin ? "Admin" : "عضو في اللجنة"}
+                  <Shield size={11} /> {isAdmin ? "Admin" : "Committee member"}
                 </span>
               )}
             </div>

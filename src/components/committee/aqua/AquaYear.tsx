@@ -140,7 +140,7 @@ export function AquaYearPage({
               <div className="flex shrink-0 flex-col items-end gap-2">
                 {canManage && (
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-primary px-3 py-1 text-[10px] font-semibold uppercase tracking-widest text-primary-foreground">
-                    <Shield size={11} /> {isAdmin ? "Admin" : "عضو في اللجنة"}
+                    <Shield size={11} /> {isAdmin ? "Admin" : "Committee member"}
                   </span>
                 )}
                 {here && (canToggleHere ? (
@@ -175,7 +175,7 @@ export function AquaYearPage({
               <div className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-2xl bg-muted text-muted-foreground">
                 <FileText size={24} />
               </div>
-              <p className="text-lg font-bold">Coming soon · قريباً</p>
+              <p className="text-lg font-bold">Coming soon</p>
               <p className="mt-2 text-sm text-muted-foreground">The AQUA summaries for this section are on the way.</p>
               <Link to="/committee" search={{ keep: true }} className="mt-6 inline-flex items-center gap-1 text-sm font-medium text-primary">
                 <ChevronLeft size={16} /> Back to years

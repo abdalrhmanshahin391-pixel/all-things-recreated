@@ -16,7 +16,7 @@ export function SignedOutNotice() {
             Log in to see the content
           </h1>
           <p className="mt-2 text-sm text-muted-foreground">
-            لجنة الطب والجراحة library is for members. Sign in with your account to browse
+            The Medicine and Surgery Committee library is for members. Sign in with your account to browse
             years, subjects, files and videos.
           </p>
           <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-center">

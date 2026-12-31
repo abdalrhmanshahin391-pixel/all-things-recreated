@@ -1,3 +1,4 @@
+import { ENGLISH_ONLY } from "@/i18n";
 import { useEffect, useRef, useState } from "react";
 import { BookOpenCheck, FolderOpen, Languages, PlayCircle, X } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
@@ -80,13 +81,15 @@ export function StudentHelperModal({ open, onOpenChange }: Props) {
             </p>
           </div>
           <div className="flex shrink-0 items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setLang(isArabic ? "en" : "ar")}
-              className="inline-flex items-center gap-1.5 rounded-full border border-border px-3.5 py-1.5 text-xs font-semibold text-foreground transition-colors hover:bg-muted"
-            >
-              <Languages size={14} /> {isArabic ? "English" : "العربية"}
-            </button>
+            {!ENGLISH_ONLY && (
+              <button
+                type="button"
+                onClick={() => setLang(isArabic ? "en" : "ar")}
+                className="inline-flex items-center gap-1.5 rounded-full border border-border px-3.5 py-1.5 text-xs font-semibold text-foreground transition-colors hover:bg-muted"
+              >
+                <Languages size={14} /> {isArabic ? "English" : "العربية"}
+              </button>
+            )}
             <button
               type="button"
               onClick={() => onOpenChange(false)}

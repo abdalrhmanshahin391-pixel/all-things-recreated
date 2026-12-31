@@ -164,7 +164,7 @@ export function BestSources({
             <span className="min-w-0">Best sources of study</span>
           </h2>
           <p className="mt-0.5 text-xs text-muted-foreground">
-            Based on previously passed students · أفضل مصادر الدراسة حسب الطلاب السابقين
+            Based on previously passed students
           </p>
         </div>
         {canManage && (

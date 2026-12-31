@@ -24,13 +24,13 @@ import { membersQuery, type Member } from "@/lib/members";
 export const Route = createFileRoute("/committee/team")({
   head: () => ({
     meta: [
-      { title: "Staff Team — لجنة الطب والجراحة | AquaQBank" },
+      { title: "Staff Team — Medicine and Surgery Committee | AquaQBank" },
       {
         name: "description",
         content:
-          "Meet the students behind لجنة الطب والجراحة: the staff team that curates the free study library, year by year.",
+          "Meet the students behind the Medicine and Surgery Committee: the staff team that curates the free study library, year by year.",
       },
-      { property: "og:title", content: "Staff Team — لجنة الطب والجراحة" },
+      { property: "og:title", content: "Staff Team — Medicine and Surgery Committee" },
       { property: "og:description", content: "The students who build and curate the free medical study library." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -101,7 +101,7 @@ function TeamPage() {
           to="/committee"
           className="inline-flex items-center gap-1.5 text-sm font-bold text-muted-foreground hover:text-foreground"
         >
-          <ArrowLeft size={14} /> {ar ? "لجنة الطب والجراحة" : "لجنة الطب والجراحة"}
+          <ArrowLeft size={14} /> {ar ? "لجنة الطب والجراحة" : "Medicine and Surgery Committee"}
         </Link>
 
         <header className="mt-6 text-center">
@@ -111,7 +111,7 @@ function TeamPage() {
             lang="ar"
             className="mt-3 font-display text-3xl md:text-5xl font-black tracking-tight"
           >
-            لجنة الطب والجراحة
+            Medicine and Surgery Committee
           </h1>
           <p
             dir="ltr"
