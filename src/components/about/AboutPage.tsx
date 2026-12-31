@@ -119,27 +119,6 @@ export function AboutPage() {
           ))}
         </ul>
 
-        <section className="fp-wrap ab-room" aria-labelledby="ab-voices-title">
-          <div className="ab-voices-head">
-            <h2 id="ab-voices-title">{c.voices.title}</h2>
-            <p className="ab-text">{c.voices.text}</p>
-          </div>
-          <ul className="ab-voices">
-            {c.voices.list.map((v) => (
-              <li key={v.name}>
-                <p>
-                  <b>{v.name}</b>
-                  <small>{v.years}</small>
-                </p>
-                <div>
-                  <blockquote>{v.quote}</blockquote>
-                  <small>{v.theme}</small>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </section>
-
         <section className="fp-night fp-end" aria-labelledby="ab-end-title">
           <div className="fp-wrap">
             <h2 id="ab-end-title">{c.end.title}</h2>
