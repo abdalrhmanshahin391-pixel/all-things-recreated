@@ -135,65 +135,21 @@
 }
 .ab-points {
   display: grid;
-  padding-top: 20px;
+  padding-block: 20px 72px;
   font-size: 20px;
   font-weight: 600;
   line-height: 1.35;
   letter-spacing: -0.02em;
   list-style: none;
 }
-.ab-points:lang(ar),
-.ab-voices:lang(ar) {
+.ab-points:lang(ar) {
   letter-spacing: 0;
 }
 .ab-points li {
   padding-block: 16px;
-  border-bottom: 1px solid var(--fp-line);
 }
-
-/* 5. The voices: words only */
-.ab-voices {
-  margin: 36px 0 0;
-  padding: 0;
-  list-style: none;
-}
-.ab-voices li {
-  display: grid;
-  gap: 12px;
-  padding-block: 26px;
+.ab-points li + li {
   border-top: 1px solid var(--fp-line);
-}
-.ab-voices li:last-child {
-  border-bottom: 1px solid var(--fp-line);
-}
-.ab-voices :is(p, blockquote) {
-  margin: 0;
-}
-.ab-voices b {
-  display: block;
-  font-size: 18px;
-  font-weight: 700;
-}
-.ab-voices small {
-  display: block;
-  margin-top: 4px;
-  color: var(--fp-muted);
-  font-size: 16px;
-}
-.ab-voices blockquote {
-  max-width: 30em;
-  font-size: 20px;
-  font-weight: 500;
-  line-height: 1.45;
-  letter-spacing: -0.015em;
-  text-wrap: pretty;
-}
-.ab-voices blockquote:lang(ar) {
-  line-height: 1.7;
-  letter-spacing: 0;
-}
-.ab-voices blockquote + small {
-  margin-top: 10px;
 }
 
 @media (width >= 640px) {
@@ -223,9 +179,9 @@
   .ab-points {
     grid-template-columns: repeat(3, 1fr);
     gap: 36px;
-    padding-top: 32px;
+    padding-block: 40px 56px;
   }
-  .ab-points li {
+  .ab-points li + li {
     border: 0;
   }
 }
@@ -288,21 +244,7 @@
     max-width: 10em;
   }
   .ab-points {
-    padding-top: 40px;
+    padding-block: 56px 72px;
     font-size: 23px;
-  }
-  .ab-voices {
-    margin-top: 56px;
-  }
-  .ab-voices li {
-    grid-template-columns: 5fr 7fr;
-    gap: 72px;
-    padding-block: 34px;
-  }
-  .ab-voices b {
-    font-size: 20px;
-  }
-  .ab-voices blockquote {
-    font-size: 24px;
   }
 }
