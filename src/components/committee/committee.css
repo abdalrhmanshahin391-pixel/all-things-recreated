@@ -1,0 +1,2363 @@
+/*
+ * The Medicine and Surgery Committee (.cm), on top of the home page's front.css: the library inside
+ * the university. By day it is the university's own books, on white. By night (data-night) it is the
+ * AQUA summaries, the same rooms in the dark, where what is open has its light on. A year is the
+ * photograph that was opened, a semester a shelf, a subject a book.
+ */
+.cm {
+  --cm-ink: var(--fp-ink);
+  --cm-muted: var(--fp-muted);
+  --cm-line: var(--fp-line);
+  --cm-card: #ffffff;
+  --cm-pale: #f6f6f7;
+  --cm-link: var(--fp-blue);
+  --cm-board: #d5d5da; /* the wood of a shelf */
+  --cm-lit: #cfdfff; /* a light that is on: the lit window of the university's building */
+  --cm-shadow: 0 0 0 1px rgb(18 17 23 / 0.08), 0 20px 40px -24px rgb(18 17 23 / 0.35);
+}
+.cm-main[data-night] {
+  --cm-ink: #ffffff;
+  --cm-muted: #c5cfd6;
+  --cm-line: #263a47;
+  --cm-card: #13222c;
+  --cm-pale: #13222c;
+  --cm-link: #9dbdff;
+  --cm-board: #3b5464;
+  --cm-shadow: 0 0 0 1px #263a47;
+  background: var(--fp-night);
+}
+.cm-main {
+  min-height: calc(100vh - 68px);
+  color: var(--cm-ink);
+}
+.cm-main > .fp-wrap {
+  padding-block: 10px 80px;
+}
+:where(.cm) :is(ul, blockquote) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cm :is(h3, b, strong) {
+  font-family: var(--fp-font);
+  font-weight: 700;
+}
+.cm button {
+  cursor: pointer;
+}
+.cm button:disabled {
+  cursor: default;
+}
+.cm small {
+  font-size: 15px;
+}
+.cm .cm-small {
+  max-width: 44em;
+  margin: 0;
+  color: var(--cm-muted);
+  font-size: 15px;
+  line-height: 1.5;
+}
+.cm-main > .fp-wrap > .cm-small {
+  margin-top: 40px;
+}
+.cm-main[data-night] :is(a, button):focus-visible {
+  outline-color: #ffffff;
+}
+.cm-named {
+  view-transition-name: var(--cm-name);
+}
+/* Day turns to night in one sweep: nothing on the page moves on its own then. */
+html[data-committee-vt] .cm-named {
+  view-transition-name: none;
+}
+
+/* ---- Buttons, tags, notes --------------------------------------------------------------------- */
+.cm-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 16px;
+  border-radius: 10px;
+  background: var(--cm-card);
+  box-shadow: inset 0 0 0 1.5px #c9c9ce;
+  color: var(--cm-ink);
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.cm-btn:hover {
+  box-shadow: inset 0 0 0 1.5px var(--cm-ink);
+}
+.cm-btn:disabled {
+  opacity: 0.5;
+}
+[data-night] .cm-btn {
+  box-shadow: inset 0 0 0 1.5px #4a6373;
+}
+.cm .cm-danger {
+  color: #a50f35;
+}
+[data-night] .cm-danger {
+  color: #ffb3c0;
+}
+.cm .cm-ink {
+  background: var(--fp-ink);
+}
+.cm-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  color: var(--cm-muted);
+}
+.cm-icon:hover {
+  background: var(--cm-pale);
+  color: var(--cm-ink);
+}
+.cm-icon[data-danger]:hover {
+  background: #fff1f2;
+  color: #a50f35;
+}
+.cm-icon:disabled {
+  opacity: 0.3;
+}
+.cm-grab {
+  cursor: grab;
+  touch-action: none;
+}
+.cm-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.cm-row-fit {
+  flex-wrap: nowrap;
+}
+.cm-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  color: var(--cm-link);
+  font-size: 17px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.cm-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: #e8effd;
+  color: #1f4694;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.cm-tag svg {
+  flex: none;
+}
+/* The colours to choose from in the forms. */
+.cm-tag[data-color="amber"] {
+  background: #fdf0d2;
+  color: #6b4a06;
+}
+.cm-tag[data-color="orange"] {
+  background: #ffe9d6;
+  color: #7d3b08;
+}
+.cm-tag[data-color="rose"] {
+  background: #ffe4e1;
+  color: #8c2720;
+}
+.cm-tag:is([data-color="mint"], [data-color="teal"]) {
+  background: #dcf3ea;
+  color: #14593f;
+}
+.cm-tag[data-color="teal"] {
+  background: #d9f1f0;
+  color: #12565a;
+}
+.cm-tag[data-color="indigo"] {
+  background: #e6e6fd;
+  color: #3a3790;
+}
+.cm-tag[data-color="violet"] {
+  background: #efe5fd;
+  color: #5a2f94;
+}
+.cm-tag[data-color="sky"] {
+  background: #dcf1fb;
+  color: #155a7c;
+}
+.cm-banner {
+  display: flex;
+  width: fit-content;
+  margin: 16px 0 0;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 16px;
+}
+.cm-colors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.cm-colors .cm-tag {
+  min-height: 36px;
+}
+.cm-colors [aria-pressed="true"] {
+  outline: 2px solid var(--fp-ink);
+  outline-offset: 2px;
+}
+.cm-note {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  margin-top: 32px;
+  padding: 32px 0;
+  border-top: 1px solid var(--cm-line);
+  color: var(--cm-muted);
+  font-size: 17px;
+  line-height: 1.5;
+}
+.cm-note .cm-note-title {
+  color: var(--cm-ink);
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+}
+.cm-note .cm-btn {
+  margin-top: 10px;
+}
+.cm-error {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #fff1f2;
+  color: #a50f35;
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+/* What only the committee sees: one quiet strip, apart from the page. */
+.cm-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 20px;
+  padding: 10px 12px 10px 16px;
+  border-radius: 12px;
+  background: var(--cm-pale);
+}
+.cm-tools > b {
+  margin-right: 8px;
+  font-size: 15px;
+}
+.cm-tools > p {
+  flex: 1 1 32em;
+  margin: 0;
+  color: var(--cm-muted);
+  font-size: 15px;
+  line-height: 1.45;
+}
+.cm-tools .cm-icon:hover {
+  background: var(--cm-card);
+}
+/* The committee's buttons on a card: over it, never part of its link. */
+.cm-over-tools {
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  gap: 2px;
+  border-radius: 10px;
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgb(18 17 23 / 0.18);
+}
+.cm-over-tools .cm-icon {
+  width: 42px;
+  color: #47474a;
+}
+
+/* The light switch of the night. */
+.cm-light {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 0 14px 0 10px;
+  border-radius: 22px;
+  background: #ffffff;
+  color: #121117;
+  font-size: 15px;
+  font-weight: 600;
+}
+.cm-light i {
+  position: relative;
+  width: 40px;
+  height: 24px;
+  border-radius: 12px;
+  background: #8b98a1;
+  transition: background-color 0.15s;
+}
+.cm-light i::after {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #ffffff;
+  transition: translate 0.15s;
+  content: "";
+}
+.cm-light[aria-checked="true"] i {
+  background: var(--fp-blue);
+}
+.cm-light[aria-checked="true"] i::after {
+  translate: 16px 0;
+}
+.cm-light:disabled {
+  opacity: 0.6;
+}
+
+/* ---- The way back, and the switch between day and night ------------------------------------------- */
+.cm-way {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 16px;
+}
+.cm-back {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  color: var(--cm-ink);
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.cm-back[aria-disabled="true"] {
+  opacity: 0.5;
+}
+.cm-switch {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: #ececef;
+}
+.cm-switch button {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 9px;
+  color: var(--fp-muted);
+  font-size: 16px;
+  white-space: nowrap;
+}
+.cm-switch :is([aria-selected="true"], [aria-pressed="true"]) {
+  background: #ffffff;
+  box-shadow: 0 1px 4px rgb(18 17 23 / 0.16);
+  color: var(--fp-ink);
+}
+.cm-switch b {
+  font-weight: 600;
+}
+.cm :is(.cm-switch, .cm-sides) em {
+  margin-left: 8px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: var(--fp-blue);
+  color: #ffffff;
+  font-size: 13px;
+  font-style: normal;
+  font-weight: 600;
+}
+[data-night] .cm-switch {
+  background: #1b2d39;
+}
+[data-night] .cm-switch button {
+  color: #c5cfd6;
+}
+[data-night] .cm-switch [aria-selected="true"] {
+  background: var(--cm-lit);
+  box-shadow: none;
+  color: #121117;
+}
+
+/* ---- The page of the years ----------------------------------------------------------------------- */
+.cm-head {
+  display: grid;
+  gap: 26px;
+  padding-block: 14px 28px;
+}
+.cm-head > div > p {
+  text-wrap: pretty;
+  max-width: 33em;
+  margin: 14px 0 0;
+  color: var(--cm-muted);
+  font-size: 18px;
+  line-height: 1.5;
+}
+.cm-head p .cm-tag {
+  margin-right: 8px;
+  vertical-align: 2px;
+}
+.cm-sides {
+  display: grid;
+  gap: 10px;
+}
+.cm-sides button {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 76px;
+  padding: 12px 18px;
+  border-radius: 14px;
+  text-align: left;
+}
+.cm-sides button > span {
+  flex: 1;
+}
+.cm-sides b {
+  display: block;
+  font-size: 18px;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+}
+.cm-sides small {
+  display: block;
+  margin-top: 2px;
+}
+.cm-sides svg {
+  flex: none;
+}
+/* Each side in its own light, whichever is open. */
+.cm-sides button:first-child {
+  background: #ffffff;
+  box-shadow: inset 0 0 0 1.5px #c9c9ce;
+  color: var(--fp-ink);
+}
+.cm-sides button:first-child small {
+  color: var(--fp-muted);
+}
+.cm-sides button:last-child {
+  background: var(--fp-night);
+  color: #ffffff;
+}
+.cm-sides button:last-child small {
+  color: #c5cfd6;
+}
+.cm-sides button:last-child > svg:first-child {
+  color: var(--cm-lit);
+}
+.cm-sides button:first-child[aria-selected="true"] {
+  box-shadow: inset 0 0 0 2.5px var(--fp-ink);
+}
+[data-night] .cm-sides button:last-child {
+  background: #13222c;
+  box-shadow: inset 0 0 0 2.5px var(--cm-lit);
+}
+
+.cm-years {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 20px;
+}
+.cm-years > li {
+  position: relative;
+}
+.cm-year {
+  position: relative;
+  display: flex;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 0.92;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--fp-night);
+  color: #ffffff;
+  text-align: left;
+  text-decoration: none;
+}
+.cm-photo {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #22323d;
+}
+.cm img {
+  content-visibility: visible;
+}
+.cm-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: scale 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+:is(a, button).cm-year:hover img {
+  scale: 1.04;
+}
+.cm-year .cm-photo::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgb(10 21 28 / 0) 30%,
+    rgb(10 21 28 / 0.66) 64%,
+    rgb(10 21 28 / 0.92)
+  );
+  content: "";
+}
+.cm-year-words {
+  position: relative;
+  z-index: 1;
+  align-self: end;
+  width: 100%;
+  padding: 14px;
+}
+.cm-year-words b {
+  display: block;
+  font-size: 20px;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+.cm-year-words small {
+  display: block;
+  margin-top: 5px;
+  color: #dbe3e8;
+  line-height: 1.35;
+}
+.cm-year-words small span {
+  display: block;
+}
+.cm-year-words small span::first-letter {
+  text-transform: uppercase;
+}
+.cm-years .cm-over-tools {
+  top: 10px;
+  right: 10px;
+}
+/* The last place of the grid, whatever is left of its last line. */
+.cm-years > .cm-years-end {
+  grid-column: span var(--end-2);
+}
+.cm-end-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  height: 100%;
+  min-height: 176px;
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--fp-night);
+  color: #ffffff;
+  text-align: left;
+  text-decoration: none;
+}
+.cm-end-card b {
+  margin-top: auto;
+  padding-top: 14px;
+  font-size: 20px;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+.cm-end-card small {
+  margin-top: 5px;
+  color: #c5cfd6;
+  line-height: 1.4;
+}
+.cm-end-card .cm-go {
+  margin-bottom: -10px;
+  color: #ffffff;
+}
+[data-night] .cm-end-card {
+  background: #ffffff;
+  color: var(--fp-ink);
+}
+[data-night] .cm-end-card small {
+  color: var(--fp-muted);
+}
+[data-night] .cm-end-card .cm-go {
+  color: var(--fp-blue);
+}
+/* The study plan climbs: one step for each year. */
+.cm-steps {
+  display: flex;
+  align-items: end;
+  gap: 4px;
+  height: 44px;
+}
+.cm-steps i {
+  width: 14px;
+  height: calc(6px + 6px * var(--n, 0));
+  border-radius: 2px 2px 0 0;
+  background: #3b5464;
+}
+.cm-steps i:nth-child(2) {
+  --n: 1;
+}
+.cm-steps i:nth-child(3) {
+  --n: 2;
+}
+.cm-steps i:nth-child(4) {
+  --n: 3;
+}
+.cm-steps i:nth-child(5) {
+  --n: 4;
+}
+.cm-steps i:nth-child(6) {
+  --n: 5;
+}
+.cm-steps i:nth-child(n + 7) {
+  --n: 6;
+}
+.cm-steps i:last-child {
+  background: var(--cm-lit);
+}
+
+.cm-telegram {
+  display: grid;
+  gap: 20px;
+  margin-top: 48px;
+  padding: 24px 20px;
+  border-radius: 20px;
+  background: var(--cm-pale);
+}
+.cm-telegram h2 {
+  font-size: 27px;
+}
+.cm-telegram p {
+  margin: 8px 0 18px;
+  color: var(--cm-muted);
+  font-size: 17px;
+  line-height: 1.5;
+}
+.cm-qr {
+  width: 148px;
+  padding: 10px;
+  border-radius: 14px;
+  background: #ffffff;
+}
+.cm-qr img {
+  width: 128px;
+  height: 128px;
+  object-fit: contain;
+}
+
+/* ---- A year, a semester, a module: the photograph that was opened ----------------------------------- */
+.cm-top {
+  position: relative;
+  display: flex;
+  min-height: 220px;
+  margin-top: 10px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--fp-night);
+  color: #ffffff;
+}
+.cm-top .cm-photo::after {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to right, rgb(10 21 28 / 0.55), rgb(10 21 28 / 0) 80%),
+    linear-gradient(to bottom, rgb(10 21 28 / 0.1), rgb(10 21 28 / 0.85));
+  content: "";
+}
+.cm-top-words {
+  position: relative;
+  z-index: 1;
+  align-self: end;
+  padding: 24px 20px 22px;
+}
+.cm-top h1 {
+  font-size: 34px;
+  overflow-wrap: anywhere;
+}
+.cm-top p {
+  margin: 8px 0 0;
+  font-size: 17px;
+  line-height: 1.4;
+}
+
+/* ---- A shelf of books ----------------------------------------------------------------------------- */
+.cm-sec {
+  margin-top: 44px;
+}
+.cm-sec h2 {
+  font-size: 27px;
+}
+.cm-sec-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+}
+.cm-sec-top p {
+  margin: 6px 0 0;
+  color: var(--cm-muted);
+  font-size: 16px;
+  line-height: 1.5;
+}
+.cm-shelf {
+  --cols: 2;
+  --gap: 16px;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  gap: 30px var(--gap);
+  margin-top: 28px;
+}
+.cm-shelf > * {
+  position: relative;
+  padding-bottom: 10px;
+}
+/* The board under each line of books: the first of the line carries it the whole way. */
+.cm-shelf > *::after {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: calc(var(--cols) * 100% + (var(--cols) - 1) * var(--gap));
+  height: 10px;
+  border-radius: 2px;
+  background: var(--cm-board);
+  box-shadow: 0 14px 18px -12px rgb(18 17 23 / 0.3);
+}
+.cm-shelf > * > *,
+.cm-shelf .cm-closed-in,
+.cm-shelf .cm-aqua {
+  height: 100%;
+}
+.cm-book-link {
+  display: block;
+  height: 100%;
+  color: inherit;
+  text-decoration: none;
+}
+.cm-book {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  padding: 18px 12px 16px 28px;
+  border-radius: 3px 9px 0 0;
+  background: #22323d;
+  color: #ffffff;
+  transition: translate 0.2s;
+}
+/* The fold of the cover, where it opens. */
+.cm-book::before {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 15px;
+  border-right: 1px solid rgb(255 255 255 / 0.16);
+  border-radius: 3px 0 0;
+  background: rgb(0 0 0 / 0.2);
+  content: "";
+}
+.cm-book > b {
+  font-size: 18px;
+  line-height: 1.18;
+  letter-spacing: -0.025em;
+  overflow-wrap: anywhere;
+}
+.cm-book-icon {
+  margin-top: auto;
+  opacity: 0.9;
+}
+.cm-book[data-cloth="1"],
+.cm-spines [data-cloth="1"] {
+  background: #cfdfff;
+  color: var(--fp-ink);
+}
+.cm-book[data-cloth="2"],
+.cm-spines [data-cloth="2"] {
+  background: #1f4694;
+}
+.cm-book[data-cloth="3"],
+.cm-spines [data-cloth="3"] {
+  background: #dddde2;
+  color: var(--fp-ink);
+}
+.cm-book[data-cloth="4"],
+.cm-spines [data-cloth="4"] {
+  background: #3b5464;
+}
+.cm-book:is([data-cloth="1"], [data-cloth="3"])::before {
+  border-color: rgb(255 255 255 / 0.5);
+  background: rgb(18 17 23 / 0.09);
+}
+a.cm-book-link:hover .cm-book {
+  translate: 0 -8px;
+}
+/* At night every book is the same dark cloth, until its light is on. */
+.cm-book[data-light="off"],
+.cm-spines [data-light="off"] {
+  background: #13222c;
+  color: #a9bbc7;
+}
+.cm-book[data-light="off"] {
+  box-shadow: inset 0 0 0 1px #2b4150;
+}
+.cm-book[data-light="on"],
+.cm-spines [data-light="on"] {
+  background: var(--cm-lit);
+  color: var(--fp-ink);
+}
+.cm-book > small {
+  font-weight: 500;
+}
+.cm-shelf .cm-over-tools {
+  right: 10px;
+  bottom: 22px;
+  height: auto;
+}
+.cm-shelf li:has(.cm-over-tools) .cm-book-icon {
+  display: none;
+}
+
+/* ---- A semester or a module: a shelf seen from the side ---------------------------------------------- */
+.cm-parts {
+  display: grid;
+  gap: 14px;
+  margin-top: 24px;
+}
+.cm-parts > li {
+  position: relative;
+}
+.cm-part {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--cm-card);
+  box-shadow: var(--cm-shadow);
+  color: var(--cm-ink);
+  text-align: left;
+}
+.cm-spines {
+  display: flex;
+  align-items: end;
+  gap: 3px;
+  height: 128px;
+  margin: 0 20px;
+  border-bottom: 8px solid var(--cm-board);
+}
+.cm-spines i {
+  flex: 0 1 26px;
+  height: 82px;
+  border-radius: 2px 2px 0 0;
+  background: #22323d;
+  transition: translate 0.2s;
+}
+.cm-spines i:nth-child(3n + 2) {
+  flex-basis: 20px;
+  height: 94px;
+}
+.cm-spines i:nth-child(4n + 3) {
+  flex-basis: 32px;
+  height: 74px;
+}
+.cm-spines i:nth-child(5n + 4) {
+  height: 90px;
+}
+/* The bands printed on a spine. */
+.cm-spines i:not([data-light="off"]) {
+  background-image: linear-gradient(
+    to bottom,
+    transparent 12px,
+    rgb(255 255 255 / 0.5) 12px 14px,
+    transparent 14px calc(100% - 14px),
+    rgb(255 255 255 / 0.5) calc(100% - 14px) calc(100% - 12px),
+    transparent calc(100% - 12px)
+  );
+}
+.cm-spines i:not([data-light="off"]):is([data-cloth="1"], [data-cloth="3"], [data-light="on"]) {
+  background-image: linear-gradient(
+    to bottom,
+    transparent 12px,
+    rgb(18 17 23 / 0.28) 12px 14px,
+    transparent 14px calc(100% - 14px),
+    rgb(18 17 23 / 0.28) calc(100% - 14px) calc(100% - 12px),
+    transparent calc(100% - 12px)
+  );
+}
+/* The last book leans on the others, as the last book on a shelf does. */
+.cm-spines i:nth-child(n + 3):last-child {
+  margin-left: 13px;
+  rotate: -8deg;
+  transform-origin: 0 100%;
+}
+.cm-spines [data-light="off"] {
+  box-shadow: inset 0 0 0 1px #2b4150;
+}
+.cm-part-words {
+  display: block;
+  padding: 16px 20px 20px;
+}
+.cm-part-words b {
+  display: block;
+  font-size: 24px;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+}
+.cm-part-words small {
+  display: block;
+  margin-top: 4px;
+  color: var(--cm-muted);
+  font-size: 16px;
+}
+.cm-parts .cm-over-tools {
+  right: 14px;
+  bottom: 16px;
+}
+
+/* ---- Closed: by day a grey card with its reason, by night a light that is off ------------------------- */
+.cm-closed {
+  position: relative;
+  height: 100%;
+}
+.cm-closed-in {
+  height: 100%;
+}
+.cm-closed[data-look="ribbon"] > .cm-closed-in {
+  opacity: 0.72;
+  filter: grayscale(0.5);
+}
+.cm-closed:not([data-look="ribbon"]) > .cm-closed-in {
+  opacity: 0.45;
+  filter: grayscale(0.7);
+}
+.cm-closed[data-locked] {
+  cursor: not-allowed;
+}
+.cm-closed-tag {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 2;
+  flex-wrap: wrap;
+  max-width: calc(100% - 24px);
+}
+.cm-closed-tag small {
+  flex-basis: 100%;
+  font-size: 13px;
+}
+.cm-years li:has(.cm-over-tools) .cm-closed-tag {
+  top: 64px;
+}
+.cm-parts .cm-closed-tag {
+  right: 14px;
+  left: auto;
+}
+.cm-shelf .cm-closed-tag {
+  top: auto;
+  bottom: 16px;
+  left: 24px;
+  max-width: calc(100% - 34px);
+}
+.cm-shelf li:has(.cm-over-tools) .cm-closed-tag {
+  bottom: 66px;
+}
+.cm-shelf .cm-closed .cm-book-icon {
+  visibility: hidden;
+}
+.cm-closed[data-look="bold"] > .cm-closed-tag {
+  padding: 8px 14px;
+  font-size: 16px;
+}
+.cm-aqua {
+  position: relative;
+  height: 100%;
+}
+.cm-shut {
+  height: 100%;
+  cursor: not-allowed;
+}
+.cm-years .cm-shut {
+  position: relative;
+  display: flex;
+  aspect-ratio: 0.92;
+  overflow: hidden;
+  border-radius: 16px;
+  color: #ffffff;
+}
+.cm-years .cm-shut .cm-photo::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, rgb(10 21 28 / 0.3), rgb(10 21 28 / 0.9));
+  content: "";
+}
+[data-off] .cm-photo img {
+  filter: grayscale(0.85) brightness(0.55);
+}
+.cm-parts .cm-shut {
+  border-radius: 16px;
+  background: var(--cm-card);
+  box-shadow: var(--cm-shadow);
+}
+.cm-aqua > .cm-light {
+  position: absolute;
+  z-index: 3;
+}
+.cm-years .cm-light {
+  top: 10px;
+  right: 10px;
+}
+.cm-shelf .cm-light {
+  bottom: 12px;
+  left: 24px;
+  height: 44px;
+}
+.cm-shelf [data-managed] .cm-book-icon {
+  display: none;
+}
+.cm-parts .cm-light {
+  right: 16px;
+  bottom: 20px;
+}
+
+/* ---- A subject: the book in the hand -------------------------------------------------------------- */
+.cm-subject {
+  display: grid;
+  grid-template-columns: 108px minmax(0, 1fr);
+  gap: 20px;
+  align-items: end;
+  margin-top: 14px;
+}
+.cm-subject .cm-book {
+  padding: 12px 8px 12px 20px;
+  border-radius: 3px 7px 7px 3px;
+  box-shadow: 0 18px 28px -18px rgb(18 17 23 / 0.6);
+}
+.cm-subject .cm-book::before {
+  width: 11px;
+  border-radius: 3px 0 0 3px;
+}
+.cm-subject .cm-book > b {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 13px;
+  letter-spacing: -0.015em;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+}
+.cm-subject .cm-book-icon {
+  width: 20px;
+  height: 20px;
+}
+.cm-subject h1 {
+  font-size: 32px;
+  overflow-wrap: anywhere;
+}
+.cm-subject p {
+  margin: 8px 0 0;
+  color: var(--cm-muted);
+  font-size: 17px;
+  line-height: 1.4;
+}
+.cm-subject .cm-tag {
+  margin-top: 10px;
+}
+
+/* From its books to its questions. */
+.cm-courses {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+}
+.cm-courses li {
+  position: relative;
+}
+.cm-course {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr);
+  height: 100%;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--cm-card);
+  box-shadow: var(--cm-shadow);
+  color: var(--cm-ink);
+  text-decoration: none;
+}
+.cm-course-photo {
+  position: relative;
+  grid-row: 1 / 3;
+  background: #22323d;
+}
+.cm-course-photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.cm-course-words {
+  display: grid;
+  gap: 3px;
+  padding: 16px 18px 0;
+  color: var(--cm-muted);
+  font-size: 16px;
+  line-height: 1.4;
+}
+.cm-course-words b {
+  color: var(--cm-ink);
+  font-size: 20px;
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+}
+.cm-course .cm-go {
+  padding: 0 18px 8px;
+}
+.cm-offer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  color: var(--cm-ink);
+}
+.cm-offer s {
+  color: var(--cm-muted);
+}
+.cm-courses .cm-over-tools {
+  right: 10px;
+  bottom: 10px;
+}
+
+/* What the students who passed studied from. */
+.cm-off {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 20px;
+  margin-top: 28px;
+  padding: 12px 12px 12px 16px;
+  border-radius: 12px;
+  background: var(--cm-pale);
+}
+.cm-off p {
+  margin: 0;
+  color: var(--cm-muted);
+  font-size: 16px;
+  line-height: 1.45;
+}
+.cm-off b {
+  display: block;
+  color: var(--cm-ink);
+}
+.cm-best {
+  display: grid;
+  column-gap: 32px;
+  margin-top: 16px;
+}
+.cm-best li {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: 14px;
+  padding-block: 18px;
+  border-top: 1px solid var(--cm-line);
+}
+.cm-best h3 {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+}
+.cm-best .cm-tag {
+  margin-bottom: 6px;
+}
+.cm-best p {
+  margin: 4px 0 0;
+  color: var(--cm-muted);
+  font-size: 16px;
+  line-height: 1.45;
+}
+.cm-best .cm-best-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+}
+.cm-stars {
+  display: inline-flex;
+  gap: 2px;
+  color: #b9b9c0;
+}
+.cm-stars [data-on] {
+  color: var(--cm-ink);
+  fill: currentColor;
+}
+.cm-rate button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+}
+.cm-kind {
+  flex: none;
+  color: var(--cm-muted);
+}
+
+/* ---- Files ------------------------------------------------------------------------------------------ */
+.cm-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 52px;
+  padding: 0 6px 0 16px;
+  border: 1px solid #c4c4cb;
+  border-radius: 10px;
+  background: var(--cm-card);
+  color: var(--cm-muted);
+}
+[data-night] .cm-search {
+  border-color: #4a6373;
+}
+.cm-search:focus-within {
+  border-color: var(--fp-blue);
+  box-shadow: 0 0 0 4px rgb(43 109 240 / 0.16);
+}
+.cm-search input {
+  flex: 1;
+  min-width: 0;
+  height: 50px;
+  background: none;
+  color: var(--cm-ink);
+  font-size: 16.5px;
+  outline: none;
+}
+.cm-search input::placeholder {
+  color: #6c6c74;
+}
+.cm-search button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+}
+.cm-inside {
+  display: grid;
+  gap: 12px;
+  margin-top: 20px;
+}
+/* On a phone the sections are a row to swipe. */
+.cm-tabs {
+  display: flex;
+  gap: 8px;
+  margin-inline: calc(-1 * var(--fp-side));
+  padding: 4px var(--fp-side);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.cm-tabs::-webkit-scrollbar {
+  display: none;
+}
+.cm-tabs button {
+  flex: none;
+  min-height: 44px;
+  padding: 6px 16px;
+  border-radius: 10px;
+  background: var(--cm-pale);
+  color: var(--cm-ink);
+  font-size: 16px;
+  font-weight: 600;
+  text-align: left;
+}
+.cm-tabs [aria-pressed="true"] {
+  background: var(--fp-ink);
+  color: #ffffff;
+}
+.cm-files {
+  min-width: 0;
+  margin-top: 16px;
+}
+.cm-inside .cm-files {
+  margin-top: 0;
+}
+.cm-files .cm-note {
+  margin-top: 0;
+}
+.cm-files-top {
+  display: flex;
+  align-items: center;
+  padding-bottom: 6px;
+}
+.cm-files-top b {
+  flex: 1;
+  font-size: 18px;
+  letter-spacing: -0.02em;
+}
+.cm-item {
+  border-top: 1px solid var(--cm-line);
+}
+.cm-files > .cm-item:last-child,
+.cm-files > div > div:last-child > .cm-item {
+  border-bottom: 1px solid var(--cm-line);
+}
+.cm-file {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  padding-block: 10px;
+}
+.cm-file-name {
+  display: flex;
+  flex: 1 1 11em;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  min-height: 48px;
+  color: var(--cm-ink);
+  text-align: left;
+}
+.cm-file-words {
+  display: block;
+  min-width: 0;
+}
+.cm-file-words b {
+  display: block;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+/* The facts of a line, a dot between one and the next. */
+.cm-file-words small {
+  display: block;
+  margin-top: 2px;
+  color: var(--cm-muted);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.cm-file-words small span + span::before {
+  content: " · ";
+}
+.cm-file-do {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+.cm-file-do:empty {
+  display: none;
+}
+.cm-turn svg {
+  transition: rotate 0.15s;
+}
+.cm-turn[data-open] svg {
+  rotate: 90deg;
+}
+.cm-file-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0 0 14px 38px;
+}
+.cm-folder {
+  margin: 0 0 12px 11px;
+  padding-left: 26px;
+  border-left: 2px solid var(--cm-line);
+}
+.cm-folder > .cm-item:first-child {
+  border-top: 0;
+}
+.cm-folder > .cm-small {
+  padding-block: 8px;
+}
+.cm-saving {
+  position: relative;
+  overflow: hidden;
+  font-variant-numeric: tabular-nums;
+}
+.cm-saving > span:not(.cm-saved) {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.cm-saved {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--cm-lit);
+  transition: width 0.15s;
+}
+.cm-review {
+  padding: 0 0 16px 38px;
+  color: var(--cm-muted);
+  font-size: 15px;
+  line-height: 1.5;
+}
+.cm-review p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 0;
+}
+.cm-review blockquote {
+  margin: 10px 0;
+  padding-left: 14px;
+  border-left: 2px solid var(--cm-line);
+  color: var(--cm-ink);
+  font-size: 16px;
+  white-space: pre-wrap;
+}
+
+/* ---- The study plan ------------------------------------------------------------------------------- */
+.cm-jump {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+}
+.cm-jump > span {
+  margin-right: 8px;
+  font-size: 17px;
+  font-weight: 600;
+}
+.cm-tools + :is(.cm-jump, .cm-btn) {
+  margin-top: 20px;
+}
+.cm-jump a {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  max-width: 72px;
+  min-height: 48px;
+  border-radius: 10px;
+  background: var(--cm-pale);
+  color: var(--cm-ink);
+  font-size: 19px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.cm-jump a:hover {
+  background: var(--fp-ink);
+  color: #ffffff;
+}
+.cm-stage {
+  display: grid;
+  gap: 20px;
+  margin-top: 40px;
+  padding-top: 28px;
+  border-top: 1px solid var(--cm-line);
+  scroll-margin-top: 90px;
+}
+.cm-stage-name {
+  display: flex;
+  gap: 18px;
+}
+.cm-stage-name > span {
+  font-size: 64px;
+  font-weight: 700;
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+}
+.cm-stage h2 {
+  font-size: 27px;
+}
+.cm-stage-name p {
+  margin: 6px 0 0;
+  color: var(--cm-muted);
+  font-size: 16px;
+  line-height: 1.45;
+}
+.cm-ar {
+  display: block;
+}
+.cm-stage h3 {
+  margin: 0 0 6px;
+  font-size: 18px;
+  letter-spacing: -0.02em;
+}
+.cm-halves {
+  display: grid;
+  gap: 28px;
+}
+.cm-dialog .cm-halves {
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.cm-plan li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  min-height: 52px;
+  padding-block: 9px;
+  border-top: 1px solid var(--cm-line);
+}
+.cm-plan li > div:first-child {
+  flex: 1;
+  min-width: 0;
+}
+.cm-plan b {
+  display: block;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.cm-plan small {
+  display: block;
+  color: var(--cm-muted);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.cm-plan .cm-row {
+  flex-basis: 100%;
+  gap: 0;
+  margin-left: -13px;
+}
+/* An exam weighs more than a pass, and looks it. */
+.cm-tag[data-exam] {
+  background: #ececef;
+  color: #3d3d45;
+}
+.cm-tag[data-exam="exam"] {
+  background: #e8effd;
+  color: #1f4694;
+}
+.cm-tag[data-exam="oral"] {
+  background: var(--fp-night);
+  color: #ffffff;
+}
+.cm-stage-in > div > .cm-btn,
+.cm-halves .cm-btn {
+  margin-top: 12px;
+}
+.cm-finals {
+  margin-top: 28px;
+  padding: 20px 20px 8px;
+  border-radius: 16px;
+  background: var(--cm-pale);
+}
+.cm-main > .fp-wrap > .cm-stage + .cm-btn {
+  margin-top: 32px;
+}
+
+/* ---- The team --------------------------------------------------------------------------------------- */
+.cm-people {
+  display: grid;
+  gap: 36px 24px;
+  margin-top: 28px;
+}
+.cm-person h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 16px 0 0;
+  font-size: 22px;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+}
+.cm-person p {
+  margin: 8px 0 0;
+  color: var(--cm-muted);
+  font-size: 16px;
+  line-height: 1.5;
+}
+.cm-person .cm-person-facts {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+.cm-person-facts img {
+  width: 20px;
+  height: 14px;
+  border-radius: 2px;
+  object-fit: cover;
+}
+.cm-person .cm-tag {
+  margin-top: 10px;
+}
+.cm-person .cm-row {
+  margin: 6px 0 0 -13px;
+  gap: 0;
+}
+.cm-person-photo {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #22323d;
+  color: #ffffff;
+  font-size: 44px;
+}
+.cm-person-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.cm-person-photo[data-whole] {
+  background: var(--cm-pale);
+}
+.cm-person-photo[data-whole] img {
+  padding: 12px;
+  object-fit: contain;
+}
+.cm-join {
+  margin-top: 56px;
+  padding: 28px 20px;
+  border-radius: 20px;
+  background: var(--cm-pale);
+}
+.cm-join > p {
+  max-width: 36em;
+  margin: 12px 0 22px;
+  color: var(--cm-muted);
+  font-size: 18px;
+  line-height: 1.55;
+}
+.cm .cm-join .cm-small {
+  margin: 16px 0 0;
+}
+.cm-apply {
+  flex-basis: 100%;
+  padding-top: 6px;
+}
+.cm-apply label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.cm-apply .cm-small {
+  margin-top: 6px;
+}
+.cm-find {
+  position: relative;
+  margin-block: 28px 20px;
+}
+.cm-find > .cm-small {
+  margin-top: 8px;
+}
+.cm-hits {
+  position: absolute;
+  top: 58px;
+  right: 0;
+  left: 0;
+  z-index: 5;
+  max-height: 320px;
+  margin: 0;
+  padding: 6px;
+  overflow-y: auto;
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: var(--cm-shadow);
+}
+p.cm-hits {
+  padding: 16px;
+  color: var(--cm-muted);
+}
+.cm-hits button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  text-align: left;
+}
+.cm-hits button:hover {
+  background: var(--cm-pale);
+}
+.cm-hits span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.cm-hits small {
+  display: block;
+  color: var(--cm-muted);
+}
+.cm-hits svg {
+  flex: none;
+}
+
+/* ---- Before signing in -------------------------------------------------------------------------------- */
+.cm-members-only h1 {
+  max-width: 10em;
+  margin-top: 14px;
+}
+.cm-members-only p {
+  max-width: 33em;
+  margin: 14px 0 24px;
+  color: var(--cm-muted);
+  font-size: 18px;
+  line-height: 1.5;
+}
+.cm-members-only div {
+  display: grid;
+  gap: 10px;
+}
+.cm-members-only .cm-btn {
+  min-height: 52px;
+  padding-inline: 24px;
+}
+
+/* ---- Forms --------------------------------------------------------------------------------------------- */
+.cm-over {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgb(10 21 28 / 0.6);
+}
+.cm-dialog {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 520px;
+  max-height: calc(100dvh - 32px);
+  overflow: hidden;
+  border-radius: 20px;
+  box-shadow: 0 30px 60px -20px rgb(10 21 28 / 0.6);
+}
+.cm-dialog-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 14px 10px 24px;
+}
+.cm-dialog h2 {
+  font-size: 24px;
+  overflow-wrap: anywhere;
+}
+.cm-dialog-in {
+  display: grid;
+  gap: 18px;
+  min-height: 0;
+  padding: 8px 24px 24px;
+  overflow-y: auto;
+}
+.cm-dialog p {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.5;
+}
+.cm-dialog .cm-members-only p {
+  margin-bottom: 20px;
+  font-size: 17px;
+}
+.cm-dialog :is(.text-xs, .text-sm) {
+  font-size: 15px;
+}
+.cm-field {
+  display: block;
+  min-width: 0;
+}
+.cm-field > span:first-child {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.cm-input {
+  width: 100%;
+  min-height: 52px;
+  padding: 10px 14px;
+  border: 1px solid #c4c4cb;
+  border-radius: 10px;
+  background-color: #ffffff;
+  color: var(--fp-ink);
+  font-size: 16.5px;
+}
+.cm-input:focus {
+  border-color: var(--fp-blue);
+  box-shadow: 0 0 0 4px rgb(43 109 240 / 0.16);
+  outline: none;
+}
+.cm .cm-save {
+  width: 100%;
+}
+.cm-save:disabled {
+  opacity: 0.5;
+}
+.cm-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-size: 16px;
+  cursor: pointer;
+}
+.cm-check input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  accent-color: var(--fp-blue);
+}
+.cm-box {
+  padding: 6px 16px;
+  border-radius: 12px;
+  background: var(--cm-pale);
+}
+.cm-stack {
+  display: grid;
+  gap: 14px;
+  padding-block: 8px 12px;
+}
+.cm-pick-icon {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+  gap: 6px;
+}
+.cm-pick-icon button {
+  display: grid;
+  place-items: center;
+  height: 44px;
+  border-radius: 10px;
+  background: var(--cm-pale);
+}
+.cm-pick-icon [aria-pressed="true"] {
+  background: var(--fp-ink);
+  color: #ffffff;
+}
+.cm-kinds {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(104px, 1fr));
+  gap: 8px;
+}
+.cm-kinds button {
+  display: grid;
+  justify-items: start;
+  gap: 2px;
+  padding: 14px;
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 1px var(--cm-line);
+  text-align: left;
+}
+.cm-kinds [aria-pressed="true"] {
+  box-shadow: inset 0 0 0 2px var(--fp-ink);
+}
+.cm-kinds b {
+  margin-top: 6px;
+  font-size: 16px;
+}
+.cm-kinds small {
+  color: var(--cm-muted);
+  font-size: 13.5px;
+}
+.cm-drop {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 22px 16px;
+  border: 1.5px dashed #c4c4cb;
+  border-radius: 12px;
+  text-align: center;
+  cursor: pointer;
+}
+.cm-drop:is(:hover, [data-over]) {
+  border-color: var(--fp-blue);
+}
+.cm-drop :is(b, small) {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.cm-drop small {
+  color: var(--cm-muted);
+  font-weight: 400;
+}
+.cm-drop-line {
+  display: flex;
+  gap: 10px;
+  padding: 14px 16px;
+  text-align: left;
+}
+.cm-picked {
+  max-height: 200px;
+  overflow-y: auto;
+}
+.cm-picked > * {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-size: 15px;
+}
+.cm-picked > * > svg {
+  flex: none;
+}
+.cm-picked span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.cm-progress > div {
+  height: 8px;
+  margin-bottom: 8px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: #ececef;
+}
+.cm-progress > div > div {
+  height: 100%;
+  background: var(--fp-blue);
+  transition: width 0.15s;
+}
+.cm-video {
+  width: 100%;
+  max-width: 900px;
+  overflow: hidden;
+  border-radius: 20px;
+}
+.cm-video-top {
+  display: flex;
+  align-items: center;
+  padding: 8px 8px 8px 20px;
+}
+.cm-video-top > span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 17px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cm-tip {
+  position: fixed;
+  right: 12px;
+  bottom: 12px;
+  left: 12px;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 480px;
+  margin-inline: auto;
+  padding: 6px 6px 6px 16px;
+  border-radius: 14px;
+  background: var(--fp-night);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.22);
+  color: #ffffff;
+}
+.cm-tip svg {
+  flex: none;
+  rotate: 90deg;
+}
+.cm-tip p {
+  flex: 1;
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.35;
+}
+.cm-tip button {
+  min-height: 44px;
+  padding: 0 14px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+/* The site's message corner is a <section>, and the site keeps 600px for sections that are off the screen:
+   on these pages that was an empty strip under the footer. */
+section[aria-label^="Notifications"] {
+  content-visibility: visible;
+}
+
+/* Which book is the first of its line, at each width. */
+@media (width < 640px) {
+  .cm-shelf > :nth-child(2n + 1)::after {
+    content: "";
+  }
+}
+@media (640px <= width < 768px) {
+  .cm-shelf > :nth-child(3n + 1)::after {
+    content: "";
+  }
+}
+@media (768px <= width < 1024px) {
+  .cm-shelf > :nth-child(4n + 1)::after {
+    content: "";
+  }
+}
+@media (width >= 1024px) {
+  .cm-shelf > :nth-child(5n + 1)::after {
+    content: "";
+  }
+}
+
+/* ---- On their way -------------------------------------------------------------------------------------- */
+.cm-waiting > span {
+  display: block;
+  border-radius: 12px;
+  background: var(--cm-pale);
+}
+.cm-years.cm-waiting > span {
+  aspect-ratio: 0.92;
+}
+.cm-shelf.cm-waiting > span {
+  aspect-ratio: 3 / 4;
+  border-radius: 3px 9px 0 0;
+}
+.cm-files.cm-waiting > span {
+  height: 58px;
+  margin-top: 10px;
+}
+
+@media (width < 640px) {
+  .cm-wide,
+  .cm-way .cm-switch :is(em, svg) {
+    display: none;
+  }
+  .cm-year-words b {
+    font-size: 18px;
+  }
+  .cm-closed-tag {
+    display: block;
+    line-height: 1.35;
+  }
+  .cm-closed-tag svg {
+    display: inline;
+    vertical-align: -1px;
+  }
+  .cm-closed-tag small {
+    display: block;
+  }
+  .cm-courses li:has(.cm-over-tools) .cm-course {
+    padding-bottom: 60px;
+  }
+  /* A person beside their photograph. */
+  .cm-person {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr);
+    column-gap: 16px;
+    align-content: start;
+    justify-items: start;
+  }
+  .cm-person > * {
+    grid-column: 2;
+  }
+  .cm-person > .cm-person-photo {
+    grid-row: 1 / span 6;
+    grid-column: 1;
+    width: 96px;
+    font-size: 30px;
+  }
+  .cm-person h3 {
+    margin-top: 2px;
+    font-size: 20px;
+  }
+  .cm-file .cm-btn:has(.cm-wide) {
+    width: 44px;
+    padding: 0;
+  }
+  .cm-way .cm-switch {
+    margin-left: auto;
+  }
+  .cm-way .cm-switch button {
+    padding-inline: 14px;
+  }
+}
+@media (width >= 640px) {
+  .cm-file {
+    flex-wrap: nowrap;
+  }
+  .cm-shelf {
+    --cols: 3;
+  }
+  .cm-parts {
+    grid-template-columns: 1fr 1fr;
+  }
+  .cm-telegram {
+    grid-template-columns: auto 1fr;
+    gap: 28px;
+    align-items: center;
+    padding: 28px;
+  }
+  .cm-members-only div {
+    display: flex;
+  }
+  .cm-people {
+    grid-template-columns: 1fr 1fr;
+  }
+  /* A tablet held upright has all the room these pages need. */
+  .cm-tip {
+    display: none;
+  }
+}
+@media (width >= 768px) {
+  .cm-main {
+    min-height: calc(100vh - 76px);
+  }
+  .cm-main > .fp-wrap {
+    padding-block: 18px 112px;
+  }
+  .cm-head {
+    gap: 30px;
+    padding-block: 18px 36px;
+  }
+  .cm-sides {
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  .cm-years {
+    gap: 16px;
+  }
+  .cm-year,
+  .cm-years .cm-shut,
+  .cm-years.cm-waiting > span {
+    aspect-ratio: 1.6;
+  }
+  .cm-year-words {
+    padding: 20px;
+  }
+  .cm-year-words b,
+  .cm-end-card b {
+    font-size: 26px;
+  }
+  .cm-year-words small {
+    font-size: 16px;
+  }
+  .cm-year-words small span {
+    display: inline;
+  }
+  .cm-year-words small span + span::before {
+    content: ", ";
+  }
+  .cm-end-card {
+    padding: 22px;
+  }
+  .cm-top {
+    min-height: 280px;
+    margin-top: 14px;
+  }
+  /* The photograph keeps its size and comes out of the dark, instead of being stretched to a strip. */
+  .cm-top .cm-photo {
+    left: auto;
+    width: min(56%, 620px);
+    background: none;
+  }
+  .cm-top .cm-photo img {
+    object-position: 50% 30%;
+  }
+  .cm-top .cm-photo::after {
+    background: linear-gradient(to right, var(--fp-night), rgb(10 21 28 / 0) 62%);
+  }
+  .cm-top-words {
+    padding: 32px;
+  }
+  .cm .cm-top h1 {
+    font-size: 48px;
+  }
+  .cm-top p {
+    font-size: 19px;
+  }
+  .cm-sec {
+    margin-top: 56px;
+  }
+  .cm-sec h2 {
+    font-size: 32px;
+  }
+  .cm-sec-top .cm-search {
+    width: 360px;
+  }
+  .cm-shelf {
+    --cols: 4;
+    --gap: 22px;
+    margin-top: 40px;
+  }
+  .cm-book {
+    padding: 20px 14px 18px 32px;
+  }
+  .cm-parts {
+    gap: 20px;
+    margin-top: 32px;
+  }
+  .cm-spines {
+    margin-inline: 24px;
+  }
+  .cm-part-words {
+    padding: 18px 24px 24px;
+  }
+  .cm-subject {
+    grid-template-columns: 150px minmax(0, 1fr);
+    gap: 32px;
+  }
+  .cm-subject .cm-book {
+    padding: 16px 10px 16px 28px;
+  }
+  .cm-subject .cm-book::before {
+    width: 14px;
+  }
+  .cm-subject .cm-book > b {
+    font-size: 16px;
+  }
+  .cm-subject .cm-book-icon {
+    width: 24px;
+    height: 24px;
+  }
+  .cm .cm-subject h1 {
+    font-size: 48px;
+  }
+  .cm-subject p {
+    font-size: 19px;
+  }
+  .cm-course {
+    grid-template-columns: 170px minmax(0, 1fr) auto;
+    align-items: center;
+    min-height: 124px;
+  }
+  .cm-course-photo {
+    grid-row: auto;
+    align-self: stretch;
+  }
+  .cm-course-words {
+    padding: 18px 24px;
+  }
+  .cm-course-words b {
+    font-size: 22px;
+  }
+  .cm-course .cm-go {
+    padding: 0 28px 0 0;
+  }
+  .cm-courses li:has(.cm-over-tools) .cm-go {
+    padding-right: 122px;
+  }
+  .cm-courses .cm-over-tools {
+    top: 50%;
+    right: 20px;
+    bottom: auto;
+    translate: 0 -50%;
+  }
+  .cm-best {
+    grid-template-columns: 1fr 1fr;
+  }
+  .cm-inside {
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: 40px;
+    margin-top: 28px;
+  }
+  .cm-tabs {
+    flex-direction: column;
+    align-self: start;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+  }
+  .cm-tabs button {
+    min-height: 48px;
+    border-radius: 10px;
+    background: none;
+    overflow-wrap: anywhere;
+  }
+  .cm-tabs button:hover {
+    background: var(--cm-pale);
+  }
+  .cm-tabs [aria-pressed="true"],
+  .cm-tabs [aria-pressed="true"]:hover {
+    background: var(--fp-ink);
+  }
+  .cm-halves {
+    grid-template-columns: 1fr 1fr;
+    gap: 36px;
+  }
+  .cm-finals {
+    padding: 24px 28px 12px;
+  }
+  .cm-people {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .cm-join {
+    padding: 44px;
+  }
+}
+@media (width >= 1024px) {
+  /* The words on one side, the two halves of the library on the other. */
+  .cm-head:not(.cm-head-plain) {
+    grid-template-columns: minmax(0, 1fr) 400px;
+    gap: 64px;
+    align-items: end;
+  }
+  .cm-sides {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .cm-years {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .cm-year,
+  .cm-years .cm-shut,
+  .cm-years.cm-waiting > span {
+    aspect-ratio: 1.12;
+  }
+  .cm-year-words b,
+  .cm-end-card b {
+    font-size: 23px;
+  }
+  .cm-years > .cm-years-end {
+    grid-column: span var(--end-4);
+  }
+  .cm-shelf {
+    --cols: 5;
+    --gap: 24px;
+  }
+  .cm-book > b {
+    font-size: 20px;
+  }
+  .cm-telegram {
+    padding: 36px 44px;
+  }
+  .cm-stage {
+    grid-template-columns: 300px minmax(0, 1fr);
+    gap: 56px;
+    margin-top: 56px;
+    padding-top: 40px;
+  }
+  .cm-stage-name {
+    position: sticky;
+    top: 100px;
+    flex-direction: column;
+    gap: 14px;
+    align-self: start;
+  }
+  .cm-stage-name > span {
+    font-size: 96px;
+  }
+  .cm-people {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cm :is(.cm-photo img, .cm-book, .cm-spines i, .cm-light i, .cm-light i::after, .cm-turn svg) {
+    transition: none;
+  }
+}
