@@ -200,6 +200,17 @@
   width: 16px;
   height: 16px;
 }
+@media (width < 640px) {
+  .rd-side {
+    gap: 6px;
+  }
+  .rd-side button,
+  .rd-side button:not(.sr-tool) {
+    gap: 5px;
+    padding: 0 9px;
+    font-size: 14px;
+  }
+}
 /* The agreement keeps the distances that the room takes from plain elements. */
 .rd-paper .max-w-lg > * + * {
   margin-top: 14px;
