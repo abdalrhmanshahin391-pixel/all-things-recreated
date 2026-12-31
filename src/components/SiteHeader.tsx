@@ -39,6 +39,7 @@ import {
   type NavItem,
 } from "@/lib/site-structure";
 import "@/components/header/account-menu.css";
+import "@/components/header/site-bar.css";
 
 /**
  * SiteHeader — institutional white top bar.
@@ -169,7 +170,13 @@ export function SiteHeader(_props: { variant?: "dark" | "light" } = {}) {
       );
     }
     return (
-      <Link to={href as any} className={cls} style={style} onClick={close}>
+      <Link
+        to={href as any}
+        className={cls}
+        style={style}
+        onClick={close}
+        aria-current={active ? "page" : undefined}
+      >
         {label}
       </Link>
     );
@@ -314,22 +321,22 @@ export function SiteHeader(_props: { variant?: "dark" | "light" } = {}) {
   }
 
   return (
-    <header className={`left-0 right-0 transition-[padding] duration-300 ${skin.header} ${scrolled ? "px-3 pt-2.5" : ""}`}>
+    <header className={`sb left-0 right-0 transition-[padding] duration-300 ${skin.header} ${scrolled ? "px-3 pt-2.5" : ""}`}>
       {/* One shell holds the bar, and floats as a glass pill once scrolled. */}
       <div
-        className={`mx-auto transition-all duration-300 ease-out ${
+        className={`sb-shell mx-auto transition-all duration-300 ease-out ${
           scrolled
             ? "max-w-6xl rounded-2xl bg-background/70 shadow-[0_22px_44px_-26px_rgba(0,0,0,0.8)] ring-1 ring-[color:var(--gold)]/25 backdrop-blur-xl lg:rounded-full"
             : "max-w-7xl"
         }`}
       >
       <div
-        className={`mx-auto flex items-center px-4 transition-all duration-300 ease-out md:px-8 ${skin.inner} ${
+        className={`sb-in mx-auto flex items-center px-4 transition-all duration-300 ease-out md:px-8 ${skin.inner} ${
           scrolled ? "h-16" : "h-[84px]"
         } ${skin.rail ? "" : "justify-between"}`}
       >
         {/* Brand */}
-        <Link to="/" className={`${skin.brandWrap} min-w-0 max-w-[calc(100%-5rem)] origin-left overflow-hidden transition-transform duration-300 sm:max-w-none ${scrolled ? "scale-90" : ""}`}>
+        <Link to="/" className={`sb-brand ${skin.brandWrap} min-w-0 max-w-[calc(100%-5rem)] origin-left overflow-hidden transition-transform duration-300 sm:max-w-none ${scrolled ? "scale-90" : ""}`}>
           <span className="sm:hidden">
             <RaziWordmark size={Math.max(20, Math.round(skin.brandSize * 0.72))} />
           </span>
@@ -339,7 +346,7 @@ export function SiteHeader(_props: { variant?: "dark" | "light" } = {}) {
         </Link>
 
         {/* Center nav */}
-        <nav className={skin.navWrap}>
+        <nav className={`sb-nav ${skin.navWrap}`}>
           <EventEntryButtons place="header" />
           {navLinks.map((l) => (
             <NavEntry key={l.id} item={l} />

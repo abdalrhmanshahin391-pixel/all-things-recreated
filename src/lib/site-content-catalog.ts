@@ -168,8 +168,6 @@ export const CONTENT_GROUPS: ContentGroup[] = [
     key: "universities_page",
     label: "Universities page",
     items: [
-      { key: "cms.universitiesPage.badge", label: "Badge pill", en: "Universities", ar: "الجامعات" },
-      { key: "cms.universitiesPage.badgeNext", label: "Badge pill — with target", en: "{{target}} — pick a university", ar: "{{target}} — اختر جامعة" },
       { key: "cms.universitiesPage.title", label: "Heading", en: "pick your university.", ar: "اختر جامعتك." },
       { key: "cms.universitiesPage.titleNext", label: "Heading — with target", en: "choose a university to view {{target}}.", ar: "اختر جامعة لعرض {{target}}." },
       {
