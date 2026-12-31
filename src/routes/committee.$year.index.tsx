@@ -626,7 +626,7 @@ function ModuleForm({
           onChange={(e) => setOrder(e.target.value)}
         />
       </Field>
-      <Field label="Icon">
+      <Field group label="Icon">
         <IconPicker value={icon} onChange={setIcon} />
       </Field>
       <ClosedFields value={closed} onChange={setClosed} />
@@ -734,7 +734,7 @@ function SubjectForm({
           </select>
         </Field>
       )}
-      <Field label="Icon">
+      <Field group label="Icon">
         <IconPicker value={icon} onChange={setIcon} />
       </Field>
       <ClosedFields value={closed} onChange={setClosed} />

@@ -505,6 +505,9 @@ html[data-committee-vt] .cm-named {
   overflow: hidden;
   background: #22323d;
 }
+.cm img {
+  content-visibility: visible;
+}
 .cm-photo img {
   width: 100%;
   height: 100%;
@@ -2032,7 +2035,7 @@ section[aria-label^="Notifications"] {
 
 @media (width < 640px) {
   .cm-wide,
-  .cm-way .cm-switch em {
+  .cm-way .cm-switch :is(em, svg) {
     display: none;
   }
   .cm-year-words b {
@@ -2081,9 +2084,7 @@ section[aria-label^="Notifications"] {
     margin-left: auto;
   }
   .cm-way .cm-switch button {
-    gap: 6px;
-    padding-inline: 10px;
-    font-size: 15.5px;
+    padding-inline: 14px;
   }
 }
 @media (width >= 640px) {

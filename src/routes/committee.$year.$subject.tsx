@@ -1550,7 +1550,7 @@ function ResourceForm({
 
   return (
     <CommitteeDialog title={title2} onClose={onClose}>
-      <Field label="Type">
+      <Field group label="Type">
         <KindPicker
           kinds={[
             { k: "pdf", hint: "Upload a file" },

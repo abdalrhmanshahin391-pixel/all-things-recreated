@@ -92,7 +92,7 @@ export function ClosedFields({
               onChange={(e) => onChange({ ...value, closed_note: e.target.value })}
             />
           </Field>
-          <Field label="Colour">
+          <Field group label="Colour">
             <TagColors
               text={(value.closed_note ?? "").trim() || "Closed"}
               value={value.closed_color}

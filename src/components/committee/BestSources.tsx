@@ -450,7 +450,7 @@ function SourceDialog({
           ))}
         </select>
       </Field>
-      <Field label="Students' rating">
+      <Field group label="Students' rating">
         <div className="cm-stars cm-rate">
           {[1, 2, 3, 4, 5].map((n) => (
             <button key={n} type="button" onClick={() => setRating(n)} aria-label={`${n} stars`}>

@@ -304,7 +304,7 @@ function YearForm({
           onChange={(e) => setNum(Number(e.target.value))}
         />
       </Field>
-      <Field label="Icon">
+      <Field group label="Icon">
         <IconPicker value={icon} onChange={setIcon} />
       </Field>
       <ClosedFields value={closed} onChange={setClosed} />

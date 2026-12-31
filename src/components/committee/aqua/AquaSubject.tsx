@@ -732,7 +732,7 @@ function SummaryDialog({
       title={editing ? `Edit ${editing.title}` : "Add AQUA summary"}
       onClose={onClose}
     >
-      <Field label="Type">
+      <Field group label="Type">
         <KindPicker
           kinds={[{ k: "pdf" }, { k: "video" }, { k: "link" }]}
           value={kind}

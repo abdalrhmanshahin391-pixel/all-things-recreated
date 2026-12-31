@@ -44,7 +44,23 @@ export function CommitteeDialog({
   );
 }
 
-export function Field({ label, children }: { label: string; children: ReactNode }) {
+/** `group`: the field is a row of buttons, which a <label> would name wrongly. */
+export function Field({
+  label,
+  group,
+  children,
+}: {
+  label: string;
+  group?: boolean;
+  children: ReactNode;
+}) {
+  if (group)
+    return (
+      <div className="cm-field" role="group" aria-label={label}>
+        <span>{label}</span>
+        {children}
+      </div>
+    );
   return (
     <label className="cm-field">
       <span>{label}</span>
