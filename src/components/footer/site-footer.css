@@ -1,0 +1,358 @@
+/*
+ * The footer of every page (.sf). It keeps its own values, those of the new pages (front.css): white,
+ * ink, thin lines, Inter, one blue. The blue is the stethoscope's, so the button here is ink and
+ * does not repeat the blue one that ends most pages.
+ */
+.sf {
+  --sf-paper: #ffffff;
+  --sf-ink: #121117;
+  --sf-muted: #55555b;
+  --sf-line: #e4e4e6;
+  --sf-blue: #2b6df0;
+  --sf-beat: #cfe0ff;
+  --sf-letter: #ececee;
+  --sf-side: 20px;
+
+  /* The tokens that the signature reads. */
+  --foreground: var(--sf-ink);
+  --muted-foreground: var(--sf-muted);
+
+  position: relative;
+  z-index: 10;
+  margin-top: auto;
+  overflow: hidden;
+  border-top: 1px solid var(--sf-line);
+  background: var(--sf-paper);
+  color: var(--sf-ink);
+  font-family:
+    "Inter",
+    "Tajawal",
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    sans-serif;
+}
+/* Dark pages (the committee's own look, the night themes) keep a dark footer under them. */
+:is(.aqua-theme, .dark) .sf {
+  --sf-paper: #0a151c;
+  --sf-ink: #ffffff;
+  --sf-muted: #c5cfd6;
+  --sf-line: #24323b;
+  --sf-blue: #6ea3ff;
+  --sf-beat: #ffffff;
+  --sf-letter: #15242d;
+}
+.sf-in {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 40px var(--sf-side) 0;
+}
+.sf :is(h2, h3, p, ul) {
+  margin: 0;
+  padding: 0;
+}
+.sf ul {
+  list-style: none;
+}
+.sf :is(a, button) {
+  color: inherit;
+  text-decoration: none;
+}
+.sf :is(a, button):focus-visible {
+  outline: 3px solid var(--sf-blue);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* ---- The mark, and the way back up ------------------------------------------------------------- */
+.sf-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+.sf-home {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 24px;
+}
+.sf-up {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-size: 16px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.sf .sf-up {
+  color: var(--sf-muted);
+}
+.sf-up svg {
+  transition: transform 0.18s ease;
+}
+
+/* ---- Two lines and a button, then the links ---------------------------------------------------- */
+.sf-grid {
+  display: grid;
+  gap: 44px;
+  margin-top: 40px;
+}
+.sf h2 {
+  color: inherit;
+  font-family: inherit;
+  font-size: 40px;
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.04em;
+}
+.sf h2:lang(ar) {
+  line-height: 1.3;
+  letter-spacing: 0;
+}
+.sf-word p {
+  max-width: 21em;
+  margin-top: 16px;
+  color: var(--sf-muted);
+  font-size: 17px;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.sf-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 52px;
+  margin-top: 26px;
+  padding: 8px 24px;
+  border-radius: 10px;
+  background: var(--sf-ink);
+  font-size: 16.5px;
+  font-weight: 700;
+  transition: background-color 0.18s ease;
+}
+.sf .sf-btn {
+  color: var(--sf-paper);
+}
+.sf .sf-btn:focus-visible {
+  border-radius: 10px;
+}
+[dir="rtl"] .sf-btn svg {
+  transform: scaleX(-1);
+}
+.sf-cols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px 20px;
+}
+.sf h3 {
+  margin-bottom: 6px;
+  color: inherit;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: -0.01em;
+}
+.sf-cols :is(a, .sf-soon) {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  min-height: 44px;
+  color: var(--sf-muted);
+  font-size: 16px;
+  line-height: 1.35;
+  text-underline-offset: 5px;
+  transition: color 0.15s ease;
+}
+.sf-soon small {
+  margin-inline-start: 8px;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+/* ---- The small print --------------------------------------------------------------------------- */
+.sf-small {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 28px;
+  margin-top: 44px;
+  padding-top: 20px;
+  border-top: 1px solid var(--sf-line);
+}
+.sf-mail {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-size: 16px;
+  font-weight: 500;
+}
+.sf-legal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 26px;
+}
+.sf-legal a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--sf-muted);
+  font-size: 15px;
+  text-underline-offset: 5px;
+}
+.sf-copy {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  color: var(--sf-muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+@media (hover: hover) {
+  .sf-up:hover svg {
+    transform: translateY(-3px);
+  }
+  .sf-btn:hover {
+    background: color-mix(in srgb, var(--sf-ink) 84%, var(--sf-paper));
+  }
+  .sf .sf-up:hover {
+    color: var(--sf-ink);
+  }
+  .sf :is(.sf-cols, .sf-legal) a:hover,
+  .sf-mail:hover {
+    color: var(--sf-ink);
+    text-decoration: underline;
+    text-decoration-color: var(--sf-blue);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 5px;
+  }
+}
+
+/* ---- The name, and the stethoscope on it ------------------------------------------------------- */
+.sf-art {
+  --w: 9;
+  display: block;
+  width: calc(100% - var(--sf-side) * 2);
+  max-width: calc(1240px - var(--sf-side) * 2);
+  height: auto;
+  margin: 28px auto 0;
+  pointer-events: none;
+}
+.sf-letter {
+  fill: var(--sf-letter);
+}
+.sf-tube {
+  stroke: var(--sf-blue);
+  stroke-width: var(--w);
+}
+.sf-ink,
+.sf-line {
+  stroke: var(--sf-ink);
+  stroke-width: calc(var(--w) * 0.76);
+}
+.sf-ink {
+  fill: var(--sf-paper);
+}
+.sf-ring {
+  stroke: var(--sf-blue);
+  stroke-width: calc(var(--w) * 1.2);
+}
+.sf-grip {
+  stroke: var(--sf-ink);
+  stroke-width: calc(var(--w) * 1.6);
+}
+/* Two beats, close together, then a rest. Nothing runs while the footer is off the screen. */
+.sf-beat {
+  stroke: var(--sf-beat);
+  stroke-width: calc(var(--w) * 0.5);
+  stroke-dasharray: 1.6 1.4 1.6 400;
+  stroke-dashoffset: -110;
+}
+.sf-art[data-live] .sf-beat {
+  animation: sf-beat 4.4s linear infinite;
+}
+.sf-art[data-live] .sf-ring {
+  animation: sf-listen 4.4s ease-in-out infinite;
+}
+@keyframes sf-beat {
+  0%,
+  4% {
+    stroke-dashoffset: -100;
+  }
+  52%,
+  100% {
+    stroke-dashoffset: 6;
+  }
+}
+@keyframes sf-listen {
+  0%,
+  6%,
+  12%,
+  100% {
+    transform: scale(1);
+  }
+  3%,
+  9% {
+    transform: scale(0.93);
+  }
+}
+
+@media (width >= 640px) {
+  .sf-btn {
+    display: inline-flex;
+  }
+  .sf-cols {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (width >= 768px) {
+  .sf {
+    --sf-side: 36px;
+  }
+  .sf-in {
+    padding-top: 52px;
+  }
+  .sf-grid {
+    margin-top: 56px;
+  }
+  .sf-small {
+    margin-top: 56px;
+    padding-top: 24px;
+  }
+  .sf-art {
+    --w: 7.5;
+    margin-top: 40px;
+  }
+}
+@media (width >= 1024px) {
+  .sf-in {
+    padding-top: 64px;
+  }
+  .sf-home {
+    font-size: 27px;
+  }
+  .sf-grid {
+    grid-template-columns: 5fr 7fr;
+    gap: 72px;
+    margin-top: 72px;
+  }
+  .sf h2 {
+    font-size: 46px;
+  }
+  .sf-small {
+    margin-top: 72px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sf-art[data-live] :is(.sf-beat, .sf-ring) {
+    animation: none;
+  }
+  .sf :is(a, button, svg) {
+    transition: none;
+  }
+}
