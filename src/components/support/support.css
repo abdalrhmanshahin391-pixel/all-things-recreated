@@ -1,0 +1,395 @@
+/*
+ * Support (.sp), on top of the home page's rules (front.css) and the form fields of the sign-in
+ * screens (auth.css). On a phone and an upright iPad: the words on the dark, the form on a white card
+ * with the water girl on its edge, then the other ways to reach the team. On a computer the words and
+ * those ways are one dark panel, as tall as the form beside it.
+ */
+.sp-bar-wait {
+  height: 68px;
+}
+.sp .sp-main {
+  padding-bottom: 72px;
+}
+
+/* ---- The words, and the water girl ------------------------------------------------------------- */
+.sp-words {
+  --over: 96px; /* how far the dark goes on behind the card */
+  position: relative;
+  min-height: 292px;
+  margin-inline: calc(var(--fp-side) * -1);
+  padding: 32px var(--fp-side) calc(var(--over) + 28px);
+  background: var(--fp-night);
+  color: #ffffff;
+}
+.sp-words > p {
+  max-width: min(26em, 100% - 132px);
+  margin: 14px 0 0;
+  color: #c5cfd6;
+  font-size: 18px;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.sp .au-girl {
+  --h: 150px;
+  bottom: calc(var(--over) - var(--h) * 0.034);
+  inset-inline-end: calc(var(--fp-side) + 2px);
+}
+
+.sp-main[data-alone] .sp-words {
+  --over: 0px; /* no card to stand on: she stands where the dark ends */
+}
+
+/* ---- The form ------------------------------------------------------------------------------------ */
+.sp .sp-card {
+  position: relative;
+  max-width: 680px;
+  margin: -96px auto 0;
+  padding: 26px 20px 24px;
+}
+.sp .sp-card h2 {
+  font-size: 28px;
+  line-height: 1.15;
+}
+.sp-card form {
+  display: grid;
+  gap: 20px;
+  margin-top: 20px;
+}
+.sp-card fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.sp-card legend {
+  margin-bottom: 9px;
+  padding: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+/* The topics stand as the answers of a question do in a session. */
+.sp-topics {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(210px, 100%), 1fr));
+  gap: 8px;
+}
+.sp-topics label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 8px 12px;
+  border: 1px solid #c4c4cb;
+  border-radius: 12px;
+  font-size: 16.5px;
+  line-height: 1.3;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.sp-topics label:hover {
+  background: #f6f6f7;
+}
+.sp-topics input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.sp-topics i {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #f1f1f3;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 700;
+}
+.sp-topics label:has(:checked) {
+  border-color: var(--fp-ink);
+  background: #ffffff;
+  box-shadow: inset 0 0 0 1px var(--fp-ink);
+  font-weight: 600;
+}
+.sp-topics :checked + i {
+  background: var(--fp-ink);
+  color: #ffffff;
+}
+.sp-topics label:has(:focus-visible) {
+  outline: 3px solid var(--fp-blue);
+  outline-offset: 2px;
+}
+.sp-card textarea.au-input {
+  display: block;
+  height: auto;
+  min-height: 148px;
+  max-height: 60vh;
+  padding-block: 14px;
+  line-height: 1.5;
+  resize: vertical;
+  field-sizing: content; /* grows with the message, where the browser can */
+}
+.sp-card .au-input[aria-invalid] {
+  border-color: #be123c;
+}
+.sp-hint {
+  margin: -2px 0 9px;
+  color: var(--fp-muted);
+  font-size: 15.5px;
+  line-height: 1.45;
+}
+.sp-problem {
+  margin: 7px 0 0;
+  color: #a50f35;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+.sp-count {
+  margin: -12px 0 0;
+  color: #5d5d63;
+  font-size: 15px;
+}
+.sp .sp-card .au-error {
+  margin: 0 0 16px;
+}
+.sp-card .fp-btn {
+  width: 100%;
+  border: 0;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.sp-card .fp-btn:hover {
+  background: #1f5fe0;
+}
+.sp-card .fp-btn[aria-disabled="true"] {
+  opacity: 0.55;
+  cursor: default;
+}
+.sp-note {
+  margin: 14px 0 0;
+  color: var(--fp-muted);
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+/* It has arrived: what was sent, and where the answer comes. */
+.sp-sent h2:focus {
+  outline: none;
+}
+.sp-sent .sp-note {
+  margin-top: 8px;
+  font-size: 18px;
+}
+.sp-sent dl {
+  margin: 24px 0;
+}
+.sp-sent dl > div {
+  padding-block: 14px;
+  border-top: 1px solid var(--fp-line);
+}
+.sp-sent dt {
+  color: #5d5d63;
+  font-size: 15px;
+}
+.sp-sent dd {
+  margin: 2px 0 0;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.sp-sent .sp-ticket dd {
+  font-size: 52px;
+  line-height: 1.1;
+  letter-spacing: -0.045em;
+}
+.sp-again {
+  width: 100%;
+  min-height: 52px;
+  padding: 8px 26px;
+  border: 1px solid #c4c4cb;
+  border-radius: 10px;
+  font-size: 16.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.sp-again:hover {
+  background: #f6f6f7;
+}
+
+/* ---- The other ways ------------------------------------------------------------------------------- */
+.sp-reach {
+  max-width: 680px;
+  margin: 44px auto 0;
+}
+.sp .sp-reach h2 {
+  font-size: 22px;
+  letter-spacing: -0.025em;
+}
+.sp-reach ul {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.sp-reach li {
+  border-top: 1px solid var(--fp-line);
+}
+.sp-reach li:last-child {
+  border-bottom: 1px solid var(--fp-line);
+}
+.sp-way {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 72px;
+  padding-block: 10px;
+  color: inherit;
+  text-decoration: none;
+}
+.sp-way > svg {
+  flex: none;
+}
+.sp-way > span {
+  flex: 1;
+  min-width: 0;
+}
+.sp-way :is(b, bdi) {
+  display: block;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.sp-way bdi {
+  color: var(--fp-muted);
+  font-size: 16px;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+a.sp-way:hover b {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+@media (width >= 640px) {
+  .sp .sp-card {
+    padding: 34px 36px 32px;
+  }
+  .sp-card form {
+    grid-template-columns: 1fr 1fr;
+    gap: 22px 16px;
+  }
+  .sp-card form > :not(.sp-half) {
+    grid-column: 1 / -1;
+  }
+  .sp-card .fp-btn,
+  .sp-again {
+    width: max-content;
+  }
+  .sp-send {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 18px;
+    align-items: center;
+  }
+  .sp .sp-card .au-error {
+    width: 100%;
+  }
+  .sp-send .sp-note {
+    margin: 0;
+  }
+}
+@media (width >= 640px) and (width < 1024px) {
+  /* The words begin where the card does. */
+  .sp-words {
+    min-height: 320px;
+    padding-inline: max(var(--fp-side), 50% - 340px);
+  }
+  .sp .au-girl {
+    --h: 200px;
+    inset-inline-end: max(var(--fp-side), 50% - 332px);
+  }
+  .sp-words > p {
+    max-width: min(24em, 100% - 200px);
+  }
+}
+@media (width >= 768px) {
+  .sp-bar-wait {
+    height: 84px;
+  }
+}
+@media (width >= 1024px) {
+  .sp .sp-main {
+    --card: min(620px, 55vw);
+    display: grid;
+    grid-template-rows: auto 1fr;
+    grid-template-columns: minmax(0, 1fr) var(--card);
+    column-gap: 24px;
+    padding-block: 12px 40px;
+  }
+  .sp .sp-main[data-alone] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sp-words {
+    position: static;
+    min-height: 0;
+    margin: 0;
+    padding: 44px 36px 0;
+    border-radius: 20px 20px 0 0;
+  }
+  .sp-words > p {
+    max-width: 24em;
+    margin-top: 18px;
+    font-size: 20px;
+  }
+  .sp .sp-card {
+    grid-row: 1 / 3;
+    grid-column: 2;
+    align-self: stretch;
+    max-width: none;
+    margin: 0;
+    padding: 40px 40px 36px;
+  }
+  .sp .sp-card h2 {
+    font-size: 34px;
+  }
+  .sp-reach {
+    grid-row: 2;
+    grid-column: 1;
+    width: 100%;
+    max-width: none;
+    min-height: 330px;
+    margin: -1px 0 0; /* no hairline of the page between the two darks */
+    padding: 37px 36px 330px;
+    border-radius: 0 0 20px 20px;
+    background: var(--fp-night);
+    color: #ffffff;
+  }
+  .sp .sp-reach h2 {
+    font-size: 20px;
+  }
+  .sp-reach :is(li, li:last-child) {
+    border-color: rgb(255 255 255 / 0.18);
+  }
+  .sp-way bdi {
+    color: #c5cfd6;
+  }
+  .sp .sp-reach a:focus-visible {
+    outline-color: #ffffff;
+  }
+  .sp .au-girl {
+    --h: 320px;
+    bottom: calc(40px - var(--h) * 0.034);
+    inset-inline-end: calc(var(--fp-side) + var(--card) + 48px);
+  }
+  .sp .sp-main[data-alone] .au-girl {
+    inset-inline-end: calc(var(--fp-side) + 48px);
+  }
+}
