@@ -1,6 +1,5 @@
 // Puts the water girl's pictures into an <svg> and keeps her time.
 import { BOX, STILL, waterGirl } from "./film.ts";
-import { type HairKind } from "./hair.ts";
 import { clamp, type Fill, type Layer } from "./pen.ts";
 
 export const PAINT: Record<Fill, string> = {
@@ -40,12 +39,12 @@ export function painter(parent: SVGElement) {
 }
 
 /** Plays her in an <svg>. Returns what stops her. */
-export function play(svg: SVGSVGElement, hair?: HairKind): () => void {
+export function play(svg: SVGSVGElement): () => void {
   const paint = painter(svg);
   const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   // the smaller she is, the fuller her pen
   const scale = (svg.clientHeight || 160) / BOX[3];
-  const film = waterGirl(clamp(0.44 / scale, 1, 1.45), hair);
+  const film = waterGirl(clamp(0.44 / scale, 1, 1.45));
   if (still) {
     paint(film.scene(STILL));
     return () => svg.replaceChildren();

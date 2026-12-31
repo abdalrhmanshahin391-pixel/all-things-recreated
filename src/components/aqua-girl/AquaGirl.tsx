@@ -3,21 +3,12 @@
 // on the screen, and stands still for anyone who asked their device for less motion.
 import { useEffect, useRef } from "react";
 import { BOX, TALL_SHARE } from "./film.ts";
-import { type HairKind } from "./hair.ts";
 import { play } from "./play.ts";
 
 /** `height` is hers, from her shoes to the drop on her crown, in pixels. */
-export function AquaGirl({
-  height = 150,
-  hair,
-  className,
-}: {
-  height?: number;
-  hair?: HairKind;
-  className?: string;
-}) {
+export function AquaGirl({ height = 150, className }: { height?: number; className?: string }) {
   const art = useRef<SVGSVGElement>(null);
-  useEffect(() => (art.current ? play(art.current, hair) : undefined), [hair]);
+  useEffect(() => (art.current ? play(art.current) : undefined), []);
   const tall = height / TALL_SHARE;
   return (
     <svg

@@ -2,7 +2,7 @@
 // as a question; she thinks, blows on it, and it runs into a tick; the tick melts, falls back on her
 // head, and her hair rings like a pond. All of it is worked out for a moment t and ends where it began.
 import { HIP, drop, figure, headAt, neckOf, type Face, type Head } from "./figure.ts";
-import { HAIR, type HairKind, type Spot } from "./hair.ts";
+import { HAIR, type Spot } from "./hair.ts";
 import {
   TAU,
   bump,
@@ -121,7 +121,7 @@ export type WaterGirl = {
 };
 
 /** thick: a fuller pen where she is drawn smaller. */
-export function waterGirl(thick = 1, kind: HairKind = "bob"): WaterGirl {
+export function waterGirl(thick = 1): WaterGirl {
   const k = thick,
     sp = (keys: Key[], hz: number, d: number): Curve => spring(T, track(T, keys), hz, d);
 
@@ -415,7 +415,7 @@ export function waterGirl(thick = 1, kind: HairKind = "bob"): WaterGirl {
     const [x, y] = neckOf(hipAt(t), lean(t), stretch(t), breath(t));
     return { x, y, roll: roll(t) + lean(t) * 0.6, yaw: yaw(t), pitch: pitch(t) };
   };
-  const hair = HAIR[kind],
+  const hair = HAIR,
     strands = Object.entries(hair.strands).map(
       ([name, { rest, ...loose }]) =>
         [name, strand(T, (t) => rest.map(headAt(headOf(t))(-0.35)), loose)] as const,
@@ -672,14 +672,6 @@ export function waterGirl(thick = 1, kind: HairKind = "bob"): WaterGirl {
           gone: ringT / 1.1,
           jet: jet(t),
           crown: t < LEAPS ? 1 : smooth((t - PLOP - 0.4) / 0.3),
-          bubbles: BUBBLES.map(([x, y, r, n, from]) => {
-            const u = mod((t / T) * n + from, 1);
-            return [
-              x + 3.5 * Math.sin(u * TAU * 1.5),
-              y - 52 * u,
-              r * smooth(u / 0.15) * smooth((1 - u) / 0.12),
-            ];
-          }),
         },
       },
       k,
@@ -743,10 +735,4 @@ const BREATH: [number, number, number][] = [
   [0.17, 5, 10],
   [0.25, 7.5, 0],
   [0.34, 5.5, -10],
-];
-/* x, y, size, times round in a loop, where it starts */
-const BUBBLES: [number, number, number, number, number][] = [
-  [-56, 10, 3, 4, 0.1],
-  [58, 8, 3.4, 3, 0.55],
-  [-22, -20, 2.4, 5, 0.7],
 ];
