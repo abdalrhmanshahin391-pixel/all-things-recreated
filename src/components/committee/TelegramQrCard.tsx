@@ -5,7 +5,13 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { MEMBERS_BUCKET, resolveMemberPhoto } from "@/lib/members";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
-import { CommitteeDialog, Field, inputCls, primaryBtn, primaryBtnStyle } from "@/components/committee/Dialog";
+import {
+  CommitteeDialog,
+  Field,
+  inputCls,
+  primaryBtn,
+  primaryBtnStyle,
+} from "@/components/committee/Dialog";
 
 /** Fallback QR generated from the link itself, until an image is uploaded. */
 const fallbackQr = (link: string) =>
@@ -33,47 +39,23 @@ export function TelegramQrCard({ canManage }: { canManage?: boolean }) {
   const src = img ?? fallbackQr(link);
 
   return (
-    <section className="mt-10 flex justify-center">
-      <div className="w-full max-w-sm rounded-2xl border border-border bg-card p-5 text-center shadow-sm">
-        <p className="text-[11px] font-black uppercase tracking-[0.2em] text-primary">
-          Telegram channel
-        </p>
-        <a
-          href={link}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="mx-auto mt-4 block w-40 rounded-xl border border-border bg-background p-2 transition-transform hover:-translate-y-0.5"
-        >
-          <img
-            src={src}
-            alt="Scan to open our Telegram channel"
-            loading="lazy"
-            className="h-36 w-full rounded-lg object-contain"
-          />
-        </a>
-        <p className="mt-3 text-sm text-muted-foreground">
-          Scan the code, or tap the button to join the channel.
-        </p>
-        <a
-          href={link}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="mt-4 inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-black text-primary-foreground hover:opacity-90"
-        >
-          <Send size={15} /> Open Telegram
-        </a>
-
-        {canManage && (
-          <div className="mt-4 flex justify-center gap-2 border-t border-border pt-4">
-            <button
-              type="button"
-              onClick={() => setEditing(true)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs font-bold text-muted-foreground hover:bg-muted hover:text-foreground"
-            >
-              <Pencil size={13} /> Edit QR &amp; link
+    <section className="cm-telegram" aria-labelledby="cm-telegram-title">
+      <a href={link} target="_blank" rel="noopener noreferrer" className="cm-qr">
+        <img src={src} alt="Scan to open our Telegram channel" loading="lazy" />
+      </a>
+      <div>
+        <h2 id="cm-telegram-title">Telegram channel</h2>
+        <p>Scan the code, or tap the button to join the channel.</p>
+        <div className="cm-row">
+          <a href={link} target="_blank" rel="noopener noreferrer" className="fp-btn cm-ink">
+            <Send size={18} strokeWidth={2.2} aria-hidden="true" /> Open Telegram
+          </a>
+          {canManage && (
+            <button type="button" onClick={() => setEditing(true)} className="cm-btn">
+              <Pencil size={16} aria-hidden="true" /> Edit QR &amp; link
             </button>
-          </div>
-        )}
+          )}
+        </div>
       </div>
 
       {editing && <QrDialog link={link} path={path} onClose={() => setEditing(false)} />}
@@ -140,26 +122,27 @@ function QrDialog({
   return (
     <CommitteeDialog title="Telegram QR" onClose={onClose}>
       <Field label="Telegram link">
-        <input className={inputCls} value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://t.me/…" />
+        <input
+          className={inputCls}
+          value={url}
+          onChange={(e) => setUrl(e.target.value)}
+          placeholder="https://t.me/…"
+        />
       </Field>
 
       <Field label="QR image">
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="cm-row">
           <button
             type="button"
             disabled={uploading}
             onClick={() => fileRef.current?.click()}
-            className="inline-flex items-center gap-2 rounded-lg border border-border px-3 py-2 text-sm font-bold hover:bg-muted"
+            className="cm-btn"
           >
             {uploading ? <Loader2 size={15} className="animate-spin" /> : <Upload size={15} />}
             {stored ? "Replace image" : "Upload image"}
           </button>
           {stored && (
-            <button
-              type="button"
-              onClick={() => setStored(null)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-2 text-sm font-bold text-muted-foreground hover:text-destructive"
-            >
+            <button type="button" onClick={() => setStored(null)} className="cm-btn">
               <Trash2 size={14} /> Remove
             </button>
           )}
@@ -175,12 +158,18 @@ function QrDialog({
             }}
           />
         </div>
-        <p className="mt-2 text-xs text-muted-foreground">
+        <p className="cm-small">
           With no image uploaded, a QR code is generated automatically from the link above.
         </p>
       </Field>
 
-      <button type="button" onClick={save} disabled={saving} className={primaryBtn} style={primaryBtnStyle}>
+      <button
+        type="button"
+        onClick={save}
+        disabled={saving}
+        className={primaryBtn}
+        style={primaryBtnStyle}
+      >
         {saving && <Loader2 size={15} className="animate-spin" />} Save
       </button>
     </CommitteeDialog>

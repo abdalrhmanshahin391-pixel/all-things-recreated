@@ -1,9 +1,9 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ShieldCheck, UserPlus, UserMinus, History, Star, Search, Loader2 } from "lucide-react";
+import { ArrowLeft, History, Loader2, Search, UserMinus, UserPlus } from "lucide-react";
 import { toast } from "sonner";
-import { SiteHeader } from "@/components/SiteHeader";
+import { CommitteeShell, Note, Way } from "@/components/committee/parts";
 import { useCommitteeRole } from "@/hooks/useCommitteeRole";
 import { guardRedirect } from "@/lib/guard-redirect";
 import { supabase } from "@/integrations/supabase/client";
@@ -18,14 +18,23 @@ export const Route = createFileRoute("/committee/manage-team")({
   head: () => ({
     meta: [
       { title: "Committee team — AquaQBank" },
-      { name: "description", content: "Add or remove members of the Medicine and Surgery Committee." },
+      {
+        name: "description",
+        content: "Add or remove members of the Medicine and Surgery Committee.",
+      },
       { name: "robots", content: "noindex" },
     ],
   }),
   component: ManageTeamPage,
 });
 
-type Row = { user_id: string; username: string | null; full_name: string | null; email: string | null; is_head: boolean };
+type Row = {
+  user_id: string;
+  username: string | null;
+  full_name: string | null;
+  email: string | null;
+  is_head: boolean;
+};
 type Hit = { id: string; username: string; full_name: string; email: string };
 
 function ManageTeamPage() {
@@ -45,7 +54,8 @@ function ManageTeamPage() {
     staleTime: 10 * 1000,
   });
   const [localSettings, setLocalSettings] = useState<CommitteeRecruitmentSettings | null>(null);
-  const settings: CommitteeRecruitmentSettings = localSettings || recruitmentData || DEFAULT_RECRUITMENT_SETTINGS;
+  const settings: CommitteeRecruitmentSettings =
+    localSettings || recruitmentData || DEFAULT_RECRUITMENT_SETTINGS;
 
   useEffect(() => {
     // Only decide access once roles are actually known, otherwise a head is
@@ -53,7 +63,11 @@ function ManageTeamPage() {
     if (!loading && !canManageMembers) guardRedirect(navigate);
   }, [loading, canManageMembers, navigate]);
 
-  const { data: members, error: listError, isLoading: listLoading } = useQuery({
+  const {
+    data: members,
+    error: listError,
+    isLoading: listLoading,
+  } = useQuery({
     enabled: canManageMembers,
     queryKey: ["committee-team"],
     queryFn: async () => {
@@ -88,7 +102,7 @@ function ManageTeamPage() {
     };
   }, [query, members]);
 
-  if (loading || !canManageMembers) return <div className="min-h-screen bg-muted/40" />;
+  if (loading || !canManageMembers) return <CommitteeShell>{null}</CommitteeShell>;
 
   async function add(hit: Hit) {
     setBusy(true);
@@ -107,117 +121,105 @@ function ManageTeamPage() {
 
   async function remove(row: Row) {
     if (!confirm(`Remove ${row.username || row.full_name} from the committee?`)) return;
-    const { error } = await (supabase.rpc as any)("committee_team_remove", { _user_id: row.user_id });
+    const { error } = await (supabase.rpc as any)("committee_team_remove", {
+      _user_id: row.user_id,
+    });
     if (error) return toast.error(error.message);
     qc.invalidateQueries({ queryKey: ["committee-team"] });
     toast.success("Removed");
   }
 
   return (
-    <div className="min-h-screen bg-muted/40 text-foreground">
-      <SiteHeader />
-      <main className="mx-auto max-w-3xl px-5 pt-28 pb-20">
-        <h1 className="mb-2 inline-flex items-center gap-3 text-3xl font-black tracking-tight">
-          <ShieldCheck size={26} className="text-primary" /> Committee team
-        </h1>
-        <p className="mb-6 text-muted-foreground">
-          Add or remove members of the Medicine and Surgery Committee, and choose whether students see the team.
-        </p>
-
-        <CommitteeVisibilityAdminToolbar
-          settings={settings}
-          onUpdated={(newS) => {
-            setLocalSettings(newS);
-            qc.invalidateQueries({ queryKey: ["committee-recruitment-settings"] });
-          }}
-        />
-
-        <div className="relative mb-6 rounded-2xl border border-border bg-card p-4">
-          <div className="flex items-center gap-2 rounded-lg border border-border bg-background px-3 py-2 focus-within:border-primary">
-            <Search size={15} className="text-muted-foreground" />
-            <input
-              value={query}
-              onChange={(e) => {
-                setQuery(e.target.value);
-                setOpen(true);
-              }}
-              onFocus={() => setOpen(true)}
-              placeholder="Search by username, full name or email"
-              className="flex-1 bg-transparent text-sm outline-none"
-            />
-            {(searching || busy) && <Loader2 size={15} className="animate-spin text-muted-foreground" />}
-          </div>
-          <p className="mt-2 text-xs text-muted-foreground">
-            Type at least 2 letters, then pick a student to add them.
+    <CommitteeShell>
+      <Way
+        end={
+          <Link to="/admin/committee-log" className="cm-btn">
+            <History size={17} aria-hidden="true" /> Committee change log
+          </Link>
+        }
+      >
+        <Link to="/committee" search={{ keep: true }} className="cm-back">
+          <ArrowLeft size={19} strokeWidth={2.4} aria-hidden="true" />
+          All years
+        </Link>
+      </Way>
+      <header className="cm-head cm-head-plain">
+        <div>
+          <h1>Committee team</h1>
+          <p>
+            Add or remove members of the Medicine and Surgery Committee, and choose whether students
+            see the team.
           </p>
-
-          {open && hits.length > 0 && (
-            <div className="absolute inset-x-4 top-[4.6rem] z-20 max-h-72 overflow-y-auto rounded-xl border border-border bg-card shadow-2xl">
-              {hits.map((h) => (
-                <button
-                  key={h.id}
-                  type="button"
-                  disabled={busy}
-                  onClick={() => add(h)}
-                  className="flex w-full items-center justify-between gap-3 px-3 py-2 text-left hover:bg-muted disabled:opacity-50"
-                >
-                  <span className="min-w-0">
-                    <span className="block truncate text-sm font-bold">
-                      {h.username || h.full_name || h.email}
-                    </span>
-                    <span className="block truncate text-xs text-muted-foreground">
-                      {h.full_name} · {h.email}
-                    </span>
-                  </span>
-                  <UserPlus size={15} className="shrink-0 text-primary" />
-                </button>
-              ))}
-            </div>
-          )}
-          {open && query.trim().length >= 2 && !searching && hits.length === 0 && (
-            <div className="absolute inset-x-4 top-[4.6rem] z-20 rounded-xl border border-border bg-card px-3 py-3 text-xs text-muted-foreground shadow-2xl">
-              No users matched.
-            </div>
-          )}
         </div>
+      </header>
 
-        {listError && (
-          <p className="mb-4 rounded-xl border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive">
-            Could not load the team: {(listError as Error).message}
-          </p>
+      <CommitteeVisibilityAdminToolbar
+        settings={settings}
+        onUpdated={(newS) => {
+          setLocalSettings(newS);
+          qc.invalidateQueries({ queryKey: ["committee-recruitment-settings"] });
+        }}
+      />
+
+      <div className="cm-find">
+        <div className="cm-search">
+          <Search size={19} strokeWidth={2} aria-hidden="true" />
+          <input
+            value={query}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setOpen(true);
+            }}
+            onFocus={() => setOpen(true)}
+            placeholder="Search by username, full name or email"
+            aria-label="Search by username, full name or email"
+          />
+          {(searching || busy) && <Loader2 size={19} className="animate-spin" aria-hidden="true" />}
+        </div>
+        <p className="cm-small">Type at least 2 letters, then pick a student to add them.</p>
+
+        {open && hits.length > 0 && (
+          <div className="cm-hits">
+            {hits.map((h) => (
+              <button key={h.id} type="button" disabled={busy} onClick={() => add(h)}>
+                <span>
+                  <b>{h.username || h.full_name || h.email}</b>
+                  <small>{[h.full_name, h.email].filter(Boolean).join(", ")}</small>
+                </span>
+                <UserPlus size={20} aria-hidden="true" />
+              </button>
+            ))}
+          </div>
         )}
+        {open && query.trim().length >= 2 && !searching && hits.length === 0 && (
+          <p className="cm-hits">No users matched.</p>
+        )}
+      </div>
 
-        <div className="space-y-2">
+      {listError && (
+        <p className="cm-error">Could not load the team: {(listError as Error).message}</p>
+      )}
+
+      {!listLoading && !listError && (members ?? []).length === 0 ? (
+        <Note title="No committee members yet." />
+      ) : (
+        <ul className="cm-plan">
           {(members ?? []).map((m) => (
-            <div key={m.user_id} className="flex items-center gap-3 rounded-xl border border-border bg-card px-4 py-3">
-              <div className="min-w-0 flex-1">
-                <p className="truncate font-bold">
-                  {m.full_name || m.username}
-                  {m.is_head && <Star size={13} className="ms-1 inline text-primary" />}
-                </p>
-                <p className="truncate text-xs text-muted-foreground">{m.username} · {m.email}</p>
+            <li key={m.user_id}>
+              <div>
+                <b>{m.full_name || m.username}</b>
+                <small>{[m.username, m.email].filter(Boolean).join(", ")}</small>
               </div>
+              {m.is_head && <span className="cm-tag">Head</span>}
               {(!m.is_head || isAdmin) && (
-                <button
-                  onClick={() => remove(m)}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs font-bold text-muted-foreground hover:text-destructive"
-                >
-                  <UserMinus size={13} /> Remove
+                <button type="button" onClick={() => remove(m)} className="cm-btn">
+                  <UserMinus size={17} aria-hidden="true" /> Remove
                 </button>
               )}
-            </div>
+            </li>
           ))}
-          {!listLoading && !listError && (members ?? []).length === 0 && (
-            <p className="rounded-2xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
-              No committee members yet.
-            </p>
-          )}
-        </div>
-
-        <Link to="/admin/committee-log" className="mt-8 inline-flex items-center gap-2 rounded-lg border border-border px-4 py-2 text-sm font-bold">
-          <History size={15} /> Committee change log
-        </Link>
-      </main>
-    </div>
+        </ul>
+      )}
+    </CommitteeShell>
   );
 }
