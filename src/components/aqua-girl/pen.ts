@@ -3,8 +3,9 @@
 
 export type Pt = [number, number];
 /** ink = lines, bg = her skin and shoes, blue = water, sky = light on the water, deep = water in shade,
- * cloth = her scrubs, seam = lines on the scrubs, tube = her stethoscope. */
-export type Fill = "ink" | "bg" | "blue" | "sky" | "deep" | "cloth" | "seam" | "tube" | "white";
+ * mist = thin water, cloth = her scrubs, seam = lines on the scrubs, tube = her stethoscope. */
+export type Fill =
+  "ink" | "bg" | "blue" | "sky" | "deep" | "cloth" | "seam" | "tube" | "white" | "mist";
 export type Layer = { d: string; fill: Fill; o: number; alone: boolean };
 
 /* ---------- the pen: every line is worked out for a moment t, no library ---------- */

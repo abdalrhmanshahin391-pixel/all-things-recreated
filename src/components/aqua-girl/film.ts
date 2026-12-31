@@ -1,7 +1,8 @@
 // Thirteen seconds of the water girl. She waves; the drop on her crown jumps off and hangs in the air
 // as a question; she thinks, blows on it, and it runs into a tick; the tick melts, falls back on her
 // head, and her hair rings like a pond. All of it is worked out for a moment t and ends where it began.
-import { REST, HIP, drop, figure, headAt, neckOf, type Face, type Head } from "./figure.ts";
+import { HIP, drop, figure, headAt, neckOf, type Face, type Head } from "./figure.ts";
+import { HAIR, type HairKind, type Spot } from "./hair.ts";
 import {
   TAU,
   bump,
@@ -14,7 +15,6 @@ import {
   sheet,
   smooth,
   span,
-  through,
   trace,
   type Layer,
   type Pt,
@@ -28,9 +28,9 @@ export const T = 13;
 /** The moment that stands for her when nothing may move. */
 export const STILL = 1.5;
 /** Her picture's frame: x, y, width, height, with her shoes standing on y = 0. */
-export const BOX = [-142, -378, 336, 392] as const;
+export const BOX = [-168, -398, 362, 412] as const;
 /** How much of that height is her, shoes to drop; the rest is room to hop and splash. */
-export const TALL_SHARE = 0.84;
+export const TALL_SHARE = 0.8;
 
 const WAVES: Pair2 = [0.75, 2.5],
   LEAPS = 3.6,
@@ -121,7 +121,7 @@ export type WaterGirl = {
 };
 
 /** thick: a fuller pen where she is drawn smaller. */
-export function waterGirl(thick = 1): WaterGirl {
+export function waterGirl(thick = 1, kind: HairKind = "bob"): WaterGirl {
   const k = thick,
     sp = (keys: Key[], hz: number, d: number): Curve => spring(T, track(T, keys), hz, d);
 
@@ -328,8 +328,8 @@ export function waterGirl(thick = 1): WaterGirl {
         [2.4, 1],
         [3.2, 5],
         [4.4, 4],
-        [4.8, -1.5],
-        [6.3, -1.5],
+        [4.8, 0.5],
+        [6.3, 0.5],
         [6.8, 3],
         [7.5, 5],
         [9, 3],
@@ -415,10 +415,16 @@ export function waterGirl(thick = 1): WaterGirl {
     const [x, y] = neckOf(hipAt(t), lean(t), stretch(t), breath(t));
     return { x, y, roll: roll(t) + lean(t) * 0.6, yaw: yaw(t), pitch: pitch(t) };
   };
-  const hang = (joints: Pt[]) => (t: number) => joints.map(headAt(headOf(t))(-0.35));
-  const tail = strand(T, hang(REST.tail), { hold: 150, slack: 0.7, drag: 3.6 }),
-    wisp = strand(T, hang(REST.wisp), { hold: 120, slack: 0.55, drag: 3.4 }),
-    lock = strand(T, hang(REST.lock), { hold: 170, slack: 0.72, drag: 4 });
+  const hair = HAIR[kind],
+    strands = Object.entries(hair.strands).map(
+      ([name, { rest, ...loose }]) =>
+        [name, strand(T, (t) => rest.map(headAt(headOf(t))(-0.35)), loose)] as const,
+    );
+  /** Where a place on her hair is at a moment. */
+  const spot = (s: Spot, t: number): Pt =>
+    "head" in s
+      ? headAt(headOf(t))(-0.35)(s.head)
+      : strands.find(([name]) => name === s.strand)![1](t)[s.joint];
   const crownAt = (t: number) => headAt(headOf(t))(-0.35)([0, -60]);
   const lagX = spring(
       T,
@@ -427,6 +433,13 @@ export function waterGirl(thick = 1): WaterGirl {
       0.3,
     ),
     lagY = spring(T, (t) => clamp(-speed((u) => headOf(u).y, t, 0.02) * 0.03, -12, 12), 2.8, 0.3),
+    // the water in her hair stays level while her head tips
+    slosh = spring(
+      T,
+      (t) => clamp(-headOf(t).roll / 19 - speed((u) => crownAt(u)[0], t, 0.02) * 0.0035, -1.3, 1.3),
+      1.5,
+      0.16,
+    ),
     hem = spring(T, (t) => clamp(speed((u) => hipAt(u)[1], t, 0.02) * 0.012, -3, 5), 3, 0.35),
     steth = spring(
       T,
@@ -441,12 +454,18 @@ export function waterGirl(thick = 1): WaterGirl {
   const throws = (t: number, at: Pt, list: [number, number, number][]) =>
     list.forEach(([vx, vy, r]) => beads.push({ t, at, v: [vx, vy], r, lands: false }));
   const DRIPS = [0.35, 5.5, 12.35];
-  const bend = (t: number): Pt => {
-    const line = through(tail(t), 6),
-      p = line[Math.round(line.length * 0.62)];
-    return [p[0], p[1] + 11];
-  };
-  for (const t of DRIPS) beads.push({ t, at: bend(t), v: [0, 10], r: 4.4, lands: true });
+  for (const t of DRIPS) beads.push({ t, at: spot(hair.drip, t), v: [0, 10], r: 4.2, lands: true });
+  // and small ones all the time: it is water
+  for (let i = 0; i < 14; i++) {
+    const t = (i / 14) * T + 0.2;
+    beads.push({
+      t,
+      at: spot(hair.tips[i % 2], t),
+      v: [(i % 2 ? 1 : -1) * (12 + 9 * (i % 3)), -24 - 10 * (i % 4)],
+      r: 2.7 + 0.35 * (i % 3),
+      lands: false,
+    });
+  }
   const crownUp = crownAt(LEAPS);
   throws(
     LEAPS + 0.02,
@@ -474,17 +493,21 @@ export function waterGirl(thick = 1): WaterGirl {
       [140, -220, 3.4],
     ],
   );
-  // she lands: her long wave throws a few drops off its crest
-  const crest = (t: number) => tail(t)[8];
-  throws(LANDS + 0.12, crest(LANDS + 0.12), [
+  // she lands, and later shakes her head: the ends of her hair let drops go
+  const [leftTip, rightTip] = hair.tips;
+  throws(LANDS + 0.12, spot(leftTip, LANDS + 0.12), [
+    [-60, -190, 3.2],
+    [-110, -130, 2.6],
+  ]);
+  throws(LANDS + 0.12, spot(rightTip, LANDS + 0.12), [
     [60, -190, 3.4],
     [110, -130, 2.8],
   ]);
-  throws(11.2, crest(11.2), [
+  throws(11.2, spot(rightTip, 11.2), [
     [120, -160, 3],
     [70, -220, 2.6],
   ]);
-  throws(11.36, lock(11.36)[5], [
+  throws(11.36, spot(leftTip, 11.36), [
     [-130, -150, 3],
     [-80, -210, 2.6],
   ]);
@@ -493,7 +516,7 @@ export function waterGirl(thick = 1): WaterGirl {
     const bob = 3 * Math.sin((t - HANGS) * 2.6) * span(t, HANGS, MELTS, 0.4);
     if (t < HANGS) {
       const u = clamp((t - LEAPS) / (HANGS - LEAPS)),
-        a = headAt(headOf(LEAPS))(-0.35)([0, -86.5 - 18 * jet(LEAPS)]);
+        a = headAt(headOf(LEAPS))(-0.35)([hair.drop[0], hair.drop[1] - 18 * (jet(LEAPS) - 0.24)]);
       return [
         lerp(a[0], AIR[0], smooth(u) * 0.4 + u * 0.6),
         lerp(a[1], AIR[1], u) - 4 * 40 * u * (1 - u),
@@ -578,8 +601,7 @@ export function waterGirl(thick = 1): WaterGirl {
       s * (15 + 2 * clamp(down)) + (off > 0 ? s * 3 * off : 0),
       -15 - 36 * off - (off > 0 ? 9 * off * (s > 0 ? 1 : 0.4) : 0),
     ];
-    const swell = Math.max(...DRIPS.map((d) => smooth(1 - mod(d - t, T) / 0.75))),
-      ringT = mod(t - PLOP, T);
+    const ringT = mod(t - PLOP, T);
     const face: Face = {
       look: [lookX(t), lookY(t)],
       lid: shut,
@@ -639,16 +661,15 @@ export function waterGirl(thick = 1): WaterGirl {
         steth: steth(t),
         head: at,
         face,
-        water: {
-          tail: tail(t),
-          wisp: wisp(t),
-          lock: lock(t),
+        hair,
+        wet: {
+          strands: Object.fromEntries(strands.map(([name, at]) => [name, at(t)])),
+          slosh: slosh(t),
           lag: [lagX(t), lagY(t)],
           t,
           T,
           ring: ringT < 1.3 ? (1 - ringT / 1.3) ** 1.4 : 0,
           gone: ringT / 1.1,
-          swell,
           jet: jet(t),
           crown: t < LEAPS ? 1 : smooth((t - PLOP - 0.4) / 0.3),
           bubbles: BUBBLES.map(([x, y, r, n, from]) => {
@@ -695,14 +716,17 @@ export function waterGirl(thick = 1): WaterGirl {
       const wob =
         0.07 * Math.sin((t - HANGS) * 9) * Math.exp(-Math.max(0, t - HANGS) * 1.6) +
         0.05 * blow * Math.sin(t * 60);
-      glyph(S, g, glyphAt(t), turn, wob, k, lerp(0.78, 1, smooth((t - LEAPS) / 0.3)));
+      const size = lerp(0.72, 1, smooth((t - LEAPS) / 0.3));
+      if (toDrop(t) > 0.96 || (t < HANGS && toAsk(t) < 0.03))
+        S.fill(drop(glyphAt(t), 11 * size, turn), "blue");
+      else glyph(S, g, glyphAt(t), turn, wob, k, size);
     }
     // drops in the air
     for (const b of beads) {
       const u = mod(t - b.t, T);
       if (u > 1.1) continue;
       const p: Pt = [b.at[0] + b.v[0] * u, b.at[1] + b.v[1] * u + (FALL * u * u) / 2],
-        r = b.r * (b.lands ? 1 : 1 - smooth((u - 0.42) / 0.3)) * (0.9 + 0.1 * k);
+        r = b.r * (b.lands ? 1 : 1 - smooth((u - 0.42) / 0.3)) * (0.9 + 0.1 * k) * smooth(u / 0.1);
       if (p[1] > -r || r < 0.5) continue;
       const vy = b.v[1] + FALL * u,
         a = Math.atan2(b.v[0], -vy) + Math.PI;

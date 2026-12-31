@@ -15,6 +15,7 @@ import {
   type Pt,
   type Sheet,
 } from "./pen.ts";
+import { type Hair, type Wet } from "./hair.ts";
 import { tube } from "./water.ts";
 
 /** Her height standing, shoes to crown, in the drawing's units. */
@@ -53,28 +54,6 @@ export type Face = {
   /** open 0..1, w width, lift smile, o a round mouth. */
   mouth: { open: number; w: number; lift: number; o: number };
 };
-export type Water = {
-  /** Her long wave, and the short one at the other side: joints in the page. */
-  tail: Pt[];
-  /** A thinner stream under it. */
-  wisp: Pt[];
-  lock: Pt[];
-  /** How far her hair is behind her head. */
-  lag: Pt;
-  /** Seconds, and the loop's length, for waves that end where they began. */
-  t: number;
-  T: number;
-  /** A ring running down from the crown: how strong, and how far it has gone (0..1). */
-  ring: number;
-  gone: number;
-  /** 0..1 a drop growing under the bend of her long wave. */
-  swell: number;
-  /** The little jet on her crown: how high it stands, and whether its drop is on it (0..1). */
-  jet: number;
-  crown: number;
-  /** Bubbles in her hair: x, y in her head's drawing, and their size. */
-  bubbles: [number, number, number][];
-};
 export type Stance = {
   hip: Pt;
   lean: number;
@@ -87,7 +66,8 @@ export type Stance = {
   steth: number;
   head: Head;
   face: Face;
-  water: Water;
+  hair: Hair;
+  wet: Omit<Wet, "at" | "k">;
 };
 
 /** Her head's own drawing: x, y from the middle of her face; z is depth, 0 her ears, 1 her face. */
@@ -108,45 +88,10 @@ export const neckOf = (hip: Pt, lean: number, stretch: number, breath: number): 
   return [hip[0] + u, hip[1] + v - breath];
 };
 
-/** The joints of her hair at rest, in her head's drawing. */
-export const REST = {
-  tail: [
-    [28, -24],
-    [47, -4],
-    [61, 19],
-    [70, 44],
-    [76, 69],
-    [86, 92],
-    [104, 106],
-    [124, 102],
-    [133, 86],
-    [126, 73],
-    [115, 76],
-  ] as Pt[],
-  wisp: [
-    [58, 16],
-    [68, 44],
-    [72, 72],
-    [75, 98],
-    [84, 121],
-    [98, 130],
-  ] as Pt[],
-  lock: [
-    [-34, -20],
-    [-46, 2],
-    [-56, 24],
-    [-68, 42],
-    [-86, 48],
-    [-98, 38],
-    [-94, 27],
-  ] as Pt[],
-};
-
 export function figure(S: Sheet, b: Stance, k = 1) {
   const pen = PEN * k,
     at = headAt(b.head),
-    w = b.water,
-    beat = (n: number) => (w.t / w.T) * TAU * n; // n whole waves in a loop
+    wet: Wet = { ...b.wet, at, k };
   const up = (x: number, y: number, f = 1): Pt => {
     const [u, v] = rot(x, y * b.stretch, b.lean * RAD * f);
     return [b.hip[0] + u, b.hip[1] + v];
@@ -161,127 +106,15 @@ export function figure(S: Sheet, b: Stance, k = 1) {
     for (const p of inner) S.fill(p, "bg");
   };
 
-  /* ---------- her hair behind her: a round drop, and the waves that run off it ---------- */
-  const back = at(-0.35),
-    cap: Pt[] = [];
-  const CROWN = 26;
-  for (let i = 0; i < 64; i++) {
-    const a = (i / 64) * TAU,
-      top = Math.cos(a), // 1 at the crown
-      side = Math.sin(a),
-      far = Math.abs(a > Math.PI ? TAU - a : a) / Math.PI,
-      gone = far - w.gone * 1.25;
-    const r =
-      68 +
-      3 * side +
-      1.5 * Math.sin(3 * a - beat(5)) +
-      1.1 * Math.sin(5 * a + beat(7)) +
-      w.ring * 7 * Math.sin(gone * CROWN) * Math.exp(-((gone / 0.2) ** 2)) +
-      // the jet rises out of the crown
-      w.jet * 17 * Math.exp(-((far / 0.05) ** 2)) +
-      w.jet * 4 * Math.exp(-((far / 0.1) ** 2)) -
-      (top < -0.35 ? 14 * smooth((-top - 0.35) / 0.65) : 0);
-    const loose = 0.3 + 0.7 * smooth((0.6 - top) / 1.4);
-    const p = back([side * r, -10 - top * r]);
-    cap.push([p[0] + w.lag[0] * loose, p[1] + w.lag[1] * loose]);
+  /* ---------- her hair behind her, and the drop over it ---------- */
+  b.hair.back(S, wet);
+  if (wet.crown > 0.02) {
+    const [x, y] = b.hair.drop;
+    S.fill(
+      drop(at(-0.35)([x, y - 18 * (wet.jet - 0.24)]), 7.6 * wet.crown, b.head.roll * RAD),
+      "blue",
+    );
   }
-  const flow = (joints: Pt[], amp: number, waves: number) => {
-    const line = through(joints, 6),
-      n = line.length;
-    return line.map((p, i): Pt => {
-      const u = i / (n - 1),
-        q = line[Math.max(0, i - 1)],
-        r = line[Math.min(n - 1, i + 1)],
-        l = dist(q, r) || 1,
-        a = amp * Math.sin(Math.PI * Math.min(1, u * 0.9 + 0.1)) * Math.sin(u * 7 - beat(waves));
-      return [p[0] + ((r[1] - q[1]) / l) * a, p[1] - ((r[0] - q[0]) / l) * a];
-    });
-  };
-  const tail = flow(w.tail, 3, 11),
-    lock = flow(w.lock, 2.2, 11);
-  // fuller where a wave passes; a drop gathers under the bend
-  const TAIL = (u: number) =>
-    (u < 0.55
-      ? lerp(28, 11.5, smooth(u / 0.55) * 0.5 + (u / 0.55) * 0.5)
-      : lerp(11.5, 2.4, (u - 0.55) / 0.45)) *
-      (1 + 0.11 * Math.min(1, u * 3) * Math.sin(u * 15 - beat(13))) +
-    3 * w.swell * Math.exp(-(((u - 0.62) / 0.08) ** 2));
-  S.fill(tube(tail, TAIL), "blue");
-  const wisp = flow(w.wisp, 2.4, 13);
-  S.fill(
-    tube(wisp, (u) => lerp(13, 2, u) * (1 + 0.12 * Math.sin(u * 12 - beat(15)))),
-    "blue",
-  );
-  S.fill(
-    tube(lock, (u) => lerp(27, 2.4, u ** 0.8)),
-    "blue",
-  );
-  S.fill(cap, "blue");
-  if (w.crown > 0.02) {
-    const p = back([1.5 * Math.sin(beat(5)), -10 - 68 - 18 * w.jet - 8.5]);
-    S.fill(drop(p, 8 * w.crown, b.head.roll * RAD), "blue");
-  }
-  // light running down the water, from the crown to the ends
-  const over = (d: Pt[]): Pt[] =>
-    d.map((p) => back(p)).map((p): Pt => [p[0] + w.lag[0] * 0.5, p[1] + w.lag[1] * 0.5]);
-  const run = (path: Pt[], wide: number, from: number, n: number, size: number, id: number) => {
-    const u = (((w.t / w.T) * n + from) % 1) * (1 + size) - size,
-      a = clamp(u),
-      z = clamp(u + size);
-    S.id = id;
-    if (z - a > 0.04)
-      S.line(path, wide * k * Math.min(1, (z - a) / (size * 0.6)), 0, "sky", a, z, 0.2);
-  };
-  const aside = (line: Pt[], off: number) =>
-    line.map((p, i): Pt => {
-      const q = line[Math.max(0, i - 1)],
-        r = line[Math.min(line.length - 1, i + 1)],
-        l = dist(q, r) || 1,
-        o = off * lerp(1, 0.1, i / (line.length - 1));
-      return [p[0] + ((r[1] - q[1]) / l) * o, p[1] - ((r[0] - q[0]) / l) * o];
-    });
-  const longRun = through(
-    [
-      ...over([
-        [26, -62],
-        [50, -42],
-      ]),
-      ...aside(tail, 11).filter((_, i) => i > 8 && i % 5 === 0),
-      tail[tail.length - 1],
-    ],
-    5,
-  );
-  const lowRun = through(
-    [...over([[60, -14]]), ...aside(tail, -8).filter((_, i) => i > 14 && i % 5 === 0)],
-    5,
-  );
-  const leftRun = through(
-    [
-      ...over([
-        [-34, -56],
-        [-56, -30],
-      ]),
-      ...aside(lock, -9).filter((_, i) => i > 9 && i % 5 === 0),
-    ],
-    5,
-  );
-  run(longRun, 4.2, 0, 5, 0.4, 900);
-  run(longRun, 4.2, 0.5, 5, 0.3, 905);
-  run(lowRun, 3.2, 0.3, 6, 0.36, 910);
-  run(leftRun, 3.6, 0.2, 6, 0.42, 915);
-  // bubbles rise through it
-  w.bubbles.forEach(([x, y, r]) => {
-    if (r < 0.4) return;
-    const p = back([x, y]),
-      c: Pt = [p[0] + w.lag[0] * 0.5, p[1] + w.lag[1] * 0.5];
-    S.fill(disc(...c, r + 1.3 * k, r + 1.3 * k, 0, 14), "sky");
-    S.fill(disc(...c, Math.max(0.3, r - 0.9 * k), Math.max(0.3, r - 0.9 * k), 0, 12), "blue");
-  });
-  // the shade inside, behind her neck
-  S.fill(
-    trace("M-46 18 C-44 44 -30 54 0 54 C30 54 46 44 48 18 C30 4 -30 4 -46 18").map(at(-0.1)),
-    "deep",
-  );
 
   /* ---------- legs and shoes ---------- */
   for (const s of [-1, 1]) {
@@ -487,90 +320,9 @@ export function figure(S: Sheet, b: Stance, k = 1) {
   S.line(trace("M1 13 C-1.6 16 -0.6 18.6 2.6 17.8", 1.5).map(at(1.25)), 2.9 * k);
   mouth(S, f.mouth, at(1), k);
 
-  /* ---------- her fringe: a wave that breaks over her forehead ---------- */
-  const sway = (i: number) => 1.3 * Math.sin(beat(5) + i * 1.3);
-  const front = at(0.75);
-  const lagged = (p: Pt, y: number): Pt => {
-    const loose = clamp((y + 60) / 90) * 0.6;
-    return [p[0] + w.lag[0] * loose, p[1] + w.lag[1] * loose * 0.6];
-  };
-  const F = (d: Pt[]) => through(d, 6).map((p) => lagged(front(p), p[1]));
-  // it pours: round where it hangs, hollow where it has let go
-  const edge: Pt[] = [
-    [-50, 16],
-    [-47, 27 + sway(0)],
-    [-41, 28 + sway(0)],
-    [-37, 18 + sway(0)],
-    [-34, 2],
-    [-26, -10],
-    [-17, -11 + sway(2)],
-    [-9, -7 + sway(2)],
-    [-1, -10 + sway(2)],
-    [5, -21],
-    [15, -28],
-    [25, -22],
-    [32, -9],
-    [36, 6 + sway(4)],
-    [40, 16 + sway(4)],
-    [46, 16 + sway(4)],
-    [50, 6],
-  ];
-  const roof: Pt[] = [
-    [56, -10],
-    [50, -36],
-    [24, -58],
-    [-16, -62],
-    [-46, -42],
-    [-56, -10],
-  ];
-  S.fill([...F(edge), ...roof.map((p) => lagged(front(p), p[1]))], "blue");
-  S.id = 520;
-  const glint = 0.06 * Math.sin(beat(3));
-  S.line(
-    F([
-      [-51, -22],
-      [-45, -40],
-      [-31, -54],
-      [-12, -61],
-    ]),
-    4.6 * k,
-    0,
-    "sky",
-    0.08 + glint,
-    0.78 + glint,
-    0.3,
-  );
-  S.line(
-    F([
-      [14, -37],
-      [0, -21],
-      [-12, -17],
-      [-27, -19],
-      [-39, -4],
-    ]),
-    2.9 * k,
-    0,
-    "sky",
-    0,
-    0.9,
-    0.2,
-  );
-  // a small white plus holds it
-  const [cx, cy] = [36, -44];
-  const plus = (d: Pt[]) => S.line(d.map(front), 5.6 * k, 0, "white", 0, 1, 1);
-  plus([
-    [cx - 7.5, cy + 0.6],
-    [cx, cy],
-    [cx + 7.5, cy - 0.6],
-  ]);
-  plus([
-    [cx - 0.6, cy - 7.5],
-    [cx, cy],
-    [cx + 0.6, cy + 7.5],
-  ]);
+  b.hair.front(S, wet);
 
   for (const i of [0, 1] as const) if (b.hands[i].front) arm(i);
-  return { bend: tail[Math.round(tail.length * 0.62)] };
 }
 
 /** A drop of water, its point up; `a` turns it. */
