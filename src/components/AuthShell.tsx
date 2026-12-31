@@ -3,29 +3,23 @@ import { Link } from "@tanstack/react-router";
 import { ArrowLeft, Eye, EyeOff } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 import { useLang } from "@/components/LanguageProvider";
+import { AquaGreeter } from "@/components/auth/AquaGreeter";
 import { AUTH_LINES, useSay, type AuthScreen } from "@/components/auth/copy";
+import type { Mood } from "@/components/auth/greeter";
 import "@/components/home/front/front.css";
 import "@/components/auth/auth.css";
 
-/** Evening to early morning, by the visitor's own clock: the city behind the form is at night too. */
-function useNight() {
-  const [night, setNight] = useState(false);
-  useEffect(() => {
-    const hour = new Date().getHours();
-    setNight(hour >= 20 || hour < 6);
-  }, []);
-  return night;
-}
-
 /**
- * The frame of sign in, create account, forgot and new password, and finishing a profile: Yerevan
- * under an open sky, a large sentence in the sky, and the form on a white card.
+ * The frame of sign in, create account, forgot and new password, and finishing a profile: a large
+ * sentence and the water girl on one side, the form on a white card on the other. She answers what
+ * happens in the form; nothing is told by her alone.
  */
 export function AuthShell({
   screen,
   title,
   subtitle,
   wide = false,
+  state,
   children,
   footer,
 }: {
@@ -34,58 +28,44 @@ export function AuthShell({
   subtitle: string;
   /** A longer form: from 640px its short fields stand two in a row. */
   wide?: boolean;
+  /** Where the form is: being sent, refused, or done. */
+  state?: "busy" | "error" | "done" | "" | null;
   children: ReactNode;
   footer: ReactNode;
 }) {
-  const { lang, toggle } = useLang();
+  const { lang } = useLang();
   const say = useSay();
   const ar = lang === "ar";
-  const night = useNight();
-  const [nightReady, setNightReady] = useState(false);
-  const lines = AUTH_LINES[lang];
-  const words = night && screen === "login" ? lines.night : lines[screen];
+  const words = AUTH_LINES[lang][screen];
   const makesAccount = screen === "register" || screen === "welcome";
 
-  return (
-    <div className="fp au min-h-screen" data-night={night && nightReady ? "" : undefined}>
-      <div className="au-scene" aria-hidden="true">
-        <div>
-          <img
-            src="/photos/yerevan-dusk.webp"
-            width={1546}
-            height={1261}
-            alt=""
-            fetchPriority="high"
-          />
-          {night && (
-            <img
-              className="au-night"
-              src="/photos/yerevan-night.webp"
-              width={1546}
-              height={1261}
-              alt=""
-              ref={(img) => {
-                if (img?.complete) setNightReady(true);
-              }}
-              onLoad={() => setNightReady(true)}
-            />
-          )}
-        </div>
-      </div>
+  const [mood, setMood] = useState<Mood>("hello");
+  const [look, setLook] = useState(0);
+  useEffect(() => {
+    if (state) setMood(state === "done" ? "yes" : "ask");
+    else setMood((m) => (m === "yes" || m === "ask" ? "wait" : m));
+  }, [state]);
 
+  /** What she makes of the field a person is in. */
+  function follow(target: EventTarget) {
+    const input = (target as Element).closest(".au-box")?.querySelector("input");
+    if (!input) return setMood((m) => (m === "read" || m === "hide" || m === "peek" ? "wait" : m));
+    const secret = input.autocomplete.endsWith("password");
+    setMood(!secret ? "read" : input.type === "password" ? "hide" : "peek");
+    setLook(Math.min(1, input.value.length / 26));
+  }
+
+  return (
+    <div className="fp au min-h-screen">
       <header className="fp-bar">
         <div className="fp-wrap fp-bar-in">
           <Link to="/" aria-label="AquaQBank">
             <Logo className="fp-logo" />
           </Link>
           <div className="fp-bar-end">
-            <button type="button" className="fp-bar-link" onClick={toggle} lang={ar ? "en" : "ar"}>
-              {ar ? "English" : "العربية"}
-            </button>
             <Link to="/" className="fp-bar-link">
               <ArrowLeft size={18} strokeWidth={2.4} aria-hidden="true" />
-              <span className="fp-bar-wide">{say("Back to home")}</span>
-              <span className="lg:hidden">{say("Home")}</span>
+              {say("Back to home")}
             </Link>
           </div>
         </div>
@@ -99,8 +79,20 @@ export function AuthShell({
             {words.line[1]}
           </p>
           <p className="au-more">{words.more}</p>
+          <AquaGreeter mood={mood} look={look} />
         </div>
-        <div className="au-card" data-wide={wide ? "" : undefined}>
+        <div
+          className="au-card"
+          data-wide={wide ? "" : undefined}
+          onFocus={(e) => follow(e.target)}
+          onInput={(e) => follow(e.target)}
+          onBlur={() => setMood((m) => (m === "read" || m === "hide" || m === "peek" ? "wait" : m))}
+          // the eye of a password: by then the field has changed
+          onClick={(e) => {
+            const { target } = e;
+            if ((target as Element).closest(".au-eye")) setTimeout(() => follow(target));
+          }}
+        >
           <div className="au-head">
             <h1>{title}</h1>
             <p>{subtitle}</p>

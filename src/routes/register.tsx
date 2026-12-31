@@ -35,10 +35,7 @@ const schema = z
       .max(20)
       .optional()
       .or(z.literal(""))
-      .refine(
-        (v) => !v || /^[0-9+\-\s()]{6,20}$/.test(v),
-        "Please enter a valid phone number.",
-      ),
+      .refine((v) => !v || /^[0-9+\-\s()]{6,20}$/.test(v), "Please enter a valid phone number."),
     password: z.string().min(6, "Password must be at least 6 characters.").max(72),
     confirm: z.string(),
   })
@@ -65,7 +62,6 @@ function RegisterPage() {
   const [showPw, setShowPw] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-
 
   function update<K extends keyof typeof form>(key: K, value: string) {
     setForm((f) => ({ ...f, [key]: value }));
@@ -154,6 +150,7 @@ function RegisterPage() {
     return (
       <AuthShell
         screen="register"
+        state="done"
         title={say("Check your inbox")}
         subtitle={say("One last step before you can sign in.")}
         footer={
@@ -192,6 +189,7 @@ function RegisterPage() {
   return (
     <AuthShell
       screen="register"
+      state={loading ? "busy" : error && "error"}
       wide
       title={t("cms.register.title")}
       subtitle={t("cms.register.subtitle")}

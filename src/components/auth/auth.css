@@ -1,61 +1,44 @@
 /*
  * Sign in and the screens around it (.au), on top of the home page's own rules (front.css): the same
- * type, colours, bar and button. The page is one photograph, Yerevan under an open sky: the words
- * stand in the sky and the form on a white card in front of it.
+ * type, colours, bar and button. No photographs: a large sentence and the water girl on the dark of
+ * the home page, and the form on a white card.
  */
 .au {
-  position: relative;
-  isolation: isolate;
   display: flex;
   flex-direction: column;
-  background: #f6f6f7;
 }
-
-/* The photograph. It stays still while a long form scrolls in front of it. */
-.au-scene {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
+@media (width < 1024px) {
+  /* The dark runs behind the bar and the words, and ends behind the card. */
+  .au {
+    background: linear-gradient(var(--fp-night) 340px, #ffffff 340px);
+  }
+  .au .fp-bar :is(.fp-logo, .fp-bar-link) {
+    color: #ffffff;
+  }
 }
-.au-scene > div {
-  position: relative;
-  height: 408px;
-  overflow: hidden;
-  background: #a9b8d9;
-}
-.au-scene img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  max-width: none;
-  object-fit: cover;
-  object-position: 14% 0;
-}
-.au-night {
-  opacity: 0;
-  transition: opacity 1.4s;
-}
-.au[data-night] .au-night {
-  opacity: 1;
-}
-
-/* The words in the sky */
 .au-main {
   flex: 1;
   width: 100%; /* its side margins are auto, so it would shrink to its content */
 }
+.au .fp-bar-end svg {
+  flex: none;
+}
+[dir="rtl"] .au :is(.fp-bar-link, .fp-btn) svg {
+  transform: scaleX(-1);
+}
+
+/* The words, and the water girl. On a phone she stands on the edge of the card. */
 .au-words {
-  padding: 8px 0 100px;
-  transition: color 1.4s;
+  position: relative;
+  padding: 14px 0 52px;
+  color: #ffffff;
 }
 .au-line {
   margin: 0;
-  font-size: min(40px, 10.7vw);
+  font-size: min(38px, 9.8vw);
   font-weight: 600;
   line-height: 1.08;
   letter-spacing: -0.04em;
-  text-wrap: balance;
 }
 .au-line:lang(ar) {
   font-weight: 700;
@@ -65,14 +48,18 @@
 .au-more {
   display: none;
 }
-.au[data-night] :is(.au-words, .fp-logo, .fp-bar-link) {
-  color: #ffffff;
-}
-.au .fp-bar-end svg {
-  flex: none;
-}
-[dir="rtl"] .au :is(.fp-bar-link, .fp-btn) svg {
-  transform: scaleX(-1);
+/* --h is the height of her picture; her shoes stand 3.4% above its lower edge. */
+.au-girl {
+  --h: 176px;
+  position: absolute;
+  bottom: calc(var(--h) * -0.034);
+  inset-inline-end: 4px;
+  z-index: 1;
+  width: auto;
+  height: var(--h);
+  aspect-ratio: 362 / 412;
+  overflow: visible;
+  pointer-events: none;
 }
 
 /* The card */
@@ -81,8 +68,8 @@
   border-radius: 20px;
   background: #ffffff;
   box-shadow:
-    0 0 0 1px rgb(18 17 23 / 0.06),
-    0 32px 64px -32px rgb(10 21 28 / 0.55);
+    0 0 0 1px rgb(18 17 23 / 0.1),
+    0 28px 56px -32px rgb(18 17 23 / 0.35);
 }
 .au-head {
   margin-bottom: 24px;
@@ -404,46 +391,41 @@
     grid-column: 1 / -1;
   }
 }
-@media (width >= 768px) {
-  .au-scene > div {
-    height: 620px;
-  }
+@media (width >= 640px) and (width < 1024px) {
   .au-words {
-    padding: 20px 0 88px;
-    text-align: center;
-  }
-  .au-line {
-    font-size: 54px;
+    max-width: 440px;
+    margin-inline: auto;
   }
 }
-/* The words on one side, the card on the other, and the photograph behind the whole page. */
+@media (width >= 768px) {
+  .au-line {
+    font-size: 48px;
+  }
+  .au-girl {
+    --h: 200px;
+  }
+}
+/* The words and the girl on a dark panel, as tall as the card beside it. */
 @media (width >= 1024px) {
-  .au {
-    background: #6f7391;
-  }
-  .au-scene > div {
-    position: sticky;
-    top: 0;
-    height: 100vh;
-  }
-  .au-scene img {
-    object-position: 0 18%;
-  }
   .au-main {
     display: grid;
     grid-template-columns: 1fr 424px;
-    gap: 64px;
+    gap: 24px;
     align-items: start;
     padding-block: 12px 28px;
   }
   .au-main:has([data-wide]) {
     grid-template-columns: 1fr 580px;
   }
+  /* Beside a long form it stays in view, no taller than the window. */
   .au-words {
     position: sticky;
-    top: 0;
-    padding: 56px 0 0;
-    text-align: start;
+    top: 24px;
+    height: min(100%, 100vh - 120px);
+    min-height: 600px;
+    padding: 44px 44px 0;
+    border-radius: 20px;
+    background: var(--fp-night);
   }
   .au-line {
     font-size: min(5.6vw, 76px);
@@ -454,25 +436,26 @@
   .au-more {
     display: block;
     max-width: 30em;
-    margin: 20px 0 0;
+    margin: 18px 0 0;
+    color: #c5cfd6;
     font-size: 20px;
     line-height: 1.5;
     text-wrap: pretty;
   }
+  .au-girl {
+    --h: 430px;
+    inset-inline-end: 28px;
+  }
   .au-card {
     width: 100%;
     margin: 0;
+    align-self: start;
   }
   .au-foot {
-    padding-block: 18px 22px;
-    background: linear-gradient(to bottom, rgb(10 21 28 / 0), rgb(10 21 28 / 0.75));
-    color: #ffffff;
+    padding-block: 14px 22px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .au :is(.au-night, .au-words) {
-    transition: none;
-  }
   .au-hold .fp-logo {
     animation: none;
   }

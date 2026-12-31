@@ -37,10 +37,9 @@ function ForgotPasswordPage() {
       return;
     }
     setLoading(true);
-    const { error: err } = await supabase.auth.resetPasswordForEmail(
-      email.trim().toLowerCase(),
-      { redirectTo: `${window.location.origin}/reset-password` },
-    );
+    const { error: err } = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase(), {
+      redirectTo: `${window.location.origin}/reset-password`,
+    });
     setLoading(false);
     if (err) {
       setError(err.message);
@@ -52,6 +51,7 @@ function ForgotPasswordPage() {
   return (
     <AuthShell
       screen="forgot"
+      state={sent ? "done" : loading ? "busy" : error && "error"}
       title={say(sent ? "Check your inbox" : "Reset your password")}
       subtitle={
         sent

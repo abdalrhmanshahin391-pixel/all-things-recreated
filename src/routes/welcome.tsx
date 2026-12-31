@@ -14,7 +14,8 @@ export const Route = createFileRoute("/welcome")({
       { title: "Finish your profile — AquaQBank academy" },
       {
         name: "description",
-        content: "Add your name, username and phone number to finish setting up your AquaQBank academy account.",
+        content:
+          "Add your name, username and phone number to finish setting up your AquaQBank academy account.",
       },
       { name: "robots", content: "noindex" },
     ],
@@ -163,6 +164,7 @@ function WelcomePage() {
   return (
     <AuthShell
       screen="welcome"
+      state={saving ? "busy" : error && "error"}
       title={say("Finish your profile")}
       subtitle={email ? `${say("Signed in as")} ${email}` : " "}
       footer={

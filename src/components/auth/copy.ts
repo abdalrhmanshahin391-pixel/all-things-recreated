@@ -3,22 +3,17 @@ import { useLang } from "@/components/LanguageProvider";
 
 /**
  * The words of the sign-in screens that are not edited in the admin (those are cms.login.* and
- * cms.register.*). `line` is the large sentence in the sky, in its two rows, `more` the one under it on a computer.
+ * cms.register.*). `line` is the large sentence, in its two rows, `more` the one under it on a computer.
  */
 export type AuthScreen = "login" | "register" | "forgot" | "reset" | "welcome";
 
 export const AUTH_LINES: Record<
   "en" | "ar",
-  Record<AuthScreen | "night", { line: [string, string]; more: string }>
+  Record<AuthScreen, { line: [string, string]; more: string }>
 > = {
   en: {
     login: {
       line: ["We saved", "your seat."],
-      more: "Your courses, lectures and notes are where you left them.",
-    },
-    // Signing in between eight in the evening and six in the morning, by the visitor's own clock.
-    night: {
-      line: ["One more question,", "then sleep."],
       more: "Your courses, lectures and notes are where you left them.",
     },
     register: {
@@ -27,20 +22,19 @@ export const AUTH_LINES: Record<
     },
     forgot: {
       line: ["We all", "forget one."],
-      more: "Open the link in your email, choose a new password, and you are back.",
+      more: "The link in your email brings you straight back.",
     },
     reset: {
-      line: ["New password,", "same seat."],
+      line: ["New key,", "same seat."],
       more: "Your courses and notes have not moved.",
     },
     welcome: {
-      line: ["Put your name", "on your seat."],
+      line: ["Whose seat", "is this?"],
       more: "Your courses, notes and certificates carry the name you write here.",
     },
   },
   ar: {
     login: { line: ["مقعدك", "محفوظ لك."], more: "موادك ومحاضراتك وملاحظاتك حيث تركتها." },
-    night: { line: ["سؤال واحد بعد،", "ثم النوم."], more: "موادك ومحاضراتك وملاحظاتك حيث تركتها." },
     register: {
       line: ["مقعدك", "بانتظارك."],
       more: "حساب واحد لموادك ومحاضراتك وملاحظاتك، مرتّبة حسب السنة والمادة.",
@@ -49,9 +43,9 @@ export const AUTH_LINES: Record<
       line: ["كلنا", "ننسى."],
       more: "افتح الرابط في بريدك، واختر كلمة مرور جديدة، وتعود إلى أسئلتك.",
     },
-    reset: { line: ["كلمة مرور جديدة،", "والمقعد نفسه."], more: "موادك وملاحظاتك في مكانها." },
+    reset: { line: ["مفتاح جديد،", "والمقعد نفسه."], more: "موادك وملاحظاتك في مكانها." },
     welcome: {
-      line: ["اكتب اسمك", "على مقعدك."],
+      line: ["لمن", "هذا المقعد؟"],
       more: "الاسم الذي تكتبه هنا يظهر على موادك وملاحظاتك وشهاداتك.",
     },
   },
@@ -61,7 +55,6 @@ export const AUTH_LINES: Record<
 const AR: Record<string, string> = {
   // The frame
   "Back to home": "العودة إلى الرئيسية",
-  Home: "الرئيسية",
   Privacy: "الخصوصية",
   Terms: "الشروط",
   Support: "الدعم",
