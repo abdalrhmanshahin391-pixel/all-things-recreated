@@ -14,6 +14,8 @@ export type MyCourse = {
   title: string;
   year: number;
   semester: 1 | 2 | null;
+  /** The course's own picture, set in the admin. */
+  image: string | null;
   comingSoon: boolean;
   questions: number;
 };
@@ -57,6 +59,7 @@ type CourseRow = {
   title: string;
   year: number | null;
   semester: number | null;
+  image_url: string | null;
   coming_soon: boolean | null;
 };
 
@@ -124,6 +127,7 @@ export const myCoursesQuery = (userId: string, isAdmin: boolean) =>
           title: capitalizeFirst(c.title),
           year,
           semester: c.semester === 1 || c.semester === 2 ? c.semester : null,
+          image: c.image_url,
           comingSoon: !!c.coming_soon,
           questions: questions.get(c.id) ?? 0,
         });

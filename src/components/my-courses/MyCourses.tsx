@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import { Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowRight, Plus } from "lucide-react";
+import { CourseImage } from "@/components/common/CourseImage";
 import { SiteHeader } from "@/components/SiteHeader";
 import { useLang } from "@/components/LanguageProvider";
 import { COPY } from "@/components/home/front/copy";
@@ -277,46 +278,53 @@ function CourseRow({
   return (
     <article className="mc-course">
       <div className="mc-course-main">
-        <h3>
-          {closed ? (
-            title
-          ) : (
-            <Link
-              to="/courses/$courseId"
-              params={{ courseId: course.id }}
-              onPointerEnter={load}
-              onTouchStart={load}
-            >
-              {title}
-            </Link>
-          )}
-        </h3>
-        <p className="mc-course-facts">
-          {facts.map((f, i) => (
-            <span key={i}>{f}</span>
-          ))}
-        </p>
-        {detail && <Bands detail={detail} />}
-        {detail && (started || detail.saved > 0) && (
-          <p className="mc-course-done">
-            {started && <b>{c.ofQuestions(detail.answered, course.questions)}</b>}
-            {started && <span>{c.right(Math.round((detail.right / detail.answered) * 100))}</span>}
-            {detail.saved > 0 && <span>{c.saved(detail.saved)}</span>}
-            {detail.last && (
-              <span className="mc-when">
-                {c.studied}: {ago(lang, detail.last)}
-              </span>
+        <span className="mc-course-photo">
+          <CourseImage value={course.image} alt="" />
+        </span>
+        <div className="mc-course-body">
+          <h3>
+            {closed ? (
+              title
+            ) : (
+              <Link
+                to="/courses/$courseId"
+                params={{ courseId: course.id }}
+                onPointerEnter={load}
+                onTouchStart={load}
+              >
+                {title}
+              </Link>
             )}
+          </h3>
+          <p className="mc-course-facts">
+            {facts.map((f, i) => (
+              <span key={i}>{f}</span>
+            ))}
           </p>
-        )}
-        {course.comingSoon ? (
-          <span className="mc-soon">{c.soon}</span>
-        ) : (
-          <span className="mc-go" aria-hidden="true">
-            {started ? c.go : c.start}
-            <ArrowRight size={19} strokeWidth={2.4} />
-          </span>
-        )}
+          {detail && <Bands detail={detail} />}
+          {detail && (started || detail.saved > 0) && (
+            <p className="mc-course-done">
+              {started && <b>{c.ofQuestions(detail.answered, course.questions)}</b>}
+              {started && (
+                <span>{c.right(Math.round((detail.right / detail.answered) * 100))}</span>
+              )}
+              {detail.saved > 0 && <span>{c.saved(detail.saved)}</span>}
+              {detail.last && (
+                <span className="mc-when">
+                  {c.studied}: {ago(lang, detail.last)}
+                </span>
+              )}
+            </p>
+          )}
+          {course.comingSoon ? (
+            <span className="mc-soon">{c.soon}</span>
+          ) : (
+            <span className="mc-go" aria-hidden="true">
+              {started ? c.go : c.start}
+              <ArrowRight size={19} strokeWidth={2.4} />
+            </span>
+          )}
+        </div>
       </div>
       {detail && detail.topics > 0 && (
         <details className="mc-topics">

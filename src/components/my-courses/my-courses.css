@@ -222,7 +222,25 @@
   display: flex;
   flex: 1;
   flex-direction: column;
-  padding: 22px 22px 18px;
+}
+/* The course's own picture, set in the admin. */
+.mc-course-photo {
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 1.6;
+  border-radius: 16px 16px 0 0;
+  background: var(--mc-1);
+}
+.mc-course-photo > * {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.mc-course-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 20px 22px 18px;
 }
 .mc-course h3 {
   margin: 0;
@@ -260,7 +278,7 @@
   font-size: 16px;
   line-height: 1.5;
 }
-.mc-course-main > p > * {
+.mc-course-body > p > * {
   white-space: nowrap;
 }
 .mc-when {
@@ -290,14 +308,14 @@
   font-size: 14px;
   font-weight: 600;
 }
-.mc-course-main > .mc-bands {
+.mc-course-body > .mc-bands {
   height: 22px;
   margin-top: 16px;
 }
-.mc-course-main > .mc-bands > span {
+.mc-course-body > .mc-bands > span {
   border-radius: 11px;
 }
-.mc-course-main > .mc-course-done {
+.mc-course-body > .mc-course-done {
   margin-top: 12px;
 }
 .mc-topics {
@@ -380,7 +398,7 @@
     gap: min(3px + 60px / var(--all), 14px);
     height: 260px;
   }
-  .mc-course-main > p {
+  .mc-course-body > p {
     column-gap: 18px;
   }
   .mc-list {
@@ -392,8 +410,17 @@
   .mc-list:has(details[open]) {
     align-items: start;
   }
+  /* One course left on a line takes all of it, its picture beside its words. */
   .mc-list > li:last-child:nth-child(odd) {
-    grid-column: 1 / -1;
+    grid-column: span 2;
+  }
+  .mc-list > li:last-child:nth-child(odd) .mc-course-main {
+    flex-direction: row;
+  }
+  .mc-list > li:last-child:nth-child(odd) .mc-course-photo {
+    flex: none;
+    width: calc(50% - 10px);
+    border-start-end-radius: 0;
   }
   .mc-year-card .fp-uni-photo {
     aspect-ratio: 3.6;
