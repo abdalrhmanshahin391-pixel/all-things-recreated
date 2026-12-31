@@ -31,9 +31,16 @@ jobs:
           for i in $(seq 60); do curl -sf -o /dev/null http://127.0.0.1:5199/login && break; sleep 2; done
           export REF=$(grep '^VITE_SUPABASE_PROJECT_ID' .env | cut -d= -f2 | tr -d '"')
           export PLAYWRIGHT_MODULE="$RUNNER_TEMP/pw/node_modules/playwright/index.mjs"
-          git fetch --depth 1 origin main && git worktree add "$RUNNER_TEMP/before" FETCH_HEAD
-          cp -r node_modules "$RUNNER_TEMP/before/"
-          (cd "$RUNNER_TEMP/before" && npx vite dev --host 127.0.0.1 --port 5200 > "$RUNNER_TEMP/dev2.log" 2>&1 &)
-          for i in $(seq 60); do curl -sf -o /dev/null http://127.0.0.1:5200/support && break; sleep 2; done
-          ONLY=support BASE=http://127.0.0.1:5200 OUT=shots/before node .github/shots/shots.mjs || true
           node .github/shots/shots.mjs || { tail -40 "$RUNNER_TEMP/dev.log"; exit 1; }
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: |
+          mkdir "$RUNNER_TEMP/inst" && cp package.json "$RUNNER_TEMP/inst/"
+          sed -E 's#https://europe-west[14]-npm.pkg.dev/[^/]+/[^/]+/#https://registry.npmjs.org/#g' bun.lock > "$RUNNER_TEMP/inst/bun.lock"
+          (cd "$RUNNER_TEMP/inst" && bun install --frozen-lockfile --ignore-scripts)
+          mv "$RUNNER_TEMP/inst/node_modules" node_modules
+          bun run build
