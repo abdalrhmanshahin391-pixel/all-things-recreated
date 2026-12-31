@@ -148,7 +148,7 @@ export const READ = {
   answer: "Show the answer",
   marked: "Right answer",
   explain: "Why",
-  hide: "Hide the explanation",
+  hide: "Hide",
   noExplanation: "This question has no explanation yet.",
   several: "More than one answer is right.",
   answerIs: (letters: string) => `Answer ${letters}`,

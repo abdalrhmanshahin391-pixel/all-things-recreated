@@ -96,6 +96,8 @@
 /* ---- The paper: a number in the margin, the question, and the right line marked ----------------- */
 .rd-list {
   margin-top: 10px;
+  /* The name on the watermark stands here, under the last question. */
+  padding-bottom: 22px;
 }
 .rd-q {
   display: grid;
