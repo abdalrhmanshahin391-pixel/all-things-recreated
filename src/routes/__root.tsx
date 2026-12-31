@@ -13,7 +13,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { getSiteBootstrap, type BootstrapPayload } from "@/lib/site-bootstrap.functions";
-import { applySiteContentOverrides } from "@/i18n";
+import { ENGLISH_ONLY, applySiteContentOverrides } from "@/i18n";
 import { normalizeSettings } from "@/hooks/useSiteSettings";
 import { usePresence } from "@/hooks/usePresence";
 import { PaymentTestModeBanner } from "@/components/PaymentTestModeBanner";
@@ -37,7 +37,7 @@ import { MaintenanceScreen } from "@/components/MaintenanceScreen";
 
 // Language only — the seasonal theme comes from the server-rendered head script
 // so it can never flash a stale value from localStorage.
-const themeBootScript = `(function(){try{document.documentElement.classList.remove('dark');var l='en';try{l=localStorage.getItem('ysmu-lang')==='ar'?'ar':'en';}catch(_){}document.documentElement.setAttribute('lang',l);document.documentElement.setAttribute('dir',l==='ar'?'rtl':'ltr');}catch(e){}})();`;
+const themeBootScript = `(function(){try{document.documentElement.classList.remove('dark');var l='en';${ENGLISH_ONLY ? "" : "try{l=localStorage.getItem('ysmu-lang')==='ar'?'ar':'en';}catch(_){}"}document.documentElement.setAttribute('lang',l);document.documentElement.setAttribute('dir',l==='ar'?'rtl':'ltr');}catch(e){}})();`;
 
 function NotFoundComponent() {
   return (

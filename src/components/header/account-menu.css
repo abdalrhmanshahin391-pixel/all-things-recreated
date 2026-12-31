@@ -1,0 +1,177 @@
+/* The account button and its menu: Aqua's face, then a night card with white words, in the measures
+   of the new pages. On a phone and an iPad the same card also holds the site's links. */
+.am {
+  position: relative;
+  flex: none;
+}
+.am-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 48px;
+  padding-inline: 5px 8px;
+  border-radius: 999px;
+  color: var(--foreground);
+  cursor: pointer;
+  transition: background-color 0.16s ease;
+}
+.am-btn:hover,
+.am-btn[aria-expanded="true"] {
+  background: rgb(18 17 23 / 0.07);
+}
+.am-btn > svg:first-child {
+  box-shadow: 0 0 0 2px #2b6df0;
+}
+.am-btn > svg:last-child {
+  transition: rotate 0.18s ease;
+}
+.am-btn[aria-expanded="true"] > svg:last-child {
+  rotate: 180deg;
+}
+.am :focus-visible {
+  outline: 2px solid #2b6df0;
+  outline-offset: 2px;
+}
+
+.am-card {
+  position: absolute;
+  inset-inline-end: 0;
+  top: calc(100% + 12px);
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  width: min(320px, 100vw - 56px);
+  max-height: calc(100dvh - 112px);
+  overflow: hidden;
+  border-radius: 20px;
+  background: #0a151c;
+  color: #ffffff;
+  box-shadow: 0 20px 50px -12px rgb(10 21 28 / 0.5);
+  font-family: "Inter", system-ui, sans-serif;
+  text-align: start;
+  animation: am-in 0.18s ease-out;
+}
+@keyframes am-in {
+  from {
+    opacity: 0;
+    translate: 0 -6px;
+  }
+}
+.am-who {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 14px;
+  padding: 20px 20px 16px;
+}
+.am-who > div {
+  min-width: 0;
+}
+.am-who p {
+  overflow: hidden;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.am-who span {
+  display: block;
+  margin-top: 2px;
+  color: #9dbdff;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.am-list {
+  flex: 1;
+  min-height: 0;
+  padding: 0 8px 8px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.am-list hr {
+  margin: 8px 12px;
+  border: 0;
+  border-top: 1px solid rgb(255 255 255 / 0.14);
+}
+.am-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 44px;
+  padding-inline: 12px;
+  border-radius: 12px;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: start;
+  cursor: pointer;
+  transition: background-color 0.14s ease;
+}
+.am-item:hover {
+  background: rgb(255 255 255 / 0.1);
+}
+.am-item > svg {
+  flex: none;
+  width: 19px;
+  height: 19px;
+  color: #ffffff;
+}
+/* Some names are typed in capitals in the site's content: here they all read as plain words. */
+.am-word {
+  display: inline-block;
+  text-transform: lowercase;
+}
+.am-word::first-letter {
+  text-transform: uppercase;
+}
+.am-switch {
+  position: relative;
+  width: 42px;
+  height: 24px;
+  margin-inline-start: auto;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.25);
+  transition: background-color 0.16s ease;
+}
+.am-switch::after {
+  position: absolute;
+  inset: 3px auto 3px 3px;
+  width: 18px;
+  border-radius: 50%;
+  background: #ffffff;
+  content: "";
+  transition: translate 0.16s ease;
+}
+[aria-checked="true"] > .am-switch {
+  background: #2b6df0;
+}
+[aria-checked="true"] > .am-switch::after {
+  translate: 18px 0;
+}
+
+.am-nav > :is(a, span) {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 12px;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 600;
+}
+@media (width >= 1024px) {
+  .am-nav {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .am-card {
+    animation: none;
+  }
+}

@@ -23,7 +23,7 @@ import { AquaHome } from "@/components/committee/aqua/AquaHome";
 export const Route = createFileRoute("/committee/")({
   head: () => ({
     meta: [
-      { title: "لجنة الطب والجراحة — AquaQBank" },
+      { title: "Medicine and Surgery Committee — AquaQBank" },
       { name: "description", content: "Free study resources organized by year and subject." },
     ],
   }),
@@ -106,7 +106,7 @@ function CommitteePage() {
           {(isCommittee || isAdmin) && (
             <div className="absolute right-0 top-0 flex flex-col items-end gap-2">
               <span className="admin-chip rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-widest">
-                {isAdmin ? "Admin" : isCommitteeHead ? "رئيس اللجنة" : "عضو في اللجنة"}
+                {isAdmin ? "Admin" : isCommitteeHead ? "Committee head" : "Committee member"}
               </span>
               {canManageMembers && (
                 <div className="flex flex-wrap items-center gap-2">
@@ -137,7 +137,7 @@ function CommitteePage() {
             className="mt-5 text-4xl font-extrabold leading-tight text-foreground md:text-6xl"
             style={{ fontFamily: "'Tajawal','Inter',system-ui,sans-serif", letterSpacing: 0 }}
           >
-            لجنة الطب والجراحة
+            Medicine and Surgery Committee
           </h1>
           <p className="mt-3 text-xl font-semibold text-primary sm:text-2xl md:text-3xl" style={{ fontFamily: "var(--font-heading)" }}>
             Medical and Surgical Committee
@@ -267,7 +267,7 @@ function MembersOnlyDialog({ onClose }: { onClose: () => void }) {
           Friendly reminder
         </h2>
         <p className="mt-2 text-sm text-muted-foreground">
-          لجنة الطب والجراحة library is available for members only. Sign in to open this
+          The Medicine and Surgery Committee library is available for members only. Sign in to open this
           year and browse subjects, files and videos.
         </p>
         <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-center">

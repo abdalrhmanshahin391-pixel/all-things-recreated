@@ -21,7 +21,7 @@ export function CommitteeAccessNote() {
       <p>
         {adminModeOff
           ? "Editing tools are hidden because admin mode is off. Turn it back on from the account menu."
-          : "You are viewing this section as a student. Editing is limited to members of لجنة الطب والجراحة — ask the committee head to add you to the team."}
+          : "You are viewing this section as a student. Editing is limited to members of the Medicine and Surgery Committee — ask the committee head to add you to the team."}
       </p>
     </div>
   );

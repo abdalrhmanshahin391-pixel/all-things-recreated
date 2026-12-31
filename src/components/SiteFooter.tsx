@@ -38,7 +38,6 @@ export function SiteFooter() {
       links: [
         { label: ar ? "ملاحظاتي" : "My Notes", to: "/notes" },
         { label: ar ? "اللجنة" : "Committee", to: "/committee" },
-        { label: "My Mentor", to: "/mentor" },
       ],
     },
     {

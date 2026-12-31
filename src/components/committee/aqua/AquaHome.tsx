@@ -66,7 +66,7 @@ export function AquaHome() {
             {(isCommittee || isAdmin) && (
               <div className="flex flex-wrap items-center gap-2">
                 <span className="rounded-full bg-primary px-3 py-1 text-[10px] font-semibold uppercase tracking-widest text-primary-foreground">
-                  {isAdmin ? "Admin" : isCommitteeHead ? "رئيس اللجنة" : "عضو في اللجنة"}
+                  {isAdmin ? "Admin" : isCommitteeHead ? "Committee head" : "Committee member"}
                 </span>
                 {canManageMembers && (
                   <>
@@ -89,7 +89,6 @@ export function AquaHome() {
           </div>
 
           <AquaHero
-            titleAr="ملخصات أكوا"
             titleEn="AQUA Summaries"
             subtitle="Clear, high-yield summaries written by the AQUA team. The university's own books and files stay in the University version."
           />
