@@ -1,5 +1,6 @@
 // Puts the water girl's pictures into an <svg> and keeps her time.
-import { BOX, STILL, waterGirl } from "./film.ts";
+import { BOX } from "./box.ts";
+import { STILL, waterGirl } from "./film.ts";
 import { clamp, type Fill, type Layer } from "./pen.ts";
 
 export const PAINT: Record<Fill, string> = {
@@ -38,15 +39,22 @@ export function painter(parent: SVGElement) {
   };
 }
 
-/** Plays her in an <svg>. Returns what stops her. */
-export function play(svg: SVGSVGElement): () => void {
+export type Play = {
+  /** The second of her round she starts from (film.ts lists them); 0 draws her in and she waves. */
+  from?: number;
+  /** She stands still in this second of her round and nothing moves. */
+  still?: number;
+};
+
+/** Plays her in an <svg>. Returns what stops her and clears it. */
+export function play(svg: SVGSVGElement, { from = 0, still }: Play = {}): () => void {
   const paint = painter(svg);
-  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   // the smaller she is, the fuller her pen
   const scale = (svg.clientHeight || 160) / BOX[3];
   const film = waterGirl(clamp(0.44 / scale, 1, 1.45));
-  if (still) {
-    paint(film.scene(STILL));
+  if (calm || still !== undefined) {
+    paint(film.scene(still ?? (from || STILL)));
     return () => svg.replaceChildren();
   }
   let clock = 0,
@@ -55,7 +63,11 @@ export function play(svg: SVGSVGElement): () => void {
     cost = 3;
   const draw = () =>
     paint(
-      film.scene(Math.max(0, clock - DRAW_IN), Math.floor(clock * 6) % 5, clamp(clock / DRAW_IN)),
+      film.scene(
+        from + Math.max(0, clock - DRAW_IN),
+        Math.floor(clock * 6) % 5,
+        clamp(clock / DRAW_IN),
+      ),
     );
   draw();
   const tick = (now: number) => {
@@ -65,14 +77,15 @@ export function play(svg: SVGSVGElement): () => void {
     if (last && step < (cost > 7 ? 30 : 12)) return;
     last = now;
     clock += Math.min(step, 100) / 1000;
-    const from = performance.now();
+    const begun = performance.now();
     draw();
-    cost += (performance.now() - from - cost) * 0.08;
+    cost += (performance.now() - begun - cost) * 0.08;
   };
-  const watch = new IntersectionObserver(([entry]) => {
+  // she plays only while she is on the screen, and goes on from where she was
+  const watch = new IntersectionObserver((entries) => {
     cancelAnimationFrame(request);
     last = 0;
-    if (entry.isIntersecting) request = requestAnimationFrame(tick);
+    if (entries[entries.length - 1].isIntersecting) request = requestAnimationFrame(tick);
   });
   watch.observe(svg);
   return () => {
