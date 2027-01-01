@@ -70,7 +70,7 @@ export async function buildOverview(admin: any, mode: TransferMode): Promise<Tra
     const questions = await admin.from("questions").select("image_url");
     for (const q of questions.data ?? []) push("question-images", q.image_url);
     const subs = await admin.from("committee_subjects").select("image_url");
-    for (const x of subs.data ?? []) push("committee-images", x.image_url);
+    for (const x of subs.data ?? []) push("course-images", x.image_url);
   }
 
   let driveCount = 0;

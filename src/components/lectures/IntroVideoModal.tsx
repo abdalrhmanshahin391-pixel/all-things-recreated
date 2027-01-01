@@ -156,7 +156,7 @@ export function IntroVideoModal({
   return (
     <div
       // No backdrop blur here: a blurred ancestor makes browsers stall the video while it is fullscreen.
-      className="fixed inset-0 z-[100] grid place-items-center bg-foreground/80 p-4 md:p-10 select-none"
+      className="fixed inset-0 z-[100] grid place-items-center bg-[#0a151c]/80 p-4 md:p-10 select-none"
       onClick={onClose}
       onContextMenu={(e) => e.preventDefault()}
     >

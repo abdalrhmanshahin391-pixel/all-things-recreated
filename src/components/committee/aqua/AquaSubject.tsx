@@ -11,6 +11,9 @@ import {
   ExternalLink,
   Eye,
   FileText,
+  FolderInput,
+  FolderPlus,
+  FolderX,
   Loader2,
   Pencil,
   Play,
@@ -47,7 +50,6 @@ import { FileLine, KindPicker, KINDS } from "@/components/committee/files";
 import { PdfPreviewModal } from "@/components/committee/PdfPreviewModal";
 import { VideoModal } from "@/components/committee/VideoModal";
 import { SubjectTag } from "@/components/committee/SubjectTag";
-import { LinkedCourses } from "@/components/committee/LinkedCourses";
 import {
   CommitteeShell,
   count,
@@ -61,6 +63,12 @@ import {
 import { SubjectTop } from "@/components/committee/SubjectTop";
 import { AquaSetupNotice, OpenToggle } from "@/components/committee/aqua/AquaParts";
 import { VersionSwitch } from "@/components/committee/aqua/VersionSwitch";
+import {
+  deleteSections,
+  groupSummaries,
+  MoveDialog,
+  SectionDialog,
+} from "@/components/committee/aqua/AquaSections";
 import { useAquaOpen } from "@/components/committee/aqua/useAquaOpen";
 
 /** A PDF a member attaches for QA only (private Drive file). */
@@ -78,7 +86,7 @@ function fmtSize(bytes?: number | null) {
 
 /** One subject in the AQUA version: the AQUA summaries, and (for the committee) the tools to manage them. */
 export function AquaSubjectPage({ year, subject }: { year: string; subject: string }) {
-  const { canManage } = useCommitteeRole();
+  const { canManage, isAdmin } = useCommitteeRole();
   const qc = useQueryClient();
   const aqua = useAquaOpen();
   const { data: info, isLoading: infoLoading } = useQuery(aquaSubjectInfoQuery(subject));
@@ -86,7 +94,23 @@ export function AquaSubjectPage({ year, subject }: { year: string; subject: stri
   const { data, isLoading, isError, isFetching, refetch } = useQuery(aquaSubjectQuery(subject));
   const [dialog, setDialog] = useState<{ editing: AquaResource | null } | null>(null);
 
+  const [sectionDialog, setSectionDialog] = useState<{ editing: AquaResource | null } | null>(null);
+  const [turningOff, setTurningOff] = useState(false);
+  const [moving, setMoving] = useState<AquaResource | null>(null);
+  /** the section that is open: one of them, "other" for what is in none, or null for all of them */
+  const [picked, setPicked] = useState<string | null>(null);
+
   const resources = useMemo(() => (data?.resources ?? []).slice().sort(bySort), [data]);
+  const sections = useMemo(() => (data?.sections ?? []).slice().sort(bySort), [data]);
+  const groups = useMemo(
+    () =>
+      // students are not shown a section that has nothing for them
+      groupSummaries(sections, resources).filter((g) => canManage || g.items.length > 0),
+    [sections, resources, canManage],
+  );
+  const sorted = sections.length > 0 && groups.some((g) => g.id);
+  const open = groups.find((g) => (g.id ?? "other") === picked) ?? null;
+  const shown = open ? [open] : groups;
   const semester = (yearData?.semesters ?? []).find(
     (s: { id: string }) => s.id === info?.semester_id,
   ) as { name: string } | undefined;
@@ -133,12 +157,67 @@ export function AquaSubjectPage({ year, subject }: { year: string; subject: stri
   }
 
   async function move(r: AquaResource, dir: -1 | 1) {
+    // it changes places with its neighbour in the same section
+    const near = groups.find((g) => g.items.some((x) => x.id === r.id))?.items ?? [];
+    const other = near[near.findIndex((x) => x.id === r.id) + dir];
+    if (!other) return;
     const i = resources.findIndex((x) => x.id === r.id);
-    const j = i + dir;
-    if (i < 0 || j < 0 || j >= resources.length) return;
+    const j = resources.findIndex((x) => x.id === other.id);
     const next = resources.slice();
     [next[i], next[j]] = [next[j]!, next[i]!];
     await persistOrder(next);
+  }
+
+  async function moveSection(id: string, dir: -1 | 1) {
+    const i = sections.findIndex((s) => s.id === id);
+    const j = i + dir;
+    if (i < 0 || j < 0 || j >= sections.length) return;
+    const next = sections.slice();
+    [next[i], next[j]] = [next[j]!, next[i]!];
+    qc.setQueryData(aquaSubjectQuery(subject).queryKey, (prev: typeof data) =>
+      prev ? { ...prev, sections: next.map((s, k) => ({ ...s, sort_order: k })) } : prev,
+    );
+    const results = await Promise.all(
+      next.map((s, k) =>
+        supabase.from("committee_resources").update({ sort_order: k }).eq("id", s.id),
+      ),
+    );
+    const failed = results.find((r) => r.error);
+    if (failed?.error) toast.error(failed.error.message);
+    refresh();
+  }
+
+  async function removeSection(s: AquaResource) {
+    if (!confirm(`Delete the section "${s.title}"? Its summaries stay in this subject.`)) return;
+    try {
+      await deleteSections([s]);
+      toast.success("Section deleted. Its summaries are still here.");
+      setPicked(null);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Could not delete the section.");
+    }
+    refresh();
+  }
+
+  /** All the summaries go back to one list, and the sections are deleted. Only an admin is offered this. */
+  async function turnOffSections() {
+    if (
+      !confirm(
+        `Turn off sections in this subject? All ${count(resources.length, "summary", "summaries")} go back to one list, and ${count(sections.length, "section")} will be deleted. No summary is deleted.`,
+      )
+    )
+      return;
+    setTurningOff(true);
+    try {
+      await deleteSections(sections);
+      toast.success("Sections are off. All the summaries are in one list.");
+      setPicked(null);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Could not turn off the sections.");
+    } finally {
+      setTurningOff(false);
+    }
+    refresh();
   }
 
   async function remove(r: AquaResource) {
@@ -177,8 +256,60 @@ export function AquaSubjectPage({ year, subject }: { year: string; subject: stri
     }
   }
 
+  const list = (items: AquaResource[]) => (
+    <div className="cm-files">
+      {items.map((r, i) => (
+        <div key={r.id} className="cm-item">
+          <FileLine
+            kind={r.kind}
+            title={r.title}
+            text={
+              <>
+                <span>{KINDS[r.kind].label}</span>
+                {!!r.file_size && <span>{fmtSize(r.file_size)}</span>}
+                {r.description && (
+                  <span>
+                    <bdi>{r.description}</bdi>
+                  </span>
+                )}
+              </>
+            }
+          >
+            <SummaryActions r={r} />
+            {canManage && (
+              <>
+                <IconButton
+                  icon={ArrowUp}
+                  label="Move up"
+                  disabled={i === 0}
+                  onClick={() => move(r, -1)}
+                />
+                <IconButton
+                  icon={ArrowDown}
+                  label="Move down"
+                  disabled={i === items.length - 1}
+                  onClick={() => move(r, 1)}
+                />
+                {sections.length > 0 && (
+                  <IconButton
+                    icon={FolderInput}
+                    label="Move to another section"
+                    onClick={() => setMoving(r)}
+                  />
+                )}
+                <IconButton icon={Pencil} label="Edit" onClick={() => setDialog({ editing: r })} />
+                <IconButton icon={Trash2} label="Delete" danger onClick={() => remove(r)} />
+              </>
+            )}
+          </FileLine>
+          {canManage && <ReviewState r={r} onChanged={refresh} />}
+        </div>
+      ))}
+    </div>
+  );
+
   return (
-    <CommitteeShell night>
+    <CommitteeShell side="aqua">
       <Way end={<VersionSwitch />}>
         <Link
           to="/committee/$year"
@@ -200,6 +331,8 @@ export function AquaSubjectPage({ year, subject }: { year: string; subject: stri
       <SubjectTop
         id={subject}
         name={info?.name ?? (infoLoading ? "…" : "Subject")}
+        year={Number(year)}
+        image={info?.image_url}
         icon={info?.icon_key ?? "book"}
         light={!info || subjectOpen}
         text={listed(
@@ -215,6 +348,28 @@ export function AquaSubjectPage({ year, subject }: { year: string; subject: stri
           <button type="button" onClick={() => setDialog({ editing: null })} className="cm-btn">
             <Plus size={17} aria-hidden="true" /> Add summary
           </button>
+          <button
+            type="button"
+            onClick={() => setSectionDialog({ editing: null })}
+            className="cm-btn"
+          >
+            <FolderPlus size={17} aria-hidden="true" /> Add section
+          </button>
+          {isAdmin && sections.length > 0 && (
+            <button
+              type="button"
+              disabled={turningOff}
+              onClick={turnOffSections}
+              className="cm-btn"
+            >
+              {turningOff ? (
+                <Loader2 size={17} className="animate-spin" aria-hidden="true" />
+              ) : (
+                <FolderX size={17} aria-hidden="true" />
+              )}
+              Turn off sections
+            </button>
+          )}
           <OpenToggle
             open={subjectOpen}
             busy={aqua.busy("subject", info.id)}
@@ -239,7 +394,6 @@ export function AquaSubjectPage({ year, subject }: { year: string; subject: stri
         />
       ) : (
         <>
-          <LinkedCourses subjectId={subject} canManage={canManage} year={Number(year)} />
           <section className="cm-sec" aria-labelledby="cm-summaries-title">
             <h2 id="cm-summaries-title">Summaries</h2>
             {isLoading ? (
@@ -259,7 +413,7 @@ export function AquaSubjectPage({ year, subject }: { year: string; subject: stri
                   Try again
                 </button>
               </Note>
-            ) : resources.length === 0 ? (
+            ) : resources.length === 0 && !(canManage && sections.length > 0) ? (
               <Note
                 title="No summaries here yet."
                 text={
@@ -269,56 +423,76 @@ export function AquaSubjectPage({ year, subject }: { year: string; subject: stri
                 }
               />
             ) : (
-              <div className="cm-files">
-                {resources.map((r, i) => (
-                  <div key={r.id} className="cm-item">
-                    <FileLine
-                      kind={r.kind}
-                      title={r.title}
-                      text={
-                        <>
-                          <span>{KINDS[r.kind].label}</span>
-                          {!!r.file_size && <span>{fmtSize(r.file_size)}</span>}
-                          {r.description && (
-                            <span>
-                              <bdi>{r.description}</bdi>
-                            </span>
-                          )}
-                        </>
-                      }
-                    >
-                      <SummaryActions r={r} />
-                      {canManage && (
-                        <>
-                          <IconButton
-                            icon={ArrowUp}
-                            label="Move up"
-                            disabled={i === 0}
-                            onClick={() => move(r, -1)}
-                          />
-                          <IconButton
-                            icon={ArrowDown}
-                            label="Move down"
-                            disabled={i === resources.length - 1}
-                            onClick={() => move(r, 1)}
-                          />
-                          <IconButton
-                            icon={Pencil}
-                            label="Edit"
-                            onClick={() => setDialog({ editing: r })}
-                          />
-                          <IconButton
-                            icon={Trash2}
-                            label="Delete"
-                            danger
-                            onClick={() => remove(r)}
-                          />
-                        </>
-                      )}
-                    </FileLine>
-                    {canManage && <ReviewState r={r} onChanged={refresh} />}
-                  </div>
-                ))}
+              <div className={sorted ? "cm-inside" : undefined}>
+                {sorted && (
+                  <nav className="cm-tabs" aria-label="Sections">
+                    <button type="button" aria-pressed={!open} onClick={() => setPicked(null)}>
+                      All summaries
+                    </button>
+                    {groups.map((g) => (
+                      <button
+                        key={g.id ?? "other"}
+                        type="button"
+                        aria-pressed={open === g}
+                        onClick={() => setPicked(g.id ?? "other")}
+                      >
+                        <bdi>{g.title}</bdi>
+                      </button>
+                    ))}
+                  </nav>
+                )}
+                <div>
+                  {shown.map((g) => {
+                    const at = sections.findIndex((s) => s.id === g.id);
+                    const section = sections[at];
+                    return (
+                      <div key={g.id ?? "other"} className="cm-group">
+                        {sorted && (
+                          <div className="cm-files-top">
+                            <b>
+                              <bdi>{g.title}</bdi>
+                            </b>
+                            {canManage && section && (
+                              <>
+                                <IconButton
+                                  icon={ArrowUp}
+                                  label="Move section up"
+                                  disabled={at === 0}
+                                  onClick={() => moveSection(section.id, -1)}
+                                />
+                                <IconButton
+                                  icon={ArrowDown}
+                                  label="Move section down"
+                                  disabled={at === sections.length - 1}
+                                  onClick={() => moveSection(section.id, 1)}
+                                />
+                                <IconButton
+                                  icon={Pencil}
+                                  label="Edit section: its name and its summaries"
+                                  onClick={() => setSectionDialog({ editing: section })}
+                                />
+                                <IconButton
+                                  icon={Trash2}
+                                  label="Delete section (its summaries stay)"
+                                  danger
+                                  onClick={() => removeSection(section)}
+                                />
+                              </>
+                            )}
+                          </div>
+                        )}
+                        {g.items.length > 0 ? (
+                          list(g.items)
+                        ) : (
+                          <p className="cm-small">
+                            Nothing in this section yet. Students don't see it until it has a
+                            summary.
+                          </p>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
             )}
           </section>
@@ -330,9 +504,37 @@ export function AquaSubjectPage({ year, subject }: { year: string; subject: stri
           subjectId={subject}
           editing={dialog.editing}
           nextOrder={resources.length}
+          sections={sections}
+          section={
+            dialog.editing ? (dialog.editing.parent_resource_id ?? null) : (open?.id ?? null)
+          }
           onClose={() => setDialog(null)}
           onSaved={() => {
             setDialog(null);
+            refresh();
+          }}
+        />
+      )}
+      {moving && (
+        <MoveDialog
+          summary={moving}
+          sections={sections}
+          onClose={() => setMoving(null)}
+          onSaved={() => {
+            setMoving(null);
+            refresh();
+          }}
+        />
+      )}
+      {sectionDialog && (
+        <SectionDialog
+          subjectId={subject}
+          editing={sectionDialog.editing}
+          sections={sections}
+          resources={resources}
+          onClose={() => setSectionDialog(null)}
+          onSaved={() => {
+            setSectionDialog(null);
             refresh();
           }}
         />
@@ -533,12 +735,17 @@ function SummaryDialog({
   subjectId,
   editing,
   nextOrder,
+  sections,
+  section: savedSection,
   onClose,
   onSaved,
 }: {
   subjectId: string;
   editing: AquaResource | null;
   nextOrder: number;
+  sections: AquaResource[];
+  /** the section it is in, or is being added to */
+  section: string | null;
   onClose: () => void;
   onSaved: () => void;
 }) {
@@ -546,6 +753,9 @@ function SummaryDialog({
     editing && editing.kind !== "folder" ? editing.kind : "pdf",
   );
   const [title, setTitle] = useState(editing?.title ?? "");
+  const [section, setSection] = useState(
+    sections.some((s) => s.id === savedSection) ? (savedSection ?? "") : "",
+  );
   const [description, setDescription] = useState(editing?.description ?? "");
   const [url, setUrl] = useState(editing?.url ?? "");
   const [file, setFile] = useState<File | null>(null);
@@ -627,6 +837,7 @@ function SummaryDialog({
         kind,
         description: description.trim() || null,
         url: kind === "pdf" ? null : url.trim() || null,
+        parent_resource_id: section || null,
       };
       const query = supabase.from("committee_resources") as any;
       const { data: saved, error } = editing
@@ -640,7 +851,6 @@ function SummaryDialog({
               ...base,
               ...driveFields,
               category_id: categoryId,
-              parent_resource_id: null,
               sort_order: nextOrder,
             })
             .select("id, review_status, review_sent_at")
@@ -756,6 +966,19 @@ function SummaryDialog({
           onChange={(e) => setDescription(e.target.value)}
         />
       </Field>
+
+      {sections.length > 0 && (
+        <Field label="Section">
+          <select className={inputCls} value={section} onChange={(e) => setSection(e.target.value)}>
+            <option value="">No section</option>
+            {sections.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.title}
+              </option>
+            ))}
+          </select>
+        </Field>
+      )}
 
       {kind !== "pdf" && (
         <Field label={kind === "video" ? "Video link (or upload a file below)" : "Link"}>
@@ -890,7 +1113,7 @@ function SummaryDialog({
       {err && <p className="cm-error">{err}</p>}
       <p className="cm-small">
         {editing
-          ? "Changing it sends it to QA again: students cannot see it until QA approves."
+          ? "Changing it sends it to QA again: students cannot see it until QA approves. Changing only its section does not."
           : "It goes to QA for approval. Students see it once QA approves it."}
       </p>
 

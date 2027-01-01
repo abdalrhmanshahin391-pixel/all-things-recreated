@@ -4,7 +4,6 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { Plus, Trash2, ArrowLeft, Upload, ArrowUp, ArrowDown, Eye, EyeOff, Save, ImageIcon, MapPin, Sparkles } from "lucide-react";
 import { toast } from "sonner";
-import { SiteHeader } from "@/components/SiteHeader";
 import { UniversityImage } from "@/components/common/UniversityImage";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
@@ -176,52 +175,51 @@ function AdminUniversities() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <SiteHeader variant="light" />
+    <div className="min-h-screen bg-muted">
       <main className="pt-28 pb-24 px-4 md:px-6 max-w-6xl mx-auto">
-        <button onClick={() => navigate({ to: "/" })} className="inline-flex items-center gap-1 text-sm font-semibold text-slate-500 hover:text-slate-900 mb-6">
+        <button onClick={() => navigate({ to: "/" })} className="inline-flex items-center gap-1 text-sm font-semibold text-muted-foreground hover:text-foreground mb-6">
           <ArrowLeft size={16} /> Back
         </button>
-        <h1 className="text-3xl font-black mb-2">Universities</h1>
-        <p className="text-sm text-slate-500 mb-8">
+        <h1 className="text-3xl font-bold mb-2">Universities</h1>
+        <p className="text-sm text-muted-foreground mb-8">
           Every card below is one university. The big picture at the top of each row is what students see on the home page — change it right there.
         </p>
 
         {/* Settings */}
-        <section className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm mb-8">
-          <h2 className="font-bold mb-4">Display settings</h2>
+        <section className="bg-card rounded-2xl border border-border p-6 mb-8">
+          <h2 className="font-semibold mb-4">Display settings</h2>
           <div className="grid md:grid-cols-3 gap-4">
             <label className="block">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-500">Background</span>
+              <span className="text-xs font-semibold first-letter:uppercase text-muted-foreground">Background</span>
               <div className="flex gap-2 mt-1">
-                <input type="color" value={settings.background_color} onChange={(e) => setSettings({ ...settings, background_color: e.target.value })} className="h-10 w-14 rounded border border-slate-200 cursor-pointer" />
-                <input type="text" value={settings.background_color} onChange={(e) => setSettings({ ...settings, background_color: e.target.value })} className="flex-1 px-3 py-2 border border-slate-200 rounded-lg text-sm" />
+                <input type="color" value={settings.background_color} onChange={(e) => setSettings({ ...settings, background_color: e.target.value })} className="h-10 w-14 rounded border border-border cursor-pointer" />
+                <input type="text" value={settings.background_color} onChange={(e) => setSettings({ ...settings, background_color: e.target.value })} className="flex-1 px-3 py-2 border border-border rounded-lg text-sm" />
               </div>
             </label>
             <label className="block">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-500">Scroll speed (seconds per loop)</span>
-              <input type="number" min={5} max={120} value={settings.scroll_speed_seconds} onChange={(e) => setSettings({ ...settings, scroll_speed_seconds: Number(e.target.value) })} className="mt-1 w-full px-3 py-2 border border-slate-200 rounded-lg text-sm" />
+              <span className="text-xs font-semibold first-letter:uppercase text-muted-foreground">Scroll speed (seconds per loop)</span>
+              <input type="number" min={5} max={120} value={settings.scroll_speed_seconds} onChange={(e) => setSettings({ ...settings, scroll_speed_seconds: Number(e.target.value) })} className="mt-1 w-full px-3 py-2 border border-border rounded-lg text-sm" />
             </label>
             <label className="flex items-center gap-2 mt-6">
               <input type="checkbox" checked={settings.is_enabled} onChange={(e) => setSettings({ ...settings, is_enabled: e.target.checked })} />
               <span className="text-sm font-semibold">Show universities section on home page</span>
             </label>
           </div>
-          <button onClick={saveSettings} className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-indigo-600 text-white font-bold text-sm hover:bg-indigo-700">
+          <button onClick={saveSettings} className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary text-primary-foreground font-semibold text-sm hover:bg-primary/90">
             <Save size={14} /> Save settings
           </button>
         </section>
 
         {/* Add */}
-        <section className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm mb-8">
-          <h2 className="font-bold mb-1 flex items-center gap-2"><Plus size={16} /> Add university</h2>
-          <p className="text-xs text-slate-500 mb-4">
+        <section className="bg-card rounded-2xl border border-border p-6 mb-8">
+          <h2 className="font-semibold mb-1 flex items-center gap-2"><Plus size={16} /> Add university</h2>
+          <p className="text-xs text-muted-foreground mb-4">
             The file here becomes the <strong>small logo</strong> (used on chips and lists). Set the <strong>big card image</strong> after creating, from the university row below.
           </p>
           <div className="flex flex-col md:flex-row gap-3">
-            <input type="text" placeholder="Name (e.g. Harvard)" value={newName} onChange={(e) => setNewName(e.target.value)} className="flex-1 px-3 py-2 border border-slate-200 rounded-lg text-sm" />
+            <input type="text" placeholder="Name (e.g. Harvard)" value={newName} onChange={(e) => setNewName(e.target.value)} className="flex-1 px-3 py-2 border border-border rounded-lg text-sm" />
             <input ref={fileRef} type="file" accept="image/*" className="flex-1 text-sm" />
-            <button onClick={handleUpload} disabled={uploading} className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-indigo-600 text-white font-bold text-sm hover:bg-indigo-700 disabled:opacity-50">
+            <button onClick={handleUpload} disabled={uploading} className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-primary text-primary-foreground font-semibold text-sm hover:bg-primary/90 disabled:opacity-50">
               <Upload size={14} /> {uploading ? "Uploading..." : "Add"}
             </button>
           </div>
@@ -229,9 +227,9 @@ function AdminUniversities() {
 
         {/* List */}
         <section>
-          <h2 className="font-bold mb-4 px-1">Universities ({universities.length})</h2>
+          <h2 className="font-semibold mb-4 px-1">Universities ({universities.length})</h2>
           {universities.length === 0 ? (
-            <div className="bg-white rounded-2xl border border-slate-200 p-6 text-sm text-slate-500">None yet.</div>
+            <div className="bg-card rounded-2xl border border-border p-6 text-sm text-muted-foreground">None yet.</div>
           ) : (
             <div className="space-y-6">
               {universities.map((u, i) => (
@@ -302,14 +300,14 @@ function UniversityRow({
   }
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+    <div className="bg-card rounded-2xl border border-border overflow-hidden">
       {/* Big card image — the picture students see */}
-      <div className="relative bg-slate-100 border-b border-slate-200">
-        <div className="aspect-[16/6] w-full overflow-hidden bg-slate-100">
+      <div className="relative bg-muted border-b border-border">
+        <div className="aspect-[16/6] w-full overflow-hidden bg-muted">
           {u.cover_path ? (
             <UniversityImage cover={u.cover_path} logo={null} alt={u.name} className="h-full w-full object-cover" />
           ) : (
-            <div className="h-full w-full grid place-items-center text-slate-400">
+            <div className="h-full w-full grid place-items-center text-muted-foreground">
               <div className="text-center">
                 <ImageIcon size={32} className="mx-auto mb-1" />
                 <p className="text-xs font-semibold">No card image yet</p>
@@ -318,10 +316,10 @@ function UniversityRow({
           )}
         </div>
 
-        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent px-4 py-3 flex items-end justify-between gap-3">
+        <div className="absolute inset-x-0 bottom-0 bg-[#0a151c] px-4 py-3 flex items-end justify-between gap-3">
           <div className="min-w-0">
-            <div className="text-[10px] font-bold uppercase tracking-widest text-white/70">This is the picture students see</div>
-            <div className="text-white font-black text-lg truncate">{u.name}</div>
+            <div className="text-xs font-semibold first-letter:uppercase text-white/70">This is the picture students see</div>
+            <div className="text-white font-bold text-lg truncate">{u.name}</div>
           </div>
           <div className="flex items-center gap-2 shrink-0">
             <input
@@ -337,7 +335,7 @@ function UniversityRow({
             <button
               onClick={() => coverRef.current?.click()}
               disabled={uploadingCover}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white text-slate-900 font-bold text-xs hover:bg-slate-100 disabled:opacity-50 shadow-lg"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-card text-foreground font-semibold text-xs hover:bg-muted disabled:opacity-50 shadow-lg"
             >
               <Upload size={12} /> {uploadingCover ? "Uploading..." : u.cover_path ? "Change card image" : "Upload card image"}
             </button>
@@ -346,34 +344,34 @@ function UniversityRow({
       </div>
 
       {/* Header row: small logo + name + quick actions */}
-      <div className="flex items-center gap-3 p-4 border-b border-slate-100">
-        <div className="h-12 w-20 grid place-items-center bg-slate-900 rounded shrink-0">
+      <div className="flex items-center gap-3 p-4 border-b border-border">
+        <div className="h-12 w-20 grid place-items-center bg-[#0a151c] rounded shrink-0">
           <img src={u.logo_url} alt={u.name} loading="lazy" className="max-h-10 max-w-16 object-contain" />
         </div>
         <div className="flex-1 min-w-0">
-          <div className="font-bold truncate">{u.name}</div>
-          <div className="text-xs text-slate-500 flex items-center gap-2 flex-wrap">
+          <div className="font-semibold truncate">{u.name}</div>
+          <div className="text-xs text-muted-foreground flex items-center gap-2 flex-wrap">
             <span>Order #{index + 1}</span>
             {u.city && <span className="inline-flex items-center gap-0.5"><MapPin size={10} /> {u.city}{u.country ? `, ${u.country}` : ""}</span>}
-            {!u.is_visible && <span className="text-rose-500 font-semibold">· hidden</span>}
-            {u.home_visible && <span className="text-emerald-600 font-semibold">· on home</span>}
+            {!u.is_visible && <span className="text-rose-700 font-semibold">· hidden</span>}
+            {u.home_visible && <span className="text-emerald-700 font-semibold">· on home</span>}
           </div>
         </div>
-        <button onClick={() => onMove(u, -1)} disabled={index === 0} className="p-2 rounded hover:bg-slate-100 disabled:opacity-30" title="Move up"><ArrowUp size={14} /></button>
-        <button onClick={() => onMove(u, 1)} disabled={index === total - 1} className="p-2 rounded hover:bg-slate-100 disabled:opacity-30" title="Move down"><ArrowDown size={14} /></button>
-        <button onClick={() => onToggleVisible(u)} className="p-2 rounded hover:bg-slate-100" title={u.is_visible ? "Hide" : "Show"}>
+        <button onClick={() => onMove(u, -1)} disabled={index === 0} className="p-2 rounded hover:bg-muted disabled:opacity-30" title="Move up"><ArrowUp size={14} /></button>
+        <button onClick={() => onMove(u, 1)} disabled={index === total - 1} className="p-2 rounded hover:bg-muted disabled:opacity-30" title="Move down"><ArrowDown size={14} /></button>
+        <button onClick={() => onToggleVisible(u)} className="p-2 rounded hover:bg-muted" title={u.is_visible ? "Hide" : "Show"}>
           {u.is_visible ? <Eye size={14} /> : <EyeOff size={14} />}
         </button>
-        <button onClick={() => onDelete(u)} className="p-2 rounded hover:bg-red-50 text-red-600" title="Delete"><Trash2 size={14} /></button>
+        <button onClick={() => onDelete(u)} className="p-2 rounded hover:bg-rose-100 text-rose-700" title="Delete"><Trash2 size={14} /></button>
       </div>
 
       {/* Home-page controls */}
-      <div className="px-4 py-3 bg-slate-50/60 border-b border-slate-100">
-        <div className="text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-2 flex items-center gap-1">
+      <div className="px-4 py-3 bg-muted border-b border-border">
+        <div className="text-xs font-semibold first-letter:uppercase text-muted-foreground mb-2 flex items-center gap-1">
           <Sparkles size={11} /> Home-page card
         </div>
         <div className="grid grid-cols-1 md:grid-cols-[auto_160px_120px_1fr] gap-3 items-center">
-          <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-700">
+          <label className="inline-flex items-center gap-2 text-xs font-semibold text-foreground">
             <input
               type="checkbox"
               checked={u.home_visible}
@@ -382,11 +380,11 @@ function UniversityRow({
             Show on home page
           </label>
           <label className="block">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Badge</span>
+            <span className="text-xs font-semibold first-letter:uppercase text-muted-foreground">Badge</span>
             <select
               value={u.home_badge ?? ""}
               onChange={(e) => onUpdateHome(u, { home_badge: (e.target.value || null) as University["home_badge"] })}
-              className="mt-0.5 w-full px-2 py-1.5 border border-slate-200 rounded-md text-xs bg-white"
+              className="mt-0.5 w-full px-2 py-1.5 border border-border rounded-md text-xs bg-card"
             >
               <option value="">None</option>
               <option value="NEW">New</option>
@@ -395,16 +393,16 @@ function UniversityRow({
             </select>
           </label>
           <label className="block">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Home order</span>
+            <span className="text-xs font-semibold first-letter:uppercase text-muted-foreground">Home order</span>
             <input
               type="number"
               value={u.home_order ?? 0}
               onChange={(e) => onUpdateHome(u, { home_order: Number(e.target.value) || 0 })}
-              className="mt-0.5 w-full px-2 py-1.5 border border-slate-200 rounded-md text-xs"
+              className="mt-0.5 w-full px-2 py-1.5 border border-border rounded-md text-xs"
             />
           </label>
           <label className="block">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Home tagline (1 line)</span>
+            <span className="text-xs font-semibold first-letter:uppercase text-muted-foreground">Home tagline (1 line)</span>
             <input
               type="text"
               defaultValue={u.home_tagline ?? ""}
@@ -413,7 +411,7 @@ function UniversityRow({
                 if (v !== (u.home_tagline ?? null)) onUpdateHome(u, { home_tagline: v });
               }}
               placeholder="e.g. Yerevan, Armenia · 6-year program"
-              className="mt-0.5 w-full px-2 py-1.5 border border-slate-200 rounded-md text-xs"
+              className="mt-0.5 w-full px-2 py-1.5 border border-border rounded-md text-xs"
             />
           </label>
         </div>
@@ -428,7 +426,7 @@ function UniversityRow({
         <Link
           to="/admin/uni-tiles/$uniId"
           params={{ uniId: u.id }}
-          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-indigo-600 text-white font-bold text-xs hover:bg-indigo-700"
+          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-primary text-primary-foreground font-semibold text-xs hover:bg-primary/90"
         >
           Edit page cards (Courses, Lectures, Resources…)
         </Link>
@@ -507,42 +505,42 @@ function EditPanel({ u, onSaved }: { u: University; onSaved: () => void }) {
     <div>
       <button
         onClick={() => setOpen((v) => !v)}
-        className="w-full text-left px-4 py-3 text-xs font-bold uppercase tracking-wider text-slate-600 hover:bg-slate-50 border-t border-slate-100"
+        className="w-full text-left px-4 py-3 text-xs font-semibold first-letter:uppercase text-muted-foreground hover:bg-muted border-t border-border"
       >
         {open ? "▾ Hide details" : "▸ Edit details (name, location, intro, small logo)"}
       </button>
       {open && (
-        <div className="p-4 space-y-6 bg-slate-50/40">
+        <div className="p-4 space-y-6 bg-muted">
           {/* Section 1: Identity */}
           <fieldset>
-            <legend className="text-[11px] font-black uppercase tracking-widest text-slate-500 mb-2">Identity</legend>
+            <legend className="text-xs font-bold first-letter:uppercase text-muted-foreground mb-2">Identity</legend>
             <div className="grid md:grid-cols-3 gap-3">
               <label className="block">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Name</span>
+                <span className="text-xs font-semibold first-letter:uppercase text-muted-foreground">Name</span>
                 <input
                   type="text"
                   value={form.name}
                   onChange={(e) => setForm({ ...form, name: e.target.value })}
-                  className="mt-0.5 w-full px-2 py-1.5 border border-slate-200 rounded-md text-sm bg-white"
+                  className="mt-0.5 w-full px-2 py-1.5 border border-border rounded-md text-sm bg-card"
                 />
               </label>
               <label className="block">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Short name</span>
+                <span className="text-xs font-semibold first-letter:uppercase text-muted-foreground">Short name</span>
                 <input
                   type="text"
                   value={form.short_name}
                   onChange={(e) => setForm({ ...form, short_name: e.target.value })}
                   placeholder="e.g. YSMU"
-                  className="mt-0.5 w-full px-2 py-1.5 border border-slate-200 rounded-md text-sm bg-white"
+                  className="mt-0.5 w-full px-2 py-1.5 border border-border rounded-md text-sm bg-card"
                 />
               </label>
               <label className="block">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Slug (URL)</span>
+                <span className="text-xs font-semibold first-letter:uppercase text-muted-foreground">Slug (URL)</span>
                 <input
                   type="text"
                   value={form.slug}
                   onChange={(e) => setForm({ ...form, slug: e.target.value })}
-                  className="mt-0.5 w-full px-2 py-1.5 border border-slate-200 rounded-md text-sm bg-white font-mono"
+                  className="mt-0.5 w-full px-2 py-1.5 border border-border rounded-md text-sm bg-card font-mono"
                 />
               </label>
             </div>
@@ -550,31 +548,31 @@ function EditPanel({ u, onSaved }: { u: University; onSaved: () => void }) {
 
           {/* Section 2: Location & intro */}
           <fieldset>
-            <legend className="text-[11px] font-black uppercase tracking-widest text-slate-500 mb-2">Location & intro</legend>
+            <legend className="text-xs font-bold first-letter:uppercase text-muted-foreground mb-2">Location & intro</legend>
             <div className="grid md:grid-cols-2 gap-3">
               <label className="block">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">City</span>
+                <span className="text-xs font-semibold first-letter:uppercase text-muted-foreground">City</span>
                 <input
                   type="text"
                   value={form.city}
                   onChange={(e) => setForm({ ...form, city: e.target.value })}
                   placeholder="e.g. Yerevan"
-                  className="mt-0.5 w-full px-2 py-1.5 border border-slate-200 rounded-md text-sm bg-white"
+                  className="mt-0.5 w-full px-2 py-1.5 border border-border rounded-md text-sm bg-card"
                 />
               </label>
               <label className="block">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Country</span>
+                <span className="text-xs font-semibold first-letter:uppercase text-muted-foreground">Country</span>
                 <input
                   type="text"
                   value={form.country}
                   onChange={(e) => setForm({ ...form, country: e.target.value })}
                   placeholder="e.g. Armenia"
-                  className="mt-0.5 w-full px-2 py-1.5 border border-slate-200 rounded-md text-sm bg-white"
+                  className="mt-0.5 w-full px-2 py-1.5 border border-border rounded-md text-sm bg-card"
                 />
               </label>
             </div>
             <label className="block mt-3">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+              <span className="text-xs font-semibold first-letter:uppercase text-muted-foreground">
                 Intro / description (shown on the university card and hub page)
               </span>
               <textarea
@@ -582,37 +580,37 @@ function EditPanel({ u, onSaved }: { u: University; onSaved: () => void }) {
                 onChange={(e) => setForm({ ...form, description: e.target.value })}
                 rows={3}
                 placeholder="e.g. The flagship medical university — original content collection."
-                className="mt-0.5 w-full px-2 py-1.5 border border-slate-200 rounded-md text-sm bg-white"
+                className="mt-0.5 w-full px-2 py-1.5 border border-border rounded-md text-sm bg-card"
               />
             </label>
           </fieldset>
 
           {/* Section 3: Small logo */}
           <fieldset>
-            <legend className="text-[11px] font-black uppercase tracking-widest text-slate-500 mb-2">Small logo (chip & list)</legend>
-            <p className="text-[11px] text-slate-500 mb-2">
+            <legend className="text-xs font-bold first-letter:uppercase text-muted-foreground mb-2">Small logo (chip & list)</legend>
+            <p className="text-xs text-muted-foreground mb-2">
               This tiny logo appears in the header chip and the compact list. To change the <strong>big card picture</strong>, use the "Change card image" button at the top of this row.
             </p>
             <div className="flex flex-col md:flex-row md:items-center gap-3">
-              <div className="h-14 w-24 grid place-items-center bg-slate-900 rounded shrink-0">
+              <div className="h-14 w-24 grid place-items-center bg-[#0a151c] rounded shrink-0">
                 <img src={u.logo_url} alt={u.name} className="max-h-12 max-w-20 object-contain" />
               </div>
               <input ref={logoRef} type="file" accept="image/*" className="text-sm flex-1" />
               <button
                 onClick={uploadLogo}
                 disabled={uploadingLogo}
-                className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-slate-900 text-white font-bold text-xs hover:bg-slate-700 disabled:opacity-50"
+                className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-primary text-primary-foreground font-semibold text-xs hover:bg-primary/90 disabled:opacity-50"
               >
                 <Upload size={12} /> {uploadingLogo ? "Uploading..." : "Replace logo"}
               </button>
             </div>
           </fieldset>
 
-          <div className="flex justify-end pt-2 border-t border-slate-200">
+          <div className="flex justify-end pt-2 border-t border-border">
             <button
               onClick={save}
               disabled={saving}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-indigo-600 text-white font-bold text-sm hover:bg-indigo-700 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary text-primary-foreground font-semibold text-sm hover:bg-primary/90 disabled:opacity-50"
             >
               <Save size={14} /> {saving ? "Saving..." : "Save changes"}
             </button>
@@ -632,9 +630,9 @@ function AvailabilityPanel({
   onUpdate: (u: University, patch: Record<string, unknown>) => void;
 }) {
   return (
-    <div className="px-4 py-3 bg-amber-50/60 border-t border-amber-100">
-      <div className="text-[10px] font-bold uppercase tracking-widest text-amber-700 mb-2">Availability</div>
-      <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-800">
+    <div className="px-4 py-3 bg-amber-50 border-t border-amber-200">
+      <div className="text-xs font-semibold first-letter:uppercase text-amber-700 mb-2">Availability</div>
+      <label className="inline-flex items-center gap-2 text-xs font-semibold text-foreground">
         <input
           type="checkbox"
           checked={!!u.is_closed}
@@ -645,7 +643,7 @@ function AvailabilityPanel({
       {u.is_closed && (
         <div className="mt-3 grid md:grid-cols-2 gap-3">
           <label className="block">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Note (English)</span>
+            <span className="text-xs font-semibold first-letter:uppercase text-muted-foreground">Note (English)</span>
             <input
               type="text"
               defaultValue={u.closed_note_en ?? ""}
@@ -654,11 +652,11 @@ function AvailabilityPanel({
                 if (v !== (u.closed_note_en ?? null)) onUpdate(u, { closed_note_en: v });
               }}
               placeholder="e.g. Opening September 2026"
-              className="mt-0.5 w-full px-2 py-1.5 border border-slate-200 rounded-md text-xs bg-white"
+              className="mt-0.5 w-full px-2 py-1.5 border border-border rounded-md text-xs bg-card"
             />
           </label>
           <label className="block">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Note (Arabic)</span>
+            <span className="text-xs font-semibold first-letter:uppercase text-muted-foreground">Note (Arabic)</span>
             <input
               type="text"
               dir="rtl"
@@ -668,7 +666,7 @@ function AvailabilityPanel({
                 if (v !== (u.closed_note_ar ?? null)) onUpdate(u, { closed_note_ar: v });
               }}
               placeholder="مثال: الافتتاح في سبتمبر ٢٠٢٦"
-              className="mt-0.5 w-full px-2 py-1.5 border border-slate-200 rounded-md text-xs bg-white"
+              className="mt-0.5 w-full px-2 py-1.5 border border-border rounded-md text-xs bg-card"
             />
           </label>
         </div>
@@ -703,18 +701,18 @@ function TagsPanel({
   }
 
   return (
-    <div className="px-4 py-3 bg-slate-50/60 border-t border-slate-100">
-      <div className="text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-2">Tags (decorative only)</div>
+    <div className="px-4 py-3 bg-muted border-t border-border">
+      <div className="text-xs font-semibold first-letter:uppercase text-muted-foreground mb-2">Tags (decorative only)</div>
       {tags.length > 0 && (
         <div className="flex flex-wrap items-center gap-2 mb-3">
           {tags.map((tag, i) => (
             <span
               key={`${tag.label_en}-${i}`}
-              className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-black uppercase tracking-wider"
+              className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-bold first-letter:uppercase"
               style={tagStyle(tag.color)}
             >
               {tag.label_en}
-              {tag.label_ar ? <span className="opacity-70 font-bold normal-case">/ {tag.label_ar}</span> : null}
+              {tag.label_ar ? <span className="opacity-70 font-semibold normal-case">/ {tag.label_ar}</span> : null}
               <button
                 type="button"
                 onClick={() => save(tags.filter((_, j) => j !== i))}
@@ -733,7 +731,7 @@ function TagsPanel({
           value={labelEn}
           onChange={(e) => setLabelEn(e.target.value)}
           placeholder="Tag in English (e.g. NEW)"
-          className="flex-1 px-2 py-1.5 border border-slate-200 rounded-md text-xs bg-white"
+          className="flex-1 px-2 py-1.5 border border-border rounded-md text-xs bg-card"
         />
         <input
           type="text"
@@ -741,12 +739,12 @@ function TagsPanel({
           value={labelAr}
           onChange={(e) => setLabelAr(e.target.value)}
           placeholder="بالعربية (اختياري)"
-          className="flex-1 px-2 py-1.5 border border-slate-200 rounded-md text-xs bg-white"
+          className="flex-1 px-2 py-1.5 border border-border rounded-md text-xs bg-card"
         />
         <select
           value={color}
           onChange={(e) => setColor(e.target.value)}
-          className="px-2 py-1.5 border border-slate-200 rounded-md text-xs bg-white"
+          className="px-2 py-1.5 border border-border rounded-md text-xs bg-card"
         >
           {TAG_COLOR_NAMES.map((c) => (
             <option key={c} value={c}>
@@ -756,7 +754,7 @@ function TagsPanel({
         </select>
         <button
           onClick={add}
-          className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-slate-900 text-white font-bold text-xs hover:bg-slate-700"
+          className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-primary text-primary-foreground font-semibold text-xs hover:bg-primary/90"
         >
           <Plus size={12} /> Add tag
         </button>

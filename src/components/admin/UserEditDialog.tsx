@@ -5,7 +5,7 @@ import { adminUpdateUser, type AdminUserRow } from "@/lib/admin-users.functions"
 
 const input =
   "w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none focus:border-primary";
-const label = "text-xs font-black uppercase tracking-widest text-muted-foreground";
+const label = "text-xs font-bold first-letter:uppercase text-muted-foreground";
 
 export function UserEditDialog({
   user,
@@ -66,12 +66,12 @@ export function UserEditDialog({
 
   return (
     <div
-      className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-black/60 p-5"
+      className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-black/50 p-5"
       role="dialog"
       aria-modal="true"
     >
       <div className="w-full max-w-lg rounded-2xl border border-border bg-card p-6">
-        <h2 className="text-lg font-black text-foreground">Edit user</h2>
+        <h2 className="text-lg font-bold text-foreground">Edit user</h2>
         <p className="mt-1 text-xs text-muted-foreground">
           Change their details or set a new password for them.
         </p>
@@ -123,7 +123,7 @@ export function UserEditDialog({
         </div>
 
         {isSelf && (
-          <p className="mt-4 text-xs text-amber-600">
+          <p className="mt-4 text-xs text-amber-700">
             This is your own account — changing the email or password changes how you sign in.
           </p>
         )}
@@ -133,14 +133,14 @@ export function UserEditDialog({
             type="button"
             disabled={busy}
             onClick={save}
-            className="rounded-xl bg-primary px-4 py-2 text-sm font-black text-primary-foreground disabled:opacity-60"
+            className="rounded-xl bg-primary px-4 py-2 text-sm font-bold text-primary-foreground disabled:opacity-60"
           >
             {busy ? "Saving…" : "Save changes"}
           </button>
           <button
             type="button"
             onClick={onClose}
-            className="ms-auto rounded-xl border border-border px-4 py-2 text-sm font-bold"
+            className="ms-auto rounded-xl border border-border px-4 py-2 text-sm font-semibold"
           >
             Cancel
           </button>

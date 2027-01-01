@@ -80,7 +80,7 @@
   gap: 12px;
   min-height: 52px;
   padding: 8px 12px;
-  border: 1px solid #c4c4cb;
+  border: 1px solid var(--t-edge);
   border-radius: 12px;
   font-size: 16.5px;
   line-height: 1.3;
@@ -88,7 +88,7 @@
   transition: background 0.15s;
 }
 .sp-topics label:hover {
-  background: #f6f6f7;
+  background: var(--t-pale);
 }
 .sp-topics input {
   position: absolute;
@@ -106,20 +106,20 @@
   width: 30px;
   height: 30px;
   border-radius: 50%;
-  background: #f1f1f3;
+  background: var(--t-soft);
   font-size: 14px;
   font-style: normal;
   font-weight: 700;
 }
 .sp-topics label:has(:checked) {
   border-color: var(--fp-ink);
-  background: #ffffff;
+  background: var(--t-card);
   box-shadow: inset 0 0 0 1px var(--fp-ink);
   font-weight: 600;
 }
 .sp-topics :checked + i {
   background: var(--fp-ink);
-  color: #ffffff;
+  color: var(--t-on-ink);
 }
 .sp-topics label:has(:focus-visible) {
   outline: 3px solid var(--fp-blue);
@@ -136,7 +136,7 @@
   field-sizing: content; /* grows with the message, where the browser can */
 }
 .sp-card .au-input[aria-invalid] {
-  border-color: #be123c;
+  border-color: var(--t-bad);
 }
 .sp-hint {
   margin: -2px 0 9px;
@@ -146,14 +146,14 @@
 }
 .sp-problem {
   margin: 7px 0 0;
-  color: #a50f35;
+  color: var(--t-bad-ink);
   font-size: 15px;
   font-weight: 500;
   line-height: 1.4;
 }
 .sp-count {
   margin: -12px 0 0;
-  color: #5d5d63;
+  color: var(--t-muted);
   font-size: 15px;
 }
 .sp .sp-card .au-error {
@@ -195,7 +195,7 @@
   border-top: 1px solid var(--fp-line);
 }
 .sp-sent dt {
-  color: #5d5d63;
+  color: var(--t-muted);
   font-size: 15px;
 }
 .sp-sent dd {
@@ -214,14 +214,14 @@
   width: 100%;
   min-height: 52px;
   padding: 8px 26px;
-  border: 1px solid #c4c4cb;
+  border: 1px solid var(--t-edge);
   border-radius: 10px;
   font-size: 16.5px;
   font-weight: 600;
   cursor: pointer;
 }
 .sp-again:hover {
-  background: #f6f6f7;
+  background: var(--t-pale);
 }
 
 /* ---- The other ways ------------------------------------------------------------------------------- */
@@ -382,7 +382,7 @@ a.sp-way:hover b {
     color: #c5cfd6;
   }
   .sp .sp-reach a:focus-visible {
-    outline-color: #ffffff;
+    outline-color: var(--t-card);
   }
   .sp .au-girl {
     --h: 320px;

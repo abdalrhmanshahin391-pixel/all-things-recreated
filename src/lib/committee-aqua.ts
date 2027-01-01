@@ -105,7 +105,7 @@ export const aquaCountsQuery = queryOptions({
     if (catsError) throw catsError;
     const byCat = new Map<string, string>(((cats ?? []) as { id: string; subject_id: string }[]).map((c) => [c.id, c.subject_id]));
     if (!byCat.size) return {};
-    const { data: res, error: resError } = await supabase.from("committee_resources").select("category_id").in("category_id", [...byCat.keys()]);
+    const { data: res, error: resError } = await supabase.from("committee_resources").select("category_id").neq("kind", "folder").in("category_id", [...byCat.keys()]);
     if (resError) throw resError;
     const out: Record<string, number> = {};
     for (const r of (res ?? []) as { category_id: string }[]) {
@@ -121,6 +121,8 @@ export const aquaCountsQuery = queryOptions({
 export type AquaResource = {
   id: string;
   category_id: string;
+  /** the section it is in: a folder of the same subject */
+  parent_resource_id?: string | null;
   title: string;
   kind: "pdf" | "link" | "video" | "folder";
   file_path: string | null;
@@ -162,9 +164,11 @@ export function aquaSubjectQuery(subjectId: string) {
         ? await supabase.from("committee_resources").select("*").in("category_id", ids).order("sort_order")
         : { data: [] as AquaResource[], error: null };
       if (resError) throw resError;
+      const rows = (res ?? []) as unknown as AquaResource[];
       return {
         categories,
-        resources: ((res ?? []) as unknown as AquaResource[]).filter((r) => r.kind !== "folder"),
+        sections: rows.filter((r) => r.kind === "folder"),
+        resources: rows.filter((r) => r.kind !== "folder"),
       };
     },
     staleTime: 60_000,
@@ -198,6 +202,8 @@ export type AquaSubjectInfo = {
   module_id: string | null;
   name: string;
   icon_key: string;
+  image_url: string | null;
+  sort_order: number;
   tag_label: string | null;
   tag_color: string | null;
 };
@@ -209,7 +215,7 @@ export function aquaSubjectInfoQuery(subjectId: string) {
     queryFn: async (): Promise<AquaSubjectInfo | null> => {
       const { data } = await supabase
         .from("committee_subjects")
-        .select("id, year_id, semester_id, module_id, name, icon_key, tag_label, tag_color")
+        .select("id, year_id, semester_id, module_id, name, icon_key, image_url, sort_order, tag_label, tag_color")
         .eq("id", subjectId)
         .maybeSingle();
       return (data ?? null) as AquaSubjectInfo | null;

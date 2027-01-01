@@ -6,6 +6,7 @@ import {
   useAttempts,
   useMyCourses,
   useRecentSessions,
+  useRemoveSession,
   useSendWaiting,
 } from "@/components/study/room/data";
 import { ROOM } from "@/components/study/room/copy";
@@ -34,13 +35,11 @@ function DashboardPage() {
 
   const attempts = useAttempts(id);
   const sessions = useRecentSessions(id);
-  const { courses, isError } = useMyCourses(id, attempts.data);
+  const { courses, answers, isError } = useMyCourses(id, attempts.data);
   useSendWaiting(id);
+  const removeSession = useRemoveSession(id);
   const now = Date.now();
-  const totals = useMemo(
-    () => (attempts.data ? figures(attempts.data, Date.now()) : null),
-    [attempts.data],
-  );
+  const totals = useMemo(() => (answers ? figures(answers, Date.now()) : null), [answers]);
 
   return (
     <RoomShell place="dashboard">
@@ -57,6 +56,7 @@ function DashboardPage() {
           courses={courses}
           figures={totals}
           onDeviceOnly={sessions.data.onDeviceOnly}
+          onRemoveSession={removeSession}
         />
       )}
     </RoomShell>

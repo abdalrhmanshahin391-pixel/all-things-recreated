@@ -4,7 +4,6 @@ import { useEffect, useMemo, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Ticket, Plus, Trash2, Pencil, X, Check, Copy, Percent, DollarSign } from "lucide-react";
 import { toast } from "sonner";
-import { SiteHeader } from "@/components/SiteHeader";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import {
@@ -87,20 +86,19 @@ function AdminCouponsPage() {
     }
   }
 
-  if (loading || !user || !isAdmin) return <div className="min-h-screen bg-[#FAFAF9]" />;
+  if (loading || !user || !isAdmin) return <div className="min-h-screen bg-background" />;
 
   return (
-    <div className="min-h-screen bg-[#FAFAF9] text-slate-900">
-      <SiteHeader variant="light" />
+    <div className="min-h-screen bg-background text-foreground">
       <main className="mx-auto max-w-5xl px-6 pt-32 pb-20">
         <div className="flex items-start justify-between gap-4 mb-8">
           <div className="flex items-center gap-3">
             <div className="h-10 w-10 rounded-xl bg-amber-50 grid place-items-center">
-              <Ticket size={20} className="text-amber-600" />
+              <Ticket size={20} className="text-amber-700" />
             </div>
             <div>
-              <h1 className="text-3xl md:text-4xl font-black tracking-tight">Coupons</h1>
-              <p className="text-slate-500 text-sm mt-1">
+              <h1 className="text-3xl md:text-4xl font-bold tracking-tight">Coupons</h1>
+              <p className="text-muted-foreground text-sm mt-1">
                 Give users discounts or free access to specific courses.
               </p>
             </div>
@@ -109,7 +107,7 @@ function AdminCouponsPage() {
             <button
               onClick={handleQuickCreateTest}
               disabled={creatingTest}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full border border-amber-300 bg-amber-50 text-amber-900 text-sm font-semibold hover:bg-amber-100 disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full border border-amber-200 bg-amber-50 text-amber-700 text-sm font-semibold hover:bg-amber-100 disabled:opacity-60"
             >
               <Ticket size={15} /> {creatingTest ? "Creating…" : "+ 100% Test Coupon (FREE100)"}
             </button>
@@ -118,32 +116,32 @@ function AdminCouponsPage() {
                 setEditing(null);
                 setShowForm(true);
               }}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90"
             >
               <Plus size={16} /> New coupon
             </button>
           </div>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-sm">
+        <div className="rounded-2xl border border-border bg-card overflow-hidden">
           {fetching ? (
-            <div className="p-8 text-center text-slate-500 text-sm">Loading…</div>
+            <div className="p-8 text-center text-muted-foreground text-sm">Loading…</div>
           ) : coupons.length === 0 ? (
             <div className="p-12 text-center space-y-3">
-              <Ticket size={32} className="mx-auto text-slate-300 mb-1" />
-              <p className="text-slate-500 text-sm">No coupons yet. Create your first one.</p>
+              <Ticket size={32} className="mx-auto text-muted-foreground mb-1" />
+              <p className="text-muted-foreground text-sm">No coupons yet. Create your first one.</p>
               <div>
                 <button
                   onClick={handleQuickCreateTest}
                   disabled={creatingTest}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-amber-300 bg-amber-50 text-amber-900 text-xs font-semibold hover:bg-amber-100 disabled:opacity-60"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-amber-200 bg-amber-50 text-amber-700 text-xs font-semibold hover:bg-amber-100 disabled:opacity-60"
                 >
                   <Ticket size={14} /> {creatingTest ? "Creating…" : "Create 100% Free Test Coupon (FREE100)"}
                 </button>
               </div>
             </div>
           ) : (
-            <ul className="divide-y divide-slate-100">
+            <ul className="divide-y divide-border">
               {coupons.map((c) => (
                 <li key={c.id} className="px-5 py-4">
                   <div className="flex flex-wrap items-center gap-4">
@@ -152,23 +150,23 @@ function AdminCouponsPage() {
                         navigator.clipboard.writeText(c.code);
                         toast.success("Copied");
                       }}
-                      className="inline-flex items-center gap-1.5 font-mono font-bold text-sm px-3 py-1.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 hover:bg-amber-100"
+                      className="inline-flex items-center gap-1.5 font-mono font-semibold text-sm px-3 py-1.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-700 hover:bg-amber-100"
                     >
                       {c.code}
                       <Copy size={11} className="opacity-50" />
                     </button>
-                    <div className="inline-flex items-center gap-1 text-sm font-semibold text-slate-700">
+                    <div className="inline-flex items-center gap-1 text-sm font-semibold text-foreground">
                       {c.discount_type === "percent" ? (
                         <><Percent size={13} /> {c.discount_value}% off</>
                       ) : (
                         <><DollarSign size={13} /> ${c.discount_value.toFixed(2)} off</>
                       )}
                     </div>
-                    <div className="text-xs text-slate-500">
+                    <div className="text-xs text-muted-foreground">
                       Used {c.used_count}
                       {c.max_uses ? ` / ${c.max_uses}` : ""}
                     </div>
-                    <div className="text-xs text-slate-500 flex-1 min-w-0">
+                    <div className="text-xs text-muted-foreground flex-1 min-w-0">
                       {c.courses.length === 0 ? (
                         <span className="italic">All courses</span>
                       ) : (
@@ -178,10 +176,10 @@ function AdminCouponsPage() {
                       )}
                     </div>
                     <span
-                      className={`text-[10px] font-black uppercase tracking-wider px-2 py-1 rounded-full ${
+                      className={`text-xs font-bold first-letter:uppercase px-2 py-1 rounded-full ${
                         c.is_active
                           ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                          : "bg-slate-100 text-slate-500 border border-slate-200"
+                          : "bg-muted text-muted-foreground border border-border"
                       }`}
                     >
                       {c.is_active ? "Active" : "Off"}
@@ -192,13 +190,13 @@ function AdminCouponsPage() {
                           setEditing(c);
                           setShowForm(true);
                         }}
-                        className="grid place-items-center h-8 w-8 rounded-lg hover:bg-slate-100 text-slate-600"
+                        className="grid place-items-center h-8 w-8 rounded-lg hover:bg-muted text-muted-foreground"
                       >
                         <Pencil size={13} />
                       </button>
                       <button
                         onClick={() => handleDelete(c.id)}
-                        className="grid place-items-center h-8 w-8 rounded-lg hover:bg-rose-50 text-rose-600"
+                        className="grid place-items-center h-8 w-8 rounded-lg hover:bg-rose-100 text-rose-700"
                       >
                         <Trash2 size={13} />
                       </button>
@@ -290,29 +288,29 @@ function CouponForm({
 
   return (
     <div className="fixed inset-0 z-50 grid place-items-center bg-black/50 p-4">
-      <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl bg-white shadow-2xl">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 sticky top-0 bg-white z-10">
-          <h2 className="text-lg font-bold">{coupon ? "Edit coupon" : "New coupon"}</h2>
-          <button onClick={onClose} className="grid place-items-center h-8 w-8 rounded-lg hover:bg-slate-100">
+      <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl bg-card shadow-2xl">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-border sticky top-0 bg-card z-10">
+          <h2 className="text-lg font-semibold">{coupon ? "Edit coupon" : "New coupon"}</h2>
+          <button onClick={onClose} className="grid place-items-center h-8 w-8 rounded-lg hover:bg-muted">
             <X size={16} />
           </button>
         </div>
         <div className="p-6 space-y-5">
           <div>
-            <label className="text-xs font-bold uppercase tracking-widest text-slate-500 mb-1.5 block">
+            <label className="text-xs font-semibold first-letter:uppercase text-muted-foreground mb-1.5 block">
               Code
             </label>
             <input
               value={code}
               onChange={(e) => setCode(e.target.value.toUpperCase())}
               placeholder="WELCOME2025"
-              className="w-full rounded-lg border border-slate-200 px-3 py-2 font-mono uppercase text-sm outline-none focus:border-indigo-500"
+              className="w-full rounded-lg border border-border px-3 py-2 font-mono uppercase text-sm outline-none focus:border-primary"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-xs font-bold uppercase tracking-widest text-slate-500 mb-1.5 block">
+              <label className="text-xs font-semibold first-letter:uppercase text-muted-foreground mb-1.5 block">
                 Discount type
               </label>
               <div className="flex gap-2">
@@ -320,8 +318,8 @@ function CouponForm({
                   onClick={() => setType("percent")}
                   className={`flex-1 py-2 rounded-lg border text-sm font-semibold ${
                     type === "percent"
-                      ? "bg-indigo-600 text-white border-indigo-600"
-                      : "bg-white border-slate-200 text-slate-600"
+                      ? "bg-primary text-primary-foreground border-primary"
+                      : "bg-card border-border text-muted-foreground"
                   }`}
                 >
                   Percent
@@ -330,8 +328,8 @@ function CouponForm({
                   onClick={() => setType("fixed")}
                   className={`flex-1 py-2 rounded-lg border text-sm font-semibold ${
                     type === "fixed"
-                      ? "bg-indigo-600 text-white border-indigo-600"
-                      : "bg-white border-slate-200 text-slate-600"
+                      ? "bg-primary text-primary-foreground border-primary"
+                      : "bg-card border-border text-muted-foreground"
                   }`}
                 >
                   Fixed $
@@ -339,22 +337,22 @@ function CouponForm({
               </div>
             </div>
             <div>
-              <label className="text-xs font-bold uppercase tracking-widest text-slate-500 mb-1.5 block">
+              <label className="text-xs font-semibold first-letter:uppercase text-muted-foreground mb-1.5 block">
                 Value {type === "percent" ? "(0–100)" : "(USD)"}
               </label>
               <input
                 type="number"
                 value={value}
                 onChange={(e) => setValue(e.target.value)}
-                className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-indigo-500"
+                className="w-full rounded-lg border border-border px-3 py-2 text-sm outline-none focus:border-primary"
               />
-              <p className="text-[11px] text-slate-500 mt-1">100% = free access</p>
+              <p className="text-xs text-muted-foreground mt-1">100% = free access</p>
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-xs font-bold uppercase tracking-widest text-slate-500 mb-1.5 block">
+              <label className="text-xs font-semibold first-letter:uppercase text-muted-foreground mb-1.5 block">
                 Max uses (optional)
               </label>
               <input
@@ -362,7 +360,7 @@ function CouponForm({
                 value={maxUses}
                 onChange={(e) => setMaxUses(e.target.value)}
                 placeholder="Unlimited"
-                className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-indigo-500"
+                className="w-full rounded-lg border border-border px-3 py-2 text-sm outline-none focus:border-primary"
               />
             </div>
             <div className="flex items-end">
@@ -371,7 +369,7 @@ function CouponForm({
                   type="checkbox"
                   checked={isActive}
                   onChange={(e) => setIsActive(e.target.checked)}
-                  className="h-4 w-4 rounded border-slate-300"
+                  className="h-4 w-4 rounded border-border"
                 />
                 <span className="font-semibold">Active</span>
               </label>
@@ -380,31 +378,31 @@ function CouponForm({
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-xs font-bold uppercase tracking-widest text-slate-500 mb-1.5 block">
+              <label className="text-xs font-semibold first-letter:uppercase text-muted-foreground mb-1.5 block">
                 Starts (optional)
               </label>
               <input
                 type="datetime-local"
                 value={startsAt}
                 onChange={(e) => setStartsAt(e.target.value)}
-                className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-indigo-500"
+                className="w-full rounded-lg border border-border px-3 py-2 text-sm outline-none focus:border-primary"
               />
             </div>
             <div>
-              <label className="text-xs font-bold uppercase tracking-widest text-slate-500 mb-1.5 block">
+              <label className="text-xs font-semibold first-letter:uppercase text-muted-foreground mb-1.5 block">
                 Expires (optional)
               </label>
               <input
                 type="datetime-local"
                 value={expiresAt}
                 onChange={(e) => setExpiresAt(e.target.value)}
-                className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-indigo-500"
+                className="w-full rounded-lg border border-border px-3 py-2 text-sm outline-none focus:border-primary"
               />
             </div>
           </div>
 
           <div>
-            <label className="text-xs font-bold uppercase tracking-widest text-slate-500 mb-1.5 block">
+            <label className="text-xs font-semibold first-letter:uppercase text-muted-foreground mb-1.5 block">
               Applies to
             </label>
             <label className="inline-flex items-center gap-2 mb-2 cursor-pointer">
@@ -412,15 +410,15 @@ function CouponForm({
                 type="checkbox"
                 checked={applyAll}
                 onChange={(e) => setApplyAll(e.target.checked)}
-                className="h-4 w-4 rounded border-slate-300"
+                className="h-4 w-4 rounded border-border"
               />
               <span className="text-sm font-semibold">All courses</span>
             </label>
             {!applyAll && (
-              <div className="rounded-lg border border-slate-200 max-h-56 overflow-y-auto">
+              <div className="rounded-lg border border-border max-h-56 overflow-y-auto">
                 {grouped.map(([year, list]) => (
                   <div key={year}>
-                    <div className="px-3 py-1.5 bg-slate-50 text-[10px] font-black uppercase tracking-widest text-slate-500">
+                    <div className="px-3 py-1.5 bg-muted text-xs font-bold first-letter:uppercase text-muted-foreground">
                       Year {year}
                     </div>
                     {list.map((c) => {
@@ -428,7 +426,7 @@ function CouponForm({
                       return (
                         <label
                           key={c.id}
-                          className="flex items-center gap-2 px-3 py-2 cursor-pointer hover:bg-slate-50 text-sm"
+                          className="flex items-center gap-2 px-3 py-2 cursor-pointer hover:bg-muted text-sm"
                         >
                           <input
                             type="checkbox"
@@ -441,7 +439,7 @@ function CouponForm({
                                 return s;
                               });
                             }}
-                            className="h-4 w-4 rounded border-slate-300"
+                            className="h-4 w-4 rounded border-border"
                           />
                           <span className="capitalize">{c.title}</span>
                         </label>
@@ -454,17 +452,17 @@ function CouponForm({
           </div>
         </div>
 
-        <div className="flex justify-end gap-2 px-6 py-4 border-t border-slate-100 bg-slate-50 sticky bottom-0">
+        <div className="flex justify-end gap-2 px-6 py-4 border-t border-border bg-muted sticky bottom-0">
           <button
             onClick={onClose}
-            className="px-4 py-2 rounded-lg border border-slate-200 bg-white text-sm font-semibold text-slate-700 hover:bg-slate-50"
+            className="px-4 py-2 rounded-lg border border-border bg-card text-sm font-semibold text-foreground hover:bg-muted"
           >
             Cancel
           </button>
           <button
             onClick={handleSubmit}
             disabled={saving}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 disabled:opacity-50"
           >
             <Check size={14} /> {saving ? "Saving…" : coupon ? "Save changes" : "Create coupon"}
           </button>

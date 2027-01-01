@@ -1,7 +1,8 @@
+import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, BookOpen } from "lucide-react";
-import { SiteHeader } from "@/components/SiteHeader";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { GuideMarkdown } from "@/components/guides/GuideMarkdown";
+import { Bar } from "@/components/universities/parts";
 import {
   GUIDE_LANGS,
   GUIDE_LANG_LABEL,
@@ -10,21 +11,29 @@ import {
   type GuideLang,
   type LocalizedGuide,
 } from "@/lib/guides";
+import "@/components/home/front/front.css";
+import "@/components/guides/guides.css";
+
+/** The home page's paper, bar and type. */
+function Page({ lang, children }: { lang: GuideLang; children: ReactNode }) {
+  return (
+    <div className="fp fp-paper gd min-h-screen" lang={lang}>
+      <Bar />
+      <main className="fp-wrap">{children}</main>
+    </div>
+  );
+}
 
 function LangSwitcher({ lang, slug }: { lang: GuideLang; slug?: string }) {
   return (
-    <nav aria-label="Language" className="flex flex-wrap items-center gap-2">
+    <nav aria-label="Language" className="gd-langs">
       {GUIDE_LANGS.map((l) => (
         <Link
           key={l}
           to={guidePath(l, slug)}
-          className={
-            "rounded-full border px-3 py-1 text-xs font-semibold transition " +
-            (l === lang
-              ? "border-primary bg-primary/10 text-primary"
-              : "border-border text-muted-foreground hover:text-foreground")
-          }
+          aria-current={l === lang ? "true" : undefined}
           hrefLang={l}
+          lang={l}
         >
           {GUIDE_LANG_LABEL[l]}
         </Link>
@@ -33,108 +42,74 @@ function LangSwitcher({ lang, slug }: { lang: GuideLang; slug?: string }) {
   );
 }
 
+const arrow = <ArrowRight size={18} strokeWidth={2.4} aria-hidden="true" />;
+
 export function GuidesHub({ lang, guides }: { lang: GuideLang; guides: LocalizedGuide[] }) {
   const copy = HUB_COPY[lang];
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      <SiteHeader />
-      <main className="mx-auto max-w-4xl px-4 pb-24 pt-28 md:px-8">
-        <LangSwitcher lang={lang} />
-        <h1
-          className="mt-6 font-display font-black lowercase leading-[1.05]"
-          style={{ fontSize: "clamp(2rem, 5vw, 3.25rem)" }}
-        >
-          {copy.heading}
-        </h1>
-        <p className="mt-4 max-w-2xl text-muted-foreground">{copy.intro}</p>
-
-        {guides.length === 0 ? (
-          <p className="mt-12 text-muted-foreground">{copy.empty}</p>
-        ) : (
-          <ul className="mt-12 grid gap-4">
-            {guides.map((g) => (
-              <li key={g.id}>
-                <Link
-                  to={guidePath(lang, g.slug)}
-                  className="group block rounded-2xl border-2 border-border bg-card p-5 transition hover:border-primary/60"
-                >
-                  <div className="flex items-start gap-3">
-                    <BookOpen className="mt-1 size-5 shrink-0 text-primary" aria-hidden="true" />
-                    <div className="min-w-0">
-                      <h2 className="text-lg font-bold">{g.title}</h2>
-                      {g.summary ? (
-                        <p className="mt-1 text-sm text-muted-foreground">{g.summary}</p>
-                      ) : null}
-                      <span className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-primary">
-                        {copy.read}
-                        <ArrowRight className="size-4 transition group-hover:translate-x-0.5" aria-hidden="true" />
-                      </span>
-                    </div>
-                  </div>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
-      </main>
-    </div>
+    <Page lang={lang}>
+      <LangSwitcher lang={lang} />
+      <h1>{copy.heading}</h1>
+      <p className="gd-lead">{copy.intro}</p>
+      {guides.length === 0 ? (
+        <p className="gd-lead">{copy.empty}</p>
+      ) : (
+        <ul className="gd-list">
+          {guides.map((g) => (
+            <li key={g.id}>
+              <div>
+                <h2>{g.title}</h2>
+                {g.summary ? <p>{g.summary}</p> : null}
+              </div>
+              <Link
+                to={guidePath(lang, g.slug)}
+                className="fp-btn"
+                aria-label={`${copy.read}: ${g.title}`}
+              >
+                {copy.read}
+                {arrow}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Page>
   );
 }
 
-export function GuideArticle({
-  lang,
-  guide,
-}: {
-  lang: GuideLang;
-  guide: LocalizedGuide | null;
-}) {
+export function GuideArticle({ lang, guide }: { lang: GuideLang; guide: LocalizedGuide | null }) {
   const copy = HUB_COPY[lang];
+  if (!guide) {
+    return (
+      <Page lang={lang}>
+        <h1>Not found</h1>
+        <p className="gd-lead">{copy.empty}</p>
+        <Link to={guidePath(lang)} className="fp-btn">
+          {copy.heading}
+        </Link>
+      </Page>
+    );
+  }
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      <SiteHeader />
-      <main className="mx-auto max-w-3xl px-4 pb-24 pt-28 md:px-8">
-        {!guide ? (
-          <>
-            <h1 className="text-2xl font-bold">Not found</h1>
-            <p className="mt-3 text-muted-foreground">{copy.empty}</p>
-            <Link to={guidePath(lang)} className="mt-6 inline-block font-semibold text-primary">
-              {copy.heading}
-            </Link>
-          </>
-        ) : (
-          <>
-            <LangSwitcher lang={lang} slug={guide.slug} />
-            <Link
-              to={guidePath(lang)}
-              className="mt-6 inline-block text-sm font-semibold text-muted-foreground hover:text-foreground"
-            >
-              ← {copy.heading}
-            </Link>
-            <h1
-              className="mt-4 font-display font-black leading-[1.1]"
-              style={{ fontSize: "clamp(1.75rem, 4vw, 2.75rem)" }}
-            >
-              {guide.title}
-            </h1>
-            {guide.summary ? (
-              <p className="mt-4 text-lg text-muted-foreground">{guide.summary}</p>
-            ) : null}
-            <article className="mt-10">
-              <GuideMarkdown body={guide.body} />
-            </article>
-            {guide.courseId ? (
-              <Link
-                to="/courses/$courseId"
-                params={{ courseId: guide.courseId }}
-                className="mt-12 inline-flex items-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-bold text-primary-foreground"
-              >
-                {copy.read}
-                <ArrowRight className="size-4" aria-hidden="true" />
-              </Link>
-            ) : null}
-          </>
-        )}
-      </main>
-    </div>
+    <Page lang={lang}>
+      <div className="gd-read">
+        <Link to={guidePath(lang)} className="gd-back">
+          <ArrowLeft size={18} strokeWidth={2.2} aria-hidden="true" />
+          {copy.heading}
+        </Link>
+        <LangSwitcher lang={lang} slug={guide.slug} />
+        <h1>{guide.title}</h1>
+        {guide.summary ? <p className="gd-lead">{guide.summary}</p> : null}
+        <article>
+          <GuideMarkdown body={guide.body} />
+        </article>
+        {guide.courseId ? (
+          <Link to="/courses/$courseId" params={{ courseId: guide.courseId }} className="fp-btn">
+            {copy.read}
+            {arrow}
+          </Link>
+        ) : null}
+      </div>
+    </Page>
   );
 }

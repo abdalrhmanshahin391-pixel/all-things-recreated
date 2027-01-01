@@ -20,7 +20,15 @@
   top: calc(-1 * var(--glass) - 6px);
   z-index: 10;
   margin: 24px calc(var(--sr-side) * -1) 0;
-  background: #ffffff;
+}
+/* The page has no flat colour to hide behind: what passes under the labels is blurred away. */
+.cs-tray::before {
+  position: absolute;
+  inset: 0 0 -10px;
+  z-index: -1;
+  backdrop-filter: blur(16px);
+  mask-image: linear-gradient(to top, transparent, #000000 20px);
+  content: "";
 }
 .cs-tray ul {
   display: grid;
@@ -38,7 +46,7 @@
   display: block;
   padding: 6px 6px 0;
   border-radius: 10px;
-  background: #ffffff;
+  background: var(--t-card);
   box-shadow: inset 0 0 0 1px var(--sr-line);
   color: var(--sr-ink);
   text-decoration: none;
@@ -84,10 +92,10 @@
 }
 .cs-slide[aria-current] .cs-label {
   background: var(--sr-ink);
-  color: #ffffff;
+  color: var(--t-on-ink);
 }
 .cs-slide[aria-current] .cs-label small {
-  color: #c5cfd6;
+  color: var(--t-on-ink-2);
 }
 .cs-slide[data-off] {
   opacity: 0.4;
@@ -123,9 +131,9 @@
   grid-template-columns: 112px minmax(0, 1fr);
   overflow: hidden;
   border-radius: 16px;
-  background: #ffffff;
+  background: var(--t-card);
   box-shadow:
-    0 0 0 1px rgb(18 17 23 / 0.08),
+    0 0 0 1px rgb(var(--t-ink-rgb) / 0.08),
     0 16px 32px -24px rgb(18 17 23 / 0.35);
   color: var(--sr-ink);
   text-decoration: none;
@@ -163,7 +171,7 @@
   max-width: calc(100% - 16px);
   padding: 3px 8px;
   border-radius: 6px;
-  background: #ffffff;
+  background: var(--t-card);
   color: var(--sr-ink);
   font-size: 13px;
   font-weight: 600;
@@ -194,6 +202,10 @@
   font-size: 14.5px;
   line-height: 1.45;
 }
+.cs-body small strong {
+  color: var(--sr-ink);
+  font-weight: 700;
+}
 .cs-foot {
   margin-top: auto;
   padding-top: 10px;
@@ -211,7 +223,7 @@
   align-items: center;
   gap: 0 8px;
   min-height: 44px;
-  color: var(--sr-blue);
+  color: var(--t-link);
   font-size: 16px;
   font-weight: 700;
 }
@@ -253,8 +265,23 @@
   font-size: 17px;
 }
 .cs-recall .sr-btn {
-  background: #ffffff;
+  background: var(--t-card);
   color: var(--sr-ink);
+}
+
+/* ---- On the stained paper: what was drawn on white gets its own white, and quiet words are darker. --- */
+.fp-paper .sr-main {
+  --sr-muted: var(--t-ink-2);
+  --sr-line: rgb(var(--t-ink-rgb) / 0.14);
+}
+.fp-paper :is(.sr-search, .sr-tabs button:not([aria-pressed="true"])) {
+  background: var(--t-card);
+}
+.fp-paper .cs-blank :is(div, li) {
+  background: rgb(var(--t-card-rgb) / 0.6);
+}
+.fp-paper .cs-blank .cs-grid {
+  background: none;
 }
 
 /* ---- Before the courses are here ------------------------------------------------------------- */

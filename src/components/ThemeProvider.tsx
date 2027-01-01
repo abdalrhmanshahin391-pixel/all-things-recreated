@@ -1,34 +1,17 @@
-import { createContext, useContext, type ReactNode } from "react";
+import { useEffect, useSyncExternalStore, type ReactNode } from "react";
+import { getTheme, keepTheme, setTheme, watchTheme, type Theme } from "@/lib/theme";
 
-type Theme = "light" | "dark";
-
-type Ctx = {
-  theme: Theme;
-  setTheme: (t: Theme) => void;
-  toggle: () => void;
-};
-
-const ThemeContext = createContext<Ctx | null>(null);
-
-/**
- * Light-mode only. Dark mode is intentionally disabled site-wide.
- * The hooks remain so existing components keep compiling, but
- * setTheme/toggle are no-ops. No effects, no localStorage reads — the
- * root shell ships clean light HTML, so there is nothing to reconcile.
- */
-export function ThemeProvider({ children }: { children: ReactNode }) {
-  const value: Ctx = {
-    theme: "light",
-    setTheme: () => {},
-    toggle: () => {},
+/** Light or dark, and the way to change it. The server draws the light one; <head> has already put the class on. */
+export function useTheme(): { theme: Theme; dark: boolean; toggle: () => void } {
+  const theme = useSyncExternalStore(watchTheme, getTheme, () => "light" as const);
+  return {
+    theme,
+    dark: theme === "dark",
+    toggle: () => setTheme(theme === "dark" ? "light" : "dark"),
   };
-  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }
 
-export function useTheme(): Ctx {
-  const ctx = useContext(ThemeContext);
-  if (!ctx) {
-    return { theme: "light", setTheme: () => {}, toggle: () => {} };
-  }
-  return ctx;
+export function ThemeProvider({ children }: { children: ReactNode }) {
+  useEffect(keepTheme, []);
+  return <>{children}</>;
 }

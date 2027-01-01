@@ -1,13 +1,15 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { useCatalogue, type CatalogueYear } from "@/components/study/room/catalogue";
 import { RECALL as c } from "@/components/study/room/menu-copy";
+import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import "@/components/study/room/room.css";
 import "@/components/study/room/courses.css";
 
 type Kind = "question" | "points";
-export type RecallYearGroup = {
+type RecallYearGroup = {
   year: number;
   label: string;
   courses: { id: string; title: string }[];
@@ -15,13 +17,76 @@ export type RecallYearGroup = {
 
 const OTHER = "__other__";
 
+const toGroups = (years: CatalogueYear[] = []): RecallYearGroup[] =>
+  years.map((y) => ({
+    year: y.year,
+    label: y.name,
+    courses: y.courses.map((x) => ({ id: x.id, title: x.title })),
+  }));
+
+/** The invitation at the end of the courses page. */
+export function ExamRecall({ years }: { years: CatalogueYear[] }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <section className="cs-recall" aria-labelledby="cs-recall-title">
+      <div>
+        <h2 id="cs-recall-title">{c.title}</h2>
+        <p>{c.text}</p>
+      </div>
+      <button type="button" className="sr-btn" onClick={() => setOpen(true)}>
+        {c.button}
+      </button>
+      <RecallDialog open={open} onOpenChange={setOpen}>
+        <RecallForm groups={toGroups(years)} onClose={() => setOpen(false)} />
+      </RecallDialog>
+    </section>
+  );
+}
+
+/** The same form opened from the side menu, on any page: it reads the courses itself. */
+export function MenuRecall({
+  open,
+  onOpenChange,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
+  return (
+    <RecallDialog open={open} onOpenChange={onOpenChange}>
+      <MenuRecallForm onClose={() => onOpenChange(false)} />
+    </RecallDialog>
+  );
+}
+
+function MenuRecallForm({ onClose }: { onClose: () => void }) {
+  const { isAdmin } = useAuth();
+  const { years } = useCatalogue(isAdmin);
+  return <RecallForm groups={toGroups(years)} onClose={onClose} />;
+}
+
+/** What is inside is there only while it is open, so the form always starts empty. */
+function RecallDialog({
+  open,
+  onOpenChange,
+  children,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  children: ReactNode;
+}) {
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sr sr-dialog">{children}</DialogContent>
+    </Dialog>
+  );
+}
+
 /**
  * "Exam recall": anyone (signed in or not) sends a question or the points an
  * exam asked about. Saved in support_requests with category "exam_recall";
- * the team reviews them in Admin → Support (filter "Exam recalls").
+ * the team reads them in Admin → Exam Recalls (lib/exam-recalls.ts takes the message apart again).
  */
-export function ExamRecall({ groups }: { groups: RecallYearGroup[] }) {
-  const [open, setOpen] = useState(false);
+function RecallForm({ groups, onClose }: { groups: RecallYearGroup[]; onClose: () => void }) {
   const [year, setYear] = useState("");
   const [yearOther, setYearOther] = useState("");
   const [course, setCourse] = useState("");
@@ -37,12 +102,11 @@ export function ExamRecall({ groups }: { groups: RecallYearGroup[] }) {
   const [done, setDone] = useState(false);
 
   useEffect(() => {
-    if (!open) return;
     supabase.auth.getSession().then(({ data }) => {
       setUserEmail(data?.session?.user?.email ?? null);
       setUserId(data?.session?.user?.id ?? null);
     });
-  }, [open]);
+  }, []);
 
   const group = useMemo(() => groups.find((g) => String(g.year) === year), [groups, year]);
 
@@ -116,191 +180,162 @@ export function ExamRecall({ groups }: { groups: RecallYearGroup[] }) {
   }
 
   return (
-    <section className="cs-recall" aria-labelledby="cs-recall-title">
-      <div>
-        <h2 id="cs-recall-title">{c.title}</h2>
-        <p>{c.text}</p>
-      </div>
-      <button
-        type="button"
-        className="sr-btn"
-        onClick={() => {
-          reset();
-          setOpen(true);
-        }}
-      >
-        {c.button}
-      </button>
-
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="sr sr-dialog">
-          {done ? (
-            <>
-              <DialogTitle>{c.thanks}</DialogTitle>
-              <DialogDescription>{c.thanksText}</DialogDescription>
-              <div className="sr-dialog-go">
-                <button type="button" className="sr-btn sr-btn-quiet" onClick={reset}>
-                  Add another
-                </button>
-                <button type="button" className="sr-btn" onClick={() => setOpen(false)}>
-                  Close
-                </button>
+    <>
+      {done ? (
+        <>
+          <DialogTitle>{c.thanks}</DialogTitle>
+          <DialogDescription>{c.thanksText}</DialogDescription>
+          <div className="sr-dialog-go">
+            <button type="button" className="sr-btn sr-btn-quiet" onClick={reset}>
+              Add another
+            </button>
+            <button type="button" className="sr-btn" onClick={onClose}>
+              Close
+            </button>
+          </div>
+        </>
+      ) : (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            void submit();
+          }}
+        >
+          <DialogTitle>{c.dialog}</DialogTitle>
+          <DialogDescription>{c.intro}</DialogDescription>
+          <div className="sr-fields">
+            <label className="sr-field sr-field-half">
+              <span>Year</span>
+              <select
+                value={year}
+                onChange={(e) => {
+                  setYear(e.target.value);
+                  setCourse("");
+                }}
+              >
+                <option value="">Choose the year</option>
+                {groups.map((g) => (
+                  <option key={g.year} value={String(g.year)}>
+                    {g.label}
+                  </option>
+                ))}
+                <option value={OTHER}>Other</option>
+              </select>
+            </label>
+            <label className="sr-field sr-field-half">
+              <span>Course</span>
+              {year === OTHER ? (
+                <input
+                  placeholder="Write its name"
+                  value={courseOther}
+                  maxLength={120}
+                  onChange={(e) => setCourseOther(e.target.value)}
+                />
+              ) : (
+                <select value={course} disabled={!year} onChange={(e) => setCourse(e.target.value)}>
+                  <option value="">{year ? "Choose the course" : "Choose the year first"}</option>
+                  {group?.courses.map((x) => (
+                    <option key={x.id} value={x.id}>
+                      {x.title}
+                    </option>
+                  ))}
+                  <option value={OTHER}>Other</option>
+                </select>
+              )}
+            </label>
+            {year === OTHER && (
+              <label className="sr-field">
+                <span>Which year?</span>
+                <input
+                  placeholder="For example, 2nd year"
+                  value={yearOther}
+                  maxLength={60}
+                  onChange={(e) => setYearOther(e.target.value)}
+                />
+              </label>
+            )}
+            {year !== OTHER && course === OTHER && (
+              <label className="sr-field">
+                <span>Name of the course</span>
+                <input
+                  value={courseOther}
+                  maxLength={120}
+                  onChange={(e) => setCourseOther(e.target.value)}
+                />
+              </label>
+            )}
+            <fieldset className="sr-field">
+              <legend>What do you remember?</legend>
+              <div className="sr-pair">
+                {(
+                  [
+                    ["question", "A full question"],
+                    ["points", "Exam points"],
+                  ] as const
+                ).map(([k, l]) => (
+                  <label key={k} className="sr-pick">
+                    <input
+                      type="radio"
+                      name="recall-kind"
+                      checked={kind === k}
+                      onChange={() => setKind(k)}
+                    />
+                    <b>{l}</b>
+                  </label>
+                ))}
               </div>
-            </>
-          ) : (
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                void submit();
-              }}
-            >
-              <DialogTitle>{c.dialog}</DialogTitle>
-              <DialogDescription>{c.intro}</DialogDescription>
-              <div className="sr-fields">
-                <label className="sr-field sr-field-half">
-                  <span>Year</span>
-                  <select
-                    value={year}
-                    onChange={(e) => {
-                      setYear(e.target.value);
-                      setCourse("");
-                    }}
-                  >
-                    <option value="">Choose the year</option>
-                    {groups.map((g) => (
-                      <option key={g.year} value={String(g.year)}>
-                        {g.label}
-                      </option>
-                    ))}
-                    <option value={OTHER}>Other</option>
-                  </select>
-                </label>
-                <label className="sr-field sr-field-half">
-                  <span>Course</span>
-                  {year === OTHER ? (
-                    <input
-                      placeholder="Write its name"
-                      value={courseOther}
-                      maxLength={120}
-                      onChange={(e) => setCourseOther(e.target.value)}
-                    />
-                  ) : (
-                    <select
-                      value={course}
-                      disabled={!year}
-                      onChange={(e) => setCourse(e.target.value)}
-                    >
-                      <option value="">
-                        {year ? "Choose the course" : "Choose the year first"}
-                      </option>
-                      {group?.courses.map((x) => (
-                        <option key={x.id} value={x.id}>
-                          {x.title}
-                        </option>
-                      ))}
-                      <option value={OTHER}>Other</option>
-                    </select>
-                  )}
-                </label>
-                {year === OTHER && (
-                  <label className="sr-field">
-                    <span>Which year?</span>
-                    <input
-                      placeholder="For example, 2nd year"
-                      value={yearOther}
-                      maxLength={60}
-                      onChange={(e) => setYearOther(e.target.value)}
-                    />
-                  </label>
-                )}
-                {year !== OTHER && course === OTHER && (
-                  <label className="sr-field">
-                    <span>Name of the course</span>
-                    <input
-                      value={courseOther}
-                      maxLength={120}
-                      onChange={(e) => setCourseOther(e.target.value)}
-                    />
-                  </label>
-                )}
-                <fieldset className="sr-field">
-                  <legend>What do you remember?</legend>
-                  <div className="sr-pair">
-                    {(
-                      [
-                        ["question", "A full question"],
-                        ["points", "Exam points"],
-                      ] as const
-                    ).map(([k, l]) => (
-                      <label key={k} className="sr-pick">
-                        <input
-                          type="radio"
-                          name="recall-kind"
-                          checked={kind === k}
-                          onChange={() => setKind(k)}
-                        />
-                        <b>{l}</b>
-                      </label>
-                    ))}
-                  </div>
-                </fieldset>
-                <label className="sr-field">
-                  <span>{kind === "question" ? "The question" : "The points"}</span>
-                  <textarea
-                    placeholder={
-                      kind === "question"
-                        ? "The question and the options you remember"
-                        : "The topics the exam focused on"
-                    }
-                    value={text}
-                    maxLength={3000}
-                    onChange={(e) => setText(e.target.value)}
-                  />
-                </label>
-                {kind === "question" && (
-                  <label className="sr-field">
-                    <span>
-                      Correct answer <em>optional</em>
-                    </span>
-                    <input
-                      value={answer}
-                      maxLength={500}
-                      onChange={(e) => setAnswer(e.target.value)}
-                    />
-                  </label>
-                )}
-                <label className="sr-field">
-                  <span>
-                    Which exam? <em>optional</em>
-                  </span>
-                  <input
-                    placeholder="For example, midterm 2026"
-                    value={exam}
-                    maxLength={120}
-                    onChange={(e) => setExam(e.target.value)}
-                  />
-                </label>
-                {!userEmail && (
-                  <label className="sr-field">
-                    <span>
-                      Email for a reply <em>optional</em>
-                    </span>
-                    <input
-                      type="email"
-                      value={contact}
-                      maxLength={200}
-                      onChange={(e) => setContact(e.target.value)}
-                    />
-                  </label>
-                )}
-              </div>
-              <button type="submit" className="sr-btn sr-dialog-send" disabled={busy}>
-                {busy ? "Sending" : "Send recall"}
-              </button>
-            </form>
-          )}
-        </DialogContent>
-      </Dialog>
-    </section>
+            </fieldset>
+            <label className="sr-field">
+              <span>{kind === "question" ? "The question" : "The points"}</span>
+              <textarea
+                placeholder={
+                  kind === "question"
+                    ? "The question and the options you remember"
+                    : "The topics the exam focused on"
+                }
+                value={text}
+                maxLength={3000}
+                onChange={(e) => setText(e.target.value)}
+              />
+            </label>
+            {kind === "question" && (
+              <label className="sr-field">
+                <span>
+                  Correct answer <em>optional</em>
+                </span>
+                <input value={answer} maxLength={500} onChange={(e) => setAnswer(e.target.value)} />
+              </label>
+            )}
+            <label className="sr-field">
+              <span>
+                Which exam? <em>optional</em>
+              </span>
+              <input
+                placeholder="For example, midterm 2026"
+                value={exam}
+                maxLength={120}
+                onChange={(e) => setExam(e.target.value)}
+              />
+            </label>
+            {!userEmail && (
+              <label className="sr-field">
+                <span>
+                  Email for a reply <em>optional</em>
+                </span>
+                <input
+                  type="email"
+                  value={contact}
+                  maxLength={200}
+                  onChange={(e) => setContact(e.target.value)}
+                />
+              </label>
+            )}
+          </div>
+          <button type="submit" className="sr-btn sr-dialog-send" disabled={busy}>
+            {busy ? "Sending" : "Send recall"}
+          </button>
+        </form>
+      )}
+    </>
   );
 }

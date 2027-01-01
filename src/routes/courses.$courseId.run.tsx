@@ -21,7 +21,7 @@ import { MoveQuestionControl, type CourseSectionGroup } from "@/components/cours
 import { moveSingleCourseQuestion } from "@/lib/course-sorter.functions";
 import { ReportQuestionModal } from "@/components/ReportQuestionModal";
 import { loadCourseRunQuestionsServerFn } from "@/lib/course-enrollment.functions";
-import { ReadRoom } from "@/components/study/room/ReadRoom";
+import { StudyRoom } from "@/components/study/room/StudyRoom";
 import { ChallengeGate, useExcludedSubjects } from "@/components/challenge/ChallengeGate";
 import { ensureFreeEnrollment } from "@/lib/course-access";
 import { formatQuestionStem, ensureCombinedStemWithStatements, remapExplanationLetters } from "@/lib/question-format";
@@ -59,7 +59,7 @@ export const Route = createFileRoute("/courses/$courseId/run")({
     duration: Math.max(0, Math.min(600, Number(search.duration) || 0)),
     pool: (search.pool === "flagged" || search.pool === "incorrect" ? search.pool : "all") as Pool,
     t: Number(search.t) || undefined,
-    // The reading page is made for students; the tools that edit its questions are on the earlier one.
+    // Study mode is made for students; the tools that edit its questions are on the earlier one.
     ...(Number(search.tools) === 1 ? { tools: 1 as const } : {}),
   }),
   head: () => ({
@@ -110,7 +110,7 @@ function RunPage() {
   );
   if (mode === "study" && pool === "all" && !tools) {
     const next = `/courses/${courseId}/run?mode=study&subjects=${encodeURIComponent(subjects)}`;
-    return <ReadRoom courseId={courseId} only={only} next={next} />;
+    return <StudyRoom courseId={courseId} only={only} next={next} />;
   }
   return (
     <ChallengeGate courseId={courseId} subjects={subjects}>

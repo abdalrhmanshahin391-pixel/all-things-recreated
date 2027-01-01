@@ -109,7 +109,7 @@ export const HUB_COPY: Record<
     title: "Medical study guides — AquaQBank Academy",
     description:
       "Free study guides for medical students: how each course works, how exams are structured, and how to prepare.",
-    heading: "ysmu study guides",
+    heading: "YSMU study guides",
     intro:
       "Free, open guides for medical students — how each course is built, how the exams work, and how to prepare for them.",
     empty: "Guides are being written. Check back soon.",
@@ -119,7 +119,7 @@ export const HUB_COPY: Record<
     title: "Учебные руководства ЕГМУ — AquaQBank",
     description:
       "Бесплатные учебные руководства для студентов Ереванского государственного медицинского университета: как устроен курс, как проходят экзамены и как к ним готовиться.",
-    heading: "учебные руководства егму",
+    heading: "Учебные руководства ЕГМУ",
     intro:
       "Бесплатные открытые руководства для студентов Ереванского государственного медицинского университета — как устроен каждый предмет, как проходят экзамены и как к ним подготовиться.",
     empty: "Руководства ещё готовятся. Загляните позже.",
@@ -129,7 +129,7 @@ export const HUB_COPY: Record<
     title: "ԵՊԲՀ ուսումնական ուղեցույցներ — AquaQBank",
     description:
       "Անվճար ուսումնական ուղեցույցներ Երևանի պետական բժշկական համալսարանի ուսանողների համար՝ ինչպես է կառուցված դասընթացը, ինչպես են անցնում քննությունները և ինչպես պատրաստվել։",
-    heading: "եպբհ ուսումնական ուղեցույցներ",
+    heading: "ԵՊԲՀ ուսումնական ուղեցույցներ",
     intro:
       "Անվճար բաց ուղեցույցներ Երևանի պետական բժշկական համալսարանի ուսանողների համար՝ ինչպես է կառուցված յուրաքանչյուր առարկան, ինչպես են անցնում քննությունները և ինչպես պատրաստվել դրանց։",
     empty: "Ուղեցույցները դեռ պատրաստվում են։ Այցելեք ավելի ուշ։",

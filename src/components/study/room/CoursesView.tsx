@@ -241,11 +241,6 @@ function Card({
 }) {
   const client = useQueryClient();
   const closed = x.soon && !isAdmin;
-  const facts = [
-    x.questions > 0 && c.questions(x.questions),
-    x.topics > 0 && c.topics(x.topics),
-  ].filter(Boolean);
-  const kind = [x.semester && c.semester[x.semester], x.category].filter(Boolean);
   const tag = x.soon
     ? { label: closed ? c.soon : c.soonAdmin, color: null }
     : x.badge && { label: x.badge.label, color: x.badge.color };
@@ -268,8 +263,12 @@ function Card({
         <b>
           <bdi>{x.title}</bdi>
         </b>
-        <small>{facts.join(", ")}</small>
-        {kind.length > 0 && <small>{kind.join(", ")}</small>}
+        <small>
+          {x.questions > 0 && <strong>{c.questions(x.questions)}</strong>}
+          {x.questions > 0 && x.topics > 0 && ", "}
+          {x.topics > 0 && c.topics(x.topics)}
+        </small>
+        {x.semester && <small>{c.semester[x.semester]}</small>}
         {!closed && (
           <span className="cs-foot">
             {mine && mine.done > 0 && (

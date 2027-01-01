@@ -19,6 +19,8 @@ import {
 import {
   countFor,
   figures,
+  inTopics,
+  lastUsedFirst,
   latestMarks,
   pickQuestions,
   topicProgress,
@@ -224,10 +226,15 @@ function account() {
   };
   const copy = <T>(x: T): T => JSON.parse(JSON.stringify(x));
   const remote: Remote = {
-    async list({ courseId, limit }) {
+    async list({ courseId, courses, limit }) {
       check();
       return [...rows.values()]
-        .filter((s) => !courseId || s.courseId === courseId)
+        .filter(
+          (s) =>
+            (!courseId || s.courseId === courseId) &&
+            (!courses || courses.includes(s.courseId)) &&
+            s.questionIds.length > 0,
+        )
         .sort((a, b) => b.touchedAt - a.touchedAt)
         .slice(0, limit)
         .map(copy);
@@ -446,4 +453,90 @@ test("a full or blocked storage never stops the student", async () => {
   st.save(s);
   assert.equal(tally(st.peek("s1")!).answered, 1);
   assert.equal(await st.push("s1"), "account");
+});
+
+test("the dashboard shows only started courses, the one used last first", () => {
+  const courses = [
+    { id: "a", done: 0 },
+    { id: "b", done: 3 },
+    { id: "c", done: 0 },
+    { id: "d", done: 9 },
+  ];
+  const sessions = [
+    { courseId: "c", touchedAt: 50 },
+    { courseId: "b", touchedAt: 20 },
+    { courseId: "b", touchedAt: 80 },
+  ];
+  assert.deepEqual(
+    lastUsedFirst(courses, sessions).map((x) => x.id),
+    ["b", "c", "d"],
+  );
+  assert.deepEqual(lastUsedFirst(courses.slice(0, 1), []), []);
+});
+
+test("a removed session leaves every device, and its answers still count", async () => {
+  const a = account();
+  const here = open(a.remote);
+  const there = open(a.remote);
+  const s = answer(make(), "q1", "a", "a", 2000);
+  here.save(s);
+  here.record(s, ["q1"], new Map());
+  await here.push("s1");
+  const other = (await there.open("s1"))!;
+  await here.discard("s1");
+  assert.equal(await here.open("s1"), null);
+  assert.deepEqual(await here.recent(), []);
+  // The other device still holds it, only read there or even answered further.
+  assert.deepEqual(await there.recent(), []);
+  there.save(answer(other, "q2", "a", "a", 3000));
+  await there.pushAll();
+  assert.deepEqual(await there.recent(), []);
+  assert.equal(await there.open("s1"), null);
+  assert.deepEqual(a.rows.get("s1")!.questionIds, []);
+  assert.equal(a.attempts.size, 1);
+});
+
+test("removing without a connection: gone here now, and from the account later", async () => {
+  const a = account();
+  const st = open(a.remote);
+  st.save(answer(make(), "q1", "a", "a", 2000));
+  await st.push("s1");
+  a.state.problem = "offline";
+  await st.discard("s1");
+  assert.deepEqual(await st.recent(), []);
+  st.save(answer(make(), "q2", "a", "a", 3000));
+  assert.deepEqual(await st.recent(), []);
+  // Nothing of it on this device and no connection: it says so.
+  await assert.rejects(open(a.remote).discard("s1"));
+  a.state.problem = null;
+  await st.pushAll();
+  assert.deepEqual(a.rows.get("s1")!.questionIds, []);
+  assert.deepEqual(await open(a.remote).recent(), []);
+});
+
+test("a course taken from the student: its sessions are left out, and come back with it", async () => {
+  const st = open(account().remote);
+  st.save(answer(make(), "q1", "a", "a", 2000));
+  st.save(answer(make({ id: "s2", courseId: "c2" }), "q1", "a", "a", 3000));
+  await st.pushAll();
+  const ids = async (courses?: string[]) => (await st.recent({ courses })).map((s) => s.id);
+  assert.deepEqual(await ids(["c1", "c2"]), ["s2", "s1"]);
+  assert.deepEqual(await ids(["c1"]), ["s1"]);
+  assert.deepEqual(await ids([]), []);
+  assert.deepEqual(await st.recent({ courseId: "c2", courses: ["c1"] }), []);
+  assert.deepEqual(await ids(["c1", "c2"]), ["s2", "s1"]);
+});
+
+test("the figures count only answers in the topics of the student's own courses", () => {
+  const a = (questionId: string, subjectId: string | null): Attempt => ({
+    questionId,
+    right: true,
+    at: 1000,
+    subjectId,
+  });
+  const all = [a("q1", "t1"), a("q2", "t2"), a("q3", null)];
+  const kept = (unknown: boolean) =>
+    inTopics(all, new Set(["t1"]), unknown).map((x) => x.questionId);
+  assert.deepEqual(kept(false), ["q1"]);
+  assert.deepEqual(kept(true), ["q1", "q3"]);
 });

@@ -1,0 +1,384 @@
+/*
+ * The admin pages (.ad), on the new pages' base (front.css). The pages are written with the site's
+ * tokens and utility classes; this file gives those the new colours, sizes and shapes, only here.
+ * Windows and menus open on the body, so the body carries .ad-on while an admin page is open.
+ */
+.ad.ad,
+body.ad-on {
+  --background: var(--t-page);
+  --foreground: var(--t-ink);
+  --card: var(--t-card);
+  --card-foreground: var(--t-ink);
+  --popover: var(--t-card);
+  --popover-foreground: var(--t-ink);
+  --primary: #2b6df0;
+  --primary-foreground: #ffffff;
+  --primary-soft: var(--t-blue-pale);
+  --primary-deep: #1f5fe0;
+  --secondary: var(--t-soft);
+  --secondary-foreground: var(--t-ink);
+  --muted: var(--t-pale);
+  --muted-foreground: var(--t-muted);
+  --accent: var(--t-soft);
+  --accent-foreground: var(--t-ink);
+  --destructive: #be123c;
+  --destructive-foreground: #ffffff;
+  --border: var(--t-line);
+  --input: var(--t-edge);
+  --ring: #2b6df0;
+  --gold: #2b6df0;
+  --gold-foreground: #ffffff;
+  --gold-ink: var(--t-link);
+  --radius: 0.5rem;
+  --font-heading: "Inter", "Tajawal", system-ui, sans-serif;
+  --font-display: "Inter", "Tajawal", system-ui, sans-serif;
+
+  /* Nothing to read is smaller than 13.5px. */
+  --text-xs: 0.84375rem;
+  --text-xs--line-height: 1.45;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.5;
+  --text-3xl: 2rem;
+  --text-4xl: 2.25rem;
+  --ad-shadow: 0 0 0 1px rgb(var(--t-ink-rgb) / 0.08), 0 20px 40px -24px rgb(18 17 23 / 0.35);
+}
+.ad .min-h-screen {
+  min-height: 60vh;
+  background: none;
+}
+
+/* ---- The page: under the bar, in line with the logo ------------------------------------------- */
+.ad-back {
+  margin-block: 14px -8px;
+}
+.ad-back a {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  color: var(--fp-ink);
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.ad-back a:hover {
+  color: var(--t-link);
+}
+[dir="rtl"] .ad-back svg {
+  transform: scaleX(-1);
+}
+.ad .min-h-screen > :is(main, div)[class*="max-w-"] {
+  max-width: 1240px;
+  margin-inline: auto;
+  padding: 24px var(--fp-side) 104px;
+}
+.ad .min-h-screen > .max-w-\[1500px\] {
+  max-width: 1500px;
+}
+
+/* ---- Type ------------------------------------------------------------------------------------- */
+.ad.ad :is(h1, h2, h3, h4),
+.ad-on [role="dialog"] :is(h1, h2, h3, h4) {
+  color: inherit;
+  font-family: var(--fp-font, var(--font-heading));
+  font-weight: 600;
+  text-wrap: balance;
+}
+.ad.ad h1 {
+  font-size: 32px;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+}
+.ad.ad h2,
+.ad-on [role="dialog"] :is(h1, h2) {
+  font-size: 22px;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+}
+.ad.ad h3,
+.ad-on [role="dialog"] h3 {
+  font-size: 18px;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+}
+.ad.ad h4 {
+  font-size: 16px;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+}
+/* front.css takes every margin off titles: here the pages keep the ones they are written with. */
+.ad.ad :is(h1, h2) {
+  margin: revert-layer;
+}
+/* The icon beside a title is plain ink, not a coloured tile. */
+.ad :is(h1, h2, h3) > svg,
+.ad svg:has(+ :is(h1, h2)) {
+  flex: none;
+  color: var(--fp-ink);
+}
+.ad
+  :is(div, span)[class*="bg-"]:has(> svg:only-child):is(
+    :has(+ :is(h1, h2, h3)),
+    :has(+ div > :is(h1, h2, h3)),
+    :has(+ div > div > :is(h1, h2, h3))
+  ) {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: auto;
+  height: auto;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--fp-ink);
+}
+.ad
+  :is(div, span)[class*="bg-"]:is(
+    :has(+ :is(h1, h2, h3)),
+    :has(+ div > :is(h1, h2, h3)),
+    :has(+ div > div > :is(h1, h2, h3))
+  )
+  > svg:only-child {
+  width: 24px;
+  height: 24px;
+  color: var(--fp-ink);
+}
+.ad
+  :is(div, span)[class*="bg-"]:is(:has(+ h1), :has(+ div > h1), :has(+ div > div > h1))
+  > svg:only-child {
+  width: 32px;
+  height: 32px;
+}
+@media (width >= 768px) {
+  .ad.ad h1 {
+    font-size: 40px;
+  }
+}
+
+.ad h1 + p {
+  max-width: 44em;
+  margin-top: 10px;
+  color: var(--muted-foreground);
+  font-size: 17px;
+  line-height: 1.5;
+}
+.ad .min-h-screen > :is(main, div) > h1:first-child {
+  margin-top: 0;
+}
+/* The head of a page whose parts are sections. */
+.ad .ad-head {
+  padding: 24px var(--fp-side) 28px;
+}
+.ad .min-h-screen > section[class*="max-w-"] {
+  max-width: 1240px;
+  margin-inline: auto;
+  padding-inline: var(--fp-side);
+}
+
+/* ---- Fields ----------------------------------------------------------------------------------- */
+:is(.ad, .ad-on)
+  :is(
+    input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"]),
+    select,
+    textarea
+  ) {
+  min-height: 44px;
+  border: 1px solid var(--t-edge);
+  border-radius: 10px;
+  background-color: var(--t-card);
+  color: var(--t-ink);
+  font-size: 16px;
+  outline: none;
+}
+:is(.ad, .ad-on) :is(input, textarea)::placeholder {
+  color: var(--t-faint);
+  opacity: 1;
+}
+:is(.ad, .ad-on)
+  :is(
+    input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]),
+    select,
+    textarea
+  ):focus {
+  border-color: #2b6df0;
+  box-shadow: 0 0 0 4px rgb(43 109 240 / 0.16);
+}
+:is(.ad, .ad-on) :is(input, select, textarea):disabled {
+  background-color: var(--t-pale);
+  color: var(--t-muted);
+}
+:is(.ad, .ad-on) :is(input[type="checkbox"], input[type="radio"]) {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  accent-color: #2b6df0;
+}
+:is(.ad, .ad-on) input[type="range"] {
+  accent-color: #2b6df0;
+}
+:is(.ad, .ad-on) input[type="file"]::file-selector-button {
+  min-height: 40px;
+  margin-inline-end: 12px;
+  padding: 6px 16px;
+  border: 1px solid var(--t-line-2);
+  border-radius: 10px;
+  background: var(--t-card);
+  color: var(--t-ink);
+  font-weight: 600;
+}
+
+/* A field inside a framed row takes the row's frame. */
+:is(.ad, .ad-on)
+  :is(input, textarea).bg-transparent:not(
+    .border,
+    [type="checkbox"],
+    [type="radio"],
+    [type="range"]
+  ) {
+  min-height: 0;
+  border-width: 0;
+  background-color: transparent;
+  box-shadow: none;
+}
+:is(.ad, .ad-on) input.bg-transparent.border-b {
+  border-bottom-width: 1px;
+  border-radius: 0;
+}
+:is(.ad, .ad-on) select.w-48 {
+  width: 12rem;
+}
+
+/* ---- Buttons ---------------------------------------------------------------------------------- */
+:is(.ad, .ad-on) :is(button, a, label):is(.rounded-md, .rounded-lg, .rounded-xl) {
+  border-radius: 10px;
+}
+:is(.ad, .ad-on) :is(button, a):is(.bg-primary, .bg-foreground, .bg-destructive, .bg-rose-700) {
+  font-weight: 700;
+}
+:is(.ad, .ad-on)
+  :is(button, a, label):is([class*="px-"], [class*="p-2"]):is(
+    .rounded-md,
+    .rounded-lg,
+    .rounded-xl,
+    .rounded-full
+  ) {
+  min-height: 40px;
+}
+/* A button that is only an icon. */
+:is(.ad, .ad-on)
+  button:is([class~="p-1"], [class~="p-1.5"], [class~="p-2"], [class~="p-2.5"]):has(> svg) {
+  display: inline-grid;
+  place-items: center;
+  min-width: 40px;
+  min-height: 40px;
+}
+/* The old site's thick button (.btn-chunky), as the new pages' main button. */
+:is(.ad, .ad-on) .btn-chunky {
+  min-height: 48px;
+  padding: 8px 22px;
+  border: 0;
+  border-radius: 10px;
+  background: #2b6df0;
+  box-shadow: none;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+  transform: none;
+}
+:is(.ad, .ad-on) .btn-chunky:hover {
+  background: #1f5fe0;
+}
+/* A finger has no hover: what shows on hover is always there on an iPad. */
+@media (hover: none) {
+  .ad .opacity-0[class*="group-hover:opacity"] {
+    opacity: 1;
+  }
+}
+:is(.ad, .ad-on) button:not(:disabled) {
+  cursor: pointer;
+}
+:is(.ad, .ad-on) button:disabled {
+  cursor: not-allowed;
+}
+.ad.ad :is(a, button, summary):focus-visible,
+.ad-on [role="dialog"] :is(a, button):focus-visible {
+  outline: 3px solid #2b6df0;
+  outline-offset: 2px;
+}
+
+/* ---- Panels, tables ---------------------------------------------------------------------------- */
+:is(.ad, .ad-on) :is(.shadow, .shadow-md, .shadow-lg, .shadow-xl, .shadow-2xl) {
+  box-shadow: var(--ad-shadow);
+}
+:is(.ad, .ad-on) .shadow-sm {
+  box-shadow: none;
+}
+:is(.ad, .ad-on) th {
+  color: var(--t-muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+:is(.ad, .ad-on) :is(td, th) {
+  border-color: var(--t-line);
+}
+.ad-quiet {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 18px;
+  border: 1px solid var(--t-line-2);
+  border-radius: 10px;
+  background: var(--t-card);
+  color: var(--t-ink);
+  font-size: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.ad-quiet-s {
+  min-height: 40px;
+  padding-inline: 14px;
+  font-size: 15px;
+}
+.ad-quiet:hover {
+  background: var(--t-pale);
+}
+
+/* The badges of an account: plain words on one flat colour. */
+.ad :is(.admin-chip, .golden-chip, .committee-chip, .student-chip) {
+  padding: 3px 9px;
+  border: 0;
+  box-shadow: none;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.ad .golden-chip {
+  background: var(--t-amber);
+  color: var(--t-amber-ink);
+}
+.ad .committee-chip {
+  background: var(--t-bad-pale);
+  color: var(--t-bad);
+}
+
+/* A row of ways in: none of them is the page's main button, so all are quiet. */
+.ad .ad-tools > :is(a, button) {
+  min-height: 44px;
+  padding: 6px 16px;
+  border: 1px solid var(--t-line-2);
+  border-radius: 10px;
+  background: var(--t-card);
+  box-shadow: none;
+  color: var(--t-ink);
+  font-size: 15px;
+  font-weight: 600;
+}
+.ad .ad-tools > :is(a, button):hover {
+  background: var(--t-pale);
+}

@@ -2,27 +2,37 @@ import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowLeft, Lock, type LucideIcon } from "lucide-react";
 import { YEAR_PHOTOS } from "@/components/home/front/photos";
+import { subjectPhoto } from "@/components/committee/subject-photos";
 import { Bar } from "@/components/universities/parts";
 import { useCommitteeRole } from "@/hooks/useCommitteeRole";
+import { publicCourseImageUrl } from "@/lib/course-image";
 import { iconOf } from "@/lib/committee-meta";
+import type { CommitteeVersion } from "@/lib/committee-version";
 import "@/components/home/front/front.css";
 import "@/components/committee/committee.css";
 
 /*
  * The committee's library: one step inside the university. A year is the photograph that was opened,
- * a semester is a shelf, a subject is a book on it. The AQUA summaries are the same library at night,
- * where what the team has opened has its light on.
+ * a semester is a row of its subjects, a subject is a tile with its sign. The AQUA summaries and the university's resources are two sides of the
+ * same library: one paper, with the stains on it in other colours.
  */
 
 /** `named` gives an element one name on two pages, so opening it grows it from one into the other. */
 export const named = (name: string) =>
   ({ "--cm-name": `cm-${name.replace(/[^\w-]/g, "-")}` }) as CSSProperties;
 
-export function CommitteeShell({ night, children }: { night?: boolean; children: ReactNode }) {
+/** `side` lays the page on the stained paper of the home page, in the colours of that side. */
+export function CommitteeShell({
+  side,
+  children,
+}: {
+  side?: CommitteeVersion;
+  children: ReactNode;
+}) {
   return (
-    <div className="fp cm min-h-screen">
+    <div className={`fp cm min-h-screen${side ? " fp-paper" : ""}`} data-side={side}>
       <Bar />
-      <main className="cm-main" data-night={night || undefined}>
+      <main className="cm-main">
         <div className="fp-wrap">{children}</div>
       </main>
     </div>
@@ -127,44 +137,55 @@ export function Tools({ children }: { children: ReactNode }) {
   );
 }
 
-/** How many colours of cloth there are; neighbours on a shelf never share one. */
-const CLOTHS = 5;
-export const clothOf = (n: number | null | undefined) => (((n ?? 0) % CLOTHS) + CLOTHS) % CLOTHS;
-
-/** A subject, as the book it is on its shelf. `light` is for the night: on, off, or not said. */
+/** A subject, as a tile with the picture an admin gave it, its course's photograph, or its sign. `light` is for the AQUA side: open, coming soon, or not said. */
 export function BookFace({
   name,
   icon,
-  cloth,
   light,
   id,
+  year,
+  image,
   children,
 }: {
   name: string;
   icon: string;
-  cloth: number;
   light?: boolean;
   id: string;
+  year: number;
+  /** The picture an admin set on this subject (image_url). */
+  image?: string | null;
   children?: ReactNode;
 }) {
   const Icon = iconOf(icon);
+  const own = publicCourseImageUrl(image ?? null);
+  const [lost, setLost] = useState<string | null>(null);
+  const photo = own && own !== lost ? { src: own, focus: "50% 50%" } : subjectPhoto(name, year);
   return (
     <span
       className="cm-book cm-named"
-      data-cloth={clothOf(cloth)}
+      data-photo={photo ? "" : undefined}
       data-light={light === undefined ? undefined : light ? "on" : "off"}
       style={named(`book-${id}`)}
     >
+      {photo && (
+        <img
+          src={photo.src}
+          alt=""
+          loading="lazy"
+          style={{ objectPosition: photo.focus }}
+          onError={() => setLost(own)}
+        />
+      )}
       <b>
         <bdi>{name}</bdi>
       </b>
       {children}
-      <Icon className="cm-book-icon" size={26} strokeWidth={1.7} aria-hidden="true" />
+      {!photo && <Icon className="cm-book-icon" aria-hidden="true" />}
     </span>
   );
 }
 
-/** A semester or a module: a shelf with one spine for each of its subjects. */
+/** A semester or a module, with one mark for each of its subjects. */
 export function ShelfFace({
   title,
   text,
@@ -172,18 +193,14 @@ export function ShelfFace({
 }: {
   title: string;
   text: string;
-  /** One for each subject; at night, whether its light is on. */
+  /** One for each subject; on the AQUA side, whether it is open. */
   lights: (boolean | null)[];
 }) {
   return (
     <>
       <span className="cm-spines" aria-hidden="true">
         {lights.slice(0, 18).map((on, i) => (
-          <i
-            key={i}
-            data-cloth={clothOf(i)}
-            data-light={on === null ? undefined : on ? "on" : "off"}
-          />
+          <i key={i} data-light={on === null ? undefined : on ? "on" : "off"} />
         ))}
       </span>
       <span className="cm-part-words">

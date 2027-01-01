@@ -8,6 +8,15 @@ export type Attempt = {
   /** Null when the database won't say, for a topic opened through a package. */
   subjectId: string | null;
 };
+
+/**
+ * The answers given in the student's own courses, whose topics are `topics`. An answer without a
+ * topic stays only where that is no sign of a course they no longer have (`keepUnknown`).
+ */
+export function inTopics(attempts: Attempt[], topics: Set<string>, keepUnknown: boolean) {
+  return attempts.filter((a) => (a.subjectId === null ? keepUnknown : topics.has(a.subjectId)));
+}
+
 export type Flag = { questionId: string; subjectId: string | null };
 
 /** The latest answer to each question: true for right, false for wrong. */
@@ -127,4 +136,18 @@ export function pickQuestions(input: {
     [units[i], units[j]] = [units[j]!, units[i]!];
   }
   return units.flat().slice(0, Math.max(0, count));
+}
+
+/** The courses the student has started, the one used last first; the rest are left out. */
+export function lastUsedFirst<C extends { id: string; done: number }>(
+  courses: C[],
+  sessions: { courseId: string; touchedAt: number }[],
+): C[] {
+  const used = new Map<string, number>();
+  for (const s of sessions) {
+    used.set(s.courseId, Math.max(used.get(s.courseId) ?? 0, s.touchedAt));
+  }
+  return courses
+    .filter((c) => c.done > 0 || used.has(c.id))
+    .sort((a, b) => (used.get(b.id) ?? 0) - (used.get(a.id) ?? 0) || b.done - a.done);
 }

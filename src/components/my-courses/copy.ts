@@ -56,7 +56,7 @@ export const MY_COPY = {
   en: {
     title: "My courses",
     text: "Each column is one of your courses, and each band in it is a topic. Answer its questions and the band turns blue.",
-    textFew: "Each band is a topic. Answer its questions and it turns blue.",
+    textFew: "In each bar, green is right, red is wrong and gray is not solved yet.",
     textPlain: "Everything you are studying, year by year.",
     figure: "Your courses, drawn by their topics. Pick one to go to it.",
     answered: "answered",
@@ -68,6 +68,8 @@ export const MY_COPY = {
     ofQuestions: (a: number, q: number) => `${num(a)} of ${num(q)} answered`,
     right: (p: number) => `${p}% right`,
     saved: (n: number) => `${num(n)} saved`,
+    marks: (r: number, w: number, u: number) =>
+      `${num(r)} right, ${num(w)} wrong, ${num(u)} unsolved`,
     inside: "What is inside",
     more: { title: "Studying something else?", link: "All courses" },
     empty: {
@@ -84,7 +86,7 @@ export const MY_COPY = {
   ar: {
     title: "كورساتي",
     text: "كل عمود هنا كورس من كورساتك، وكل شريط فيه موضوع. أجب عن أسئلة الموضوع فيتلوّن شريطه بالأزرق.",
-    textFew: "كل شريط هنا موضوع. أجب عن أسئلته فيتلوّن بالأزرق.",
+    textFew: "في كل شريط: الأخضر صحيح، والأحمر خطأ، والرمادي لم يُحل بعد.",
     textPlain: "كل ما تدرسه، سنة بسنة.",
     figure: "كورساتك مرسومة بمواضيعها. اختر واحدًا لتصل إليه.",
     answered: "أجبت عنها",
@@ -96,6 +98,8 @@ export const MY_COPY = {
     ofQuestions: (a: number, q: number) => `أجبت عن ${num(a)} من ${num(q)}`,
     right: (p: number) => `${p}% صحيحة`,
     saved: (n: number) => `${num(n)} محفوظة`,
+    marks: (r: number, w: number, u: number) =>
+      `${num(r)} صحيحة، ${num(w)} خاطئة، ${num(u)} لم تُحل`,
     inside: "ماذا في داخله",
     more: { title: "تدرس شيئًا آخر؟", link: "كل الكورسات" },
     empty: {

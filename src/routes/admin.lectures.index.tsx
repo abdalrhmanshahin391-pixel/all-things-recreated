@@ -22,7 +22,6 @@ import {
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
-import { SiteHeader } from "@/components/SiteHeader";
 import { QuizQuestionModal, type EditingQuestion } from "@/components/lectures/QuizQuestionModal";
 import { GrantAccessCard } from "@/components/lectures/GrantAccessCard";
 
@@ -448,24 +447,23 @@ function AdminLecturesPage() {
   }
 
   if (loading || !user || staffCourseIds === null || (!isAdmin && !isStaff))
-    return <div className="min-h-screen bg-black" />;
+    return <div className="min-h-screen bg-background" />;
 
   return (
-    <div className="min-h-screen bg-black text-white">
-      <SiteHeader />
+    <div className="min-h-screen bg-background text-foreground">
       <main className="mx-auto max-w-6xl px-6 pt-32 pb-20">
         <div className="mb-8 flex items-center justify-between gap-4">
           <div>
-            <h1 className="font-serif text-4xl md:text-5xl font-bold mb-2">
+            <h1 className="text-4xl md:text-5xl font-semibold mb-2">
               {isAdmin ? "Lectures admin" : "Course editor"}
             </h1>
-            <p className="text-white/60 text-sm">
+            <p className="text-muted-foreground text-sm">
               Build the syllabus for each lecture course: subjects, lecture videos, PDFs and quizzes.
             </p>
           </div>
           <Link
             to={isAdmin ? "/admin/courses" : "/admin/lecture-centre"}
-            className="text-xs text-white/60 hover:text-white inline-flex items-center gap-1"
+            className="text-xs text-muted-foreground hover:text-foreground inline-flex items-center gap-1"
           >
             <ArrowLeft className="w-3 h-3" /> {isAdmin ? "Back to courses" : "Back to my courses"}
           </Link>
@@ -473,9 +471,9 @@ function AdminLecturesPage() {
 
 
         {error && (
-          <div className="mb-6 rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-300 flex items-start justify-between gap-3">
+          <div className="mb-6 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700 flex items-start justify-between gap-3">
             <span>{error}</span>
-            <button onClick={() => setError(null)} className="text-red-300/70 hover:text-red-200">
+            <button onClick={() => setError(null)} className="text-rose-700 hover:text-rose-700">
               <X size={16} />
             </button>
           </div>
@@ -483,13 +481,13 @@ function AdminLecturesPage() {
 
         {/* Course picker */}
         <div className="mb-8">
-          <label className="text-[11px] font-bold uppercase tracking-widest text-white/50 mb-2 block">
+          <label className="text-xs font-semibold first-letter:uppercase text-muted-foreground mb-2 block">
             Lecture course
           </label>
           <select
             value={activeCourseId}
             onChange={(e) => setActiveCourseId(e.target.value)}
-            className="w-full md:w-96 rounded-lg border border-white/15 bg-black/40 px-4 py-3 text-sm outline-none focus:border-white/50"
+            className="w-full md:w-96 rounded-lg border border-border bg-card px-4 py-3 text-sm outline-none focus:border-primary"
           >
             {courses.length === 0 && <option value="">No lecture courses yet</option>}
             {courses.map((c) => (
@@ -506,14 +504,14 @@ function AdminLecturesPage() {
               {canOwnerEdit && <IntroEditor course={activeCourse} onSave={setIntro} busy={busy} />}
 
 
-              <section className="rounded-2xl border border-white/10 bg-white/[0.02] p-6">
+              <section className="rounded-2xl border border-border bg-card p-6">
                 <div className="flex items-center justify-between mb-4">
                   <h2 className="font-semibold text-lg">Subjects ({subjects.length})</h2>
                   <SubjectAdder onAdd={addSubject} busy={busy} />
                 </div>
 
                 {subjects.length === 0 ? (
-                  <div className="text-center py-10 text-white/40 text-sm">
+                  <div className="text-center py-10 text-muted-foreground text-sm">
                     No subjects yet. Create one like "Myocardial Infarction".
                   </div>
                 ) : (
@@ -592,15 +590,15 @@ function IntroEditor({
   }, [course.id, course.intro_free, course.intro_video_url]);
 
   return (
-    <section className="rounded-2xl border border-emerald-500/30 bg-emerald-500/5 p-6">
+    <section className="rounded-2xl border border-emerald-200 bg-emerald-50 p-6">
       <div className="flex items-center gap-2 mb-3">
-        <Video className="text-emerald-400" size={18} />
+        <Video className="text-emerald-700" size={18} />
         <h2 className="font-semibold text-lg">Intro / preview video</h2>
         {(course.intro_video_url || course.intro_video_storage_path) && (
-          <CheckCircle2 className="text-emerald-400" size={16} />
+          <CheckCircle2 className="text-emerald-700" size={16} />
         )}
       </div>
-      <p className="text-xs text-white/50 mb-4">
+      <p className="text-xs text-muted-foreground mb-4">
         Shown on the course hero. Click the hero plays this video in a modal.
       </p>
       <div className="grid md:grid-cols-2 gap-3">
@@ -608,9 +606,9 @@ function IntroEditor({
           value={url}
           onChange={(e) => setUrl(e.target.value)}
           placeholder="Paste a URL (YouTube, Vimeo, or .mp4)"
-          className="rounded-lg border border-white/15 bg-black/40 px-4 py-3 text-sm placeholder:text-white/30 outline-none focus:border-white/50"
+          className="rounded-lg border border-border bg-card px-4 py-3 text-sm placeholder:text-muted-foreground outline-none focus:border-primary"
         />
-        <label className="rounded-lg border border-dashed border-white/20 bg-black/30 px-4 py-3 text-sm cursor-pointer hover:border-white/40 flex items-center gap-2">
+        <label className="rounded-lg border border-dashed border-border bg-muted px-4 py-3 text-sm cursor-pointer hover:border-foreground/30 flex items-center gap-2">
           <Upload size={14} />
           <span className="truncate">{file ? file.name : "Or upload an MP4 file…"}</span>
           <input
@@ -621,14 +619,14 @@ function IntroEditor({
           />
         </label>
       </div>
-      <label className="mt-4 flex items-center gap-2 text-xs text-white/70 cursor-pointer select-none">
-        <input type="checkbox" checked={free} onChange={(e) => setFree(e.target.checked)} className="accent-emerald-500" />
+      <label className="mt-4 flex items-center gap-2 text-xs text-muted-foreground cursor-pointer select-none">
+        <input type="checkbox" checked={free} onChange={(e) => setFree(e.target.checked)} className="accent-primary" />
         Free intro — allow anyone (including signed-out users) to play this video
       </label>
       <button
         onClick={() => onSave(url, file, free)}
         disabled={busy}
-        className="mt-4 inline-flex items-center gap-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 disabled:opacity-50 text-black font-semibold text-sm px-5 py-2.5"
+        className="mt-4 inline-flex items-center gap-2 rounded-lg bg-primary hover:bg-primary/90 disabled:opacity-50 text-primary-foreground font-semibold text-sm px-5 py-2.5"
       >
         {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save size={14} />} Save intro video
       </button>
@@ -644,7 +642,7 @@ function SubjectAdder({ onAdd, busy }: { onAdd: (title: string) => void; busy: b
         value={title}
         onChange={(e) => setTitle(e.target.value)}
         placeholder="New subject (e.g. Myocardial Infarction)"
-        className="rounded-lg border border-white/15 bg-black/40 px-3 py-2 text-sm placeholder:text-white/30 outline-none focus:border-white/50 w-72"
+        className="rounded-lg border border-border bg-card px-3 py-2 text-sm placeholder:text-muted-foreground outline-none focus:border-primary w-72"
       />
       <button
         onClick={() => {
@@ -654,7 +652,7 @@ function SubjectAdder({ onAdd, busy }: { onAdd: (title: string) => void; busy: b
           }
         }}
         disabled={busy || !title.trim()}
-        className="rounded-lg bg-emerald-500 hover:bg-emerald-400 disabled:opacity-50 text-black font-semibold text-sm px-4 inline-flex items-center gap-1"
+        className="rounded-lg bg-primary hover:bg-primary/90 disabled:opacity-50 text-primary-foreground font-semibold text-sm px-4 inline-flex items-center gap-1"
       >
         <Plus size={14} /> Add
       </button>
@@ -701,17 +699,17 @@ function SubjectBlock(props: {
   const sortedItems = items.slice().sort((a, b) => a.position - b.position);
 
   return (
-    <div className="rounded-xl border border-white/10 bg-black/30">
-      <div className="flex items-center gap-2 px-4 py-3 border-b border-white/5">
+    <div className="rounded-xl border border-border bg-muted">
+      <div className="flex items-center gap-2 px-4 py-3 border-b border-border">
         <div className="flex flex-col">
-          <button onClick={() => props.onReorder(-1)} disabled={index === 0} className="text-white/40 hover:text-white disabled:opacity-20">
+          <button onClick={() => props.onReorder(-1)} disabled={index === 0} className="text-muted-foreground hover:text-foreground disabled:opacity-20">
             <ChevronUp size={12} />
           </button>
-          <button onClick={() => props.onReorder(1)} disabled={index === total - 1} className="text-white/40 hover:text-white disabled:opacity-20">
+          <button onClick={() => props.onReorder(1)} disabled={index === total - 1} className="text-muted-foreground hover:text-foreground disabled:opacity-20">
             <ChevronDown size={12} />
           </button>
         </div>
-        <span className="grid place-items-center h-7 w-7 rounded-md bg-emerald-500/15 text-emerald-300 font-bold text-xs">
+        <span className="grid place-items-center h-7 w-7 rounded-md bg-emerald-50 text-emerald-700 font-semibold text-xs">
           {index + 1}
         </span>
         {editing ? (
@@ -723,25 +721,25 @@ function SubjectBlock(props: {
               setEditing(false);
             }}
             autoFocus
-            className="flex-1 rounded border border-white/20 bg-black/50 px-2 py-1 text-sm"
+            className="flex-1 rounded border border-border bg-muted px-2 py-1 text-sm"
           />
         ) : (
-          <button onClick={() => setEditing(true)} className="flex-1 text-left font-semibold text-white">
+          <button onClick={() => setEditing(true)} className="flex-1 text-left font-semibold text-foreground">
             {subject.title}
           </button>
         )}
         <button
           onClick={() => props.onToggleHidden(!subject.hidden)}
-          className="text-xs px-2 py-1 rounded border border-white/15 text-white/60 hover:text-white inline-flex items-center gap-1"
+          className="text-xs px-2 py-1 rounded border border-border text-muted-foreground hover:text-foreground inline-flex items-center gap-1"
           title={subject.hidden ? "Hidden from students — click to show" : "Visible — click to hide"}
         >
           {subject.hidden ? <EyeOff size={12} /> : <Eye size={12} />}
           {subject.hidden ? "Hidden" : "Visible"}
         </button>
-        <button onClick={() => setOpen((v) => !v)} className="text-xs text-white/50 hover:text-white px-2">
+        <button onClick={() => setOpen((v) => !v)} className="text-xs text-muted-foreground hover:text-foreground px-2">
           {open ? "Collapse" : "Expand"}
         </button>
-        <button onClick={props.onDelete} className="text-red-400 hover:text-red-300 p-1">
+        <button onClick={props.onDelete} className="text-rose-700 hover:text-rose-700 p-1">
           <Trash2 size={14} />
         </button>
       </div>
@@ -749,7 +747,7 @@ function SubjectBlock(props: {
       {open && (
         <div className="p-4 space-y-3">
           {sortedItems.length === 0 ? (
-            <div className="text-xs text-white/40 text-center py-3">No lectures or quizzes yet.</div>
+            <div className="text-xs text-muted-foreground text-center py-3">No lectures or quizzes yet.</div>
           ) : (
             sortedItems.map((it, i) => (
               <ItemBlock
@@ -778,7 +776,7 @@ function SubjectBlock(props: {
                 setShowLectureForm((v) => !v);
                 setShowQuizForm(false);
               }}
-              className="text-xs font-bold px-3 py-2 rounded-lg bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30 inline-flex items-center gap-1"
+              className="text-xs font-semibold px-3 py-2 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 inline-flex items-center gap-1"
             >
               <Plus size={12} /> Add lecture
             </button>
@@ -787,27 +785,27 @@ function SubjectBlock(props: {
                 setShowQuizForm((v) => !v);
                 setShowLectureForm(false);
               }}
-              className="text-xs font-bold px-3 py-2 rounded-lg bg-cyan-500/20 text-cyan-300 hover:bg-cyan-500/30 inline-flex items-center gap-1"
+              className="text-xs font-semibold px-3 py-2 rounded-lg bg-primary/10 text-primary hover:bg-primary/10 inline-flex items-center gap-1"
             >
               <Plus size={12} /> Add quiz
             </button>
           </div>
 
           {showLectureForm && (
-            <div className="rounded-lg border border-emerald-400/30 bg-emerald-500/5 p-3 space-y-2">
+            <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 space-y-2">
               <input
                 value={newLecTitle}
                 onChange={(e) => setNewLecTitle(e.target.value)}
                 placeholder="Lecture title (e.g. Pathophysiology of MI)"
-                className="w-full rounded border border-white/15 bg-black/50 px-3 py-2 text-sm outline-none focus:border-white/50"
+                className="w-full rounded border border-border bg-card px-3 py-2 text-sm outline-none focus:border-primary"
               />
               <input
                 value={newLecUrl}
                 onChange={(e) => setNewLecUrl(e.target.value)}
                 placeholder="Video URL (YouTube / Vimeo / .mp4) — optional if uploading"
-                className="w-full rounded border border-white/15 bg-black/50 px-3 py-2 text-sm outline-none focus:border-white/50"
+                className="w-full rounded border border-border bg-card px-3 py-2 text-sm outline-none focus:border-primary"
               />
-              <label className="block rounded border border-dashed border-white/20 px-3 py-2 text-xs text-white/60 cursor-pointer hover:border-white/40">
+              <label className="block rounded border border-dashed border-border px-3 py-2 text-xs text-muted-foreground cursor-pointer hover:border-foreground/30">
                 <Upload size={12} className="inline mr-1" />
                 {newLecFile ? newLecFile.name : "Or upload an MP4…"}
                 <input
@@ -817,16 +815,16 @@ function SubjectBlock(props: {
                   className="hidden"
                 />
               </label>
-              <div className="pt-1 text-[10px] font-bold uppercase tracking-widest text-white/40">
+              <div className="pt-1 text-xs font-semibold first-letter:uppercase text-muted-foreground">
                 PDF (notes / slides) — optional
               </div>
               <input
                 value={newLecPdfUrl}
                 onChange={(e) => setNewLecPdfUrl(e.target.value)}
                 placeholder="PDF link — optional if uploading"
-                className="w-full rounded border border-white/15 bg-black/50 px-3 py-2 text-sm outline-none focus:border-white/50"
+                className="w-full rounded border border-border bg-card px-3 py-2 text-sm outline-none focus:border-primary"
               />
-              <label className="block rounded border border-dashed border-white/20 px-3 py-2 text-xs text-white/60 cursor-pointer hover:border-white/40">
+              <label className="block rounded border border-dashed border-border px-3 py-2 text-xs text-muted-foreground cursor-pointer hover:border-foreground/30">
                 <Upload size={12} className="inline mr-1" />
                 {newLecPdfFile ? newLecPdfFile.name : "Or upload a PDF…"}
                 <input
@@ -850,7 +848,7 @@ function SubjectBlock(props: {
                   !newLecTitle.trim() ||
                   (!newLecUrl.trim() && !newLecFile && !newLecPdfUrl.trim() && !newLecPdfFile)
                 }
-                className="rounded-md bg-emerald-500 hover:bg-emerald-400 disabled:opacity-50 text-black text-xs font-bold px-3 py-2"
+                className="rounded-md bg-primary hover:bg-primary/90 disabled:opacity-50 text-primary-foreground text-xs font-semibold px-3 py-2"
               >
                 Save lecture
               </button>
@@ -858,12 +856,12 @@ function SubjectBlock(props: {
           )}
 
           {showQuizForm && (
-            <div className="rounded-lg border border-cyan-400/30 bg-cyan-500/5 p-3 space-y-2">
+            <div className="rounded-lg border border-primary/30 bg-primary/10 p-3 space-y-2">
               <input
                 value={newQuizTitle}
                 onChange={(e) => setNewQuizTitle(e.target.value)}
                 placeholder="Quiz title (e.g. MI quick check)"
-                className="w-full rounded border border-white/15 bg-black/50 px-3 py-2 text-sm outline-none focus:border-white/50"
+                className="w-full rounded border border-border bg-card px-3 py-2 text-sm outline-none focus:border-primary"
               />
               <button
                 onClick={() => {
@@ -872,7 +870,7 @@ function SubjectBlock(props: {
                   setShowQuizForm(false);
                 }}
                 disabled={!newQuizTitle.trim()}
-                className="rounded-md bg-cyan-500 hover:bg-cyan-400 disabled:opacity-50 text-black text-xs font-bold px-3 py-2"
+                className="rounded-md bg-primary hover:bg-primary/90 disabled:opacity-50 text-primary-foreground text-xs font-semibold px-3 py-2"
               >
                 Create quiz
               </button>
@@ -925,18 +923,18 @@ function ItemBlock({
   const isLec = item.kind === "lecture";
   const hasPdf = !!(item.pdf_url || item.pdf_storage_path);
   const Icon = isLec ? PlayCircle : ListChecks;
-  const tint = isLec ? "text-emerald-300 bg-emerald-500/10" : "text-cyan-300 bg-cyan-500/10";
+  const tint = isLec ? "text-emerald-700 bg-emerald-50" : "text-primary bg-primary/10";
 
   const quizQuestions = quiz ? (questions.get(quiz.id) ?? []).slice().sort((a, b) => a.position - b.position) : [];
 
   return (
-    <div className="rounded-lg border border-white/10 bg-black/40">
+    <div className="rounded-lg border border-border bg-muted">
       <div className="flex items-center gap-2 px-3 py-2">
         <div className="flex flex-col">
-          <button onClick={() => onReorder(-1)} disabled={index === 0} className="text-white/40 hover:text-white disabled:opacity-20">
+          <button onClick={() => onReorder(-1)} disabled={index === 0} className="text-muted-foreground hover:text-foreground disabled:opacity-20">
             <ChevronUp size={11} />
           </button>
-          <button onClick={() => onReorder(1)} disabled={index === total - 1} className="text-white/40 hover:text-white disabled:opacity-20">
+          <button onClick={() => onReorder(1)} disabled={index === total - 1} className="text-muted-foreground hover:text-foreground disabled:opacity-20">
             <ChevronDown size={11} />
           </button>
         </div>
@@ -952,21 +950,21 @@ function ItemBlock({
               setEditing(false);
             }}
             autoFocus
-            className="flex-1 rounded border border-white/20 bg-black/50 px-2 py-1 text-sm"
+            className="flex-1 rounded border border-border bg-muted px-2 py-1 text-sm"
           />
         ) : (
-          <button onClick={() => setEditing(true)} className="flex-1 text-left text-sm text-white truncate">
+          <button onClick={() => setEditing(true)} className="flex-1 text-left text-sm text-foreground truncate">
             {item.title}
-            <span className="ml-2 text-[10px] uppercase tracking-widest text-white/40">{item.kind}</span>
+            <span className="ml-2 text-xs first-letter:uppercase text-muted-foreground">{item.kind}</span>
           </button>
         )}
 
         <label
           title="Free for everyone"
-          className={`inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-widest px-2 py-1 rounded-full cursor-pointer select-none border ${
+          className={`inline-flex items-center gap-1 text-xs font-semibold first-letter:uppercase px-2 py-1 rounded-full cursor-pointer select-none border ${
             item.is_free
-              ? "bg-emerald-500/15 text-emerald-300 border-emerald-400/40"
-              : "bg-white/5 text-white/40 border-white/10 hover:text-white/70"
+              ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+              : "bg-muted text-muted-foreground border-border hover:text-muted-foreground"
           }`}
         >
           <input
@@ -981,10 +979,10 @@ function ItemBlock({
         {isLec && (
           <button
             onClick={() => setPdfOpen((v) => !v)}
-            className={`text-[10px] font-bold uppercase tracking-widest px-2 py-1 rounded-full border ${
+            className={`text-xs font-semibold first-letter:uppercase px-2 py-1 rounded-full border ${
               hasPdf
-                ? "bg-amber-500/15 text-amber-300 border-amber-400/40"
-                : "bg-white/5 text-white/40 border-white/10 hover:text-white/70"
+                ? "bg-amber-50 text-amber-700 border-amber-200"
+                : "bg-muted text-muted-foreground border-border hover:text-muted-foreground"
             }`}
           >
             {hasPdf ? "PDF" : "Add PDF"}
@@ -992,24 +990,24 @@ function ItemBlock({
         )}
 
         {!isLec && quiz && (
-          <button onClick={() => setExpandQuiz((v) => !v)} className="text-xs text-cyan-300 hover:text-cyan-200 px-2">
+          <button onClick={() => setExpandQuiz((v) => !v)} className="text-xs text-primary hover:text-primary px-2">
             {expandQuiz ? "Hide questions" : `Questions (${quizQuestions.length})`}
           </button>
         )}
-        <button onClick={onDelete} className="text-red-400 hover:text-red-300 p-1">
+        <button onClick={onDelete} className="text-rose-700 hover:text-rose-700 p-1">
           <Trash2 size={12} />
         </button>
       </div>
 
       {isLec && pdfOpen && (
-        <div className="border-t border-white/5 p-3 space-y-2">
+        <div className="border-t border-border p-3 space-y-2">
           <input
             value={pdfUrl}
             onChange={(e) => setPdfUrl(e.target.value)}
             placeholder="PDF link"
-            className="w-full rounded border border-white/15 bg-black/50 px-3 py-2 text-sm outline-none focus:border-white/50"
+            className="w-full rounded border border-border bg-card px-3 py-2 text-sm outline-none focus:border-primary"
           />
-          <label className="block rounded border border-dashed border-white/20 px-3 py-2 text-xs text-white/60 cursor-pointer hover:border-white/40">
+          <label className="block rounded border border-dashed border-border px-3 py-2 text-xs text-muted-foreground cursor-pointer hover:border-foreground/30">
             <Upload size={12} className="inline mr-1" />
             {pdfFile
               ? pdfFile.name
@@ -1031,7 +1029,7 @@ function ItemBlock({
                 setPdfOpen(false);
               }}
               disabled={!pdfUrl.trim() && !pdfFile && !item.pdf_storage_path}
-              className="rounded-md bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-black text-xs font-bold px-3 py-2"
+              className="rounded-md bg-primary hover:bg-primary/90 disabled:opacity-50 text-primary-foreground text-xs font-semibold px-3 py-2"
             >
               Save PDF
             </button>
@@ -1041,7 +1039,7 @@ function ItemBlock({
                   onRemovePdf();
                   setPdfOpen(false);
                 }}
-                className="rounded-md border border-red-400/40 text-red-300 hover:bg-red-500/10 text-xs font-bold px-3 py-2"
+                className="rounded-md border border-rose-200 text-rose-700 hover:bg-rose-100 text-xs font-semibold px-3 py-2"
               >
                 Remove PDF
               </button>
@@ -1051,32 +1049,32 @@ function ItemBlock({
       )}
 
       {!isLec && quiz && expandQuiz && (
-        <div className="border-t border-white/5 p-3 space-y-2">
+        <div className="border-t border-border p-3 space-y-2">
           {quizQuestions.length === 0 ? (
-            <div className="text-xs text-white/40 text-center py-2">No questions yet.</div>
+            <div className="text-xs text-muted-foreground text-center py-2">No questions yet.</div>
           ) : (
             quizQuestions.map((q, i) => {
               const opts = (options.get(q.id) ?? []).slice().sort((a, b) => a.position - b.position);
               return (
                 <div
                   key={q.id}
-                  className="rounded-md border border-white/10 bg-black/30 p-3 flex items-start gap-3"
+                  className="rounded-md border border-border bg-muted p-3 flex items-start gap-3"
                 >
                   <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest mb-1">
-                      <span className="text-white/40">Q{i + 1}</span>
+                    <div className="flex items-center gap-2 text-xs font-semibold first-letter:uppercase mb-1">
+                      <span className="text-muted-foreground">Q{i + 1}</span>
                       {q.published ? (
-                        <span className="text-emerald-300 inline-flex items-center gap-0.5">
+                        <span className="text-emerald-700 inline-flex items-center gap-0.5">
                           <Eye size={10} /> Published
                         </span>
                       ) : (
-                        <span className="text-amber-300 inline-flex items-center gap-0.5">
+                        <span className="text-amber-700 inline-flex items-center gap-0.5">
                           <EyeOff size={10} /> Draft
                         </span>
                       )}
                     </div>
-                    <div className="text-sm text-white whitespace-pre-wrap">{q.prompt}</div>
-                    <div className="mt-1 text-[11px] text-white/50">
+                    <div className="text-sm text-foreground whitespace-pre-wrap">{q.prompt}</div>
+                    <div className="mt-1 text-xs text-muted-foreground">
                       {opts.length} choice{opts.length === 1 ? "" : "s"} ·{" "}
                       {opts.find((o) => o.is_correct)
                         ? `Correct: ${String.fromCharCode(65 + (opts.find((o) => o.is_correct)?.position ?? 0))}`
@@ -1098,11 +1096,11 @@ function ItemBlock({
                           q.position,
                         )
                       }
-                      className="text-xs px-2 py-1 rounded-md bg-white/5 hover:bg-white/10 text-white inline-flex items-center gap-1"
+                      className="text-xs px-2 py-1 rounded-md bg-muted hover:bg-muted text-foreground inline-flex items-center gap-1"
                     >
                       <Pencil size={11} /> Edit
                     </button>
-                    <button onClick={() => onDeleteQuestion(q.id)} className="text-red-400 p-1">
+                    <button onClick={() => onDeleteQuestion(q.id)} className="text-rose-700 p-1">
                       <Trash2 size={12} />
                     </button>
                   </div>
@@ -1112,7 +1110,7 @@ function ItemBlock({
           )}
           <button
             onClick={() => onEditQuestion(quiz.id, null, quizQuestions.length)}
-            className="w-full rounded-md border border-dashed border-cyan-400/40 text-cyan-300 hover:bg-cyan-500/10 text-xs font-bold py-2 inline-flex items-center justify-center gap-1"
+            className="w-full rounded-md border border-dashed border-primary/30 text-primary hover:bg-primary/10 text-xs font-semibold py-2 inline-flex items-center justify-center gap-1"
           >
             <Plus size={12} /> Add question
           </button>

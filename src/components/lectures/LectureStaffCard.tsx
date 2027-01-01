@@ -159,7 +159,7 @@ export function LectureStaffCard({
         <div className="flex items-center gap-2">
           <UserCog className="text-primary" size={20} />
           <div>
-            <h2 className="font-bold text-base text-foreground">Lecture Staff &amp; Leadership</h2>
+            <h2 className="font-semibold text-base text-foreground">Lecture Staff &amp; Leadership</h2>
             <p className="text-xs text-muted-foreground">
               Staff can edit topics, lessons, materials, questions and classes. A course owner (Head of Staff) can do all of that and also opens the Course Owners Dashboard, which shows only anonymous student totals.
             </p>
@@ -170,9 +170,9 @@ export function LectureStaffCard({
         {(canManage || isCallerHead) && (
           <button
             onClick={() => setShowOwnersModal(true)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-amber-500/10 text-amber-700 border border-amber-500/30 text-xs font-bold hover:bg-amber-500/20 transition-all shadow-2xs"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-amber-50 text-amber-700 border border-amber-200 text-xs font-semibold hover:bg-amber-100 transition-all"
           >
-            <Crown size={14} className="text-amber-600" />
+            <Crown size={14} className="text-amber-700" />
             <Users size={13} />
             View Course Owners Dashboard
           </button>
@@ -207,20 +207,20 @@ export function LectureStaffCard({
                 <div key={h.id} className="w-full px-3.5 py-2 hover:bg-muted flex items-center justify-between gap-2">
                   <div className="min-w-0">
                     <div className="text-sm font-semibold text-foreground truncate">{h.username}</div>
-                    <div className="text-[11px] text-muted-foreground truncate">{h.full_name || h.email}</div>
+                    <div className="text-xs text-muted-foreground truncate">{h.full_name || h.email}</div>
                   </div>
                   <div className="flex items-center gap-1.5 shrink-0">
                     <button
                       onClick={() => add(h.id)}
                       disabled={busy === h.id}
-                      className="text-[11px] font-semibold text-primary px-2 py-1 rounded-lg border border-border hover:border-primary disabled:opacity-50"
+                      className="text-xs font-semibold text-primary px-2 py-1 rounded-lg border border-border hover:border-primary disabled:opacity-50"
                     >
                       Add to Staff
                     </button>
                     <button
                       onClick={() => addAsOwner(h.id)}
                       disabled={busy === h.id}
-                      className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-700 px-2 py-1 rounded-lg border border-amber-500/30 bg-amber-500/10 hover:bg-amber-500/20 disabled:opacity-50"
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-amber-700 px-2 py-1 rounded-lg border border-amber-200 bg-amber-50 hover:bg-amber-100 disabled:opacity-50"
                       title="Staff access plus the Course Owners Dashboard (anonymous student totals)"
                     >
                       <Crown size={11} /> Add as course owner
@@ -234,10 +234,10 @@ export function LectureStaffCard({
       )}
 
       <div className="mt-5">
-        <div className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-2 flex items-center justify-between">
+        <div className="text-xs font-semibold first-letter:uppercase text-muted-foreground mb-2 flex items-center justify-between">
           <span>Staff Members ({staff.length})</span>
           {headUserIds.length > 0 && (
-            <span className="text-amber-600 flex items-center gap-1 font-semibold">
+            <span className="text-amber-700 flex items-center gap-1 font-semibold">
               <Crown size={12} /> {headUserIds.length} Head{headUserIds.length === 1 ? "" : "s"} Assigned
             </span>
           )}
@@ -256,27 +256,27 @@ export function LectureStaffCard({
                 <div
                   key={s.user_id}
                   className={`flex flex-wrap items-center justify-between gap-2 rounded-xl border p-3 transition-colors ${
-                    isHead ? "border-amber-500/40 bg-amber-500/5 shadow-2xs" : "border-border bg-background"
+                    isHead ? "border-amber-200 bg-amber-50" : "border-border bg-background"
                   }`}
                 >
                   <div className="min-w-0 flex items-center gap-2.5">
                     <div
-                      className={`h-8 w-8 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${
-                        isHead ? "bg-amber-500/20 text-amber-700" : "bg-muted text-muted-foreground"
+                      className={`h-8 w-8 rounded-full flex items-center justify-center text-xs font-semibold shrink-0 ${
+                        isHead ? "bg-amber-50 text-amber-700" : "bg-muted text-muted-foreground"
                       }`}
                     >
                       {isHead ? <Crown size={15} /> : (s.username?.[0] || "U").toUpperCase()}
                     </div>
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
-                        <span className="text-sm font-bold text-foreground truncate">{s.username ?? "user"}</span>
+                        <span className="text-sm font-semibold text-foreground truncate">{s.username ?? "user"}</span>
                         {isHead && (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-500/15 text-amber-700 border border-amber-500/30">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold first-letter:uppercase bg-amber-50 text-amber-700 border border-amber-200">
                             <Crown size={10} /> Head of Staff
                           </span>
                         )}
                       </div>
-                      <div className="text-[11px] text-muted-foreground truncate">{s.full_name || s.email}</div>
+                      <div className="text-xs text-muted-foreground truncate">{s.full_name || s.email}</div>
                     </div>
                   </div>
 
@@ -285,17 +285,17 @@ export function LectureStaffCard({
                       <button
                         onClick={() => toggleHeadOfStaff(s.user_id, isHead)}
                         disabled={isBusy}
-                        className={`inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-lg border transition-all disabled:opacity-50 ${
+                        className={`inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-lg border transition-all disabled:opacity-50 ${
                           isHead
-                            ? "bg-amber-500/10 text-amber-700 border-amber-500/30 hover:bg-amber-500/20"
-                            : "border-border text-muted-foreground hover:text-amber-600 hover:border-amber-500/30 hover:bg-amber-500/5"
+                            ? "bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100"
+                            : "border-border text-muted-foreground hover:text-amber-700 hover:border-amber-200 hover:bg-amber-100"
                         }`}
                         title={isHead ? "Remove Head of Staff status" : "Designate as Head of Staff"}
                       >
                         {isBusy ? (
                           <Loader2 size={12} className="animate-spin" />
                         ) : (
-                          <Crown size={12} className={isHead ? "text-amber-600" : ""} />
+                          <Crown size={12} className={isHead ? "text-amber-700" : ""} />
                         )}
                         {isHead ? "Head Assigned" : "Make Head of Staff"}
                       </button>

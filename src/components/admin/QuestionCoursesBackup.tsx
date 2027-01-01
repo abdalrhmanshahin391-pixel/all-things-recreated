@@ -190,9 +190,9 @@ export function QuestionCoursesBackup() {
     });
 
   return (
-    <section className="mb-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-      <h2 className="font-bold">Questions courses</h2>
-      <p className="mt-1 text-sm text-slate-600">
+    <section className="mb-4 rounded-2xl border border-border bg-card p-5">
+      <h2 className="font-semibold">Questions courses</h2>
+      <p className="mt-1 text-sm text-muted-foreground">
         One file with every Questions course: sections, topics, questions, answers, explanations and translations. When you restore, you choose which courses to bring back.
       </p>
       <div className="mt-4 grid gap-2 sm:grid-cols-2">
@@ -200,12 +200,12 @@ export function QuestionCoursesBackup() {
           type="button"
           onClick={() => void exportAll()}
           disabled={!!busy}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 py-3 text-sm font-bold text-white hover:bg-emerald-800 disabled:opacity-50"
+          className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
         >
           {busy === "export" ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />} Back up all courses
         </button>
         <label
-          className={`inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-300 px-4 py-3 text-sm font-bold hover:bg-slate-50 focus-within:ring-2 focus-within:ring-indigo-500 ${busy ? "pointer-events-none opacity-50" : ""}`}
+          className={`inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-border px-4 py-3 text-sm font-semibold hover:bg-muted focus-within:ring-2 focus-within:ring-primary/30 ${busy ? "pointer-events-none opacity-50" : ""}`}
         >
           {busy === "read" ? <Loader2 size={16} className="animate-spin" /> : <Upload size={16} />} Restore from a file
           <input
@@ -221,45 +221,45 @@ export function QuestionCoursesBackup() {
           />
         </label>
       </div>
-      <p className="mt-3 text-xs text-slate-500">
+      <p className="mt-3 text-xs text-muted-foreground">
         Pictures stay on the site and are kept as links. Student access is not in this file; the full site backup below includes it.
       </p>
 
       {progress && (
         <div className="mt-4" role="status">
-          <div className="mb-1.5 flex justify-between gap-3 text-xs font-semibold text-slate-700">
+          <div className="mb-1.5 flex justify-between gap-3 text-xs font-semibold text-foreground">
             <span className="min-w-0 truncate">{progress.label}</span>
             <span className="tabular-nums">{Math.round(progress.pct)}%</span>
           </div>
-          <div className="h-2 overflow-hidden rounded-full bg-slate-100">
+          <div className="h-2 overflow-hidden rounded-full bg-muted">
             <div className="h-full bg-emerald-600 transition-all" style={{ width: `${progress.pct}%` }} />
           </div>
-          <p className="mt-1.5 text-xs text-slate-500">Keep this page open until it finishes.</p>
+          <p className="mt-1.5 text-xs text-muted-foreground">Keep this page open until it finishes.</p>
         </div>
       )}
 
       {opened && (
-        <div className="mt-4 border-t border-slate-200 pt-4">
+        <div className="mt-4 border-t border-border pt-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-sm font-bold">Backup from {new Date(opened.manifest.exported_at).toLocaleString()}</h3>
+            <h3 className="text-sm font-semibold">Backup from {new Date(opened.manifest.exported_at).toLocaleString()}</h3>
             <button
               type="button"
               disabled={!!busy}
               onClick={() => setPicked(picked.size === opened.manifest.courses.length ? new Set() : new Set(opened.manifest.courses.map((c) => c.id)))}
-              className="rounded-lg px-2 py-1 text-xs font-bold text-indigo-700 hover:bg-indigo-50"
+              className="rounded-lg px-2 py-1 text-xs font-semibold text-primary hover:bg-primary/10"
             >
               {picked.size === opened.manifest.courses.length ? "Clear all" : "Select all"}
             </button>
           </div>
-          <div className="mt-2 max-h-72 divide-y divide-slate-100 overflow-auto rounded-xl border border-slate-200">
+          <div className="mt-2 max-h-72 divide-y divide-border overflow-auto rounded-xl border border-border">
             {opened.manifest.courses.map((c) => (
-              <label key={c.id} className="flex cursor-pointer items-center gap-3 px-3 py-2.5 text-sm hover:bg-slate-50">
+              <label key={c.id} className="flex cursor-pointer items-center gap-3 px-3 py-2.5 text-sm hover:bg-muted">
                 <input type="checkbox" checked={picked.has(c.id)} disabled={!!busy} onChange={() => toggle(c.id)} />
                 <span className="min-w-0 flex-1 break-words font-medium">
                   {c.title}
-                  {!opened.onSite.has(c.id) && <span className="block text-xs font-bold text-red-700">Deleted from site</span>}
+                  {!opened.onSite.has(c.id) && <span className="block text-xs font-semibold text-rose-700">Deleted from site</span>}
                 </span>
-                <span className="shrink-0 text-xs tabular-nums text-slate-500">{c.questions.toLocaleString()} questions</span>
+                <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{c.questions.toLocaleString()} questions</span>
               </label>
             ))}
           </div>
@@ -281,11 +281,11 @@ export function QuestionCoursesBackup() {
               type="button"
               onClick={() => void restore()}
               disabled={!!busy || !picked.size}
-              className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-indigo-700 disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
             >
               {busy === "restore" ? <Loader2 size={15} className="animate-spin" /> : <RefreshCw size={15} />} Restore {picked.size} course{picked.size === 1 ? "" : "s"}
             </button>
-            <button type="button" onClick={() => setOpened(null)} disabled={!!busy} className="rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-bold hover:bg-slate-50">
+            <button type="button" onClick={() => setOpened(null)} disabled={!!busy} className="rounded-xl border border-border px-4 py-2.5 text-sm font-semibold hover:bg-muted">
               Cancel
             </button>
           </div>
@@ -293,7 +293,7 @@ export function QuestionCoursesBackup() {
       )}
 
       {result && (
-        <div role="status" className={`mt-4 flex gap-3 rounded-xl p-4 text-sm ${result.ok ? "bg-emerald-50 text-emerald-900" : "bg-amber-50 text-amber-900"}`}>
+        <div role="status" className={`mt-4 flex gap-3 rounded-xl p-4 text-sm ${result.ok ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700"}`}>
           {result.ok ? <CheckCircle2 size={18} className="mt-0.5 shrink-0" /> : <AlertTriangle size={18} className="mt-0.5 shrink-0" />}
           <div className="min-w-0">
             <p>{result.text}</p>

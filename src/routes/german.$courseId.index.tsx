@@ -1,4 +1,4 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -215,9 +215,6 @@ function GermanCoursePage() {
       <main className="mx-auto max-w-7xl px-6 md:px-10 pt-24 pb-24">
         {/* Header band */}
         <section className="relative overflow-hidden rounded-3xl aurora-bg-soft border border-slate-200 px-6 md:px-10 py-8 md:py-10 mb-8">
-          <Link to="/admin/german" className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-emerald-700">
-            ← All German courses
-          </Link>
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-emerald-700 bg-white border border-emerald-200 rounded-full px-3 py-1">
               <Languages className="w-3 h-3" /> Deutsch · {course.content_type === "mixed" ? "Words & Sentences" : course.content_type === "words" ? "Words" : "Sentences"}

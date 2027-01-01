@@ -1,10 +1,12 @@
 // Puts the water girl's pictures into an <svg> and keeps her time.
 import { BOX } from "./box.ts";
-import { STILL, waterGirl } from "./film.ts";
+import { STILL, waterGirl, type WaterGirl } from "./film.ts";
 import { clamp, type Fill, type Layer } from "./pen.ts";
 
 export const PAINT: Record<Fill, string> = {
   ink: "#121117",
+  // on the page itself, so light in the dark (theme.css)
+  word: "var(--t-ink, #121117)",
   bg: "#ffffff",
   white: "#ffffff",
   blue: "#2b6df0",
@@ -14,6 +16,8 @@ export const PAINT: Record<Fill, string> = {
   seam: "#7d9ff0",
   tube: "#2b6df0",
   mist: "#cfdfff",
+  red: "#e5533d",
+  rose: "#ffc9bf",
 };
 /** Seconds she takes to draw herself in. */
 const DRAW_IN = 1.1;
@@ -44,31 +48,35 @@ export type Play = {
   from?: number;
   /** She stands still in this second of her round and nothing moves. */
   still?: number;
+  /** Another film than her own thirteen seconds: how it is made, its frame's height, its still. */
+  film?: { make: (thick: number) => WaterGirl; tall: number; still: number };
+  /** Told the second of her round at every picture. */
+  tell?: (t: number) => void;
 };
 
 /** Plays her in an <svg>. Returns what stops her and clears it. */
-export function play(svg: SVGSVGElement, { from = 0, still }: Play = {}): () => void {
+export function play(
+  svg: SVGSVGElement,
+  { from = 0, still, film: other, tell }: Play = {},
+): () => void {
   const paint = painter(svg);
   const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   // the smaller she is, the fuller her pen
-  const scale = (svg.clientHeight || 160) / BOX[3];
-  const film = waterGirl(clamp(0.44 / scale, 1, 1.45));
+  const scale = (svg.clientHeight || 160) / (other?.tall ?? BOX[3]);
+  const film = (other?.make ?? waterGirl)(clamp(0.44 / scale, 1, 1.45));
   if (calm || still !== undefined) {
-    paint(film.scene(still ?? (from || STILL)));
+    paint(film.scene(still ?? (from || (other?.still ?? STILL))));
     return () => svg.replaceChildren();
   }
   let clock = 0,
     last = 0,
     request = 0,
     cost = 3;
-  const draw = () =>
-    paint(
-      film.scene(
-        from + Math.max(0, clock - DRAW_IN),
-        Math.floor(clock * 6) % 5,
-        clamp(clock / DRAW_IN),
-      ),
-    );
+  const draw = () => {
+    const t = from + Math.max(0, clock - DRAW_IN);
+    tell?.(t);
+    paint(film.scene(t, Math.floor(clock * 6) % 5, clamp(clock / DRAW_IN)));
+  };
   draw();
   const tick = (now: number) => {
     request = requestAnimationFrame(tick);

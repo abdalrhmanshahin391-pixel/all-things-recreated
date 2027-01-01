@@ -5,7 +5,6 @@ import { ArrowLeft, ArrowUp, ArrowDown, Plus, Trash2, Loader2, Eye, EyeOff } fro
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
-import { SiteHeader } from "@/components/SiteHeader";
 import { fetchAboutBlocks, type AboutBlock } from "@/lib/support";
 
 export const Route = createFileRoute("/admin/about")({
@@ -20,8 +19,8 @@ export const Route = createFileRoute("/admin/about")({
 });
 
 const input =
-  "w-full px-3 py-2 border-2 border-border rounded-lg text-sm bg-background text-foreground focus:outline-none focus:border-primary";
-const labelCls = "block text-[10px] font-black uppercase tracking-widest text-muted-foreground mb-1";
+  "w-full px-3 py-2 border border-border rounded-lg text-sm bg-background text-foreground focus:outline-none focus:border-primary";
+const labelCls = "block text-xs font-bold first-letter:uppercase text-muted-foreground mb-1";
 
 const KINDS = [
   { key: "hero", label: "Hero" },
@@ -81,12 +80,8 @@ function AdminAbout() {
 
   return (
     <div className="min-h-screen bg-muted/40 text-foreground">
-      <SiteHeader />
       <div className="mx-auto max-w-4xl px-5 pt-28 pb-24">
-        <Link to="/admin" className="inline-flex items-center gap-1.5 text-sm font-bold text-muted-foreground hover:text-foreground">
-          <ArrowLeft size={14} /> Administration
-        </Link>
-        <h1 className="mt-6 text-3xl font-black tracking-tight">About Page</h1>
+        <h1 className="mt-6 text-3xl font-bold tracking-tight">About Page</h1>
         <p className="mt-2 text-muted-foreground max-w-2xl">
           Build the About us page block by block. Every block can be hidden, reordered, and written in both languages.
         </p>
@@ -94,7 +89,7 @@ function AdminAbout() {
         <div className="mt-6 flex flex-wrap gap-2">
           {KINDS.map((k) => (
             <button key={k.key} type="button" onClick={() => add(k.key)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border-2 border-border bg-card text-xs font-black">
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border bg-card text-xs font-bold">
               <Plus size={13} /> {k.label}
             </button>
           ))}
@@ -131,16 +126,16 @@ function BlockEditor({
   }
 
   return (
-    <section className="rounded-2xl border-2 border-border bg-card p-5">
+    <section className="rounded-2xl border border-border bg-card p-5">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="font-black">{KINDS.find((k) => k.key === block.kind)?.label ?? block.kind}</h2>
+        <h2 className="font-bold">{KINDS.find((k) => k.key === block.kind)?.label ?? block.kind}</h2>
         <div className="flex items-center gap-2">
-          <button type="button" onClick={() => onPatch({ visible: !block.visible })} className="p-1.5 rounded-lg border-2 border-border">
+          <button type="button" onClick={() => onPatch({ visible: !block.visible })} className="p-1.5 rounded-lg border border-border">
             {block.visible ? <Eye size={14} /> : <EyeOff size={14} />}
           </button>
-          <button type="button" onClick={() => onMove(-1)} className="p-1.5 rounded-lg border-2 border-border"><ArrowUp size={14} /></button>
-          <button type="button" onClick={() => onMove(1)} className="p-1.5 rounded-lg border-2 border-border"><ArrowDown size={14} /></button>
-          <button type="button" onClick={onRemove} className="p-1.5 rounded-lg border-2 border-border text-destructive"><Trash2 size={14} /></button>
+          <button type="button" onClick={() => onMove(-1)} className="p-1.5 rounded-lg border border-border"><ArrowUp size={14} /></button>
+          <button type="button" onClick={() => onMove(1)} className="p-1.5 rounded-lg border border-border"><ArrowDown size={14} /></button>
+          <button type="button" onClick={onRemove} className="p-1.5 rounded-lg border border-border text-destructive"><Trash2 size={14} /></button>
         </div>
       </div>
 
@@ -173,11 +168,11 @@ function BlockEditor({
       {hasItems && (
         <div className="mt-4">
           <div className="flex items-center justify-between">
-            <h3 className="text-sm font-black">
+            <h3 className="text-sm font-bold">
               {block.kind === "stats" ? "Numbers" : block.kind === "team" ? "People" : "Cards"}
             </h3>
             <button type="button" onClick={() => setItems([...items, {}])}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-foreground text-background text-xs font-black">
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary text-primary-foreground text-xs font-bold">
               <Plus size={13} /> Add
             </button>
           </div>
@@ -189,7 +184,7 @@ function BlockEditor({
                 setItems(next);
               };
               return (
-                <div key={i} className="rounded-xl border-2 border-border p-3">
+                <div key={i} className="rounded-xl border border-border p-3">
                   {block.kind === "stats" && (
                     <div className="grid gap-2 md:grid-cols-3">
                       <input className={input} placeholder="1,200" defaultValue={it.value ?? ""} onBlur={(e) => set({ value: e.target.value })} />
@@ -217,7 +212,7 @@ function BlockEditor({
                     </div>
                   )}
                   <button type="button" onClick={() => setItems(items.filter((_, j) => j !== i))}
-                    className="mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border-2 border-border text-xs font-black text-destructive">
+                    className="mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border text-xs font-bold text-destructive">
                     <Trash2 size={13} /> Remove
                   </button>
                 </div>

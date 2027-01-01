@@ -64,7 +64,7 @@ export function EmptyCourseCopy({ course, onCreated }: { course: SourceCourse; o
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 px-3 py-2 text-sm font-semibold text-white/80 hover:bg-white/10"
+        className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-2 text-sm font-semibold text-foreground hover:bg-muted"
       >
         <Copy size={14} /> Empty copy
       </button>
@@ -72,11 +72,11 @@ export function EmptyCourseCopy({ course, onCreated }: { course: SourceCourse; o
   }
 
   return (
-    <div className="w-full rounded-xl border border-white/15 bg-white/[0.04] p-3">
-      <label htmlFor="empty-copy-name" className="text-sm font-semibold text-white">
+    <div className="w-full rounded-xl border border-border bg-card p-3">
+      <label htmlFor="empty-copy-name" className="text-sm font-semibold text-foreground">
         Name of the new course
       </label>
-      <p className="mt-0.5 text-xs text-white/60">
+      <p className="mt-0.5 text-xs text-muted-foreground">
         Same picture, year and settings as “{course.title}”, with no topics or questions. It stays hidden until you publish it.
       </p>
       <div className="mt-2 flex flex-wrap gap-2">
@@ -92,13 +92,13 @@ export function EmptyCourseCopy({ course, onCreated }: { course: SourceCourse; o
               void create();
             }
           }}
-          className="min-w-0 flex-1 basis-48 rounded-lg border border-white/15 bg-black/30 px-3 py-2 text-sm text-white outline-none focus:border-white/50"
+          className="min-w-0 flex-1 basis-48 rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground outline-none focus:border-primary"
         />
         <button
           type="button"
           disabled={!name.trim() || busy}
           onClick={() => void create()}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500 px-4 py-2 text-sm font-semibold text-black hover:bg-emerald-400 disabled:opacity-50"
+          className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
         >
           {busy ? <Loader2 size={14} className="animate-spin" /> : <Copy size={14} />} Create
         </button>
@@ -106,7 +106,7 @@ export function EmptyCourseCopy({ course, onCreated }: { course: SourceCourse; o
           type="button"
           disabled={busy}
           onClick={() => setOpen(false)}
-          className="rounded-lg border border-white/15 px-3 py-2 text-sm text-white/70 hover:bg-white/10"
+          className="rounded-lg border border-border px-3 py-2 text-sm text-muted-foreground hover:bg-muted"
         >
           Cancel
         </button>

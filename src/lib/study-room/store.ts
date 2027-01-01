@@ -1,4 +1,4 @@
-import { attemptId, merge, type StudySession } from "@/lib/study-room/session";
+import { attemptId, emptied, isRemoved, merge, type StudySession } from "@/lib/study-room/session";
 
 /**
  * Keeps a student's sessions. Every change is written on the device first, so closing the page loses
@@ -28,7 +28,8 @@ export class RemoteError extends Error {
 
 /** The account's side. The real one is remote.ts; tests bring their own. */
 export type Remote = {
-  list(q: { courseId?: string; limit: number }): Promise<StudySession[]>;
+  /** Newest first, without the sessions the student removed. */
+  list(q: { courseId?: string; courses?: string[]; limit: number }): Promise<StudySession[]>;
   get(id: string): Promise<StudySession | null>;
   /** Null when a session with this id is there already. */
   insert(s: StudySession): Promise<StudySession | null>;
@@ -203,6 +204,7 @@ export function createStudyStore(opts: { userId: string; remote: Remote; shelf: 
    */
   function save(s: StudySession) {
     const before = local(s.id)?.s;
+    if (before && isRemoved(before)) return;
     keep(before && before.revision > s.revision ? merge(before, s) : s, true);
   }
 
@@ -263,7 +265,7 @@ export function createStudyStore(opts: { userId: string; remote: Remote; shelf: 
   }
 
   /** The newest state of a session, from the device and the account together. Null when neither has it. */
-  async function open(id: string): Promise<StudySession | null> {
+  async function latest(id: string): Promise<StudySession | null> {
     const mine = local(id);
     if (noTable) return mine?.s ?? null;
     let theirs: StudySession | null;
@@ -287,24 +289,55 @@ export function createStudyStore(opts: { userId: string; remote: Remote; shelf: 
     return both;
   }
 
+  async function open(id: string): Promise<StudySession | null> {
+    const s = await latest(id);
+    return s && !isRemoved(s) ? s : null;
+  }
+
+  /**
+   * Takes a session off the student's lists, on every device. Their answers stay in the figures.
+   * Without a connection it leaves this device now and the account later; it throws only when the
+   * session is not on this device and can't be reached.
+   */
+  async function discard(id: string): Promise<void> {
+    const s = local(id)?.s ?? (await latest(id));
+    if (!s) return;
+    keep(emptied(s, Date.now()), true);
+    if ((await push(id)) === "device") remove(prefix + id);
+  }
+
   /** The last sessions, newest first, with those still waiting on this device. */
-  async function recent(q: { courseId?: string; limit?: number } = {}): Promise<StudySession[]> {
+  async function recent(
+    /** `courses`: only sessions of these courses. */
+    q: { courseId?: string; courses?: string[]; limit?: number } = {},
+  ): Promise<StudySession[]> {
+    if (q.courses && !(q.courseId ? q.courses.includes(q.courseId) : q.courses.length)) return [];
     const limit = q.limit ?? 10;
     const byId = new Map<string, StudySession>();
+    // Already in the account before asking: if its list leaves one out, it was removed elsewhere.
+    let sent = new Set<string>();
     if (!noTable) {
+      const clean = localAll().filter((x) => !x.dirty && x.s.revision > 0);
       try {
-        for (const s of await remote.list({ courseId: q.courseId, limit })) byId.set(s.id, s);
+        for (const s of await remote.list({ courseId: q.courseId, courses: q.courses, limit }))
+          byId.set(s.id, s);
+        sent = new Set(clean.map((x) => x.s.id));
       } catch (e) {
         if (e instanceof RemoteError && e.problem === "no-table") noTable = true;
       }
     }
     for (const { s, dirty } of localAll()) {
       if (q.courseId && s.courseId !== q.courseId) continue;
+      if (q.courses && !q.courses.includes(s.courseId)) continue;
       const theirs = byId.get(s.id);
-      if (!theirs) byId.set(s.id, s);
-      else if (dirty) byId.set(s.id, merge(s, theirs));
+      if (!theirs) {
+        if (dirty || !sent.has(s.id)) byId.set(s.id, s);
+      } else if (dirty) byId.set(s.id, merge(s, theirs));
     }
-    return [...byId.values()].sort((a, b) => b.touchedAt - a.touchedAt).slice(0, limit);
+    return [...byId.values()]
+      .filter((s) => !isRemoved(s))
+      .sort((a, b) => b.touchedAt - a.touchedAt)
+      .slice(0, limit);
   }
 
   return {
@@ -313,11 +346,15 @@ export function createStudyStore(opts: { userId: string; remote: Remote; shelf: 
     push,
     pushAll,
     open,
+    discard,
     recent,
     record,
     /** Answers that have not reached the account yet, so the figures can count them now. */
     waiting: outbox,
-    peek: (id: string) => local(id)?.s ?? null,
+    peek: (id: string) => {
+      const s = local(id)?.s;
+      return s && !isRemoved(s) ? s : null;
+    },
     get onDeviceOnly() {
       return noTable;
     },

@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Search } from "lucide-react";
+import { Link } from "@tanstack/react-router";
 import { num, ROOM } from "@/components/study/room/copy";
 import type { RoomGroup } from "@/components/study/room/CourseView";
 import { Arrow, type RoomLang } from "@/components/study/room/parts";
@@ -17,15 +17,12 @@ export type NewSessionChoice = {
   minutes: number | null;
 };
 
-/** A minute a question, rounded to five, with less and more around it. */
-export function timeChoices(count: number): number[] {
-  const five = (n: number) => Math.max(5, Math.round(n / 5) * 5);
-  return [...new Set([five(count * 0.75), five(count), five(count * 1.5)])];
-}
+/** An exam's time in minutes; null for no limit. */
+const TIMES = [null, 10, 20, 50];
 
 export function NewSessionView({
   lang,
-  courseTitle,
+  course,
   groups,
   progress,
   challengeTopics,
@@ -36,7 +33,7 @@ export function NewSessionView({
   onStart,
 }: {
   lang: RoomLang;
-  courseTitle: string;
+  course: { id: string; title: string };
   groups: RoomGroup[];
   progress: Map<string, TopicProgress>;
   challengeTopics: Set<string>;
@@ -50,46 +47,19 @@ export function NewSessionView({
   const c = all.make;
   const [mode, setMode] = useState<StudyMode>("practice");
   const [filter, setFilter] = useState<StudyFilter>(firstFilter);
-  const [chosen, setChosen] = useState<Set<string>>(() => new Set(firstTopics));
-  const [wanted, setWanted] = useState(20);
   const [timed, setTimed] = useState<number | null>(null);
-  const [search, setSearch] = useState("");
 
   const open = useMemo(
     () => groups.flatMap((g) => g.topics).filter((t) => !challengeTopics.has(t.id)),
     [groups, challengeTopics],
   );
-  const picked = open.filter((t) => chosen.has(t.id));
+  const picked = open.filter((t) => firstTopics.includes(t.id));
   const included = picked.length ? picked : open;
   const available = (f: StudyFilter) =>
     included.reduce((n, t) => n + countFor(f, t.questions, progress.get(t.id)), 0);
-  const most = Math.min(MAX_QUESTIONS, available(filter));
-  const count = Math.max(0, Math.min(wanted, most));
-  const times = timeChoices(count);
-  // The limit belongs to a number of questions: when that changes, the middle choice takes over.
-  const minutes =
-    mode === "exam" && timed !== null
-      ? times.includes(timed)
-        ? timed
-        : times[Math.floor(times.length / 2)]!
-      : null;
-
-  const toggle = (ids: string[], on: boolean) =>
-    setChosen((old) => {
-      const next = new Set(old);
-      for (const id of ids) {
-        if (on) next.add(id);
-        else next.delete(id);
-      }
-      return next;
-    });
-  const word = search.trim().toLowerCase();
-  const shown = groups
-    .map((g) => ({
-      ...g,
-      topics: g.topics.filter((t) => !word || t.name.toLowerCase().includes(word)),
-    }))
-    .filter((g) => g.topics.length > 0);
+  // All of them, as many as one session can hold.
+  const count = Math.min(MAX_QUESTIONS, available(filter));
+  const minutes = mode === "exam" ? timed : null;
 
   return (
     <>
@@ -97,7 +67,12 @@ export function NewSessionView({
         <div>
           <h1>{c.title}</h1>
           <p>
-            <bdi>{courseTitle}</bdi>
+            <bdi>{course.title}</bdi>
+            {" · "}
+            {picked.length ? c.nTopics(picked.length) : c.allTopics}
+            <Link to="/courses/$courseId" params={{ courseId: course.id }} className="sr-change">
+              {c.change}
+            </Link>
           </p>
         </div>
       </div>
@@ -149,49 +124,24 @@ export function NewSessionView({
                 );
               })}
             </div>
-          </fieldset>
-
-          <fieldset>
-            <legend>{c.howMany}</legend>
-            {most === 0 ? (
-              <p className="sr-muted">{c.none[filter]}</p>
+            {count === 0 ? (
+              <p className="sr-muted" style={{ marginTop: 12 }}>
+                {c.none[filter]}
+              </p>
             ) : (
-              <>
-                <div className="sr-many">
-                  <input
-                    type="range"
-                    min={1}
-                    max={most}
-                    value={count}
-                    aria-label={c.count}
-                    onChange={(e) => setWanted(Number(e.target.value))}
-                  />
-                  <input
-                    type="number"
-                    inputMode="numeric"
-                    min={1}
-                    max={most}
-                    value={count}
-                    aria-label={c.count}
-                    onFocus={(e) => e.target.select()}
-                    onChange={(e) => {
-                      const n = Math.floor(Number(e.target.value));
-                      if (Number.isFinite(n)) setWanted(Math.max(1, n));
-                    }}
-                  />
-                </div>
-                <p className="sr-muted" style={{ marginTop: 8 }}>
-                  {c.available(available(filter))}
+              available(filter) > MAX_QUESTIONS && (
+                <p className="sr-muted" style={{ marginTop: 12 }}>
+                  {c.most(MAX_QUESTIONS)}
                 </p>
-              </>
+              )
             )}
           </fieldset>
 
-          {mode === "exam" && most > 0 && (
+          {mode === "exam" && count > 0 && (
             <fieldset>
               <legend>{c.time}</legend>
               <div className="sr-times">
-                {[null, ...times].map((m) => (
+                {TIMES.map((m) => (
                   <label key={m ?? "none"} className="sr-pick">
                     <input
                       type="radio"
@@ -206,80 +156,11 @@ export function NewSessionView({
             </fieldset>
           )}
 
-          <fieldset>
-            <legend>{c.topics}</legend>
-            <div className="sr-block-head" style={{ marginTop: -10, marginBottom: 8 }}>
-              <p className="sr-muted">{c.topicsText}</p>
-              {picked.length > 0 && (
-                <button type="button" className="sr-link" onClick={() => setChosen(new Set())}>
-                  {c.clear}
-                </button>
-              )}
-            </div>
-            {open.length > 8 && (
-              <label className="sr-search">
-                <Search size={19} aria-hidden="true" />
-                <input
-                  type="search"
-                  value={search}
-                  placeholder={c.search}
-                  aria-label={c.search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  onKeyDown={(e) => e.key === "Enter" && e.preventDefault()}
-                />
-              </label>
-            )}
-            {shown.length === 0 && <p className="sr-empty">{c.noMatch}</p>}
-            {shown.map((g) => {
-              const free = g.topics.filter((t) => !challengeTopics.has(t.id));
-              const on = free.length > 0 && free.every((t) => chosen.has(t.id));
-              return (
-                <div key={g.id}>
-                  {groups.length > 1 && (
-                    <label className="sr-check" data-group="">
-                      <input
-                        type="checkbox"
-                        checked={on}
-                        disabled={free.length === 0}
-                        onChange={() =>
-                          toggle(
-                            free.map((t) => t.id),
-                            !on,
-                          )
-                        }
-                      />
-                      <span>
-                        <bdi>{g.name}</bdi>
-                      </span>
-                    </label>
-                  )}
-                  {g.topics.map((t) => {
-                    const off = challengeTopics.has(t.id);
-                    return (
-                      <label key={t.id} className="sr-check">
-                        <input
-                          type="checkbox"
-                          checked={chosen.has(t.id) && !off}
-                          disabled={off}
-                          onChange={() => toggle([t.id], !chosen.has(t.id))}
-                        />
-                        <span>
-                          <bdi>{t.name}</bdi>
-                          {off && <small className="sr-tag">{all.course.challenge}</small>}
-                        </span>
-                        <em dir="ltr">{num(countFor(filter, t.questions, progress.get(t.id)))}</em>
-                      </label>
-                    );
-                  })}
-                </div>
-              );
-            })}
-            {challengeTopics.size > 0 && (
-              <p className="sr-muted" style={{ marginTop: 14 }}>
-                {c.challengeOut}
-              </p>
-            )}
-          </fieldset>
+          {challengeTopics.size > 0 && !picked.length && (
+            <p className="sr-muted" style={{ marginTop: 28 }}>
+              {c.challengeOut}
+            </p>
+          )}
         </div>
 
         <aside className="sr-sum">

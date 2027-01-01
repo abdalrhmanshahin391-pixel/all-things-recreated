@@ -19,6 +19,7 @@ import { usePresence } from "@/hooks/usePresence";
 import { PaymentTestModeBanner } from "@/components/PaymentTestModeBanner";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { LanguageProvider } from "@/components/LanguageProvider";
+import { themeBootScript } from "@/lib/theme";
 import { SeasonalTheme } from "@/components/SeasonalTheme";
 import { GoldenTheme } from "@/components/GoldenTheme";
 import { CommitteeTheme } from "@/components/CommitteeTheme";
@@ -34,9 +35,9 @@ import { IS_MAINTENANCE_MODE } from "@/config/maintenance";
 import { AquaGirl } from "@/components/aqua-girl/AquaGirl";
 import { MaintenanceScreen } from "@/components/MaintenanceScreen";
 
-// Language only — the seasonal theme comes from the server-rendered head script
+// Language only (light or dark is themeBootScript's) — the seasonal theme comes from the server-rendered head script
 // so it can never flash a stale value from localStorage.
-const themeBootScript = `(function(){try{document.documentElement.classList.remove('dark');var l='en';${ENGLISH_ONLY ? "" : "try{l=localStorage.getItem('ysmu-lang')==='ar'?'ar':'en';}catch(_){}"}document.documentElement.setAttribute('lang',l);document.documentElement.setAttribute('dir',l==='ar'?'rtl':'ltr');}catch(e){}})();`;
+const languageBootScript = `(function(){try{var l='en';${ENGLISH_ONLY ? "" : "try{l=localStorage.getItem('ysmu-lang')==='ar'?'ar':'en';}catch(_){}"}document.documentElement.setAttribute('lang',l);document.documentElement.setAttribute('dir',l==='ar'?'rtl':'ltr');}catch(e){}})();`;
 
 function NotFoundComponent() {
   return (
@@ -119,7 +120,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "author", content: "AquaQBank Academy" },
       { name: "google-site-verification", content: "U9UIGln2ZVhjR6-rfab8T6y0XwmD0zLbLQqcwmBL1Lg" },
       { name: "application-name", content: "AquaQBank Academy" },
-      { name: "theme-color", content: "#0e7490" },
+      { name: "theme-color", content: "#ffffff" },
       { name: "mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-title", content: "AquaQBank" },
@@ -147,11 +148,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: "https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500..800&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Nunito:wght@400;600;700;800;900&family=Manrope:wght@400;500;600;700&family=Tajawal:wght@400;500;700;800;900&family=Aref+Ruqaa:wght@400;700&family=Cinzel+Decorative:wght@700&display=swap",
       },
-      { rel: "icon", type: "image/x-icon", href: "/favicon.ico?v=4" },
-      { rel: "shortcut icon", type: "image/x-icon", href: "/favicon.ico?v=4" },
-      { rel: "icon", type: "image/png", sizes: "48x48", href: "/favicon-48.png?v=4" },
-      { rel: "icon", type: "image/png", sizes: "192x192", href: "/favicon-192.png?v=4" },
-      { rel: "apple-touch-icon", sizes: "180x180", href: "/apple-touch-icon.png?v=4" },
+      { rel: "icon", type: "image/x-icon", href: "/favicon.ico?v=8" },
+      { rel: "shortcut icon", type: "image/x-icon", href: "/favicon.ico?v=8" },
+      { rel: "icon", type: "image/png", sizes: "48x48", href: "/favicon-48.png?v=8" },
+      { rel: "icon", type: "image/png", sizes: "192x192", href: "/favicon-192.png?v=8" },
+      { rel: "apple-touch-icon", sizes: "180x180", href: "/apple-touch-icon.png?v=8" },
       { rel: "manifest", href: "/manifest.webmanifest" },
     ],
     scripts: [
@@ -159,9 +160,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         // Runs once per page load only. Re-injections after a router
         // invalidate can carry a stale (cached) theme and would otherwise
         // snap the skin back to the previous one.
-        children: `(function(){try{if(window.__themeBooted)return;window.__themeBooted=1;var d=['ramadan','eid','fireworks','stars','golden-age','desert-night','emerald-library'];var t=${JSON.stringify(
+        children: `(function(){try{if(window.__themeBooted)return;window.__themeBooted=1;var t=${JSON.stringify(
           (loaderData?.settings?.["theme"] as string) ?? "default",
-        )};t='warm';if(t&&t!=='default'){document.documentElement.setAttribute('data-theme',t);}else{document.documentElement.removeAttribute('data-theme');}document.documentElement.classList.toggle('dark',d.indexOf(t)>=0);try{localStorage.setItem('ysmu-theme',t);}catch(_){}}catch(e){}})();`,
+        )};t='warm';if(t&&t!=='default'){document.documentElement.setAttribute('data-theme',t);}else{document.documentElement.removeAttribute('data-theme');}try{localStorage.setItem('ysmu-theme',t);}catch(_){}}catch(e){}})();`,
       },
       {
         type: "application/ld+json",
@@ -219,7 +220,7 @@ function RootShell({ children }: { children: ReactNode }) {
     <html lang="en" dir="ltr" suppressHydrationWarning>
       <head>
         <HeadContent />
-        <script dangerouslySetInnerHTML={{ __html: themeBootScript }} />
+        <script dangerouslySetInnerHTML={{ __html: themeBootScript + languageBootScript }} />
       </head>
       <body suppressHydrationWarning>
         {children}

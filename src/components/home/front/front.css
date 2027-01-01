@@ -4,26 +4,27 @@
  * close. No patterns, labels over titles, icon tiles or gradients used as decoration.
  */
 .fp {
-  --fp-ink: #121117;
-  --fp-muted: #47474a;
-  --fp-line: #e4e4e6;
+  --fp-ink: var(--t-ink);
+  --fp-muted: var(--t-ink-2);
+  --fp-line: var(--t-line);
   --fp-blue: #2b6df0;
-  --fp-night: #0a151c; /* the dark of the water at dusk, under white words */
+  --fp-night: var(--t-night); /* the dark of the water at dusk, under white words */
   --fp-side: 20px;
   --fp-font: "Inter", "Tajawal", system-ui, -apple-system, "Segoe UI", sans-serif;
 
   /* The site's own tokens, so its bar follows the page. */
-  --background: #ffffff;
+  --background: var(--t-page);
   --foreground: var(--fp-ink);
-  --card: #ffffff;
-  --primary: var(--fp-ink);
+  --card: var(--t-card);
+  --primary: var(--t-primary);
+  --primary-text: var(--t-ink);
   --primary-foreground: #ffffff;
-  --muted: #f6f6f7;
+  --muted: var(--t-pale);
   --muted-foreground: var(--fp-muted);
   --border: var(--fp-line);
   --ring: var(--fp-blue);
 
-  background: #ffffff;
+  background: var(--t-page);
   color: var(--fp-ink);
   font-family: var(--fp-font);
 }
@@ -86,6 +87,67 @@
   transform: scaleX(-1);
 }
 
+/*
+ * The paper. Haematoxylin's blue and eosin's pink come in from the sides. The first two stains are the
+ * top's own; the others repeat down a long page, and each has faded out before the edge of its own
+ * stretch, so no seam shows. (A radius can't mix % and px, so they are sized in vw.)
+ * The University side of the library (data-side) has the same paper with the stains in rose and amber,
+ * and the list of courses has them dark: navy, deep teal and plum.
+ */
+.fp-paper.fp-paper {
+  --grain: url("/photos/paper-grain.png");
+  --stain-1: 140 180 255 / 0.5;
+  --stain-2: 120 204 218 / 0.55;
+  --stain-3: 255 176 164 / 0.42;
+  --stain-4: 196 178 246 / 0.36;
+  --stain-5: 140 180 255 / 0.42;
+  background:
+    var(--grain) 0 0 / 176px 176px,
+    radial-gradient(max(46vw, 330px) 520px at 0% 60px, rgb(var(--stain-1)), transparent) 0 0 / 100%
+      1200px no-repeat,
+    radial-gradient(max(44vw, 320px) 600px at 100% 300px, rgb(var(--stain-2)), transparent) 0 0 /
+      100% 1200px no-repeat,
+    radial-gradient(max(46vw, 340px) 620px at 100% 1060px, rgb(var(--stain-3)), transparent) 0 0 /
+      100% 2400px,
+    radial-gradient(max(44vw, 320px) 600px at 0% 920px, rgb(var(--stain-4)), transparent) 0 0 / 100%
+      2400px,
+    radial-gradient(max(44vw, 340px) 540px at 0% 1840px, rgb(var(--stain-5)), transparent) 0 0 /
+      100% 2400px,
+    var(--t-paper);
+}
+.fp-paper.fp-paper[data-side="university"] {
+  --stain-1: 246 176 206 / 0.5;
+  --stain-2: 255 200 150 / 0.55;
+  --stain-3: 196 178 246 / 0.4;
+  --stain-4: 255 176 164 / 0.36;
+  --stain-5: 246 176 206 / 0.42;
+}
+.fp-paper.fp-paper[data-side="courses"] {
+  --stain-1: 24 46 92 / 0.34;
+  --stain-2: 10 70 88 / 0.36;
+  --stain-3: 70 44 84 / 0.28;
+  --stain-4: 28 42 76 / 0.3;
+  --stain-5: 12 66 86 / 0.3;
+}
+.dark .fp-paper.fp-paper {
+  --grain: none; /* in the dark it would read as rough stone */
+  --stain-1: 43 109 240 / 0.24;
+  --stain-2: 20 140 160 / 0.2;
+  --stain-3: 190 84 90 / 0.14;
+  --stain-4: 120 92 200 / 0.16;
+  --stain-5: 43 109 240 / 0.18;
+}
+.dark .fp-paper.fp-paper[data-side="university"] {
+  --stain-1: 190 70 120 / 0.2;
+  --stain-2: 190 120 50 / 0.16;
+  --stain-3: 120 92 200 / 0.16;
+  --stain-4: 190 84 90 / 0.14;
+  --stain-5: 190 70 120 / 0.16;
+}
+.fp-paper > :is(.fp, .sr) {
+  background: none;
+}
+
 /* ---- The mark and the bar: no strip, they stand on the photograph ------------------------------ */
 .fp-logo {
   color: var(--fp-ink);
@@ -144,7 +206,7 @@
   transition: transform 0.2s;
 }
 .fp-bar[data-open] {
-  background: #ffffff;
+  background: var(--t-page);
 }
 .fp-bar[data-open] i:first-child {
   transform: translateY(4.75px) rotate(45deg);
@@ -169,7 +231,7 @@
   padding-top: 0;
 }
 .fp-pale {
-  background: #f6f6f7;
+  background: var(--t-under);
 }
 .fp-pale + .fp-sec:not(.fp-pale) {
   padding-top: 72px;
@@ -189,9 +251,9 @@
   display: block;
   overflow: hidden;
   border-radius: 16px;
-  background: #ffffff;
+  background: var(--t-card);
   box-shadow:
-    0 0 0 1px rgb(18 17 23 / 0.08),
+    0 0 0 1px rgb(var(--t-ink-rgb) / 0.08),
     0 20px 40px -24px rgb(18 17 23 / 0.35);
   color: var(--fp-ink);
   text-decoration: none;
@@ -264,7 +326,7 @@
   align-items: center;
   gap: 8px;
   margin-top: 18px;
-  color: var(--fp-blue);
+  color: var(--t-link);
   font-size: 17px;
   font-weight: 700;
 }
@@ -402,7 +464,7 @@
   letter-spacing: -0.045em;
 }
 .fp-totals i {
-  color: var(--fp-blue);
+  color: var(--t-link);
   font-style: normal;
 }
 .fp-totals span {
@@ -428,9 +490,9 @@
   margin-top: 24px;
   padding: 18px 16px 16px;
   border-radius: 16px;
-  background: #ffffff;
+  background: var(--t-card);
   box-shadow:
-    0 0 0 1px rgb(18 17 23 / 0.08),
+    0 0 0 1px rgb(var(--t-ink-rgb) / 0.08),
     0 24px 48px -24px rgb(10 21 28 / 0.6);
   text-align: left;
 }
@@ -460,7 +522,7 @@
   padding: 8px 12px;
   border: 1px solid var(--fp-line);
   border-radius: 12px;
-  background: #ffffff;
+  background: var(--t-card);
   color: var(--fp-ink);
   font-size: 16px;
   line-height: 1.35;
@@ -477,7 +539,7 @@
   width: 30px;
   height: 30px;
   border-radius: 50%;
-  background: #f1f1f3;
+  background: var(--t-soft);
   font-size: 14px;
   font-weight: 700;
 }
@@ -487,19 +549,19 @@
 }
 .fp-q-options [data-state="picked"] span {
   background: var(--fp-ink);
-  color: #ffffff;
+  color: var(--t-on-ink);
 }
 .fp-q-options [data-state="right"] {
-  border-color: #047857;
-  background: #ecfdf5;
+  border-color: var(--t-ok);
+  background: var(--t-ok-pale);
 }
 .fp-q-options [data-state="right"] span {
   background: #047857;
   color: #ffffff;
 }
 .fp-q-options [data-state="wrong"] {
-  border-color: #be123c;
-  background: #fff1f2;
+  border-color: var(--t-bad);
+  background: var(--t-bad-pale);
 }
 .fp-q-options [data-state="wrong"] span {
   background: #be123c;
@@ -516,7 +578,7 @@
   margin-top: 14px;
   border-radius: 10px;
   background: var(--fp-ink);
-  color: #ffffff;
+  color: var(--t-on-ink);
   font-size: 16.5px;
   font-weight: 700;
   cursor: pointer;

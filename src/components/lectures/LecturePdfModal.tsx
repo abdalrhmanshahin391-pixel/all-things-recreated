@@ -37,7 +37,7 @@ export function LecturePdfModal({
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex flex-col bg-foreground/80 backdrop-blur-sm p-3 md:p-8"
+      className="fixed inset-0 z-[100] flex flex-col bg-[#0a151c]/80 backdrop-blur-sm p-3 md:p-8"
       onClick={onClose}
       onContextMenu={(e) => e.preventDefault()}
     >

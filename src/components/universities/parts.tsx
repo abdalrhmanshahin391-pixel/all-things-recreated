@@ -5,12 +5,13 @@ import { ArrowRight, MapPin } from "lucide-react";
 import { SiteHeader } from "@/components/SiteHeader";
 import { useLang } from "@/components/LanguageProvider";
 import { FrontBar } from "@/components/home/front/FrontBar";
-import { UNIVERSITY_PHOTOS } from "@/components/home/front/photos";
+import { UNIVERSITY_COVERS, UNIVERSITY_PHOTOS } from "@/components/home/front/photos";
 import { useAuth } from "@/hooks/useAuth";
 import { publicUniversityImageUrl } from "@/lib/university-image";
 import {
   closedNote,
   universityCountsQuery,
+  universityLine,
   type NextHub,
   type University,
 } from "@/lib/university-page";
@@ -25,13 +26,22 @@ export function Bar() {
   return loading ? <div className="un-bar-wait" /> : <FrontBar />;
 }
 
+/** What we call our space for a university, where that is not the university's own name in the admin. */
+const SPACE_NAMES: Record<string, string> = { ysmu: "YerevanQbank" };
+export const spaceName = (uni: University) => SPACE_NAMES[uni.slug] ?? uni.name;
+
+/** One name for the same thing on two pages: --un-name, used at the end of universities.css. */
+const named = (part: string, uni: University) =>
+  ({ "--un-name": `${part}-${uni.slug.replace(/[^\w-]/g, "-")}` }) as CSSProperties;
+
 /**
- * The university's own picture, set in the admin. It has the same name on the list and on the
+ * The university's own picture: ours if there is one (photos.ts), or the one set in the admin. It has the same name on the list and on the
  * university's page, so in browsers that can, it grows from one into the other when it is opened.
  */
 export function Photo({ uni, first }: { uni: University; first?: boolean }) {
   const ours = UNIVERSITY_PHOTOS[uni.slug]?.src;
   const sources = [
+    UNIVERSITY_COVERS[uni.slug],
     publicUniversityImageUrl(uni.cover_path),
     ours,
     publicUniversityImageUrl(uni.storage_path) ?? uni.logo_url,
@@ -40,11 +50,7 @@ export function Photo({ uni, first }: { uni: University; first?: boolean }) {
   useEffect(() => setAt(0), [uni.id]);
   const src = sources[at];
   return (
-    <span
-      className="un-photo"
-      data-uni={uni.slug}
-      style={{ viewTransitionName: `uni-${uni.slug.replace(/[^\w-]/g, "-")}` } as CSSProperties}
-    >
+    <span className="un-photo" data-uni={uni.slug} style={named("uni", uni)}>
       {src && (
         <img
           src={src}
@@ -91,13 +97,13 @@ export function Place({ uni, next }: { uni: University; next?: NextHub }) {
     ...universityCountsQuery(uni.id),
     enabled: !uni.is_closed,
   });
-  const note = uni.is_closed ? closedNote(uni, lang) : uni.description;
+  const note = uni.is_closed ? closedNote(uni, lang) : universityLine(uni.description);
   const inner = (
     <>
       <Photo uni={uni} first={!uni.is_closed} />
-      <div className="un-place-words">
+      <div className="un-place-words" style={named("uni-words", uni)}>
         <Tags uni={uni} />
-        <h2>{uni.name}</h2>
+        <h2>{spaceName(uni)}</h2>
         <Where uni={uni} />
         {note && <p className="un-note">{note}</p>}
         {!uni.is_closed && (

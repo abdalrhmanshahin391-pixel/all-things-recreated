@@ -2,12 +2,17 @@ import { useEffect, useState } from "react";
 import { Loader2, Star } from "lucide-react";
 import { toast } from "sonner";
 import { useServerFn } from "@tanstack/react-start";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import "@/components/study/room/room.css";
 import { Switch } from "@/components/ui/switch";
 import { editSectionOrTopic } from "@/lib/subjects.functions";
 
-export type EditSource = { type: "section" | "topic"; id: string; name: string; specialLabel: string | null };
+export type EditSource = {
+  type: "section" | "topic";
+  id: string;
+  name: string;
+  specialLabel: string | null;
+};
 
 const LABELS = ["Test", "Important", "High yield", "New"];
 const MAX_LABEL = 24;
@@ -22,7 +27,15 @@ export function SpecialBadge({ label }: { label: string }) {
 }
 
 /** Admin: rename a section or a topic, and make a topic special (a label and a highlighted row). */
-export function EditTopicDialog({ source, onClose, onSaved }: { source: EditSource | null; onClose: () => void; onSaved: (saved: EditSource) => void }) {
+export function EditTopicDialog({
+  source,
+  onClose,
+  onSaved,
+}: {
+  source: EditSource | null;
+  onClose: () => void;
+  onSaved: (saved: EditSource) => void;
+}) {
   const save = useServerFn(editSectionOrTopic);
   const [name, setName] = useState("");
   const [special, setSpecial] = useState(false);
@@ -45,7 +58,8 @@ export function EditTopicDialog({ source, onClose, onSaved }: { source: EditSour
   const nextLabel = topic && special ? cleanLabel : null;
   const changedName = Boolean(source) && cleanName !== source!.name;
   const changedLabel = Boolean(source) && topic && nextLabel !== source!.specialLabel;
-  const ready = Boolean(cleanName) && (!special || Boolean(cleanLabel)) && (changedName || changedLabel);
+  const ready =
+    Boolean(cleanName) && (!special || Boolean(cleanLabel)) && (changedName || changedLabel);
 
   async function submit() {
     if (!source || !ready || busy) return;
@@ -54,7 +68,12 @@ export function EditTopicDialog({ source, onClose, onSaved }: { source: EditSour
     try {
       // Only what changed is sent, so renaming works even before the special-topics SQL was run.
       await save({
-        data: { type: source.type, id: source.id, ...(changedName ? { name: cleanName } : {}), ...(changedLabel ? { specialLabel: nextLabel } : {}) },
+        data: {
+          type: source.type,
+          id: source.id,
+          ...(changedName ? { name: cleanName } : {}),
+          ...(changedLabel ? { specialLabel: nextLabel } : {}),
+        },
       });
       toast.success("Saved");
       onSaved({ ...source, name: cleanName, specialLabel: nextLabel });
@@ -65,15 +84,14 @@ export function EditTopicDialog({ source, onClose, onSaved }: { source: EditSour
     }
   }
 
-  const field = "mt-1.5 w-full rounded-xl border border-border bg-background px-3 py-2.5 text-base font-normal outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 sm:text-sm";
+  const field =
+    "mt-1.5 w-full rounded-xl border border-border bg-background px-3 py-2.5 text-base font-normal outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 sm:text-sm";
 
   return (
     <Dialog open={!!source} onOpenChange={(o) => !o && !busy && onClose()}>
-      <DialogContent className="max-h-[100dvh] max-w-md overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle>{topic ? "Edit topic" : "Rename section"}</DialogTitle>
-          <DialogDescription>Questions, results and flags stay as they are.</DialogDescription>
-        </DialogHeader>
+      <DialogContent className="sr sr-dialog sr-edit">
+        <DialogTitle>{topic ? "Edit topic" : "Rename section"}</DialogTitle>
+        <DialogDescription>Questions, results and flags stay as they are.</DialogDescription>
         <form
           className="space-y-5"
           onSubmit={(e) => {
@@ -105,9 +123,16 @@ export function EditTopicDialog({ source, onClose, onSaved }: { source: EditSour
               <label className="flex cursor-pointer items-center gap-3">
                 <span className="flex-1">
                   <span className="block text-sm font-semibold">Special topic</span>
-                  <span className="block text-xs text-muted-foreground">Highlights it in the list and adds a label.</span>
+                  <span className="block text-xs text-muted-foreground">
+                    Highlights it in the list and adds a label.
+                  </span>
                 </span>
-                <Switch checked={special} onCheckedChange={setSpecial} disabled={busy} aria-label="Special topic" />
+                <Switch
+                  checked={special}
+                  onCheckedChange={setSpecial}
+                  disabled={busy}
+                  aria-label="Special topic"
+                />
               </label>
               {special && (
                 <div className="mt-4 space-y-3">
@@ -126,21 +151,38 @@ export function EditTopicDialog({ source, onClose, onSaved }: { source: EditSour
                   </div>
                   <label className="block text-sm font-semibold">
                     Label
-                    <input dir="auto" value={label} maxLength={MAX_LABEL} disabled={busy} onChange={(e) => setLabel(e.target.value)} className={field} />
+                    <input
+                      dir="auto"
+                      value={label}
+                      maxLength={MAX_LABEL}
+                      disabled={busy}
+                      onChange={(e) => setLabel(e.target.value)}
+                      className={field}
+                    />
                   </label>
-                  {cleanLabel && <p className="flex items-center gap-2 text-xs text-muted-foreground">Students see <SpecialBadge label={cleanLabel} /></p>}
+                  {cleanLabel && (
+                    <p className="flex items-center gap-2 text-xs text-muted-foreground">
+                      Students see <SpecialBadge label={cleanLabel} />
+                    </p>
+                  )}
                 </div>
               )}
             </div>
           )}
 
-          {error && <p role="alert" className="text-sm font-medium text-destructive">{error}</p>}
-          <DialogFooter className="gap-2 sm:gap-0">
-            <Button type="button" variant="outline" onClick={onClose} disabled={busy}>Cancel</Button>
-            <Button type="submit" disabled={!ready || busy}>
+          {error && (
+            <p role="alert" className="text-sm font-medium text-destructive">
+              {error}
+            </p>
+          )}
+          <div className="sr-dialog-go">
+            <button type="button" className="sr-btn sr-btn-quiet" onClick={onClose} disabled={busy}>
+              Cancel
+            </button>
+            <button type="submit" className="sr-btn" disabled={!ready || busy}>
               {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />} Save
-            </Button>
-          </DialogFooter>
+            </button>
+          </div>
         </form>
       </DialogContent>
     </Dialog>

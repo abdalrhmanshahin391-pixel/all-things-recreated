@@ -1,0 +1,228 @@
+/*
+ * The colours of the site by name, in the light and in the dark. The pages' own files use these names
+ * instead of writing a colour, so a page is made dark here and nowhere else. The dark is on when <html>
+ * carries the class "dark" (src/lib/theme.ts). Colours that are the same in both (the blue of a button,
+ * words on a photograph) stay written where they are used.
+ */
+:root {
+  --t-page: #ffffff; /* the page */
+  --t-under: #f6f6f7; /* a page that holds white cards */
+  --t-paper: #f9f8f5; /* the stained paper */
+  --t-card: #ffffff;
+  --t-card-rgb: 255 255 255;
+  --t-night: #0a151c; /* a dark panel with white words, in both */
+
+  /* fills, from the quietest */
+  --t-pale: #f6f6f7;
+  --t-soft: #f1f1f3;
+  --t-mid: #e9e9ec;
+  --t-gap: #dcdfe3;
+  --t-off: #c4c4cb;
+
+  /* words */
+  --t-ink: #121117;
+  --t-ink-rgb: 18 17 23;
+  --t-ink-2: #47474a;
+  --t-muted: #55555b;
+  --t-muted-2: #6b6b70;
+  --t-faint: #74747b;
+  --t-ghost: #b9b9c0;
+  --t-on-ink: #ffffff; /* on a fill of ink */
+  --t-on-ink-2: #c5cfd6;
+  --t-primary: #121117; /* a fill that always has white words on it */
+  --t-link: #2b6df0;
+  --t-link-2: #1f5fe0;
+
+  /* lines */
+  --t-line: #e4e4e6;
+  --t-line-2: #d2d2d8;
+  --t-edge: #c4c4cb;
+  --t-edge-2: #8d8d95;
+
+  /* blue's own light */
+  --t-blue-wash: #eef3fd;
+  --t-blue-pale: #eaf1ff;
+  --t-blue-soft: #dfe9ff;
+  --t-blue-mid: #cfdfff;
+  --t-blue-pick: #bcd2ff;
+  --t-blue-ink: #1f4694;
+
+  /* right, wrong, marked */
+  --t-ok: #047857;
+  --t-ok-ink: #065f46;
+  --t-ok-pale: #ecfdf5;
+  --t-ok-soft: #d9f5e8;
+  --t-bad: #be123c;
+  --t-bad-ink: #a50f35;
+  --t-bad-pale: #fff1f2;
+  --t-bad-soft: #ffe1e6;
+  --t-flag: #a84300;
+
+  /* the colours of tags: the fill and its words */
+  --t-amber: #fdf0d2;
+  --t-amber-ink: #6b4a06;
+  --t-orange: #ffe9d6;
+  --t-orange-ink: #7d3b08;
+  --t-rose: #ffe4e1;
+  --t-rose-ink: #8c2720;
+  --t-mint: #dcf3ea;
+  --t-mint-ink: #14593f;
+  --t-teal: #d9f1f0;
+  --t-teal-ink: #12565a;
+  --t-indigo: #e6e6fd;
+  --t-indigo-ink: #3a3790;
+  --t-violet: #efe5fd;
+  --t-violet-ink: #5a2f94;
+  --t-sky: #dcf1fb;
+  --t-sky-ink: #155a7c;
+
+  /* the packages' foil */
+  --t-foil: #dfe5ed;
+  --t-foil-edge: #c9d1dc;
+}
+
+.dark {
+  color-scheme: dark;
+
+  --t-page: #0f1013;
+  --t-under: #0f1013;
+  --t-paper: #0f1013;
+  --t-card: #18191e;
+  --t-card-rgb: 24 25 30;
+  --t-night: #14222c;
+
+  --t-pale: #1f2026;
+  --t-soft: #26272e;
+  --t-mid: #30313a;
+  --t-gap: #3b3d47;
+  --t-off: #5a5c68;
+
+  --t-ink: #f2f2f5;
+  --t-ink-rgb: 242 242 245;
+  --t-ink-2: #c9cad2;
+  --t-muted: #acaeb8;
+  --t-muted-2: #a0a2ad;
+  --t-faint: #9597a3;
+  --t-ghost: #5f616d;
+  --t-on-ink: #121117;
+  --t-on-ink-2: #4b4d57;
+  --t-primary: #2b6df0;
+  --t-link: #82aeff;
+  --t-link-2: #82aeff;
+
+  --t-line: #2c2d35;
+  --t-line-2: #3a3c45;
+  --t-edge: #52545f;
+  --t-edge-2: #7b7d89;
+
+  --t-blue-wash: #171f30;
+  --t-blue-pale: #1a2642;
+  --t-blue-soft: #1f2e50;
+  --t-blue-mid: #28407a;
+  --t-blue-pick: #2f53a3;
+  --t-blue-ink: #afcaff;
+
+  --t-ok: #4fd6a0;
+  --t-ok-ink: #8fe6c1;
+  --t-ok-pale: #11271f;
+  --t-ok-soft: #173a2d;
+  --t-bad: #ff8fa1;
+  --t-bad-ink: #ffa9b6;
+  --t-bad-pale: #321820;
+  --t-bad-soft: #4a1f2a;
+  --t-flag: #f7b264;
+
+  --t-amber: #392c10;
+  --t-amber-ink: #f4d28b;
+  --t-orange: #3e2716;
+  --t-orange-ink: #ffbf94;
+  --t-rose: #412122;
+  --t-rose-ink: #ffb2aa;
+  --t-mint: #15342a;
+  --t-mint-ink: #96dfc2;
+  --t-teal: #133537;
+  --t-teal-ink: #93dcdd;
+  --t-indigo: #28284f;
+  --t-indigo-ink: #c2c1ff;
+  --t-violet: #33254e;
+  --t-violet-ink: #d8bcff;
+  --t-sky: #143340;
+  --t-sky-ink: #9ad8f4;
+
+  --t-foil: #2a2f38;
+  --t-foil-edge: #414957;
+}
+
+/* The site's own tokens in the dark: the older pages and the shared parts read these. */
+.dark,
+html[data-theme="warm"].dark {
+  color-scheme: dark;
+  --background: var(--t-page);
+  --foreground: var(--t-ink);
+  --card: var(--t-card);
+  --card-foreground: var(--t-ink);
+  --popover: var(--t-card);
+  --popover-foreground: var(--t-ink);
+  --primary: #2b6df0;
+  --primary-foreground: #ffffff;
+  --primary-soft: var(--t-blue-pale);
+  --primary-deep: #1f5fe0;
+  --primary-text: var(--t-link);
+  --secondary: var(--t-soft);
+  --secondary-foreground: var(--t-ink);
+  --muted: var(--t-pale);
+  --muted-foreground: var(--t-muted);
+  --accent: #d8a940;
+  --accent-foreground: #121117;
+  --destructive: #d23a50;
+  --destructive-foreground: #ffffff;
+  --border: var(--t-line);
+  --input: var(--t-edge);
+  --ring: #5c91ff;
+  --chart-1: #5c91ff;
+  --chart-2: #8fa9d6;
+  --chart-3: #d0a24a;
+  --chart-4: #7d9bd1;
+  --chart-5: #c9b78e;
+  --sidebar: var(--t-card);
+  --sidebar-foreground: var(--t-ink);
+  --sidebar-primary: #2b6df0;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: var(--t-soft);
+  --sidebar-accent-foreground: var(--t-ink);
+  --sidebar-border: var(--t-line);
+  --sidebar-ring: #5c91ff;
+  --gold: #d8a940;
+  --gold-foreground: #121117;
+  --gold-ink: #e0b85c;
+  --cream: var(--t-pale);
+  --wordmark-b: var(--t-ink);
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3), 0 10px 26px -18px rgb(0 0 0 / 0.7);
+}
+
+/* The moon in the bars (ThemeButton.tsx). */
+.th-btn {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: var(--t-ink);
+  cursor: pointer;
+}
+.th-btn:hover {
+  background: rgb(var(--t-ink-rgb) / 0.08);
+}
+/* Beside the envelope it is round like it. */
+.th-btn:has(+ .ib-btn) {
+  border: 1px solid var(--t-line);
+  background: var(--t-pale);
+}
+.th-btn:has(+ .ib-btn):hover {
+  background: var(--t-mid);
+}
+.au-bar .th-btn {
+  justify-self: end;
+  margin-inline-end: -12px;
+}

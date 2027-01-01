@@ -1,7 +1,9 @@
 import { withTimeLimit, PADDLE_PRICE_WARNING } from "@/lib/time-limit";
 import { EmptyCourseCopy } from "@/components/admin/EmptyCourseCopy";
 import { PaymentsCheck } from "@/components/admin/PaymentsCheck";
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useQueryClient } from "@tanstack/react-query";
+import { deleteQuestionsInSteps } from "@/lib/delete-in-steps";
 import { guardRedirect } from "@/lib/guard-redirect";
 import { autoNotify } from "@/lib/push.functions";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -23,7 +25,7 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { compressImage } from "@/lib/image-compress";
 import { useAuth, type Profile } from "@/hooks/useAuth";
-import { SiteHeader } from "@/components/SiteHeader";
+import { coursePhoto } from "@/components/home/front/photos";
 import { publicCourseImageUrl, resolveCourseImageUrl } from "@/lib/course-image";
 import {
   useCourseOptions,
@@ -54,6 +56,10 @@ function CourseThumb({ value, className }: { value: string | null; className?: s
     setUrl(publicCourseImageUrl(value));
     setSigned(false);
   }, [value]);
+  const ours = coursePhoto(value);
+  if (ours) {
+    return <img src={ours.src} alt="" className={className} style={{ objectPosition: ours.focus }} />;
+  }
   if (!url) return null;
   return (
     <img
@@ -105,6 +111,7 @@ type KindFilter = "all" | "questions" | "lectures";
 
 function AdminCoursesPage() {
   const { user, isAdmin, loading } = useAuth();
+  const queryClient = useQueryClient();
   const navigate = useNavigate();
   const options = useCourseOptions();
 
@@ -127,12 +134,12 @@ function AdminCoursesPage() {
   const [semester, setSemester] = useState<number | null>(null);
   const [price, setPrice] = useState<string>("");
   const [paddlePriceId, setPaddlePriceId] = useState<string>("");
-  const [category, setCategory] = useState<string>("major");
   const [examType, setExamType] = useState<string>("MINI-OSCE");
   const [kind, setKind] = useState<"questions" | "lectures">("questions");
   const [universityId, setUniversityId] = useState<string>("");
   const [kindFilter, setKindFilter] = useState<KindFilter>("all");
   const [submitting, setSubmitting] = useState(false);
+  const [deleting, setDeleting] = useState<string | null>(null);
   const [bulkSyncing, setBulkSyncing] = useState(false);
 
   async function handleSyncAllPaddle() {
@@ -160,6 +167,12 @@ function AdminCoursesPage() {
   // The Paddle sync used to start by itself every time this page opened: it called Paddle (several requests per course, one after the other)
   // for every paid course without a Paddle price, which froze the page for minutes. It now runs only from the "Sync all" button.
 
+  /** After a change: this page is read again, and so is every page of the site that shows courses. */
+  function changed() {
+    void queryClient.invalidateQueries();
+    return refresh();
+  }
+
   async function refresh() {
     const [c, u, e, un, semMap] = await Promise.all([
       supabase.from("courses").select("*").order("created_at", { ascending: false }),
@@ -185,9 +198,6 @@ function AdminCoursesPage() {
 
   // Keep the pickers on a valid option whenever the admin edits the lists.
   useEffect(() => {
-    if (options.category[0] && !options.category.some((o) => o.value === category)) {
-      setCategory(options.category[0].value);
-    }
     if (options.exam_type[0] && !options.exam_type.some((o) => o.value === examType)) {
       setExamType(options.exam_type[0].value);
     }
@@ -266,7 +276,8 @@ function AdminCoursesPage() {
       semester: hasSemesterSupport(year, options) ? (Number(semester) || null) : null,
       price: Number(price) || 0,
       paddle_price_id: paddlePriceId.trim() || null,
-      category,
+      // Not shown any more, but the column still wants a word.
+      category: "major",
       exam_type: kind === "lectures" ? "LECTURES" : examType,
       kind,
       university_id: universityId,
@@ -315,44 +326,58 @@ function AdminCoursesPage() {
       }
     }
 
+    if (!error && !insertedData?.id) error = { message: "The course was not added. Sign in again as an admin and try once more." };
     if (!error && insertedData?.id && hasSemesterSupport(year, options) && semester) {
       await persistCourseSemester(insertedData.id, semester);
     }
     setSubmitting(false);
     if (error) {
       setError(error.message);
+      toast.error(error.message);
       return;
     }
-    autoNotify({
-      data: {
-        kind: "on_new_course",
-        title_en: "New course available",
-        body_en: payload.title,
-        title_ar: "دورة جديدة متاحة",
-        body_ar: payload.title,
-        url: "/courses",
-      },
-    }).catch(() => undefined);
+    toast.success(`"${payload.title}" was added. Students can't see it until you publish it.`, { duration: 8000 });
     setTitle("");
     setPrice("");
     setPaddlePriceId("");
     setYear(Number(options.year[0]?.value) || 1);
     setSemester(null);
-    setCategory(options.category[0]?.value ?? "major");
     setExamType(options.exam_type[0]?.value ?? "MINI-OSCE");
     setKind("questions");
-    refresh();
+    await changed();
+    // The new course opens, to be given its cover and published.
+    const { data: added } = await supabase.from("courses").select("*").eq("id", insertedData.id).maybeSingle();
+    if (added) setEditingCourse({ ...(added as unknown as Course), semester: payload.semester });
   }
 
 
 
-  async function deleteCourse(id: string) {
-    if (!confirm("Delete this course? It will also remove all user access to it.")) return;
-    const { error } = await supabase.from("courses").delete().eq("id", id);
-    if (error) setError(error.message);
-    else {
-      if (editingCourse?.id === id) setEditingCourse(null);
-      refresh();
+  async function deleteCourse(course: Course) {
+    if (deleting) return;
+    if (!confirm(`Delete "${course.title}" with all its topics and questions, for everyone? This can't be undone.`)) return;
+    setError(null);
+    setDeleting("Deleting…");
+    try {
+      // The questions go a few at a time: in one go they kept the whole site waiting, or the delete was refused.
+      const { data: topics, error: topicsErr } = await (supabase.from as any)("subjects")
+        .select("id,subject_groups!inner(course_id)")
+        .eq("subject_groups.course_id", course.id);
+      if (topicsErr) throw new Error(topicsErr.message);
+      await deleteQuestionsInSteps(supabase, (topics ?? []).map((t: any) => t.id), (done, total) => {
+        if (total) setDeleting(`Deleting ${done} of ${total} questions. Keep this page open.`);
+      });
+      const { data: gone, error } = await supabase.from("courses").delete().eq("id", course.id).select("id");
+      if (error) throw new Error(error.message);
+      if (!gone?.length) throw new Error("You may not have permission.");
+      toast.success(`"${course.title}" was deleted.`);
+      setEditingCourse(null);
+    } catch (e: any) {
+      const text = `The course was not fully deleted: ${e?.message ?? e} Wait a minute and delete it again to finish.`;
+      setError(text);
+      toast.error(text, { duration: 10000 });
+    } finally {
+      setDeleting(null);
+      void changed();
     }
   }
 
@@ -374,16 +399,16 @@ function AdminCoursesPage() {
     else refresh();
   }
 
-  if (loading || !user || !isAdmin) return <div className="min-h-screen bg-black" />;
+  if (loading || !user || !isAdmin) return <><div className="min-h-screen" /></>;
 
   return (
-    <div className="min-h-screen bg-black text-white">
-      <SiteHeader />
+    <>
+    <div className="min-h-screen text-foreground">
       <main className="mx-auto max-w-6xl px-6 pt-32 pb-20">
         <div className="mb-10 flex flex-wrap items-start justify-between gap-4">
           <div>
-            <h1 className="font-serif text-4xl md:text-5xl font-bold mb-2">Courses Control</h1>
-            <p className="text-white/60">
+            <h1 className="text-4xl md:text-5xl font-semibold mb-2">Courses Control</h1>
+            <p className="text-muted-foreground">
               Create courses, upload covers, set details and publish them for students.
             </p>
           </div>
@@ -391,7 +416,7 @@ function AdminCoursesPage() {
             type="button"
             onClick={handleSyncAllPaddle}
             disabled={bulkSyncing}
-            className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 text-black px-4 py-2.5 text-sm font-semibold hover:bg-emerald-400 disabled:opacity-50 transition shadow-sm"
+            className="inline-flex items-center gap-2 rounded-xl bg-primary text-primary-foreground px-4 py-2.5 text-sm font-semibold hover:bg-primary/90 disabled:opacity-50 transition"
           >
             {bulkSyncing ? (
               <>
@@ -408,16 +433,16 @@ function AdminCoursesPage() {
         <PaymentsCheck />
 
         {error && (
-          <div className="mb-6 rounded-xl border border-red-500/40 bg-red-500/10 p-4 text-sm text-red-300">
+          <div className="mb-6 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">
             <div className="flex items-start justify-between gap-3">
               <div className="space-y-2 flex-1">
-                <p className="font-semibold text-red-200">{error}</p>
+                <p className="font-semibold text-rose-700">{error}</p>
                 {error.toLowerCase().includes("semester") && (
-                  <div className="rounded-lg bg-black/50 border border-white/10 p-3 text-xs text-white/80 space-y-2">
-                    <p className="font-medium text-amber-300">
-                      💡 The Supabase database requires the 'semester' column migration to be executed once in your Supabase SQL Editor:
+                  <div className="rounded-lg bg-muted border border-border p-3 text-xs text-foreground space-y-2">
+                    <p className="font-medium text-amber-700">
+                      The Supabase database requires the 'semester' column migration to be executed once in your Supabase SQL Editor:
                     </p>
-                    <code className="block bg-black/80 p-2 rounded text-emerald-400 font-mono text-[11px] select-all overflow-x-auto">
+                    <code className="block bg-muted p-2 rounded text-emerald-700 font-mono text-xs select-all overflow-x-auto">
                       ALTER TABLE public.courses ADD COLUMN IF NOT EXISTS semester smallint CHECK (semester IN (1, 2) OR semester IS NULL); NOTIFY pgrst, 'reload schema';
                     </code>
                     <button
@@ -428,14 +453,14 @@ function AdminCoursesPage() {
                         );
                         toast.success("SQL command copied to clipboard! Paste and run it in Supabase SQL Editor.");
                       }}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30 border border-emerald-500/40 text-xs font-semibold transition"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 text-xs font-semibold transition"
                     >
                       Copy SQL to Clipboard
                     </button>
                   </div>
                 )}
               </div>
-              <button onClick={() => setError(null)} className="text-red-300/70 hover:text-red-200 p-1">
+              <button onClick={() => setError(null)} className="text-rose-700 hover:text-rose-700 p-1">
                 <X size={16} />
               </button>
             </div>
@@ -445,18 +470,18 @@ function AdminCoursesPage() {
         <CourseOptionsManager setError={setError} />
 
         {/* Add course */}
-        <section className="rounded-2xl border border-white/10 bg-gradient-to-br from-white/[0.04] to-white/[0.01] p-6 mb-10">
+        <section className="rounded-2xl border border-border bg-card p-6 mb-10">
           <div className="flex items-center gap-2 mb-4">
-            <Plus size={18} className="text-emerald-400" />
+            <Plus size={18} className="text-emerald-700" />
             <h2 className="font-semibold text-lg">Add New Course</h2>
           </div>
           {/* Type segmented control — choose where this course shows up */}
-          <div className="mb-4 inline-flex rounded-lg border border-white/15 bg-black/30 p-1">
+          <div className="mb-4 inline-flex rounded-lg border border-border bg-muted p-1">
             <button
               type="button"
               onClick={() => setKind("questions")}
-              className={`px-4 py-2 text-xs font-bold uppercase tracking-wider rounded-md transition-colors ${
-                kind === "questions" ? "bg-indigo-500 text-white" : "text-white/60 hover:text-white"
+              className={`px-4 py-2 text-xs font-semibold first-letter:uppercase rounded-md transition-colors ${
+                kind === "questions" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
               }`}
             >
               Questions course
@@ -464,14 +489,14 @@ function AdminCoursesPage() {
             <button
               type="button"
               onClick={() => setKind("lectures")}
-              className={`px-4 py-2 text-xs font-bold uppercase tracking-wider rounded-md transition-colors ${
-                kind === "lectures" ? "bg-emerald-500 text-black" : "text-white/60 hover:text-white"
+              className={`px-4 py-2 text-xs font-semibold first-letter:uppercase rounded-md transition-colors ${
+                kind === "lectures" ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"
               }`}
             >
               Lectures course
             </button>
           </div>
-          <p className="text-xs text-white/50 mb-3">
+          <p className="text-xs text-muted-foreground mb-3">
             {kind === "questions"
               ? "Appears on the Courses page. Has subjects, mid/final question counts, and exam type."
               : "Appears on the new Lectures page. Just title, year, price, image — lecture videos come next."}
@@ -480,7 +505,7 @@ function AdminCoursesPage() {
             <select
               value={universityId}
               onChange={(e) => setUniversityId(e.target.value)}
-              className="md:col-span-12 rounded-lg border border-amber-400/40 bg-black/40 px-3 py-3 text-sm outline-none focus:border-amber-400"
+              className="md:col-span-12 rounded-lg border border-amber-200 bg-card px-3 py-3 text-sm outline-none focus:border-primary"
               required
             >
               <option value="">— Pick a university —</option>
@@ -494,22 +519,9 @@ function AdminCoursesPage() {
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="Course title (e.g. Anatomy I)"
-              className="md:col-span-4 rounded-lg border border-white/15 bg-black/40 px-4 py-3 text-sm placeholder:text-white/30 outline-none focus:border-white/50"
+              className="md:col-span-4 rounded-lg border border-border bg-card px-4 py-3 text-sm placeholder:text-muted-foreground outline-none focus:border-primary"
               required
             />
-            {kind === "questions" && (
-              <select
-                value={category}
-                onChange={(e) => setCategory(e.target.value)}
-                className="md:col-span-2 rounded-lg border border-white/15 bg-black/40 px-3 py-3 text-sm outline-none focus:border-white/50"
-              >
-                {options.category.map((o) => (
-                  <option key={o.id} value={o.value}>
-                    {o.label}
-                  </option>
-                ))}
-              </select>
-            )}
             <select
               value={year}
               onChange={(e) => {
@@ -517,7 +529,7 @@ function AdminCoursesPage() {
                 setYear(yVal);
                 if (!hasSemesterSupport(yVal, options)) setSemester(null);
               }}
-              className="md:col-span-2 rounded-lg border border-white/15 bg-black/40 px-3 py-3 text-sm outline-none focus:border-white/50"
+              className="md:col-span-2 rounded-lg border border-border bg-card px-3 py-3 text-sm outline-none focus:border-primary"
             >
               {[...options.year]
                 .sort(
@@ -535,7 +547,7 @@ function AdminCoursesPage() {
               <select
                 value={semester ?? ""}
                 onChange={(e) => setSemester(e.target.value ? Number(e.target.value) : null)}
-                className="md:col-span-2 rounded-lg border border-emerald-500/30 bg-black/40 px-3 py-3 text-sm outline-none focus:border-emerald-500 text-emerald-300"
+                className="md:col-span-2 rounded-lg border border-emerald-200 bg-card px-3 py-3 text-sm outline-none focus:border-primary text-emerald-700"
               >
                 <option value="">Sem: Unassigned</option>
                 <option value="1">1st Semester (الفصل الأول)</option>
@@ -546,7 +558,7 @@ function AdminCoursesPage() {
               <select
                 value={examType}
                 onChange={(e) => setExamType(e.target.value)}
-                className="md:col-span-2 rounded-lg border border-white/15 bg-black/40 px-3 py-3 text-sm outline-none focus:border-white/50"
+                className="md:col-span-2 rounded-lg border border-border bg-card px-3 py-3 text-sm outline-none focus:border-primary"
               >
                 {options.exam_type.map((o) => (
                   <option key={o.id} value={o.value}>
@@ -557,7 +569,7 @@ function AdminCoursesPage() {
             )}
 
             <div className="md:col-span-2 relative">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-white/40 text-sm">
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground text-sm">
                 $
               </span>
               <input
@@ -567,7 +579,7 @@ function AdminCoursesPage() {
                 value={price}
                 onChange={(e) => setPrice(e.target.value)}
                 placeholder="0.00"
-                className="w-full rounded-lg border border-white/15 bg-black/40 pl-7 pr-3 py-3 text-sm placeholder:text-white/30 outline-none focus:border-white/50"
+                className="w-full rounded-lg border border-border bg-card pl-7 pr-3 py-3 text-sm placeholder:text-muted-foreground outline-none focus:border-primary"
                 required
               />
             </div>
@@ -575,12 +587,12 @@ function AdminCoursesPage() {
               value={paddlePriceId}
               onChange={(e) => setPaddlePriceId(e.target.value)}
               placeholder="Payment price ID (required for paid courses)"
-              className="md:col-span-4 rounded-lg border border-white/15 bg-black/40 px-3 py-3 text-sm placeholder:text-white/30 outline-none focus:border-white/50"
+              className="md:col-span-4 rounded-lg border border-border bg-card px-3 py-3 text-sm placeholder:text-muted-foreground outline-none focus:border-primary"
             />
             <button
               type="submit"
               disabled={submitting}
-              className="md:col-span-12 rounded-lg bg-emerald-500 hover:bg-emerald-400 disabled:opacity-50 text-black font-semibold text-sm py-3 transition-colors"
+              className="md:col-span-12 rounded-lg bg-primary hover:bg-primary/90 disabled:opacity-50 text-primary-foreground font-semibold text-sm py-3 transition-colors"
             >
               {submitting ? "Adding…" : "Add Course"}
             </button>
@@ -590,19 +602,19 @@ function AdminCoursesPage() {
         {/* All courses */}
         <section className="mb-12">
           <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
-            <h2 className="text-xl font-bold">
+            <h2 className="text-xl font-semibold">
               {filteredCourses.length} {filteredCourses.length === 1 ? "Course" : "Courses"}
             </h2>
             <div className="flex items-center gap-2">
-              <span className="text-[10px] font-bold uppercase tracking-widest text-white/40">Type</span>
-              <div className="inline-flex rounded-lg border border-white/15 bg-black/30 p-0.5 text-xs">
+              <span className="text-xs font-semibold first-letter:uppercase text-muted-foreground">Type</span>
+              <div className="inline-flex rounded-lg border border-border bg-muted p-0.5 text-xs">
                 {(["all", "questions", "lectures"] as KindFilter[]).map((k) => (
                   <button
                     key={k}
                     type="button"
                     onClick={() => setKindFilter(k)}
-                    className={`px-3 py-1 rounded transition-colors ${
-                      kindFilter === k ? "bg-white/20 text-white font-bold" : "text-white/60 hover:text-white"
+                    className={`capitalize px-3 py-1 rounded transition-colors ${
+                      kindFilter === k ? "bg-card text-foreground font-semibold" : "text-muted-foreground hover:text-foreground"
                     }`}
                   >
                     {k === "all" ? "All" : k === "questions" ? "Questions" : "Lectures"}
@@ -610,12 +622,12 @@ function AdminCoursesPage() {
                 ))}
               </div>
             </div>
-            <div className="flex items-center gap-2">
-              <span className="text-[10px] font-bold uppercase tracking-widest text-white/40">University</span>
+            <div className="flex min-w-0 items-center gap-2">
+              <span className="text-xs font-semibold first-letter:uppercase text-muted-foreground">University</span>
               <select
                 value={uniFilter}
                 onChange={(e) => setUniFilter(e.target.value)}
-                className="rounded-lg border border-white/15 bg-black/30 px-2.5 py-1.5 text-xs outline-none focus:border-white/40"
+                className="min-w-0 rounded-lg border border-border bg-card px-2.5 py-1.5 text-xs outline-none focus:border-primary"
               >
                 <option value="all">All universities</option>
                 {universities.map((u) => (
@@ -623,14 +635,14 @@ function AdminCoursesPage() {
                 ))}
               </select>
             </div>
-            <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-[10px] font-bold uppercase tracking-widest text-white/40">Year</span>
-              <div className="inline-flex rounded-lg border border-white/15 bg-black/30 p-0.5 text-xs">
+            <div className="flex max-w-full items-center gap-2 flex-wrap">
+              <span className="text-xs font-semibold first-letter:uppercase text-muted-foreground">Year</span>
+              <div className="inline-flex max-w-full overflow-x-auto whitespace-nowrap rounded-lg border border-border bg-muted p-0.5 text-xs">
                 <button
                   type="button"
                   onClick={() => setYearFilter("all")}
                   className={`px-2.5 py-1 rounded transition-colors ${
-                    yearFilter === "all" ? "bg-white/20 text-white font-bold" : "text-white/60 hover:text-white"
+                    yearFilter === "all" ? "bg-card text-foreground font-semibold" : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
                   All
@@ -640,8 +652,8 @@ function AdminCoursesPage() {
                   onClick={() => setYearFilter("zero")}
                   className={`px-2.5 py-1 rounded transition-colors ${
                     yearFilter === "zero"
-                      ? "bg-purple-500 text-white font-bold"
-                      : "text-white/60 hover:text-white"
+                      ? "bg-primary text-primary-foreground font-semibold"
+                      : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
                   Zero Course
@@ -653,8 +665,8 @@ function AdminCoursesPage() {
                     onClick={() => setYearFilter(String(y))}
                     className={`px-2 py-1 rounded transition-colors ${
                       yearFilter === String(y)
-                        ? "bg-blue-500 text-white font-bold"
-                        : "text-white/60 hover:text-white"
+                        ? "bg-primary text-primary-foreground font-semibold"
+                        : "text-muted-foreground hover:text-foreground"
                     }`}
                   >
                     Y{y}
@@ -665,8 +677,8 @@ function AdminCoursesPage() {
                   onClick={() => setYearFilter("all_years")}
                   className={`px-2.5 py-1 rounded transition-colors ${
                     yearFilter === "all_years"
-                      ? "bg-amber-500 text-black font-bold"
-                      : "text-white/60 hover:text-white"
+                      ? "bg-primary text-primary-foreground font-semibold"
+                      : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
                   All Years
@@ -674,13 +686,13 @@ function AdminCoursesPage() {
               </div>
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-[10px] font-bold uppercase tracking-widest text-white/40">Semester</span>
-              <div className="inline-flex rounded-lg border border-white/15 bg-black/30 p-0.5 text-xs">
+              <span className="text-xs font-semibold first-letter:uppercase text-muted-foreground">Semester</span>
+              <div className="inline-flex rounded-lg border border-border bg-muted p-0.5 text-xs">
                 <button
                   type="button"
                   onClick={() => setSemesterFilter("all")}
                   className={`px-2.5 py-1 rounded transition-colors ${
-                    semesterFilter === "all" ? "bg-white/20 text-white font-bold" : "text-white/60 hover:text-white"
+                    semesterFilter === "all" ? "bg-card text-foreground font-semibold" : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
                   All
@@ -689,7 +701,7 @@ function AdminCoursesPage() {
                   type="button"
                   onClick={() => setSemesterFilter("1")}
                   className={`px-2.5 py-1 rounded transition-colors ${
-                    semesterFilter === "1" ? "bg-emerald-500 text-white font-bold" : "text-white/60 hover:text-white"
+                    semesterFilter === "1" ? "bg-primary text-primary-foreground font-semibold" : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
                   Sem 1
@@ -698,7 +710,7 @@ function AdminCoursesPage() {
                   type="button"
                   onClick={() => setSemesterFilter("2")}
                   className={`px-2.5 py-1 rounded transition-colors ${
-                    semesterFilter === "2" ? "bg-blue-500 text-white font-bold" : "text-white/60 hover:text-white"
+                    semesterFilter === "2" ? "bg-primary text-primary-foreground font-semibold" : "text-muted-foreground hover:text-foreground"
                   }`}
                 >
                   Sem 2
@@ -707,18 +719,18 @@ function AdminCoursesPage() {
             </div>
           </div>
           <div className="relative mb-4">
-            <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-white/40" />
+            <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" />
             <input
               value={courseQuery}
               onChange={(e) => setCourseQuery(e.target.value)}
               placeholder="Search courses by title or year…"
-              className="w-full rounded-xl border border-white/15 bg-white/[0.03] pl-11 pr-4 py-3 text-sm placeholder:text-white/30 outline-none focus:border-white/50"
+              className="w-full rounded-xl border border-border bg-card pl-11 pr-4 py-3 text-sm placeholder:text-muted-foreground outline-none focus:border-primary"
             />
           </div>
 
 
           {filteredCourses.length === 0 ? (
-            <div className="rounded-xl border border-white/10 bg-white/[0.02] p-8 text-center text-sm text-white/50">
+            <div className="rounded-xl border border-border bg-card p-8 text-center text-sm text-muted-foreground">
               No courses yet.
             </div>
           ) : (
@@ -727,14 +739,14 @@ function AdminCoursesPage() {
                 <button
                   key={c.id}
                   onClick={() => setEditingCourse(c)}
-                  className="group text-left rounded-xl border border-white/10 bg-white/[0.03] p-4 hover:border-white/30 transition-colors"
+                  className="group text-left rounded-xl border border-border bg-card p-4 hover:border-foreground/30 transition-colors"
                 >
                   <div className="flex items-start gap-3">
-                    <div className="h-14 w-14 rounded-lg bg-white/5 overflow-hidden flex-shrink-0 flex items-center justify-center">
+                    <div className="h-14 w-14 rounded-lg bg-muted overflow-hidden flex-shrink-0 flex items-center justify-center">
                       {c.image_url ? (
                         <CourseThumb value={c.image_url} className="h-full w-full object-cover" />
                       ) : (
-                        <div className="text-white/30">
+                        <div className="text-muted-foreground">
                           <BookOpen size={20} />
                         </div>
                       )}
@@ -743,27 +755,30 @@ function AdminCoursesPage() {
                       <div className="flex items-center gap-2">
                         <div className="font-semibold leading-snug truncate">{c.title}</div>
                         {c.published ? (
-                          <Eye size={14} className="text-emerald-400 shrink-0" />
+                          <Eye size={14} className="text-emerald-700 shrink-0" />
                         ) : (
-                          <EyeOff size={14} className="text-white/30 shrink-0" />
+                          <EyeOff size={14} className="text-muted-foreground shrink-0" />
                         )}
                       </div>
-                      <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[10px]">
+                      <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs">
+                        {!c.published && (
+                          <span className="rounded-full bg-foreground px-2 py-0.5 font-semibold text-background">Hidden</span>
+                        )}
+                        {c.coming_soon && (
+                          <span className="rounded-full bg-amber-50 px-2 py-0.5 font-semibold text-amber-700">Coming soon</span>
+                        )}
                         {(c.kind ?? "questions") === "lectures" ? (
-                          <span className="rounded-full bg-emerald-500/20 text-emerald-300 px-2 py-0.5 font-bold uppercase tracking-wider">
-                            ▶ Lectures
+                          <span className="rounded-full bg-emerald-50 text-emerald-700 px-2 py-0.5 font-semibold first-letter:uppercase">
+                            Lectures
                           </span>
                         ) : (
-                          <span className="rounded-full bg-indigo-500/20 text-indigo-300 px-2 py-0.5 font-bold uppercase tracking-wider">
+                          <span className="rounded-full bg-primary/10 text-primary px-2 py-0.5 font-semibold first-letter:uppercase">
                             Questions
                           </span>
                         )}
                         {(c.kind ?? "questions") === "questions" && (
                           <>
-                            <span className="rounded-full bg-amber-500/15 text-amber-300 px-2 py-0.5 font-semibold uppercase tracking-wider">
-                              {c.category}
-                            </span>
-                            <span className="rounded-full bg-purple-500/15 text-purple-300 px-2 py-0.5 font-medium">
+                            <span className="rounded-full bg-primary/10 text-primary px-2 py-0.5 font-medium">
                               {c.exam_type}
                             </span>
                           </>
@@ -771,10 +786,10 @@ function AdminCoursesPage() {
                         <span
                           className={`rounded-full px-2 py-0.5 font-medium ${
                             isZeroCourse(c.year, options)
-                              ? "bg-purple-500/20 text-purple-300 border border-purple-500/30"
+                              ? "bg-primary/10 text-primary border border-primary/30"
                               : isAllYearsCourse(c.year, options)
-                                ? "bg-amber-500/20 text-amber-300 border border-amber-500/30"
-                                : "bg-blue-500/15 text-blue-300"
+                                ? "bg-amber-50 text-amber-700 border border-amber-200"
+                                : "bg-primary/10 text-primary"
                           }`}
                         >
                           {isZeroCourse(c.year, options)
@@ -784,39 +799,39 @@ function AdminCoursesPage() {
                               : `Y${c.year}`}
                         </span>
                         {c.semester === 1 && (
-                          <span className="rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2 py-0.5 font-medium">
+                          <span className="rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 font-medium">
                             Sem 1
                           </span>
                         )}
                         {c.semester === 2 && (
-                          <span className="rounded-full bg-blue-500/20 text-blue-300 border border-blue-500/30 px-2 py-0.5 font-medium">
+                          <span className="rounded-full bg-primary/10 text-primary border border-primary/30 px-2 py-0.5 font-medium">
                             Sem 2
                           </span>
                         )}
-                        <span className="rounded-full bg-emerald-500/15 text-emerald-300 px-2 py-0.5 font-medium">
+                        <span className="rounded-full bg-emerald-50 text-emerald-700 px-2 py-0.5 font-medium">
                           ${Number(c.price).toFixed(2)}
                         </span>
                         {c.paddle_price_id && c.paddle_price_id.startsWith("pri_") ? (
                           <span
-                            className="rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2 py-0.5 font-medium"
+                            className="rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 font-medium"
                             title={`Paddle Price ID: ${c.paddle_price_id}`}
                           >
                             ✓ Paddle Synced
                           </span>
                         ) : Number(c.price) > 0 ? (
-                          <span className="rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 px-2 py-0.5 font-medium">
+                          <span className="rounded-full bg-amber-50 text-amber-700 border border-amber-200 px-2 py-0.5 font-medium">
                             Not in Paddle
                           </span>
                         ) : null}
                         {c.university_id && (
-                          <span className="rounded-full bg-white/10 text-white/80 px-2 py-0.5 font-medium">
+                          <span className="rounded-full bg-muted text-foreground px-2 py-0.5 font-medium">
                             {universities.find((u) => u.id === c.university_id)?.short_name ??
                               universities.find((u) => u.id === c.university_id)?.name ??
                               "Uni"}
                           </span>
                         )}
                         {!c.university_id && (
-                          <span className="rounded-full bg-rose-500/15 text-rose-300 px-2 py-0.5 font-medium">
+                          <span className="rounded-full bg-rose-50 text-rose-700 px-2 py-0.5 font-medium">
                             No university
                           </span>
                         )}
@@ -824,7 +839,7 @@ function AdminCoursesPage() {
 
 
                     </div>
-                    <Pencil size={14} className="text-white/40 group-hover:text-white shrink-0" />
+                    <Pencil size={14} className="text-muted-foreground group-hover:text-foreground shrink-0" />
                   </div>
                 </button>
               ))}
@@ -835,25 +850,25 @@ function AdminCoursesPage() {
         {/* Users + assignments */}
         <section>
           <div className="flex items-center gap-2 mb-4">
-            <UsersIcon size={18} className="text-blue-400" />
+            <UsersIcon size={18} className="text-primary" />
             <h2 className="font-semibold text-lg">User Access</h2>
           </div>
           <div className="relative mb-4">
-            <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-white/40" />
+            <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" />
             <input
               value={userQuery}
               onChange={(e) => setUserQuery(e.target.value)}
               placeholder="Search users by name, username or email…"
-              className="w-full rounded-xl border border-white/15 bg-white/[0.03] pl-11 pr-4 py-3 text-sm placeholder:text-white/30 outline-none focus:border-white/50"
+              className="w-full rounded-xl border border-border bg-card pl-11 pr-4 py-3 text-sm placeholder:text-muted-foreground outline-none focus:border-primary"
             />
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-5 gap-4">
-            <div className="lg:col-span-2 rounded-xl border border-white/10 bg-white/[0.03] max-h-[480px] overflow-y-auto">
+            <div className="lg:col-span-2 rounded-xl border border-border bg-card max-h-[480px] overflow-y-auto">
               {filteredUsers.length === 0 ? (
-                <div className="p-6 text-center text-sm text-white/50">No users found.</div>
+                <div className="p-6 text-center text-sm text-muted-foreground">No users found.</div>
               ) : (
-                <ul className="divide-y divide-white/10">
+                <ul className="divide-y divide-border">
                   {filteredUsers.map((u) => {
                     const count = enrollmentsFor(u.id).length;
                     const active = selectedUser?.id === u.id;
@@ -862,16 +877,16 @@ function AdminCoursesPage() {
                         <button
                           onClick={() => setSelectedUser(u)}
                           className={`w-full text-left px-4 py-3 flex items-center justify-between gap-2 transition-colors ${
-                            active ? "bg-white/10" : "hover:bg-white/[0.04]"
+                            active ? "bg-muted" : "hover:bg-muted"
                           }`}
                         >
                           <div className="min-w-0">
                             <div className="font-medium text-sm truncate">
                               {u.full_name || u.username}
                             </div>
-                            <div className="text-xs text-white/50 truncate">@{u.username}</div>
+                            <div className="text-xs text-muted-foreground truncate">@{u.username}</div>
                           </div>
-                          <span className="shrink-0 rounded-full bg-white/10 text-white/80 px-2 py-0.5 text-xs">
+                          <span className="shrink-0 rounded-full bg-muted text-foreground px-2 py-0.5 text-xs">
                             {count}
                           </span>
                         </button>
@@ -882,37 +897,37 @@ function AdminCoursesPage() {
               )}
             </div>
 
-            <div className="lg:col-span-3 rounded-xl border border-white/10 bg-white/[0.03] p-5 min-h-[480px]">
+            <div className="lg:col-span-3 rounded-xl border border-border bg-card p-5 min-h-[480px]">
               {!selectedUser ? (
-                <div className="h-full flex items-center justify-center text-sm text-white/50">
+                <div className="h-full flex items-center justify-center text-sm text-muted-foreground">
                   Select a user to manage their course access.
                 </div>
               ) : (
                 <>
                   <div className="mb-5 flex items-start justify-between gap-3">
                     <div>
-                      <div className="text-xs uppercase tracking-wider text-white/40">
+                      <div className="text-xs first-letter:uppercase text-muted-foreground">
                         Managing access for
                       </div>
                       <div className="text-lg font-semibold">
                         {selectedUser.full_name || selectedUser.username}
                       </div>
-                      <div className="text-xs text-white/50">{selectedUser.email}</div>
+                      <div className="text-xs text-muted-foreground">{selectedUser.email}</div>
                     </div>
                     <button
                       onClick={() => setSelectedUser(null)}
-                      className="text-white/40 hover:text-white/80"
+                      className="text-muted-foreground hover:text-foreground"
                     >
                       <X size={18} />
                     </button>
                   </div>
 
-                  <div className="text-xs uppercase tracking-wider text-white/40 mb-2">
+                  <div className="text-xs first-letter:uppercase text-muted-foreground mb-2">
                     Courses ({enrollmentsFor(selectedUser.id).length} granted)
                   </div>
                   <div className="space-y-2 max-h-[340px] overflow-y-auto pr-1">
                     {courses.length === 0 ? (
-                      <div className="text-sm text-white/50">No courses to assign yet.</div>
+                      <div className="text-sm text-muted-foreground">No courses to assign yet.</div>
                     ) : (
                       courses.map((c) => {
                         const has = enrollmentsFor(selectedUser.id).some(
@@ -923,30 +938,30 @@ function AdminCoursesPage() {
                             key={c.id}
                             className={`flex items-center justify-between gap-3 rounded-lg border px-3 py-2.5 transition-colors ${
                               has
-                                ? "border-emerald-500/30 bg-emerald-500/5"
-                                : "border-white/10 bg-black/30"
+                                ? "border-emerald-200 bg-emerald-50"
+                                : "border-border bg-muted"
                             }`}
                           >
                             <div className="min-w-0">
                               <div className="text-sm font-medium truncate flex items-center gap-2">
-                                {has && <Check size={14} className="text-emerald-400 shrink-0" />}
+                                {has && <Check size={14} className="text-emerald-700 shrink-0" />}
                                 {c.title}
                               </div>
-                              <div className="text-xs text-white/50 mt-0.5">
+                              <div className="text-xs text-muted-foreground mt-0.5">
                                 {yearLabel(c.year, options)} · ${Number(c.price).toFixed(2)}
                               </div>
                             </div>
                             {has ? (
                               <button
                                 onClick={() => revokeCourse(selectedUser.id, c.id)}
-                                className="shrink-0 inline-flex items-center gap-1.5 rounded-md bg-red-500 hover:bg-red-400 text-white text-xs font-semibold px-3 py-1.5 transition-colors"
+                                className="shrink-0 inline-flex items-center gap-1.5 rounded-md bg-rose-700 hover:bg-rose-800 text-primary-foreground text-xs font-semibold px-3 py-1.5 transition-colors"
                               >
                                 <Trash2 size={13} /> Remove
                               </button>
                             ) : (
                               <button
                                 onClick={() => grantCourse(selectedUser.id, c.id)}
-                                className="shrink-0 inline-flex items-center gap-1.5 rounded-md bg-emerald-500 hover:bg-emerald-400 text-black text-xs font-semibold px-3 py-1.5 transition-colors"
+                                className="shrink-0 inline-flex items-center gap-1.5 rounded-md bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-semibold px-3 py-1.5 transition-colors"
                               >
                                 <Plus size={13} /> Add
                               </button>
@@ -962,26 +977,24 @@ function AdminCoursesPage() {
           </div>
         </section>
 
-        <div className="mt-12 text-center">
-          <Link to="/" className="text-sm text-white/60 hover:text-white">
-            ← Back to home
-          </Link>
-        </div>
       </main>
 
       {editingCourse && (
         <EditCourseModal
+          key={editingCourse.id}
           course={editingCourse}
           onClose={() => setEditingCourse(null)}
           onSaved={() => {
             setEditingCourse(null);
-            refresh();
+            void changed();
           }}
-          onDelete={() => deleteCourse(editingCourse.id)}
+          onDelete={() => deleteCourse(editingCourse)}
+          deleting={deleting}
           setError={setError}
         />
       )}
     </div>
+    </>
   );
 }
 
@@ -990,27 +1003,35 @@ function EditCourseModal({
   onClose,
   onSaved,
   onDelete,
-  setError,
+  deleting,
+  setError: setPageError,
 }: {
   course: Course;
   onClose: () => void;
   onSaved: () => void;
   onDelete: () => void;
+  /** How far the delete has come, while it runs. */
+  deleting: string | null;
   setError: (m: string | null) => void;
 }) {
+  // The page's own message is behind this window, so it is also said here.
+  const [problem, setProblem] = useState<string | null>(null);
+  const setError = (m: string | null) => {
+    setProblem(m);
+    setPageError(m);
+  };
   const [title, setTitle] = useState(course.title);
   const [price, setPrice] = useState(String(course.price));
   const [paddlePriceId, setPaddlePriceId] = useState(course.paddle_price_id ?? "");
   const [year, setYear] = useState(course.year);
   const [semester, setSemester] = useState<number | null>(course.semester ?? null);
   const options = useCourseOptions();
-  const [category, setCategory] = useState<string>(course.category ?? "major");
   const [examType, setExamType] = useState(course.exam_type);
   const [subjects, setSubjects] = useState(String(course.subjects_count));
   const [qMid, setQMid] = useState(String(course.questions_count_mid));
   const [qFinal, setQFinal] = useState(String(course.questions_count_final));
   const [imageUrl, setImageUrl] = useState(course.image_url);
-  const [published, setPublished] = useState(course.published);
+  const published = course.published;
   const [comingSoon, setComingSoon] = useState(!!course.coming_soon);
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -1047,22 +1068,27 @@ function EditCourseModal({
   async function uploadImage(file: File) {
     setUploading(true);
     setError(null);
-    const img = await compressImage(file, { maxEdge: 1600 });
-    const path = `${course.id}/${Date.now()}.${img.ext}`;
-    const { error: upErr } = await supabase.storage
-      .from("course-images")
-      .upload(path, img.file, { cacheControl: "31536000", upsert: true, contentType: img.contentType });
-    if (upErr) {
-      setError(upErr.message);
+    try {
+      const img = await compressImage(file, { maxEdge: 1600 });
+      const path = `${course.id}/${Date.now()}.${img.ext}`;
+      const { error: upErr } = await supabase.storage
+        .from("course-images")
+        .upload(path, img.file, { cacheControl: "31536000", upsert: true, contentType: img.contentType });
+      if (upErr) throw upErr;
+      // Store the storage path (bucket is private — UI resolves a signed URL).
+      setImageUrl(path);
+    } catch (e: any) {
+      setError(e?.message || "The picture could not be uploaded.");
+    } finally {
       setUploading(false);
-      return;
     }
-    // Store the storage path (bucket is private — UI resolves a signed URL).
-    setImageUrl(path);
-    setUploading(false);
   }
 
   async function save(nextPublished?: boolean) {
+    if (!title.trim()) {
+      setError("Write the name of the course first.");
+      return;
+    }
     setSaving(true);
     setError(null);
     const finalPublished = nextPublished ?? published;
@@ -1097,7 +1123,6 @@ function EditCourseModal({
       paddle_price_id: finalPaddlePriceId,
       year,
       semester: hasSemesterSupport(year, options) ? (Number(semester) || null) : null,
-      category,
       exam_type: examType,
       subjects_count: Number(subjects) || 0,
       questions_count_mid: Number(qMid) || 0,
@@ -1108,10 +1133,11 @@ function EditCourseModal({
       ...(comingSoon !== !!course.coming_soon ? { coming_soon: comingSoon } : {}),
     };
 
-    let { error } = await supabase
+    let { data: saved, error } = await supabase
       .from("courses")
       .update(updatePayload as any)
-      .eq("id", course.id);
+      .eq("id", course.id)
+      .select("id");
 
     if (error && (error.message?.toLowerCase().includes("semester") || (error as any).code === "PGRST204")) {
       console.warn("Retrying course update without semester column (migration pending):", error);
@@ -1120,9 +1146,11 @@ function EditCourseModal({
       const retry = await supabase
         .from("courses")
         .update(fallbackPayload as any)
-        .eq("id", course.id);
+        .eq("id", course.id)
+        .select("id");
       if (!retry.error) {
         error = null;
+        saved = retry.data;
         toast.warning(
           "Course updated! Note: The 'semester' column needs to be added to your Supabase database in SQL Editor to store semester choices.",
           { duration: 8000 }
@@ -1130,6 +1158,13 @@ function EditCourseModal({
       } else {
         error = retry.error;
       }
+    }
+
+    // A refused change raises no error, it just changes nothing.
+    if (!error && !saved?.length) {
+      setSaving(false);
+      setError("Nothing was saved: your account may not have permission. Sign in again as an admin and try once more.");
+      return;
     }
 
     const effectiveSem = hasSemesterSupport(year, options) ? (Number(semester) || null) : null;
@@ -1149,25 +1184,60 @@ function EditCourseModal({
       return;
     }
     if (paddleFailed) toast.warning(PADDLE_PRICE_WARNING, { duration: 10000 });
-    else toast.success("Course updated successfully");
+    else
+      toast.success(
+        nextPublished === true
+          ? comingSoon
+            ? "Published. Students see it as Coming soon."
+            : "Published. Students can see the course now."
+          : nextPublished === false
+            ? "Unpublished. Students can't see the course now."
+            : "Saved.",
+      );
+    if (nextPublished === true && !comingSoon) void tellStudents(title.trim());
     onSaved();
+  }
+
+  /** The "new course" notification, once there is a course to open, if it is turned on in Notifications. */
+  async function tellStudents(name: string) {
+    const { data: settings } = await (supabase.from as any)("notification_settings")
+      .select("on_new_course")
+      .eq("id", true)
+      .maybeSingle();
+    if (!settings?.on_new_course) return;
+    if (!confirm(`"${name}" is published. Send students the "New course available" notification?`)) return;
+    try {
+      await autoNotify({
+        data: {
+          kind: "on_new_course",
+          title_en: "New course available",
+          body_en: name,
+          title_ar: "دورة جديدة متاحة",
+          body_ar: name,
+          url: "/courses",
+        },
+      });
+      toast.success("Students were notified.");
+    } catch {
+      toast.error("The course is published, but the notification was not sent.");
+    }
   }
 
   return (
     <div
-      className="fixed inset-0 z-[60] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto"
-      onClick={onClose}
+      className="fixed inset-0 z-[60] bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto"
+      onClick={saving || deleting ? undefined : onClose}
     >
       <div
-        className="bg-zinc-950 border border-white/10 rounded-2xl w-full max-w-2xl my-8 overflow-hidden"
+        className="bg-card border border-border rounded-2xl w-full max-w-2xl my-8 overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between p-5 border-b border-white/10">
+        <div className="flex items-center justify-between p-5 border-b border-border">
           <div>
-            <div className="text-xs uppercase tracking-wider text-white/40">Editing course</div>
-            <h3 className="text-lg font-bold">{course.title}</h3>
+            <div className="text-xs first-letter:uppercase text-muted-foreground">Editing course</div>
+            <h3 className="text-lg font-semibold">{course.title}</h3>
           </div>
-          <button onClick={onClose} className="text-white/50 hover:text-white">
+          <button onClick={onClose} className="text-muted-foreground hover:text-foreground">
             <X size={20} />
           </button>
         </div>
@@ -1175,15 +1245,15 @@ function EditCourseModal({
         <div className="p-5 space-y-5 max-h-[70vh] overflow-y-auto">
           {/* Image */}
           <div>
-            <label className="text-xs uppercase tracking-wider text-white/50 mb-2 block">
+            <label className="text-xs first-letter:uppercase text-muted-foreground mb-2 block">
               Cover image
             </label>
             <div className="flex items-center gap-4">
-              <div className="h-24 w-32 rounded-lg bg-white/5 overflow-hidden flex items-center justify-center border border-white/10">
+              <div className="h-24 w-32 rounded-lg bg-muted overflow-hidden flex items-center justify-center border border-border">
                 {imageUrl ? (
                   <CourseThumb value={imageUrl} className="h-full w-full object-cover" />
                 ) : (
-                  <span className="text-xs text-white/30">No image</span>
+                  <span className="text-xs text-muted-foreground">No image</span>
                 )}
               </div>
               <div className="flex flex-col gap-2">
@@ -1200,14 +1270,14 @@ function EditCourseModal({
                 <button
                   onClick={() => fileRef.current?.click()}
                   disabled={uploading}
-                  className="inline-flex items-center gap-2 rounded-md bg-white/10 hover:bg-white/15 disabled:opacity-50 text-white text-sm px-4 py-2 transition-colors"
+                  className="inline-flex items-center gap-2 rounded-md bg-muted hover:bg-muted disabled:opacity-50 text-foreground text-sm px-4 py-2 transition-colors"
                 >
                   <Upload size={14} /> {uploading ? "Uploading…" : "Upload image"}
                 </button>
                 {imageUrl && (
                   <button
                     onClick={() => setImageUrl(null)}
-                    className="text-xs text-red-400 hover:text-red-300 text-left"
+                    className="text-xs text-rose-700 hover:text-rose-700 text-left"
                   >
                     Remove image
                   </button>
@@ -1221,7 +1291,7 @@ function EditCourseModal({
               <input
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                className="w-full rounded-lg border border-white/15 bg-black/40 px-3 py-2 text-sm outline-none focus:border-white/50"
+                className="w-full rounded-lg border border-border bg-card px-3 py-2 text-sm outline-none focus:border-primary"
               />
             </Field>
             <Field label="Price ($)">
@@ -1231,49 +1301,35 @@ function EditCourseModal({
                 step="0.01"
                 value={price}
                 onChange={(e) => setPrice(e.target.value)}
-                className="w-full rounded-lg border border-white/15 bg-black/40 px-3 py-2 text-sm outline-none focus:border-white/50"
+                className="w-full rounded-lg border border-border bg-card px-3 py-2 text-sm outline-none focus:border-primary"
               />
             </Field>
+            <div className="col-span-2">
             <Field label="Payment price ID">
               <div className="flex items-center gap-2">
                 <input
                   value={paddlePriceId}
                   onChange={(e) => setPaddlePriceId(e.target.value)}
                   placeholder="Leave empty to auto-generate"
-                  className="flex-1 rounded-lg border border-white/15 bg-black/40 px-3 py-2 text-sm outline-none focus:border-white/50"
+                  className="min-w-0 flex-1 min-w-0 rounded-lg border border-border bg-card px-3 py-2 text-sm outline-none focus:border-primary"
                 />
                 <button
                   type="button"
                   onClick={handleAutoGeneratePrice}
                   disabled={syncingPaddle || Number(price) <= 0}
-                  className="px-2.5 py-2 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 text-xs font-semibold whitespace-nowrap transition-colors disabled:opacity-40"
+                  className="px-2.5 py-2 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold whitespace-nowrap transition-colors disabled:opacity-40"
                   title="Generate or sync price in Paddle"
                 >
-                  {syncingPaddle ? "Syncing…" : "⚡ Auto-Generate"}
+                  {syncingPaddle ? "Syncing…" : "Auto-Generate"}
                 </button>
               </div>
               {Number(price) > 0 && !paddlePriceId.trim() && (
-                <p className="mt-1 text-[11px] text-emerald-400">
-                  ⚡ Will be automatically generated in Paddle upon saving.
+                <p className="mt-1 text-xs text-emerald-700">
+                  Will be automatically generated in Paddle upon saving.
                 </p>
               )}
             </Field>
-            <Field label="Category">
-              <select
-                value={category}
-                onChange={(e) => setCategory(e.target.value)}
-                className="w-full rounded-lg border border-white/15 bg-black/40 px-3 py-2 text-sm outline-none focus:border-white/50"
-              >
-                {options.category.some((o) => o.value === category) ? null : (
-                  <option value={category}>{category}</option>
-                )}
-                {options.category.map((o) => (
-                  <option key={o.id} value={o.value}>
-                    {o.label}
-                  </option>
-                ))}
-              </select>
-            </Field>
+            </div>
             <Field label="Year">
               <select
                 value={year}
@@ -1282,7 +1338,7 @@ function EditCourseModal({
                   setYear(yVal);
                   if (!hasSemesterSupport(yVal, options)) setSemester(null);
                 }}
-                className="w-full rounded-lg border border-white/15 bg-black/40 px-3 py-2 text-sm outline-none focus:border-white/50"
+                className="w-full rounded-lg border border-border bg-card px-3 py-2 text-sm outline-none focus:border-primary"
               >
                 {options.year.some((o) => Number(o.value) === year) ? null : (
                   <option value={year}>
@@ -1307,7 +1363,7 @@ function EditCourseModal({
                 <select
                   value={semester ?? ""}
                   onChange={(e) => setSemester(e.target.value ? Number(e.target.value) : null)}
-                  className="w-full rounded-lg border border-emerald-500/30 bg-black/40 px-3 py-2 text-sm outline-none focus:border-emerald-500 text-emerald-300"
+                  className="w-full rounded-lg border border-emerald-200 bg-card px-3 py-2 text-sm outline-none focus:border-primary text-emerald-700"
                 >
                   <option value="">Not specified / None</option>
                   <option value="1">1st Semester (الفصل الأول)</option>
@@ -1319,7 +1375,7 @@ function EditCourseModal({
               <select
                 value={examType}
                 onChange={(e) => setExamType(e.target.value)}
-                className="w-full rounded-lg border border-white/15 bg-black/40 px-3 py-2 text-sm outline-none focus:border-white/50"
+                className="w-full rounded-lg border border-border bg-card px-3 py-2 text-sm outline-none focus:border-primary"
               >
                 {options.exam_type.map((o) => (
                   <option key={o.id} value={o.value}>
@@ -1334,7 +1390,7 @@ function EditCourseModal({
                 min="0"
                 value={subjects}
                 onChange={(e) => setSubjects(e.target.value)}
-                className="w-full rounded-lg border border-white/15 bg-black/40 px-3 py-2 text-sm outline-none focus:border-white/50"
+                className="w-full rounded-lg border border-border bg-card px-3 py-2 text-sm outline-none focus:border-primary"
               />
             </Field>
             <Field label="Mid questions">
@@ -1343,7 +1399,7 @@ function EditCourseModal({
                 min="0"
                 value={qMid}
                 onChange={(e) => setQMid(e.target.value)}
-                className="w-full rounded-lg border border-white/15 bg-black/40 px-3 py-2 text-sm outline-none focus:border-white/50"
+                className="w-full rounded-lg border border-border bg-card px-3 py-2 text-sm outline-none focus:border-primary"
               />
             </Field>
             <Field label="Final questions">
@@ -1352,25 +1408,25 @@ function EditCourseModal({
                 min="0"
                 value={qFinal}
                 onChange={(e) => setQFinal(e.target.value)}
-                className="w-full rounded-lg border border-white/15 bg-black/40 px-3 py-2 text-sm outline-none focus:border-white/50"
+                className="w-full rounded-lg border border-border bg-card px-3 py-2 text-sm outline-none focus:border-primary"
               />
             </Field>
           </div>
 
-          <div className="rounded-lg border border-white/10 bg-white/[0.02] p-3 flex items-center justify-between">
+          <div className="rounded-lg border border-border bg-muted p-3 flex items-center justify-between">
             <div>
               <div className="text-sm font-medium flex items-center gap-2">
                 {published ? (
                   <>
-                    <Eye size={16} className="text-emerald-400" /> Published
+                    <Eye size={16} className="text-emerald-700" /> Published
                   </>
                 ) : (
                   <>
-                    <EyeOff size={16} className="text-white/50" /> Unpublished
+                    <EyeOff size={16} className="text-muted-foreground" /> Unpublished
                   </>
                 )}
               </div>
-              <div className="text-xs text-white/50 mt-0.5">
+              <div className="text-xs text-muted-foreground mt-0.5">
                 {published
                   ? "Visible to everyone on the Courses page."
                   : "Hidden from students. Only you can see it here."}
@@ -1378,12 +1434,12 @@ function EditCourseModal({
             </div>
           </div>
 
-          <label className="rounded-lg border border-white/10 bg-white/[0.02] p-3 flex items-center justify-between gap-3 cursor-pointer">
+          <label className="rounded-lg border border-border bg-muted p-3 flex items-center justify-between gap-3 cursor-pointer">
             <div>
               <div className="text-sm font-medium flex items-center gap-2">
-                <Clock size={16} className={comingSoon ? "text-amber-400" : "text-white/50"} /> Coming soon
+                <Clock size={16} className={comingSoon ? "text-amber-700" : "text-muted-foreground"} /> Coming soon
               </div>
-              <div className="text-xs text-white/50 mt-0.5">
+              <div className="text-xs text-muted-foreground mt-0.5">
                 {comingSoon
                   ? "Students see the course with a Coming soon label and cannot open or buy it. Admins still can."
                   : "Open for students. Turn on to show the course as Coming soon."}
@@ -1393,15 +1449,24 @@ function EditCourseModal({
               type="checkbox"
               checked={comingSoon}
               onChange={(e) => setComingSoon(e.target.checked)}
-              className="h-5 w-5 shrink-0 accent-amber-400"
+              className="h-5 w-5 shrink-0 accent-primary"
             />
           </label>
         </div>
 
-        <div className="border-t border-white/10 p-5 flex flex-wrap items-center justify-between gap-3">
+        {(problem || deleting) && (
+          <p
+            role={problem ? "alert" : "status"}
+            className={`border-t px-5 py-3 text-sm font-medium ${problem ? "border-rose-200 bg-rose-50 text-rose-700" : "border-border bg-muted text-foreground"}`}
+          >
+            {problem ?? deleting}
+          </p>
+        )}
+        <div className="border-t border-border p-5 flex flex-wrap items-center justify-between gap-3">
           <button
             onClick={onDelete}
-            className="inline-flex items-center gap-2 rounded-md bg-red-500/10 hover:bg-red-500/20 text-red-400 text-sm font-semibold px-4 py-2 transition-colors"
+            disabled={!!deleting || saving}
+            className="inline-flex items-center gap-2 rounded-md bg-rose-50 hover:bg-rose-100 text-rose-700 text-sm font-semibold px-4 py-2 transition-colors"
           >
             <Trash2 size={14} /> Delete course
           </button>
@@ -1409,30 +1474,24 @@ function EditCourseModal({
           <div className="flex items-center gap-2">
             <button
               onClick={() => save()}
-              disabled={saving || uploading}
-              className="inline-flex items-center gap-2 rounded-md bg-white/10 hover:bg-white/20 text-white text-sm font-semibold px-4 py-2 transition-colors disabled:opacity-50"
+              disabled={saving || uploading || !!deleting}
+              className="inline-flex items-center gap-2 rounded-md bg-muted hover:bg-muted text-foreground text-sm font-semibold px-4 py-2 transition-colors disabled:opacity-50"
             >
-              <Save size={14} /> Save
+              <Save size={14} /> {saving ? "Saving…" : "Save"}
             </button>
             {published ? (
               <button
-                onClick={() => {
-                  setPublished(false);
-                  save(false);
-                }}
-                disabled={saving || uploading}
-                className="inline-flex items-center gap-2 rounded-md bg-red-500 hover:bg-red-400 text-white text-sm font-semibold px-4 py-2 transition-colors disabled:opacity-50"
+                onClick={() => save(false)}
+                disabled={saving || uploading || !!deleting}
+                className="inline-flex items-center gap-2 rounded-md bg-rose-700 hover:bg-rose-800 text-primary-foreground text-sm font-semibold px-4 py-2 transition-colors disabled:opacity-50"
               >
                 <EyeOff size={14} /> Unpublish
               </button>
             ) : (
               <button
-                onClick={() => {
-                  setPublished(true);
-                  save(true);
-                }}
-                disabled={saving || uploading}
-                className="inline-flex items-center gap-2 rounded-md bg-emerald-500 hover:bg-emerald-400 text-black text-sm font-semibold px-4 py-2 transition-colors disabled:opacity-50"
+                onClick={() => save(true)}
+                disabled={saving || uploading || !!deleting}
+                className="inline-flex items-center gap-2 rounded-md bg-primary hover:bg-primary/90 text-primary-foreground text-sm font-semibold px-4 py-2 transition-colors disabled:opacity-50"
               >
                 <Eye size={14} /> Publish
               </button>
@@ -1447,7 +1506,7 @@ function EditCourseModal({
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="block">
-      <span className="text-xs uppercase tracking-wider text-white/50 mb-1.5 block">{label}</span>
+      <span className="text-xs first-letter:uppercase text-muted-foreground mb-1.5 block">{label}</span>
       {children}
     </label>
   );

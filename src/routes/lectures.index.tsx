@@ -440,7 +440,7 @@ function LectureCard({
         ) : (
           <div className="absolute inset-0 bg-muted" />
         )}
-        <div className="absolute inset-0 bg-gradient-to-t from-foreground/40 via-transparent to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#0a151c]/40 via-transparent to-transparent" />
         <div className="absolute inset-0 grid place-items-center">
           <div className="grid place-items-center h-12 w-12 rounded-full bg-background/95 text-primary shadow-md group-hover:scale-110 transition-transform">
             <Play size={18} strokeWidth={2.5} className="ml-0.5" fill="currentColor" />

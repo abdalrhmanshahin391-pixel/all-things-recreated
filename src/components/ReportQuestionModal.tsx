@@ -1,111 +1,91 @@
-import { useEffect, useRef, useState } from "react";
-import { AlertCircle, Check, CheckCircle2, Loader2, Sparkles } from "lucide-react";
-import { toast } from "sonner";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { useEffect, useState } from "react";
+import { AlertCircle, Check } from "lucide-react";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import type { QuestionReportType } from "@/lib/question-reports.functions";
+import "@/components/study/room/room.css";
+import "@/components/report-question.css";
 
-interface ReportQuestionModalProps {
-  questionId: string;
-  questionStem?: string;
-  source?: string;
-  sourceContext?: string;
-  className?: string;
-  variant?: "button" | "icon";
-  /** How often the button pulses to remind users (ms). Default: 5 minutes */
-  pulseIntervalMs?: number;
-}
-
-const REPORT_REASONS: { type: QuestionReportType; label: string; labelAr: string; desc: string; descAr: string }[] = [
+const REASONS: { type: QuestionReportType; label: string; desc: string }[] = [
   {
     type: "wrong_answer",
     label: "Wrong answer",
-    labelAr: "إجابة خاطئة",
-    desc: "The marked correct answer is incorrect or incomplete.",
-    descAr: "الإجابة المحددة كصحيحة غير دقيقة أو ناقصة.",
+    desc: "The answer marked as correct is wrong or incomplete.",
   },
   {
     type: "wrong_question",
-    label: "Flawed question or options",
-    labelAr: "سؤال أو خيارات معيبة",
-    desc: "Missing statements, missing choices, or repeated answers.",
-    descAr: "عبارات مفقودة، خيارات ناقصة، أو إجابات مكررة.",
+    label: "Problem in the question or options",
+    desc: "Something is missing, or an option is repeated.",
   },
   {
     type: "unclear",
-    label: "Unclear or ambiguous",
-    labelAr: "غير واضح أو مبهم",
-    desc: "The wording is confusing or could have multiple interpretations.",
-    descAr: "الصياغة مربكة أو تحتمل أكثر من تفسير.",
+    label: "Not clear",
+    desc: "The wording is confusing or can be read in more than one way.",
   },
   {
     type: "typo",
-    label: "Typo or translation error",
-    labelAr: "خطأ إملائي أو ترجمة",
-    desc: "Spelling, grammar, or translation mistake.",
-    descAr: "خطأ في الهجاء أو القواعد أو الترجمة.",
+    label: "Spelling or translation mistake",
+    desc: "A mistake in spelling, grammar or translation.",
   },
-  {
-    type: "other",
-    label: "Other problem",
-    labelAr: "مشكلة أخرى",
-    desc: "Any other issue with this question.",
-    descAr: "أي مشكلة أخرى في هذا السؤال.",
-  },
+  { type: "other", label: "Something else", desc: "Any other problem with this question." },
 ];
 
+/** The questions this student reported, kept on the device so the button stays closed after a reload. */
+const sentKey = (userId: string | undefined) => `aqua-reported:${userId ?? "guest"}`;
+const sentNow = new Set<string>();
+function readSent(userId: string | undefined): string[] {
+  try {
+    const list: unknown = JSON.parse(localStorage.getItem(sentKey(userId)) ?? "[]");
+    return Array.isArray(list) ? list.map(String) : [];
+  } catch {
+    return [];
+  }
+}
+const wasSent = (userId: string | undefined, id: string) =>
+  sentNow.has(`${userId}:${id}`) || readSent(userId).includes(id);
+function keepSent(userId: string | undefined, id: string) {
+  sentNow.add(`${userId}:${id}`);
+  try {
+    localStorage.setItem(sentKey(userId), JSON.stringify([...readSent(userId), id].slice(-1000)));
+  } catch {
+    // Without storage it is remembered until the page is closed.
+  }
+}
+
+/** "Report error" on a question, and its window. A question is reported once. */
 export function ReportQuestionModal({
   questionId,
   questionStem,
   source = "course",
   sourceContext,
-  className = "",
-  variant = "button",
-  pulseIntervalMs = 5 * 60 * 1000, // 5 minutes
-}: ReportQuestionModalProps) {
+}: {
+  questionId: string;
+  questionStem?: string;
+  source?: string;
+  sourceContext?: string;
+}) {
+  const { user } = useAuth();
   const [open, setOpen] = useState(false);
   const [selectedType, setSelectedType] = useState<QuestionReportType>("wrong_answer");
   const [comment, setComment] = useState("");
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [hasReported, setHasReported] = useState(false);
-  const [isSuccess, setIsSuccess] = useState(false);
-  const [submitError, setSubmitError] = useState<string | null>(null);
-  const [isArabic, setIsArabic] = useState(false);
+  const [state, setState] = useState<"idle" | "busy" | "sent" | "failed">("idle");
+  const [reported, setReported] = useState(false);
 
-  // Pulse/shine animation every pulseIntervalMs — reminds users to report issues
-  const [isShining, setIsShining] = useState(false);
-  const shineTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
-
+  // The same button serves the next question too, so each question starts fresh.
   useEffect(() => {
-    if (hasReported) return;
-
-    function triggerShine() {
-      setIsShining(true);
-      setTimeout(() => setIsShining(false), 4000); // shine for 4 seconds
-    }
-
-    shineTimerRef.current = setInterval(triggerShine, pulseIntervalMs);
-    return () => {
-      if (shineTimerRef.current) clearInterval(shineTimerRef.current);
-    };
-  }, [hasReported, pulseIntervalMs]);
+    setReported(wasSent(user?.id, questionId));
+    setOpen(false);
+    setState("idle");
+    setSelectedType("wrong_answer");
+    setComment("");
+  }, [questionId, user?.id]);
 
   async function handleSubmit() {
-    if (!questionId?.trim()) {
-      toast.error("Cannot submit: question ID is missing.");
-      return;
-    }
-    setIsSubmitting(true);
-    setSubmitError(null);
-
+    if (state === "busy") return;
+    setState("busy");
     try {
+      if (!questionId?.trim()) throw new Error("question ID is missing");
       // 1. Get current logged-in user if available
       const { data: sessionData } = await supabase.auth.getSession();
       const user = sessionData?.session?.user;
@@ -144,7 +124,10 @@ export function ReportQuestionModal({
       });
 
       if (insertErr) {
-        console.warn("Direct insert into support_requests failed, trying question_reports:", insertErr);
+        console.warn(
+          "Direct insert into support_requests failed, trying question_reports:",
+          insertErr,
+        );
         // Fallback: try dedicated question_reports table if it exists
         const { error: dedicatedErr } = await (supabase.from as any)("question_reports").insert({
           question_id: questionId,
@@ -176,238 +159,104 @@ export function ReportQuestionModal({
           .catch(() => {});
       }
 
-      // Success!
-      setHasReported(true);
-      setIsSuccess(true);
-      if (shineTimerRef.current) clearInterval(shineTimerRef.current);
-
-      toast.success(
-        isArabic
-          ? "شكراً لك! تم إرسال التقرير بنجاح وسيتم مراجعته."
-          : "Thank you! Your report has been submitted for review.",
-      );
-
-      // Auto close after brief confirmation
-      setTimeout(() => {
-        setOpen(false);
-        setIsSuccess(false);
-        setComment("");
-      }, 1500);
-    } catch (err: any) {
+      keepSent(user?.id, questionId);
+      setReported(true);
+      setState("sent");
+    } catch (err) {
       console.error("Report submit error:", err);
-      const msg = err?.message || "Failed to submit report. Please try again.";
-      setSubmitError(msg);
-      toast.error(msg);
-    } finally {
-      setIsSubmitting(false);
+      setState("failed");
     }
   }
 
-  const triggerLabel = isArabic ? "الإبلاغ عن خطأ" : "Report error";
-  const triggerLabelReported = isArabic ? "تم الإبلاغ" : "Reported";
-
   return (
     <>
-      {/* ── Trigger button ── */}
-      <div className="relative inline-flex items-center gap-1.5">
-        {variant === "icon" ? (
-          <button
-            type="button"
-            onClick={() => {
-              setSubmitError(null);
-              setIsSuccess(false);
-              setOpen(true);
-            }}
-            title={hasReported ? triggerLabelReported : triggerLabel}
-            className={`p-1.5 rounded-lg border transition-all ${
-              hasReported
-                ? "border-rose-300 bg-rose-50 text-rose-600 dark:bg-rose-950/40"
-                : isShining
-                  ? "border-rose-400 bg-rose-100/80 dark:bg-rose-950/60 text-rose-600 ring-2 ring-rose-300 ring-offset-1 animate-pulse"
-                  : "border-border text-muted-foreground hover:text-rose-600 hover:border-rose-200 hover:bg-rose-50/50"
-            } ${className}`}
-          >
-            {hasReported ? <Check size={14} /> : <AlertCircle size={14} />}
-          </button>
-        ) : (
-          <button
-            type="button"
-            onClick={() => {
-              setSubmitError(null);
-              setIsSuccess(false);
-              setOpen(true);
-            }}
-            disabled={hasReported}
-            className={`text-xs inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border transition-all duration-300 ${
-              hasReported
-                ? "border-rose-300 bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 font-semibold cursor-default"
-                : isShining
-                  ? "border-rose-400 bg-rose-100/80 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 font-semibold ring-2 ring-rose-300 dark:ring-rose-800 ring-offset-1 animate-pulse shadow-sm shadow-rose-300/40"
-                  : "border-border text-muted-foreground hover:text-rose-600 hover:border-rose-300 hover:bg-rose-50/40 dark:hover:bg-rose-950/20"
-            } ${className}`}
-          >
-            {hasReported ? (
-              <>
-                <Check className="w-3.5 h-3.5 text-rose-600" />
-                {triggerLabelReported}
-              </>
-            ) : isShining ? (
-              <>
-                <Sparkles className="w-3.5 h-3.5 text-rose-500" />
-                {triggerLabel}
-              </>
-            ) : (
-              <>
-                <AlertCircle className="w-3.5 h-3.5" />
-                {triggerLabel}
-              </>
-            )}
-          </button>
-        )}
-      </div>
-
-      {/* ── Modal ── */}
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="sm:max-w-md" dir={isArabic ? "rtl" : "ltr"}>
-          <DialogHeader>
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2 text-rose-600 font-black">
-                <AlertCircle className="w-5 h-5" />
-                <DialogTitle>
-                  {isArabic ? "الإبلاغ عن مشكلة في السؤال" : "Report Question Issue"}
-                </DialogTitle>
-              </div>
-              {/* Arabic / English toggle */}
-              <button
-                type="button"
-                onClick={() => setIsArabic((v) => !v)}
-                className="text-[11px] px-2 py-0.5 rounded-full border border-border text-muted-foreground hover:text-foreground hover:bg-muted shrink-0"
-              >
-                {isArabic ? "English" : "عربي"}
+      <button type="button" className="rq-open" disabled={reported} onClick={() => setOpen(true)}>
+        <AlertCircle size={14} aria-hidden="true" />
+        Report error
+      </button>
+      <Dialog open={open} onOpenChange={(next) => state !== "busy" && setOpen(next)}>
+        <DialogContent className="sr sr-dialog" dir="ltr">
+          {state === "sent" ? (
+            <div className="rq-thanks" role="status">
+              <span>
+                <Check size={28} strokeWidth={2.6} aria-hidden="true" />
+              </span>
+              <DialogTitle>Thank you for the report</DialogTitle>
+              <DialogDescription>We will check this question.</DialogDescription>
+              <button type="button" className="sr-btn" autoFocus onClick={() => setOpen(false)}>
+                Done
               </button>
             </div>
-            <DialogDescription>
-              {isArabic
-                ? "وجدت خطأً أو مشكلة في هذا السؤال؟ أخبرنا وسيراجعه المشرف."
-                : "Found a mistake or issue with this question? Tell us and an instructor will review it."}
-            </DialogDescription>
-          </DialogHeader>
-
-          {isSuccess ? (
-            <div className="my-6 p-6 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-center flex flex-col items-center gap-3 animate-in fade-in zoom-in-95">
-              <CheckCircle2 size={42} className="text-emerald-500 animate-bounce" />
-              <div className="text-sm font-black text-emerald-600 dark:text-emerald-400">
-                {isArabic ? "تم إرسال التقرير بنجاح!" : "Report Submitted Successfully!"}
-              </div>
-              <p className="text-xs text-muted-foreground max-w-xs">
-                {isArabic
-                  ? "شكراً لك على مساعدتنا في تحسين جودة الأسئلة."
-                  : "Thank you for helping us maintain top-tier question quality."}
-              </p>
-            </div>
           ) : (
-            <>
-              {questionStem && (
-                <div className="rounded-xl border border-border bg-muted/40 p-3 text-xs text-muted-foreground max-h-20 overflow-y-auto italic line-clamp-3">
-                  "{questionStem}"
-                </div>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                void handleSubmit();
+              }}
+            >
+              <DialogTitle>Report an error</DialogTitle>
+              <DialogDescription>
+                Tell us what is wrong with this question and we will check it.
+              </DialogDescription>
+              {questionStem?.trim() && (
+                <p className="rq-stem" dir="auto">
+                  {questionStem}
+                </p>
               )}
-
-              {submitError && (
-                <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-600 text-xs flex items-center gap-2">
-                  <AlertCircle size={14} className="shrink-0" />
-                  <span>{submitError}</span>
-                </div>
-              )}
-
-              <div className="space-y-2 py-2">
-                <span className="text-xs font-bold text-foreground">
-                  {isArabic ? "ما هي المشكلة؟" : "What is the problem?"}
-                </span>
-                <div className="space-y-1.5 max-h-56 overflow-y-auto pe-1">
-                  {REPORT_REASONS.map((r) => {
-                    const isSelected = selectedType === r.type;
-                    return (
-                      <label
-                        key={r.type}
-                        onClick={() => setSelectedType(r.type)}
-                        className={`flex items-start gap-3 p-2.5 rounded-xl border cursor-pointer transition-all ${
-                          isSelected
-                            ? "border-rose-500 bg-rose-50/70 dark:bg-rose-950/40 ring-1 ring-rose-500"
-                            : "border-border hover:bg-muted/60"
-                        }`}
-                      >
+              <div className="sr-fields">
+                <fieldset className="sr-field">
+                  <legend>What is the problem?</legend>
+                  <div className="rq-reasons">
+                    {REASONS.map((r) => (
+                      <label key={r.type}>
                         <input
                           type="radio"
                           name="reportReason"
                           value={r.type}
-                          checked={isSelected}
+                          checked={selectedType === r.type}
                           onChange={() => setSelectedType(r.type)}
-                          className="mt-0.5 accent-rose-600"
                         />
-                        <div className="flex-1">
-                          <div className="text-xs font-bold text-foreground">
-                            {isArabic ? r.labelAr : r.label}
-                          </div>
-                          <div className="text-[11px] text-muted-foreground leading-tight mt-0.5">
-                            {isArabic ? r.descAr : r.desc}
-                          </div>
-                        </div>
+                        <span>
+                          <b>{r.label}</b>
+                          <small>{r.desc}</small>
+                        </span>
                       </label>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div className="space-y-1.5">
-                <label className="text-xs font-bold text-foreground">
-                  {isArabic ? "تفاصيل إضافية" : "Additional explanation"}{" "}
-                  <span className="font-normal text-muted-foreground">
-                    ({isArabic ? "اختياري" : "optional"})
+                    ))}
+                  </div>
+                </fieldset>
+                <label className="sr-field">
+                  <span>
+                    More details <em>(optional)</em>
                   </span>
+                  <textarea
+                    dir="auto"
+                    value={comment}
+                    onChange={(e) => setComment(e.target.value)}
+                    placeholder="For example, what the correct answer should be and why"
+                    rows={3}
+                    maxLength={1000}
+                  />
                 </label>
-                <textarea
-                  value={comment}
-                  onChange={(e) => setComment(e.target.value)}
-                  placeholder={
-                    isArabic
-                      ? "مثال: الإجابة الصحيحة يجب أن تكون B لأن... أو العبارة 3 بها خطأ..."
-                      : "e.g. Correct answer should be B because... or Statement 3 has a typo..."
-                  }
-                  className="w-full text-xs rounded-xl border-2 border-border bg-background p-3 focus:outline-none focus:border-rose-500 text-foreground resize-none"
-                  rows={3}
-                  maxLength={1000}
-                />
               </div>
-
-              <DialogFooter className="gap-2 sm:gap-0 mt-2">
+              {state === "failed" && (
+                <p role="alert" className="sr-say" data-bad="" style={{ marginTop: 16 }}>
+                  The report was not sent. Check your connection and try again.
+                </p>
+              )}
+              <div className="sr-dialog-go">
                 <button
                   type="button"
+                  className="sr-btn sr-btn-quiet"
+                  disabled={state === "busy"}
                   onClick={() => setOpen(false)}
-                  disabled={isSubmitting}
-                  className="px-4 py-2 rounded-xl border border-border text-xs font-bold hover:bg-muted text-muted-foreground"
                 >
-                  {isArabic ? "إلغاء" : "Cancel"}
+                  Cancel
                 </button>
-                <button
-                  type="button"
-                  onClick={handleSubmit}
-                  disabled={isSubmitting}
-                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold transition-colors disabled:opacity-50"
-                >
-                  {isSubmitting ? (
-                    <>
-                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                      {isArabic ? "جاري الإرسال…" : "Submitting…"}
-                    </>
-                  ) : isArabic ? (
-                    "إرسال التقرير"
-                  ) : (
-                    "Submit Report"
-                  )}
+                <button type="submit" className="sr-btn" disabled={state === "busy"}>
+                  {state === "busy" ? "Sending…" : "Send report"}
                 </button>
-              </DialogFooter>
-            </>
+              </div>
+            </form>
           )}
         </DialogContent>
       </Dialog>

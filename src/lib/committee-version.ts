@@ -3,15 +3,16 @@ import { flushSync } from "react-dom";
 
 /**
  * Which face of the committee page the visitor is looking at:
+ *  - "aqua": the AQUA version, only AQUA's own summaries. The one that opens first
  *  - "university": the original page, university resources
- *  - "aqua": the AQUA version, only AQUA's own summaries
  * Remembered in the browser and shared by every page that uses it, so the whole committee area follows the switch.
  */
 export type CommitteeVersion = "university" | "aqua";
 
-const KEY = "aqb.committeeVersion";
+// A new name: under the old one every browser holds "university", which the page wrote there by itself.
+const KEY = "aqb.committeeSide";
 
-let value: CommitteeVersion = "university";
+let value: CommitteeVersion = "aqua";
 const listeners = new Set<() => void>();
 
 const subscribe = (cb: () => void) => {
@@ -19,7 +20,7 @@ const subscribe = (cb: () => void) => {
   return () => listeners.delete(cb);
 };
 const getSnapshot = () => value;
-const getServerSnapshot = (): CommitteeVersion => "university";
+const getServerSnapshot = (): CommitteeVersion => "aqua";
 
 export function setCommitteeVersion(next: CommitteeVersion) {
   value = next;
@@ -72,8 +73,8 @@ function hydrate() {
   hydrated = true;
   try {
     const raw = localStorage.getItem(KEY);
-    if (raw === "aqua" && value !== "aqua") {
-      value = "aqua";
+    if (raw === "university" && value !== "university") {
+      value = "university";
       listeners.forEach((l) => l());
     }
   } catch {

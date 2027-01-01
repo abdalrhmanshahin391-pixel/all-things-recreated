@@ -1,0 +1,121 @@
+/* The water girl's desk at night (AquaNight.tsx): the room, she, and what stands before her, in one frame. */
+.an {
+  position: relative;
+  aspect-ratio: 468 / 336;
+  direction: ltr;
+}
+.an > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+/* she sits behind the desk: nothing of her under its top (y = -96) */
+.an .an-girl {
+  clip-path: inset(-20% -10% 11.4% -10%);
+}
+.an-line {
+  stroke: #121117;
+  stroke-width: 3.8;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.an-frame {
+  fill: none;
+  stroke: #121117;
+  stroke-width: 4.5;
+}
+.an-bars {
+  fill: none;
+  stroke: #ffffff;
+  stroke-opacity: 0.16;
+  stroke-width: 5;
+}
+.an-star {
+  fill: #ffffff;
+  animation: an-twinkle 3.4s ease-in-out infinite;
+}
+.an-moon,
+.an-lit {
+  fill: #ffe7a3;
+}
+.an text {
+  dominant-baseline: central;
+}
+.an-clock {
+  fill: #9dbdff;
+  font-size: 18px;
+  font-weight: 700;
+  text-anchor: middle;
+  font-variant-numeric: tabular-nums;
+}
+.an-title {
+  font-size: 10.5px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+.an-card {
+  animation: an-in 0.4s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+.an-paper {
+  fill: #ffffff;
+  stroke: #121117;
+  stroke-width: 3.4;
+  stroke-linejoin: round;
+}
+.an-ask {
+  fill: #121117;
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.an-option rect {
+  fill: #f1f3f7;
+  transition: fill 0.2s;
+}
+.an-option text {
+  fill: #121117;
+  font-size: 12.5px;
+  font-weight: 500;
+  transition: fill 0.2s;
+}
+.an-tick {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 20;
+  stroke-dashoffset: 20;
+  transition: stroke-dashoffset 0.3s;
+}
+[data-state="picked"] .an-option[data-hers] rect {
+  fill: #2b6df0;
+}
+[data-state="right"] .an-option[data-hers] rect {
+  fill: #15803d;
+}
+:is([data-state="picked"], [data-state="right"]) .an-option[data-hers] text {
+  fill: #ffffff;
+}
+[data-state="right"] .an-tick {
+  stroke-dashoffset: 0;
+}
+@keyframes an-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes an-twinkle {
+  50% {
+    opacity: 0.25;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .an-star,
+  .an-card {
+    animation: none;
+  }
+}

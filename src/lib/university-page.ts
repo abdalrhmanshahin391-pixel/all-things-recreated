@@ -78,7 +78,7 @@ export function universityQuery(slug: string) {
   });
 }
 
-/** Open courses and coming ones apart, so the same number is said everywhere: a lit window is open. */
+/** Open courses and coming ones apart, so the same number is said everywhere. */
 export function universityCountsQuery(id: string) {
   return queryOptions({
     queryKey: ["university-counts", id, "open"],
@@ -223,3 +223,10 @@ export function universityYearsQuery(id: string) {
     },
   });
 }
+
+/** The first line this site had for YSMU; what the space holds is said in its place. Any other line from the admin shows as it is. */
+const OLD_LINE = "The flagship medical university — original content collection.";
+const NEW_LINE =
+  "Solved exam questions, summaries and books, from the Zero Course to the sixth year.";
+export const universityLine = (description: string | null | undefined) =>
+  description?.trim() === OLD_LINE ? NEW_LINE : description || null;

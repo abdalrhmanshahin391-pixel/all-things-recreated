@@ -43,7 +43,7 @@ export const Route = createFileRoute("/")({
       { property: "og:type", content: "website" },
       { property: "og:url", content: "https://aquaqbank.com/" },
 
-      { property: "og:image", content: "https://aquaqbank.com/aquaqbank-og.png?v=2" },
+      { property: "og:image", content: "https://aquaqbank.com/aquaqbank-og.png?v=3" },
       { property: "og:image:width", content: "1200" },
       { property: "og:image:height", content: "630" },
       {
@@ -52,7 +52,7 @@ export const Route = createFileRoute("/")({
           "AquaQBank. For the nights before the exam. An X-ray of a hand over a city at night",
       },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:image", content: "https://aquaqbank.com/aquaqbank-og.png?v=2" },
+      { name: "twitter:image", content: "https://aquaqbank.com/aquaqbank-og.png?v=3" },
     ],
     links: [{ rel: "canonical", href: "https://aquaqbank.com/" }],
     scripts: [

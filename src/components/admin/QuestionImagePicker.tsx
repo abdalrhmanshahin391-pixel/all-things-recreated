@@ -41,9 +41,9 @@ export function QuestionImagePicker({
 
   return (
     <div className="space-y-2">
-      <span className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Picture (optional)</span>
+      <span className="text-xs font-semibold first-letter:uppercase text-muted-foreground">Picture (optional)</span>
       {path && (
-        <div className="rounded-xl border border-white/10 bg-black/30 p-3">
+        <div className="rounded-xl border border-border bg-muted p-3">
           <QuestionImage path={path} />
         </div>
       )}
@@ -52,7 +52,7 @@ export function QuestionImagePicker({
           type="button"
           onClick={() => inputRef.current?.click()}
           disabled={busy}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 px-3 py-1.5 text-xs font-bold text-white/70 hover:bg-white/5 disabled:opacity-40"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs font-semibold text-foreground hover:bg-muted disabled:opacity-40"
         >
           {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <ImageIcon className="w-3.5 h-3.5" />}
           {path ? "Replace picture" : "Add picture"}
@@ -62,7 +62,7 @@ export function QuestionImagePicker({
             type="button"
             onClick={() => void remove()}
             disabled={busy}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-rose-500/40 px-3 py-1.5 text-xs font-bold text-rose-300 hover:bg-rose-500/10 disabled:opacity-40"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 px-3 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-100 disabled:opacity-40"
           >
             <Trash2 className="w-3.5 h-3.5" /> Remove picture
           </button>

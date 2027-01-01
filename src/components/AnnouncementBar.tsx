@@ -10,12 +10,19 @@ import {
   type Announcement,
 } from "@/lib/announcements";
 
+/**
+ * The thin blue "Follow us on Instagram" bar is off in the new design, though it is still on in the admin.
+ * Other announcements show as before. Once it is switched off in the admin, this can go.
+ */
+const isOff = (a: Announcement) =>
+  a.style === "ribbon" && /instagram/i.test(a.title + (a.href ?? ""));
+
 function useVisible() {
   const { data } = useAnnouncements();
   const [closed, setClosed] = useState<string[]>([]);
   useEffect(() => setClosed(readDismissed()), []);
   const list = useMemo(
-    () => (data ?? []).filter((a) => isLive(a) && (a.pinned || !closed.includes(a.id))),
+    () => (data ?? []).filter((a) => isLive(a) && !isOff(a) && (a.pinned || !closed.includes(a.id))),
     [data, closed],
   );
   const close = (id: string) => {

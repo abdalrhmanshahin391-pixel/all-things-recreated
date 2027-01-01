@@ -1,12 +1,13 @@
 import { Link } from "@tanstack/react-router";
 import { queryOptions, useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
-import { ArrowRight, History, Library, UsersRound } from "lucide-react";
+import { History, UsersRound } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useCommitteeRole } from "@/hooks/useCommitteeRole";
 import { AQUA_MIGRATION, aquaCountsQuery, aquaTreeQuery, firstClosed } from "@/lib/committee-aqua";
-import { switchCommitteeVersion } from "@/lib/committee-version";
+import { AquaWrite } from "@/components/aqua-girl/AquaWrite";
 import { AquaCard, AquaSetupNotice } from "@/components/committee/aqua/AquaParts";
+import { OtherSide } from "@/components/committee/aqua/VersionSwitch";
 import { useAquaOpen } from "@/components/committee/aqua/useAquaOpen";
 import { BackupButtons } from "@/components/committee/BackupButtons";
 import {
@@ -18,7 +19,7 @@ import {
   Waiting,
   Way,
 } from "@/components/committee/parts";
-import { YearFace, YearsHead, yearsSpan } from "@/components/committee/Years";
+import { StudyPlanCard, YearFace, YearsHead, yearsSpan } from "@/components/committee/Years";
 
 const aquaYearsQuery = queryOptions({
   queryKey: ["committee-aqua-years"],
@@ -70,13 +71,12 @@ export function AquaHome() {
   }, [tree, aqua.state, counts]);
 
   return (
-    <CommitteeShell night>
-      <Way>
+    <CommitteeShell side="aqua">
+      <Way end={<OtherSide to="university" />}>
         <BackToUniversity />
       </Way>
-      <YearsHead title="AQUA summaries">
-        Clear, high-yield summaries written by the AQUA team. Where the lights are on, you can go in
-        now.
+      <YearsHead title={<AquaWrite title="aqua" className="cm-writes" text="AQUA summaries" />}>
+        Clear, high-yield summaries written by the AQUA team. Pick your year.
       </YearsHead>
 
       {(isCommittee || isAdmin) && (
@@ -147,25 +147,7 @@ export function AquaHome() {
             );
           })}
           <li className="cm-years-end">
-            <button
-              type="button"
-              className="cm-end-card"
-              onClick={(e) => {
-                const r = e.currentTarget.getBoundingClientRect();
-                switchCommitteeVersion("university", {
-                  x: r.left + r.width / 2,
-                  y: r.top + r.height / 2,
-                });
-              }}
-            >
-              <Library size={30} strokeWidth={1.7} aria-hidden="true" />
-              <b>University resources</b>
-              <small>The university&apos;s own books and files stay there</small>
-              <span className="cm-go">
-                Open
-                <ArrowRight size={18} strokeWidth={2.4} aria-hidden="true" />
-              </span>
-            </button>
+            <StudyPlanCard />
           </li>
         </ul>
       )}

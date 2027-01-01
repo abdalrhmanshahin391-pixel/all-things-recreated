@@ -34,7 +34,6 @@ import {
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
-import { SiteHeader } from "@/components/SiteHeader";
 import { compressImage } from "@/lib/image-compress";
 import { resolveCourseImageUrl } from "@/lib/course-image";
 import { resolveLectureVideoUrl, resolveLecturePdfUrl } from "@/lib/lecture-video";
@@ -732,7 +731,6 @@ function AdminCourseLessonsPage() {
   if (loadingData || !course) {
     return (
       <div className="min-h-screen bg-background text-foreground">
-        <SiteHeader />
         <div className="pt-32 flex flex-col items-center justify-center gap-3">
           <Loader2 className="w-8 h-8 animate-spin text-primary" />
           <p className="text-sm text-muted-foreground">Loading course syllabus manager…</p>
@@ -747,7 +745,6 @@ function AdminCourseLessonsPage() {
 
   return (
     <div className="min-h-screen bg-muted/30 text-foreground pb-24">
-      <SiteHeader />
 
       <main className="mx-auto max-w-6xl px-4 sm:px-6 pt-24">
         {/* Top Breadcrumb & Actions Bar */}
@@ -774,9 +771,9 @@ function AdminCourseLessonsPage() {
               <button
                 type="button"
                 onClick={() => setShowOwnersModal(true)}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-amber-500/10 text-amber-700 border border-amber-500/30 text-xs font-bold hover:bg-amber-500/20 transition-colors shadow-2xs"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 text-xs font-semibold hover:bg-amber-100 transition-colors"
               >
-                <Crown size={13} className="text-amber-600" />
+                <Crown size={13} className="text-amber-700" />
                 <Users size={13} />
                 Course Owners ({ownersCount})
               </button>
@@ -798,21 +795,21 @@ function AdminCourseLessonsPage() {
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
               <div className="flex items-center gap-2 mb-2">
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-primary/10 text-primary border border-primary/20">
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-primary/10 text-primary border border-primary/20">
                   <GraduationCap size={12} /> Year {course.year}
                 </span>
                 <span
-                  className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
+                  className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold ${
                     course.published
-                      ? "bg-emerald-500/10 text-emerald-600 border border-emerald-500/30"
-                      : "bg-amber-500/10 text-amber-600 border border-amber-500/30"
+                      ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                      : "bg-amber-50 text-amber-700 border border-amber-200"
                   }`}
                 >
                   {course.published ? <Eye size={12} /> : <EyeOff size={12} />}
                   {course.published ? "Published" : "Draft"}
                 </span>
               </div>
-              <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-foreground">
+              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
                 {course.title}
               </h1>
               <p className="text-xs sm:text-sm text-muted-foreground mt-1">
@@ -830,7 +827,7 @@ function AdminCourseLessonsPage() {
                 <Video size={16} />
               </div>
               <div>
-                <h2 className="text-lg font-bold text-foreground">Course Overview Video &amp; Poster</h2>
+                <h2 className="text-lg font-semibold text-foreground">Course Overview Video &amp; Poster</h2>
                 <p className="text-xs text-muted-foreground">
                   The image shown to students in the overview box before clicking to play the video.
                 </p>
@@ -839,7 +836,7 @@ function AdminCourseLessonsPage() {
             <button
               onClick={handleSaveOverview}
               disabled={savingOverview}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-bold hover:bg-primary/90 transition-all disabled:opacity-50 shadow-sm"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary/90 transition-all disabled:opacity-50"
             >
               {savingOverview ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />}
               Save Overview
@@ -849,7 +846,7 @@ function AdminCourseLessonsPage() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             {/* Live Student Preview Card */}
             <div className="lg:col-span-5">
-              <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">
+              <div className="text-xs font-semibold text-muted-foreground first-letter:uppercase mb-2">
                 Student Box Preview
               </div>
               <div
@@ -880,7 +877,7 @@ function AdminCourseLessonsPage() {
                   <div className="h-12 w-12 rounded-full bg-primary text-primary-foreground grid place-items-center shadow-lg group-hover:scale-110 transition-transform">
                     <PlayCircle size={24} />
                   </div>
-                  <span className="mt-2 text-xs font-semibold text-white drop-shadow">
+                  <span className="mt-2 text-xs font-semibold text-white">
                     Click to test video popup
                   </span>
                 </div>
@@ -890,7 +887,7 @@ function AdminCourseLessonsPage() {
             {/* Inputs & Settings */}
             <div className="lg:col-span-7 space-y-4">
               <div>
-                <label className="block text-xs font-bold text-foreground uppercase tracking-wider mb-1">
+                <label className="block text-xs font-semibold text-foreground first-letter:uppercase mb-1">
                   Overview Video Link (Google Drive / YouTube / Vimeo / MP4)
                 </label>
                 <div className="flex items-center gap-2">
@@ -901,14 +898,14 @@ function AdminCourseLessonsPage() {
                     className="flex-1 rounded-xl border border-border bg-background px-3.5 py-2 text-sm outline-none focus:border-primary"
                   />
                 </div>
-                <p className="text-[11px] text-muted-foreground mt-1 flex items-center gap-1">
-                  <Shield size={12} className="text-emerald-500" />
+                <p className="text-xs text-muted-foreground mt-1 flex items-center gap-1">
+                  <Shield size={12} className="text-emerald-700" />
                   Google Drive links are automatically secured with pop-out blocker and dynamic forensic watermark.
                 </p>
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-foreground uppercase tracking-wider mb-1">
+                <label className="block text-xs font-semibold text-foreground first-letter:uppercase mb-1">
                   Overview Poster Picture URL
                 </label>
                 <div className="flex items-center gap-2">
@@ -969,7 +966,7 @@ function AdminCourseLessonsPage() {
                 <Layers size={16} />
               </div>
               <div>
-                <h2 className="text-lg font-bold text-foreground">Topics &amp; Lessons Syllabus</h2>
+                <h2 className="text-lg font-semibold text-foreground">Topics &amp; Lessons Syllabus</h2>
                 <p className="text-xs text-muted-foreground">
                   Add topics, lessons, video sources, description notes, PDFs, materials, and practice questions.
                 </p>
@@ -999,7 +996,7 @@ function AdminCourseLessonsPage() {
           {subjects.length === 0 ? (
             <div className="rounded-xl border border-dashed border-border p-10 text-center">
               <Layers className="mx-auto w-8 h-8 text-muted-foreground/60 mb-2" />
-              <div className="text-sm font-bold text-foreground">No Topics Created Yet</div>
+              <div className="text-sm font-semibold text-foreground">No Topics Created Yet</div>
               <p className="text-xs text-muted-foreground mt-1 max-w-sm mx-auto">
                 Type a topic name above and click &quot;Add Topic&quot; to begin building your course syllabus.
               </p>
@@ -1016,7 +1013,7 @@ function AdminCourseLessonsPage() {
                     {/* Topic Header Bar */}
                     <div className="px-4 py-3 bg-muted/40 border-b border-border flex flex-wrap items-center justify-between gap-3">
                       <div className="flex items-center gap-2 flex-1 min-w-0">
-                        <span className="grid place-items-center h-6 w-6 rounded-md bg-primary/10 text-primary text-xs font-bold shrink-0">
+                        <span className="grid place-items-center h-6 w-6 rounded-md bg-primary/10 text-primary text-xs font-semibold shrink-0">
                           {sIdx + 1}
                         </span>
                         {editingSubjectId === sub.id ? (
@@ -1029,11 +1026,11 @@ function AdminCourseLessonsPage() {
                                 if (e.key === "Enter") handleSaveSubjectTitle(sub.id);
                                 if (e.key === "Escape") setEditingSubjectId(null);
                               }}
-                              className="rounded-lg border border-primary bg-card px-2.5 py-1 text-sm outline-none font-bold"
+                              className="rounded-lg border border-primary bg-card px-2.5 py-1 text-sm outline-none font-semibold"
                             />
                             <button
                               onClick={() => handleSaveSubjectTitle(sub.id)}
-                              className="px-2 py-1 rounded bg-primary text-primary-foreground text-xs font-bold"
+                              className="px-2 py-1 rounded bg-primary text-primary-foreground text-xs font-semibold"
                             >
                               Save
                             </button>
@@ -1045,9 +1042,9 @@ function AdminCourseLessonsPage() {
                             </button>
                           </div>
                         ) : (
-                          <span className="font-bold text-sm text-foreground truncate">{sub.title}</span>
+                          <span className="font-semibold text-sm text-foreground truncate">{sub.title}</span>
                         )}
-                        <span className="text-[11px] text-muted-foreground shrink-0">
+                        <span className="text-xs text-muted-foreground shrink-0">
                           ({subItems.length} {subItems.length === 1 ? "item" : "items"})
                         </span>
                       </div>
@@ -1082,7 +1079,7 @@ function AdminCourseLessonsPage() {
                         </button>
                         <button
                           onClick={() => handleDeleteSubject(sub.id, sub.title)}
-                          className="h-7 w-7 grid place-items-center rounded border border-border text-muted-foreground hover:text-red-500"
+                          className="h-7 w-7 grid place-items-center rounded border border-border text-muted-foreground hover:text-rose-700"
                           title="Delete Topic"
                         >
                           <Trash2 size={13} />
@@ -1096,7 +1093,7 @@ function AdminCourseLessonsPage() {
                         </button>
                         <button
                           onClick={() => handleAddItem(sub.id, "quiz", "test")}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-indigo-200 bg-indigo-50 text-indigo-700 text-xs font-semibold hover:bg-indigo-100 transition-colors"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-primary/30 bg-primary/10 text-primary text-xs font-semibold hover:bg-primary/10 transition-colors"
                           title="Add a test for this topic (solve in standard mode)"
                         >
                           <ListChecks size={13} /> + Test
@@ -1139,8 +1136,8 @@ function AdminCourseLessonsPage() {
                                 <div className={`grid place-items-center h-8 w-8 rounded-lg border shrink-0 ${
                                   isQuiz
                                     ? meta.quiz_type === "homework"
-                                      ? "bg-emerald-50 text-emerald-600 border-emerald-200"
-                                      : "bg-indigo-50 text-indigo-600 border-indigo-200"
+                                      ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                                      : "bg-primary/10 text-primary border-primary/30"
                                     : "bg-card border-border text-primary"
                                 }`}>
                                   {isQuiz ? (
@@ -1155,28 +1152,28 @@ function AdminCourseLessonsPage() {
                                       {item.title}
                                     </span>
                                     {isQuiz && (
-                                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border ${
+                                      <span className={`px-2 py-0.5 rounded-full text-xs font-semibold first-letter:uppercase border ${
                                         meta.quiz_type === "homework"
-                                          ? "bg-emerald-500/10 text-emerald-600 border-emerald-500/30"
-                                          : "bg-indigo-500/10 text-indigo-600 border-indigo-500/30"
+                                          ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                                          : "bg-primary/10 text-primary border-primary/30"
                                       }`}>
                                         {meta.quiz_type || "Test"}
                                       </span>
                                     )}
                                     {item.is_free && (
-                                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-600 border border-emerald-500/30">
+                                      <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
                                         Free Preview
                                       </span>
                                     )}
                                   </div>
-                                  <div className="flex flex-wrap items-center gap-2 mt-0.5 text-[11px] text-muted-foreground">
+                                  <div className="flex flex-wrap items-center gap-2 mt-0.5 text-xs text-muted-foreground">
                                     {isQuiz ? (
                                       hasLinkedCourse ? (
-                                        <span className="text-emerald-600 font-semibold flex items-center gap-1">
+                                        <span className="text-emerald-700 font-semibold flex items-center gap-1">
                                           <BookOpen size={11} /> Linked Question Bank: &quot;{meta.linked_course_title || "Course"}&quot; (Standard Mode)
                                         </span>
                                       ) : (
-                                        <span className="text-indigo-600 font-medium flex items-center gap-1">
+                                        <span className="text-primary font-medium flex items-center gap-1">
                                           <HelpCircle size={11} /> {qCount} Manual Question{qCount === 1 ? "" : "s"} (Standard Mode)
                                         </span>
                                       )
@@ -1184,7 +1181,7 @@ function AdminCourseLessonsPage() {
                                       <>
                                         <span
                                           className={
-                                            hasVideo ? "text-emerald-600 font-medium" : "text-muted-foreground"
+                                            hasVideo ? "text-emerald-700 font-medium" : "text-muted-foreground"
                                           }
                                         >
                                           {hasVideo ? "✓ Video Linked" : "No video"}
@@ -1192,7 +1189,7 @@ function AdminCourseLessonsPage() {
                                         <span>·</span>
                                         <span
                                           className={
-                                            hasPdf ? "text-emerald-600 font-medium" : "text-muted-foreground"
+                                            hasPdf ? "text-emerald-700 font-medium" : "text-muted-foreground"
                                           }
                                         >
                                           {hasPdf ? "✓ PDF Attached" : "No PDF"}
@@ -1200,7 +1197,7 @@ function AdminCourseLessonsPage() {
                                         {qCount > 0 && (
                                           <>
                                             <span>·</span>
-                                            <span className="text-emerald-600 font-medium">
+                                            <span className="text-emerald-700 font-medium">
                                               {qCount} practice question{qCount === 1 ? "" : "s"}
                                             </span>
                                           </>
@@ -1218,10 +1215,10 @@ function AdminCourseLessonsPage() {
                                     params={{ courseId: meta.linked_course_id! }}
                                     search={{ mode: "study" } as any}
                                     target="_blank"
-                                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50 text-emerald-800 text-xs font-semibold hover:bg-emerald-100 transition-colors"
+                                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-700 text-xs font-semibold hover:bg-emerald-100 transition-colors"
                                     title="Solve linked course in standard mode"
                                   >
-                                    <ExternalLink size={12} className="text-emerald-600" /> Solve (Standard Mode)
+                                    <ExternalLink size={12} className="text-emerald-700" /> Solve (Standard Mode)
                                   </Link>
                                 )}
 
@@ -1230,10 +1227,10 @@ function AdminCourseLessonsPage() {
                                     to="/lectures/$courseId/quiz/$quizId"
                                     params={{ courseId: course.id, quizId: quiz.id }}
                                     target="_blank"
-                                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-indigo-200 bg-indigo-50 text-indigo-700 text-xs font-semibold hover:bg-indigo-100 transition-colors"
+                                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-primary/30 bg-primary/10 text-primary text-xs font-semibold hover:bg-primary/10 transition-colors"
                                     title="Solve manual questions in standard mode"
                                   >
-                                    <ExternalLink size={12} className="text-indigo-600" /> Solve (Standard Mode)
+                                    <ExternalLink size={12} className="text-primary" /> Solve (Standard Mode)
                                   </Link>
                                 )}
 
@@ -1257,7 +1254,7 @@ function AdminCourseLessonsPage() {
 
                                 <button
                                   onClick={() => openItemEditor(item)}
-                                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary text-primary-foreground text-xs font-bold hover:bg-primary/90 transition-colors shadow-sm"
+                                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary/90 transition-colors"
                                 >
                                   <Pencil size={13} /> {isQuiz ? "Edit Questions & Settings" : "Edit Video & Content"}
                                 </button>
@@ -1281,7 +1278,7 @@ function AdminCourseLessonsPage() {
                                   </button>
                                   <button
                                     onClick={() => handleDeleteItem(item)}
-                                    className="h-7 w-7 grid place-items-center rounded border border-border text-muted-foreground hover:text-red-500"
+                                    className="h-7 w-7 grid place-items-center rounded border border-border text-muted-foreground hover:text-rose-700"
                                     title={isQuiz ? "Delete this test / homework" : "Delete this lesson"}
                                   >
                                     <Trash2 size={13} />
@@ -1302,15 +1299,15 @@ function AdminCourseLessonsPage() {
 
         {/* Section 3: Dedicated Per-Video Editor Drawer / Modal */}
         {activeItem && (
-          <div className="fixed inset-0 z-50 grid place-items-center bg-black/60 backdrop-blur-sm p-4 overflow-y-auto">
+          <div className="fixed inset-0 z-50 grid place-items-center bg-black/50 backdrop-blur-sm p-4 overflow-y-auto">
             <div className="w-full max-w-4xl bg-card border border-border rounded-2xl shadow-2xl overflow-hidden my-8">
               {/* Modal Header */}
               <div className="px-6 py-4 border-b border-border bg-muted/40 flex items-center justify-between">
                 <div>
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-primary">
+                  <span className="text-xs font-semibold first-letter:uppercase text-primary">
                     Lesson Content Manager
                   </span>
-                  <h3 className="text-lg font-bold text-foreground">{activeItem.title}</h3>
+                  <h3 className="text-lg font-semibold text-foreground">{activeItem.title}</h3>
                 </div>
                 <button
                   onClick={() => setActiveItem(null)}
@@ -1328,28 +1325,28 @@ function AdminCourseLessonsPage() {
                     {/* Basic Assessment Info */}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div>
-                        <label className="block text-xs font-bold uppercase tracking-wider text-muted-foreground mb-1">
+                        <label className="block text-xs font-semibold first-letter:uppercase text-muted-foreground mb-1">
                           Assessment Title
                         </label>
                         <input
                           value={activeItem.title}
                           onChange={(e) => setActiveItem({ ...activeItem, title: e.target.value })}
-                          className="w-full rounded-xl border border-border bg-background px-3.5 py-2 text-sm outline-none focus:border-primary font-bold"
+                          className="w-full rounded-xl border border-border bg-background px-3.5 py-2 text-sm outline-none focus:border-primary font-semibold"
                           placeholder="e.g. Topic 1 Exam or Weekly Homework"
                         />
                       </div>
 
                       <div>
-                        <label className="block text-xs font-bold uppercase tracking-wider text-muted-foreground mb-1">
+                        <label className="block text-xs font-semibold first-letter:uppercase text-muted-foreground mb-1">
                           Assessment Classification
                         </label>
                         <div className="grid grid-cols-3 gap-2">
                           <button
                             type="button"
                             onClick={() => setEditingMeta({ ...editingMeta, quiz_type: "test" })}
-                            className={`px-3 py-2 rounded-xl text-xs font-bold border transition-all ${
+                            className={`px-3 py-2 rounded-xl text-xs font-semibold border transition-all ${
                               (editingMeta.quiz_type || "test") === "test"
-                                ? "bg-indigo-600 text-white border-indigo-600 shadow-xs"
+                                ? "bg-primary text-primary-foreground border-primary"
                                 : "bg-card border-border text-muted-foreground hover:border-foreground"
                             }`}
                           >
@@ -1358,9 +1355,9 @@ function AdminCourseLessonsPage() {
                           <button
                             type="button"
                             onClick={() => setEditingMeta({ ...editingMeta, quiz_type: "homework" })}
-                            className={`px-3 py-2 rounded-xl text-xs font-bold border transition-all ${
+                            className={`px-3 py-2 rounded-xl text-xs font-semibold border transition-all ${
                               editingMeta.quiz_type === "homework"
-                                ? "bg-emerald-600 text-white border-emerald-600 shadow-xs"
+                                ? "bg-primary text-primary-foreground border-primary"
                                 : "bg-card border-border text-muted-foreground hover:border-foreground"
                             }`}
                           >
@@ -1369,9 +1366,9 @@ function AdminCourseLessonsPage() {
                           <button
                             type="button"
                             onClick={() => setEditingMeta({ ...editingMeta, quiz_type: "quiz" })}
-                            className={`px-3 py-2 rounded-xl text-xs font-bold border transition-all ${
+                            className={`px-3 py-2 rounded-xl text-xs font-semibold border transition-all ${
                               editingMeta.quiz_type === "quiz"
-                                ? "bg-violet-600 text-white border-violet-600 shadow-xs"
+                                ? "bg-primary text-primary-foreground border-primary"
                                 : "bg-card border-border text-muted-foreground hover:border-foreground"
                             }`}
                           >
@@ -1396,8 +1393,8 @@ function AdminCourseLessonsPage() {
                     {/* Question Source Selection */}
                     <div className="rounded-2xl border border-border bg-muted/20 p-5 space-y-4">
                       <div>
-                        <span className="text-xs font-bold uppercase tracking-wider text-primary">Question Source</span>
-                        <h4 className="text-sm font-bold text-foreground">How should questions be provided for this assessment?</h4>
+                        <span className="text-xs font-semibold first-letter:uppercase text-primary">Question Source</span>
+                        <h4 className="text-sm font-semibold text-foreground">How should questions be provided for this assessment?</h4>
                       </div>
 
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1411,7 +1408,7 @@ function AdminCourseLessonsPage() {
                           }`}
                         >
                           <div>
-                            <div className="flex items-center gap-2 font-bold text-sm text-foreground mb-1">
+                            <div className="flex items-center gap-2 font-semibold text-sm text-foreground mb-1">
                               <BookOpen size={16} className="text-primary" />
                               Link Question Bank Course
                             </div>
@@ -1419,7 +1416,7 @@ function AdminCourseLessonsPage() {
                               Select an existing course from your Question Bank. Students solve in Standard Mode with instant feedback.
                             </p>
                           </div>
-                          <span className={`inline-block mt-3 text-[11px] font-bold ${
+                          <span className={`inline-block mt-3 text-xs font-semibold ${
                             editingMeta.source_type === "course" ? "text-primary" : "text-muted-foreground"
                           }`}>
                             {editingMeta.source_type === "course" ? "● Selected Source" : "○ Select"}
@@ -1436,7 +1433,7 @@ function AdminCourseLessonsPage() {
                           }`}
                         >
                           <div>
-                            <div className="flex items-center gap-2 font-bold text-sm text-foreground mb-1">
+                            <div className="flex items-center gap-2 font-semibold text-sm text-foreground mb-1">
                               <HelpCircle size={16} className="text-primary" />
                               Add Questions Manually
                             </div>
@@ -1444,7 +1441,7 @@ function AdminCourseLessonsPage() {
                               Write and customize specific questions right here with custom distractors, correct answers, and explanations.
                             </p>
                           </div>
-                          <span className={`inline-block mt-3 text-[11px] font-bold ${
+                          <span className={`inline-block mt-3 text-xs font-semibold ${
                             (editingMeta.source_type || "manual") === "manual" ? "text-primary" : "text-muted-foreground"
                           }`}>
                             {(editingMeta.source_type || "manual") === "manual" ? "● Selected Source" : "○ Select"}
@@ -1455,7 +1452,7 @@ function AdminCourseLessonsPage() {
                       {/* Source Option A: Linked Course */}
                       {editingMeta.source_type === "course" && (
                         <div className="mt-4 p-4 rounded-xl border border-primary/30 bg-primary/5 space-y-3">
-                          <label className="block text-xs font-bold text-foreground">
+                          <label className="block text-xs font-semibold text-foreground">
                             Choose Question Bank Course to Link:
                           </label>
                           <select
@@ -1481,7 +1478,7 @@ function AdminCourseLessonsPage() {
 
                           {editingMeta.linked_course_id ? (
                             <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
-                              <div className="text-xs text-emerald-600 font-semibold flex items-center gap-1.5">
+                              <div className="text-xs text-emerald-700 font-semibold flex items-center gap-1.5">
                                 <CheckCircle2 size={14} />
                                 Students will solve &quot;{editingMeta.linked_course_title || "Linked Course"}&quot; in Standard Mode.
                               </div>
@@ -1490,13 +1487,13 @@ function AdminCourseLessonsPage() {
                                 params={{ courseId: editingMeta.linked_course_id }}
                                 search={{ mode: "study" } as any}
                                 target="_blank"
-                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-primary/30 bg-card text-xs font-bold text-primary hover:bg-primary/10 transition-colors shadow-2xs"
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-primary/30 bg-card text-xs font-semibold text-primary hover:bg-primary/10 transition-colors"
                               >
                                 <ExternalLink size={12} /> Test Solving (Standard Mode)
                               </Link>
                             </div>
                           ) : (
-                            <p className="text-xs text-amber-600 font-medium">
+                            <p className="text-xs text-amber-700 font-medium">
                               Please select a question bank course from the dropdown above.
                             </p>
                           )}
@@ -1508,7 +1505,7 @@ function AdminCourseLessonsPage() {
                         <div className="mt-4 rounded-xl border border-border bg-card p-4 space-y-4">
                           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
                             <div>
-                              <div className="font-bold text-sm text-foreground">
+                              <div className="font-semibold text-sm text-foreground">
                                 Manual Assessment Questions
                               </div>
                               <div className="text-xs text-muted-foreground">
@@ -1529,7 +1526,7 @@ function AdminCourseLessonsPage() {
                               <button
                                 type="button"
                                 onClick={() => handleOpenQuestionModal()}
-                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary/10 text-primary border border-primary/20 text-xs font-bold hover:bg-primary/20 transition-colors"
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary/10 text-primary border border-primary/20 text-xs font-semibold hover:bg-primary/20 transition-colors"
                               >
                                 <Plus size={13} /> Add Question
                               </button>
@@ -1550,16 +1547,16 @@ function AdminCourseLessonsPage() {
                                     className="rounded-lg border border-border p-3 bg-muted/20 flex items-start justify-between gap-3 text-xs"
                                   >
                                     <div className="space-y-1 min-w-0 flex-1">
-                                      <div className="font-bold text-foreground">
+                                      <div className="font-semibold text-foreground">
                                         Q{qIdx + 1}. {q.prompt}
                                       </div>
                                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-1 pt-1">
                                         {qOpts.map((o, oIdx) => (
                                           <div
                                             key={o.id}
-                                            className={`px-2 py-0.5 rounded text-[11px] ${
+                                            className={`px-2 py-0.5 rounded text-xs ${
                                               o.is_correct
-                                                ? "bg-emerald-500/10 text-emerald-600 font-bold border border-emerald-500/30"
+                                                ? "bg-emerald-50 text-emerald-700 font-semibold border border-emerald-200"
                                                 : "text-muted-foreground"
                                             }`}
                                           >
@@ -1568,7 +1565,7 @@ function AdminCourseLessonsPage() {
                                         ))}
                                       </div>
                                       {q.explanation && (
-                                        <div className="text-[11px] text-muted-foreground pt-1 italic">
+                                        <div className="text-xs text-muted-foreground pt-1 italic">
                                           Explanation: {q.explanation}
                                         </div>
                                       )}
@@ -1584,7 +1581,7 @@ function AdminCourseLessonsPage() {
                                       <button
                                         type="button"
                                         onClick={() => handleDeleteQuestion(q.id)}
-                                        className="h-7 w-7 grid place-items-center rounded border border-border text-muted-foreground hover:text-red-500"
+                                        className="h-7 w-7 grid place-items-center rounded border border-border text-muted-foreground hover:text-rose-700"
                                       >
                                         <Trash2 size={12} />
                                       </button>
@@ -1600,7 +1597,7 @@ function AdminCourseLessonsPage() {
 
                     {/* Assessment Instructions & Guidelines */}
                     <div>
-                      <label className="block text-xs font-bold uppercase tracking-wider text-muted-foreground mb-1">
+                      <label className="block text-xs font-semibold first-letter:uppercase text-muted-foreground mb-1">
                         Instructions / Guidelines for Students
                       </label>
                       <textarea
@@ -1618,7 +1615,7 @@ function AdminCourseLessonsPage() {
                     {/* 1. Basic Info */}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div>
-                        <label className="block text-xs font-bold uppercase tracking-wider text-muted-foreground mb-1">
+                        <label className="block text-xs font-semibold first-letter:uppercase text-muted-foreground mb-1">
                           Lesson Title
                         </label>
                         <input
@@ -1642,7 +1639,7 @@ function AdminCourseLessonsPage() {
 
                     {/* 2. Video Source (Protected Google Drive / YouTube / Storage) */}
                     <div className="rounded-xl border border-border bg-muted/20 p-4 space-y-3">
-                      <div className="flex items-center gap-2 font-bold text-sm text-foreground">
+                      <div className="flex items-center gap-2 font-semibold text-sm text-foreground">
                         <Video size={16} className="text-primary" />
                         Video Source
                       </div>
@@ -1678,19 +1675,19 @@ function AdminCourseLessonsPage() {
                         </div>
                       </div>
                       {activeItem.video_storage_path && (
-                        <div className="text-xs text-emerald-600 font-mono">
+                        <div className="text-xs text-emerald-700 font-mono">
                           ✓ Uploaded to protected storage: {activeItem.video_storage_path}
                         </div>
                       )}
-                      <p className="text-[11px] text-muted-foreground flex items-center gap-1">
-                        <Shield size={12} className="text-emerald-500" />
+                      <p className="text-xs text-muted-foreground flex items-center gap-1">
+                        <Shield size={12} className="text-emerald-700" />
                         Protected by pop-out shielding and dynamic forensic watermark.
                       </p>
                     </div>
 
                     {/* 3. Description for that video only */}
                     <div>
-                      <label className="block text-xs font-bold uppercase tracking-wider text-muted-foreground mb-1">
+                      <label className="block text-xs font-semibold first-letter:uppercase text-muted-foreground mb-1">
                         Description &amp; Learning Objectives for this Video
                       </label>
                       <textarea
@@ -1704,7 +1701,7 @@ function AdminCourseLessonsPage() {
 
                     {/* 4. Attached PDFs & Materials */}
                     <div className="rounded-xl border border-border bg-muted/20 p-4 space-y-4">
-                      <div className="flex items-center gap-2 font-bold text-sm text-foreground">
+                      <div className="flex items-center gap-2 font-semibold text-sm text-foreground">
                         <FileText size={16} className="text-primary" />
                         Lecture PDFs &amp; Slides
                       </div>
@@ -1741,7 +1738,7 @@ function AdminCourseLessonsPage() {
                         </div>
                       </div>
                       {activeItem.pdf_storage_path && (
-                        <div className="text-xs text-emerald-600 font-mono">
+                        <div className="text-xs text-emerald-700 font-mono">
                           ✓ Uploaded to private vault: {activeItem.pdf_storage_path}
                         </div>
                       )}
@@ -1750,7 +1747,7 @@ function AdminCourseLessonsPage() {
                     {/* 5. Additional Materials for that video */}
                     <div className="rounded-xl border border-border bg-muted/20 p-4 space-y-3">
                       <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2 font-bold text-sm text-foreground">
+                        <div className="flex items-center gap-2 font-semibold text-sm text-foreground">
                           <Paperclip size={16} className="text-primary" />
                           Additional Materials &amp; External Links
                         </div>
@@ -1766,7 +1763,7 @@ function AdminCourseLessonsPage() {
                               ],
                             });
                           }}
-                          className="inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline"
+                          className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
                         >
                           <Plus size={13} /> Add Material Link
                         </button>
@@ -1807,7 +1804,7 @@ function AdminCourseLessonsPage() {
                                     materials: editingMeta.materials!.filter((_, i) => i !== mIdx),
                                   });
                                 }}
-                                className="h-7 w-7 grid place-items-center rounded text-muted-foreground hover:text-red-500"
+                                className="h-7 w-7 grid place-items-center rounded text-muted-foreground hover:text-rose-700"
                               >
                                 <Trash2 size={13} />
                               </button>
@@ -1823,7 +1820,7 @@ function AdminCourseLessonsPage() {
                         <div className="flex items-center gap-2">
                           <HelpCircle size={16} className="text-primary" />
                           <div>
-                            <div className="font-bold text-sm text-foreground">
+                            <div className="font-semibold text-sm text-foreground">
                               Practice Questions for this Video
                             </div>
                             <div className="text-xs text-muted-foreground">
@@ -1845,7 +1842,7 @@ function AdminCourseLessonsPage() {
                           <button
                             type="button"
                             onClick={() => handleOpenQuestionModal()}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary/10 text-primary border border-primary/20 text-xs font-bold hover:bg-primary/20 transition-colors"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary/10 text-primary border border-primary/20 text-xs font-semibold hover:bg-primary/20 transition-colors"
                           >
                             <Plus size={13} /> Add Question
                           </button>
@@ -1866,16 +1863,16 @@ function AdminCourseLessonsPage() {
                                 className="rounded-lg border border-border p-3 bg-muted/20 flex items-start justify-between gap-3 text-xs"
                               >
                                 <div className="space-y-1 min-w-0 flex-1">
-                                  <div className="font-bold text-foreground">
+                                  <div className="font-semibold text-foreground">
                                     Q{qIdx + 1}. {q.prompt}
                                   </div>
                                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-1 pt-1">
                                     {qOpts.map((o, oIdx) => (
                                       <div
                                         key={o.id}
-                                        className={`px-2 py-0.5 rounded text-[11px] ${
+                                        className={`px-2 py-0.5 rounded text-xs ${
                                           o.is_correct
-                                            ? "bg-emerald-500/10 text-emerald-600 font-bold border border-emerald-500/30"
+                                            ? "bg-emerald-50 text-emerald-700 font-semibold border border-emerald-200"
                                             : "text-muted-foreground"
                                         }`}
                                       >
@@ -1884,7 +1881,7 @@ function AdminCourseLessonsPage() {
                                     ))}
                                   </div>
                                   {q.explanation && (
-                                    <div className="text-[11px] text-muted-foreground pt-1 italic">
+                                    <div className="text-xs text-muted-foreground pt-1 italic">
                                       Explanation: {q.explanation}
                                     </div>
                                   )}
@@ -1900,7 +1897,7 @@ function AdminCourseLessonsPage() {
                                   <button
                                     type="button"
                                     onClick={() => handleDeleteQuestion(q.id)}
-                                    className="h-7 w-7 grid place-items-center rounded border border-border text-muted-foreground hover:text-red-500"
+                                    className="h-7 w-7 grid place-items-center rounded border border-border text-muted-foreground hover:text-rose-700"
                                   >
                                     <Trash2 size={12} />
                                   </button>
@@ -1928,7 +1925,7 @@ function AdminCourseLessonsPage() {
                   type="button"
                   onClick={handleSaveItem}
                   disabled={savingItem}
-                  className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-bold hover:bg-primary/90 transition-all disabled:opacity-50 shadow-sm"
+                  className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary/90 transition-all disabled:opacity-50"
                 >
                   {savingItem ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />}
                   Save All Changes
@@ -1940,10 +1937,10 @@ function AdminCourseLessonsPage() {
 
         {/* Section 4: Add / Edit Question Modal */}
         {showQuestionModal && editingQuestion && (
-          <div className="fixed inset-0 z-[60] grid place-items-center bg-black/70 backdrop-blur-sm p-4">
+          <div className="fixed inset-0 z-[60] grid place-items-center bg-black/50 backdrop-blur-sm p-4">
             <div className="w-full max-w-2xl bg-card border border-border rounded-2xl shadow-2xl overflow-hidden p-6 space-y-4">
               <div className="flex items-center justify-between border-b border-border pb-3">
-                <h4 className="font-bold text-base text-foreground">
+                <h4 className="font-semibold text-base text-foreground">
                   {editingQuestion.id ? "Edit Question" : "Add Practice Question"}
                 </h4>
                 <button
@@ -1955,7 +1952,7 @@ function AdminCourseLessonsPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-muted-foreground mb-1">
+                <label className="block text-xs font-semibold first-letter:uppercase text-muted-foreground mb-1">
                   Question Stem / Problem
                 </label>
                 <textarea
@@ -1968,7 +1965,7 @@ function AdminCourseLessonsPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-muted-foreground mb-2">
+                <label className="block text-xs font-semibold first-letter:uppercase text-muted-foreground mb-2">
                   Answer Options (Click circle to set correct answer)
                 </label>
                 <div className="space-y-2">
@@ -1983,9 +1980,9 @@ function AdminCourseLessonsPage() {
                           }));
                           setEditingQuestion({ ...editingQuestion, options: updated });
                         }}
-                        className={`h-7 w-7 rounded-full border grid place-items-center text-xs font-bold shrink-0 transition-colors ${
+                        className={`h-7 w-7 rounded-full border grid place-items-center text-xs font-semibold shrink-0 transition-colors ${
                           opt.is_correct
-                            ? "bg-emerald-500 text-white border-emerald-500"
+                            ? "bg-emerald-600 text-primary-foreground border-emerald-200"
                             : "border-border text-muted-foreground hover:border-foreground"
                         }`}
                       >
@@ -2001,7 +1998,7 @@ function AdminCourseLessonsPage() {
                         placeholder={`Option ${String.fromCharCode(65 + oIdx)}...`}
                         className={`flex-1 rounded-xl border px-3 py-1.5 text-xs outline-none ${
                           opt.is_correct
-                            ? "border-emerald-500/50 bg-emerald-500/5"
+                            ? "border-emerald-200 bg-emerald-50"
                             : "border-border bg-background focus:border-primary"
                         }`}
                       />
@@ -2011,7 +2008,7 @@ function AdminCourseLessonsPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-muted-foreground mb-1">
+                <label className="block text-xs font-semibold first-letter:uppercase text-muted-foreground mb-1">
                   Detailed Explanation (Optional)
                 </label>
                 <textarea
@@ -2037,7 +2034,7 @@ function AdminCourseLessonsPage() {
                   type="button"
                   onClick={handleSaveQuestion}
                   disabled={savingQuestion}
-                  className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-bold hover:bg-primary/90 disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary/90 disabled:opacity-50"
                 >
                   {savingQuestion ? (
                     <Loader2 size={13} className="animate-spin" />

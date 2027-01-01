@@ -43,7 +43,7 @@
   width: 26px;
   height: 4px;
   border-radius: 2px;
-  background: #e9e9ec;
+  background: var(--t-mid);
 }
 .pf-strength i:last-of-type {
   margin-inline-end: 8px;
@@ -106,9 +106,9 @@
   overflow: hidden;
   padding: 16px 0 0;
   border-radius: 20px;
-  background: #ffffff;
+  background: var(--t-card);
   box-shadow:
-    0 0 0 1px rgb(18 17 23 / 0.08),
+    0 0 0 1px rgb(var(--t-ink-rgb) / 0.08),
     0 20px 40px -24px rgb(18 17 23 / 0.35);
 }
 .pf-slot {
@@ -118,7 +118,7 @@
   height: 11px;
   margin-bottom: 14px;
   border-radius: 6px;
-  background: #e9e9ec;
+  background: var(--t-mid);
   box-shadow: inset 0 1px 2px rgb(18 17 23 / 0.28);
 }
 /* Where the photo goes: the initials, until the site keeps photos. */
@@ -129,7 +129,7 @@
   height: 82px;
   margin-inline-start: 20px;
   border-radius: 8px;
-  background: #dfe9fd;
+  background: var(--t-blue-soft);
   color: var(--sr-ink);
   font-size: 26px;
   font-weight: 700;
@@ -151,7 +151,7 @@
   text-wrap: balance;
 }
 .pf-name[data-empty] {
-  color: #a4a4ab;
+  color: var(--t-faint);
 }
 .pf-user {
   margin-top: 4px;
@@ -234,7 +234,7 @@
   width: 60px;
   height: 36px;
   border-radius: 18px;
-  background: #c4c4cb;
+  background: var(--t-off);
   transition: background 0.15s;
 }
 .pf-switch::after {
@@ -249,7 +249,7 @@
   content: "";
 }
 .pf-switch[aria-checked="true"] {
-  background: var(--sr-ink);
+  background: var(--t-primary);
 }
 .pf-switch[aria-checked="true"]::after {
   transform: translateX(24px);

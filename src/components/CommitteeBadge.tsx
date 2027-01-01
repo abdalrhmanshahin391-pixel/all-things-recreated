@@ -1,7 +1,7 @@
 import { ShieldCheck, Star } from "lucide-react";
 
 const LABEL = "Committee";
-const HEAD_LABEL = "Committee Head";
+const HEAD_LABEL = "Head of committee";
 
 /**
  * Red committee badge shown next to a committee member's name/avatar.
@@ -28,7 +28,7 @@ export function CommitteeBadge({
       ? "رئيس لجنة الطب والجراحة"
       : "لجنة الطب والجراحة"
     : head
-    ? "Committee Head"
+    ? "Head of committee"
     : "Committee";
   const label = customLabel || defaultLabel;
   const isArabicText = /[\u0600-\u06FF]/.test(label);

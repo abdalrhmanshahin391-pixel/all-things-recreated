@@ -127,7 +127,7 @@ export async function loadCandidates(
 }
 
 /**
- * The questions of one topic, in the team's order, to be read with their answers. The options are
+ * The questions of one topic, in the team's order, for study mode. The options are
  * mixed as in a session, the same way every time, so the right one is not always the first.
  */
 export async function loadTopic(courseId: string, topicId: string): Promise<RoomQuestion[]> {
@@ -148,5 +148,5 @@ export async function loadTopic(courseId: string, topicId: string): Promise<Room
   }
   return [...raw]
     .sort((a, b) => (Number(a.sort_order) || 0) - (Number(b.sort_order) || 0))
-    .map((q) => forSession(q, "read"));
+    .map((q) => forSession(q, "study"));
 }

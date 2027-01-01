@@ -3,7 +3,7 @@ import {
   FolderTree, Users, Smartphone, Ticket, Archive, BookOpen, Video, Package,
   ListPlus, BarChart3, GraduationCap, Palette, ShieldAlert, LifeBuoy, Info,
   UsersRound, Server, History, Star, Heart, Flag, Link2, Wrench, Rocket,
-  ListChecks, CalendarDays, Timer, Library, Bell,
+  ListChecks, CalendarDays, Timer, Library, Bell, Mail,
   type LucideIcon,
 } from "lucide-react";
 
@@ -12,7 +12,7 @@ export const ICONS: Record<string, LucideIcon> = {
   FolderTree, Users, Smartphone, Ticket, Archive, BookOpen, Video, Package,
   ListPlus, BarChart3, GraduationCap, Palette, ShieldAlert, LifeBuoy, Info,
   UsersRound, Server, History, Star, Heart, Flag, Link2, Wrench, Rocket,
-  ListChecks, CalendarDays, Timer, Library, Bell,
+  ListChecks, CalendarDays, Timer, Library, Bell, Mail,
 };
 
 
@@ -51,10 +51,7 @@ export const DEFAULT_LAYOUT: HubLayout = {
       labelAr: "المظهر",
       tiles: [
         t("/admin/theme", "Theme", "Palette"),
-        t("/admin/site-settings", "Site Settings", "Settings"),
-        t("/admin/content", "Website Text", "Type"),
         t("/admin/navigation", "Navigation & Buttons", "Compass"),
-        t("/admin/pages", "Pages & Sections", "FolderTree"),
         t("/admin/about", "About Page", "Info"),
       ],
     },
@@ -63,21 +60,15 @@ export const DEFAULT_LAYOUT: HubLayout = {
       label: "Content",
       labelAr: "المحتوى",
       tiles: [
-        t("/admin/courses-hub", "CoursesHub", "Library"),
         t("/admin/courses", "Courses Control", "BookOpen"),
-        t("/admin/course-control", "Course Control New", "Rocket"),
         t("/admin/questions", "Questions", "ListPlus"),
-        t("/admin/question-generator", "Questions Generator", "Sparkles"),
         t("/admin/question-bank", "Question Bank", "Library"),
 
         t("/admin/packages", "Packages Center", "Package", "مركز الباقات"),
         t("/admin/committee", "Committee Hub", "FolderTree"),
         t("/admin/committee-log", "Committee Log", "History"),
         t("/committee/manage-team", "Committee Team", "UsersRound"),
-        t("/admin/events", "Events", "CalendarDays"),
-        t("/admin/german", "German Learning", "Languages"),
         t("/admin/universities", "Universities", "GraduationCap"),
-        t("/admin/study-hub", "Study Hub Control", "Rocket"),
         t("/admin/legal", "Terms & Privacy", "FileText"),
       ],
     },
@@ -88,13 +79,13 @@ export const DEFAULT_LAYOUT: HubLayout = {
       tiles: [
         t("/admin/people", "People Intelligence", "BarChart3"),
         t("/admin/users", "Users & Roles", "Users"),
-        t("/admin/groups", "Groups", "UsersRound"),
         t("/admin/support", "Support Center", "LifeBuoy"),
+        t("/admin/recalls", "Exam Recalls", "ListChecks", "أسئلة الامتحانات"),
         t("/admin/question-reports", "Question Reports", "Flag", "تقارير الأسئلة"),
         t("/admin/devices", "Device Security", "Smartphone"),
         t("/admin/content-protection", "Content Protection", "ShieldAlert"),
         t("/admin/coupons", "Coupons", "Ticket"),
-        t("/admin/marketing", "Marketing", "BarChart3"),
+        t("/admin/inbox", "Inbox Messages", "Mail"),
         t("/admin/notifications", "Notifications", "Bell"),
       ],
     },
@@ -103,16 +94,6 @@ export const DEFAULT_LAYOUT: HubLayout = {
       label: "Tools",
       labelAr: "أدوات",
       tiles: [
-        t("/admin/ad-studio", "Ad Studio", "Sparkles"),
-        t("/mentor", "My Mentor · مرشدي", "MoonStar"),
-        t("/admin/pdf-slicer", "PDF Slicer", "FileText"),
-        t("/admin/jarvis-batch", "Jarvis Batch (50% off)", "MoonStar"),
-        t("/admin/jarvis-batch-v2", "Jarvis Batch v2", "Sparkles"),
-        t("/admin/jarvis-batch-v2-ipad", "Jarvis Batch v2 iPad", "Sparkles"),
-        t("/admin/vision-pro-batch", "Vision Pro batch 50%", "ScanEye"),
-        t("/admin/aqua-mcq-forge", "Aqua MCQ Forge", "Wand2"),
-        t("/admin/gemini-keys", "Gemini Batch Keys", "Zap"),
-        t("/admin/sonic", "Sonic (immediate)", "Zap"),
         t("/admin/backups", "Backups", "Archive"),
         t("/admin/transfer", "Site Transfer", "Rocket"),
         t("/admin/servers", "Servers", "Server"),
@@ -136,6 +117,28 @@ export const REMOVED_ADMIN_ROUTES = new Set([
   // Lectures were taken off the site.
   "/admin/lecture-centre",
   "/admin/lectures",
+  // Taken out by the owner on 1 Jan 2027. What they saved is still in the database.
+  "/admin/ad-studio",
+  "/mentor",
+  "/admin/pdf-slicer",
+  "/admin/jarvis-batch",
+  "/admin/jarvis-batch-v2",
+  "/admin/jarvis-batch-v2-ipad",
+  "/admin/vision-pro-batch",
+  "/admin/aqua-mcq-forge",
+  "/admin/gemini-keys",
+  "/admin/sonic",
+  "/admin/german",
+  "/admin/study-hub",
+  "/admin/courses-hub",
+  "/admin/course-control",
+  "/admin/events",
+  "/admin/question-generator",
+  "/admin/site-settings",
+  "/admin/content",
+  "/admin/pages",
+  "/admin/groups",
+  "/admin/marketing",
 ]);
 
 export function isAllowedHubTile(tile: HubTile | null | undefined): boolean {
@@ -145,6 +148,10 @@ export function isAllowedHubTile(tile: HubTile | null | undefined): boolean {
   const label = (tile.label ?? "").toLowerCase();
   const labelAr = (tile.labelAr ?? "").toLowerCase();
 
+  // A tile made by hand may hold the page's full address.
+  if (REMOVED_ADMIN_ROUTES.has(to.replace(/^https?:\/\/[^/]+/, "").replace(/[/?#]*$/, ""))) return false;
+  // "My Mentor" was also kept as a tile made by hand, under its Arabic name.
+  if (/\/?mentor([/?#]|$)/.test(to) || label.includes("مرشدي") || labelAr.includes("مرشدي")) return false;
   if (REMOVED_ADMIN_ROUTES.has(tile.to)) return false;
   if (tile.id && REMOVED_ADMIN_ROUTES.has(tile.id)) return false;
   if (to.includes("124") || to.includes("final-approval") || to.includes("mcq-generator")) return false;

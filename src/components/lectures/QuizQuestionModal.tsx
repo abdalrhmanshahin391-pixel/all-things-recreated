@@ -104,7 +104,7 @@ export function QuizQuestionModal({
   }
 
   return (
-    <div className="fixed inset-0 z-[60] bg-foreground/40 backdrop-blur-sm grid place-items-center p-4">
+    <div className="fixed inset-0 z-[60] bg-[#0a151c]/40 backdrop-blur-sm grid place-items-center p-4">
       <div className="w-full max-w-xl rounded-lg border border-border bg-card text-foreground shadow-[var(--shadow-card)] overflow-hidden">
         <div className="flex items-center justify-between px-5 py-4 border-b border-border">
           <div>

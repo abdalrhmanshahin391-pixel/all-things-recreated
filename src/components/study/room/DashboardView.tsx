@@ -1,16 +1,9 @@
 import { Link } from "@tanstack/react-router";
 import { CourseImage } from "@/components/common/CourseImage";
-import { OPENING_PHOTO, YEAR_PHOTOS } from "@/components/home/front/photos";
+import { YEAR_PHOTOS } from "@/components/home/front/photos";
 import { clock, num, ROOM } from "@/components/study/room/copy";
-import {
-  Arrow,
-  Bar,
-  Figure,
-  sessionName,
-  SessionList,
-  type RoomLang,
-} from "@/components/study/room/parts";
-import type { Figures } from "@/lib/study-room/progress";
+import { Arrow, Bar, sessionName, SessionList, type RoomLang } from "@/components/study/room/parts";
+import { lastUsedFirst, type Figures } from "@/lib/study-room/progress";
 import { tally, type StudySession } from "@/lib/study-room/session";
 
 export type RoomCourse = {
@@ -21,7 +14,13 @@ export type RoomCourse = {
   year: number | null;
   questions: number;
   done: number;
+  /** Questions by their last answer: right and wrong. */
+  right: number;
+  wrong: number;
 };
+
+/** Courses shown to a student who has not started any. */
+const FIRST = 6;
 
 export function DashboardView({
   lang,
@@ -31,6 +30,7 @@ export function DashboardView({
   courses,
   figures,
   onDeviceOnly,
+  onRemoveSession,
 }: {
   lang: RoomLang;
   name: string;
@@ -40,38 +40,79 @@ export function DashboardView({
   /** Null while the answers are being read: the places stay, without a number. */
   figures: Figures | null;
   onDeviceOnly: boolean;
+  onRemoveSession: (id: string) => Promise<void>;
 }) {
   const c = ROOM[lang];
   const open = sessions.find((s) => s.status === "open") ?? null;
+  const started = lastUsedFirst(courses, sessions);
+  const shown = started.length ? started : courses.slice(0, FIRST);
+  const others = courses.length - shown.length;
+  const wrong = courses.filter((x) => x.wrong > 0).sort((a, b) => b.wrong - a.wrong);
+  const f = c.dash.figures;
+  const line = !figures
+    ? []
+    : figures.percent === null
+      ? [f.noAnswers]
+      : [
+          f.today(figures.today),
+          ...(figures.days > 0 ? [f.days(figures.days)] : []),
+          f.percent(figures.percent),
+          f.questions(figures.questions),
+        ];
   return (
     <>
       <h1>{c.hello(name)}</h1>
-      <Now lang={lang} session={open} fresh={sessions.length === 0} courses={courses} />
+      <ul className="sr-line" aria-busy={figures ? undefined : true}>
+        {line.map((x) => (
+          <li key={x}>{x}</li>
+        ))}
+      </ul>
 
-      <dl className="sr-figures">
-        <Figure label={c.dash.figures.questions} value={figures ? figures.questions : ""} />
-        <Figure
-          label={c.dash.figures.percent}
-          value={!figures ? "" : figures.percent === null ? "0%" : `${figures.percent}%`}
-          note={figures?.percent === null ? c.dash.figures.noAnswers : null}
-        />
-        <Figure label={c.dash.figures.today} value={figures ? figures.today : ""} />
-        <Figure label={c.dash.figures.days} value={figures ? figures.days : ""} />
-      </dl>
+      <div className="sr-desk" data-two={wrong.length ? "" : undefined}>
+        <Now lang={lang} session={open} fresh={sessions.length === 0} courses={courses} />
+        {wrong.length > 0 && (
+          <section className="sr-now" aria-labelledby="sr-wrong-title">
+            <h2 id="sr-wrong-title">{c.dash.mistakes.title}</h2>
+            <p>{c.dash.mistakes.text(wrong.reduce((n, x) => n + x.wrong, 0))}</p>
+            <ul className="sr-wrong">
+              {wrong.slice(0, 3).map((x) => (
+                <li key={x.id}>
+                  <Link
+                    to="/courses/$courseId/new"
+                    params={{ courseId: x.id }}
+                    search={{ only: "wrong" }}
+                  >
+                    <bdi>{x.title}</bdi>
+                    <b>{num(x.wrong)}</b>
+                    <Arrow />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </div>
 
       <section className="sr-block" id="courses" aria-labelledby="sr-courses-title">
         <div className="sr-block-head">
           <h2 id="sr-courses-title">{c.dash.courses}</h2>
-          <Link to="/courses" className="sr-link">
-            {c.dash.all}
-            <Arrow />
-          </Link>
+          {others > 0 ? (
+            <Link to="/my/courses" className="sr-link">
+              {c.dash.others(others)}
+              <Arrow />
+            </Link>
+          ) : (
+            <Link to="/courses" className="sr-link">
+              {c.dash.all}
+              <Arrow />
+            </Link>
+          )}
         </div>
         {courses.length === 0 ? (
           <p className="sr-empty">{c.dash.noCourses}</p>
         ) : (
           <ul className="sr-courses">
-            {courses.map((x) => (
+            {shown.map((x) => (
               <li key={x.id}>
                 <Link to="/courses/$courseId" params={{ courseId: x.id }} className="sr-course">
                   <span className="sr-course-photo">
@@ -86,7 +127,20 @@ export function DashboardView({
                     <b>
                       <bdi>{x.title}</bdi>
                     </b>
-                    <Bar value={x.done} of={x.questions} />
+                    <span className="sr-stats">
+                      <span>{c.dash.completed}</span>
+                      <Bar value={x.done} of={x.questions} />
+                      <b dir="ltr">{share(x.done, x.questions)}%</b>
+                      {x.done > 0 && (
+                        <>
+                          <span>{c.dash.score}</span>
+                          <span className="sr-score-bar">
+                            <Bar value={x.right} of={x.done} />
+                          </span>
+                          <b dir="ltr">{Math.round((x.right / x.done) * 100)}%</b>
+                        </>
+                      )}
+                    </span>
                     <small>{c.dash.done(num(x.done), num(x.questions))}</small>
                   </span>
                 </Link>
@@ -96,14 +150,24 @@ export function DashboardView({
         )}
       </section>
 
-      <SessionList sessions={sessions} lang={lang} now={now} onDeviceOnly={onDeviceOnly} />
+      <SessionList
+        sessions={sessions}
+        lang={lang}
+        now={now}
+        onDeviceOnly={onDeviceOnly}
+        onRemove={onRemoveSession}
+      />
     </>
   );
 }
 
+/** How much of a course is done: never 0% once it is started, nor 100% before its end. */
+const share = (done: number, of: number) =>
+  done > 0 && of > 0 ? Math.max(1, Math.floor((done / of) * 100)) : 0;
+
 const yearPhoto = (year: number | null) => (YEAR_PHOTOS[year ?? "zero"] ?? YEAR_PHOTOS.zero)?.src;
 
-/** The one thing to do next, on the city from the home page. */
+/** The one thing to do next. */
 function Now({
   lang,
   session,
@@ -116,41 +180,29 @@ function Now({
   courses: RoomCourse[];
 }) {
   const c = ROOM[lang];
-  const photo = OPENING_PHOTO && (
-    <img
-      src={OPENING_PHOTO.src}
-      srcSet={OPENING_PHOTO.srcSet}
-      sizes="(min-width: 1024px) 1010px, 100vw"
-      alt=""
-      fetchPriority="high"
-    />
-  );
   if (!session) {
     const only = courses.length === 1 ? courses[0]! : null;
     return (
       <section className="sr-now">
-        {photo}
-        <div>
-          <h2>{fresh ? c.dash.firstTitle : c.dash.doneTitle}</h2>
-          <p>{fresh ? c.dash.firstText : c.dash.doneText}</p>
-          <div className="sr-now-go">
-            {only ? (
-              <Link to="/courses/$courseId/new" params={{ courseId: only.id }} className="sr-btn">
-                {c.nav.newSession}
-                <Arrow />
-              </Link>
-            ) : courses.length ? (
-              <a href="#courses" className="sr-btn">
-                {c.dash.choose}
-                <Arrow />
-              </a>
-            ) : (
-              <Link to="/courses" className="sr-btn">
-                {c.dash.choose}
-                <Arrow />
-              </Link>
-            )}
-          </div>
+        <h2>{fresh ? c.dash.firstTitle : c.dash.doneTitle}</h2>
+        <p>{fresh ? c.dash.firstText : c.dash.doneText}</p>
+        <div className="sr-now-go">
+          {only ? (
+            <Link to="/courses/$courseId/new" params={{ courseId: only.id }} className="sr-btn">
+              {c.nav.newSession}
+              <Arrow />
+            </Link>
+          ) : courses.length ? (
+            <a href="#courses" className="sr-btn">
+              {c.dash.choose}
+              <Arrow />
+            </a>
+          ) : (
+            <Link to="/courses" className="sr-btn">
+              {c.dash.choose}
+              <Arrow />
+            </Link>
+          )}
         </div>
       </section>
     );
@@ -164,30 +216,27 @@ function Now({
   ].filter(Boolean);
   return (
     <section className="sr-now">
-      {photo}
-      <div>
-        <h2>
-          <bdi>{sessionName(session, c)}</bdi>
-        </h2>
-        <p>{facts.join(" · ")}</p>
-        <Bar value={t.answered} of={t.total} />
-        <div className="sr-now-go">
-          <Link
-            to="/courses/$courseId/session/$sessionId"
-            params={{ courseId: session.courseId, sessionId: session.id }}
-            className="sr-btn"
-          >
-            {c.dash.continue}
-            <Arrow />
-          </Link>
-          <Link
-            to="/courses/$courseId/new"
-            params={{ courseId: session.courseId }}
-            className="sr-link"
-          >
-            {c.dash.another}
-          </Link>
-        </div>
+      <h2>
+        <bdi>{sessionName(session, c)}</bdi>
+      </h2>
+      <p>{facts.join(" · ")}</p>
+      <Bar value={t.answered} of={t.total} />
+      <div className="sr-now-go">
+        <Link
+          to="/courses/$courseId/session/$sessionId"
+          params={{ courseId: session.courseId, sessionId: session.id }}
+          className="sr-btn"
+        >
+          {c.dash.continue}
+          <Arrow />
+        </Link>
+        <Link
+          to="/courses/$courseId/new"
+          params={{ courseId: session.courseId }}
+          className="sr-link"
+        >
+          {c.dash.another}
+        </Link>
       </div>
     </section>
   );

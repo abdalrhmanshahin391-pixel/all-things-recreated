@@ -34,7 +34,6 @@ export const CONTENT_GROUPS: ContentGroup[] = [
       { key: "cms.header.myCourses", label: "Nav — My Courses", en: "My Courses", ar: "دوراتي" },
       { key: "cms.header.packages", label: "Nav — Packages", en: "PACKAGES", ar: "الباقات" },
       { key: "cms.header.resources", label: "Nav — Resources pill", en: "Resources", ar: "المصادر" },
-      { key: "cms.header.summaries", label: "Nav — Summaries", en: "Summaries", ar: "الملخصات" },
       { key: "cms.header.login", label: "Button — Login", en: "LOGIN", ar: "تسجيل الدخول" },
       { key: "cms.header.register", label: "Button — Register", en: "REGISTER", ar: "إنشاء حساب" },
       { key: "cms.header.profileSettings", label: "Menu — Profile settings", en: "Profile Settings", ar: "إعدادات الحساب" },

@@ -5,7 +5,7 @@
 .fp .sb {
   padding: 0;
   border-bottom: 1px solid var(--fp-line);
-  background: #ffffff;
+  background: var(--t-page);
   backdrop-filter: none;
 }
 .fp .sb-shell {
@@ -51,7 +51,7 @@
   content: "";
 }
 .fp .sb-nav > a:hover::after {
-  background: #c9c9ce;
+  background: var(--t-off);
 }
 .fp .sb-nav > a[aria-current="page"]::after {
   background: var(--fp-blue);

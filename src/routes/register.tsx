@@ -1,9 +1,10 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { ArrowRight, MailCheck } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
+import { MailNote } from "@/components/auth/MailNote";
 import { AuthShell, ErrorBox, Field, PasswordField } from "@/components/AuthShell";
 import { useSay } from "@/components/auth/copy";
 import { GoogleButton, AuthDivider } from "@/components/auth/GoogleButton";
@@ -48,6 +49,7 @@ function RegisterPage() {
   const { t } = useTranslation();
   const { lang } = useLang();
   const say = useSay();
+  const navigate = useNavigate();
   const ar = lang === "ar";
   const [form, setForm] = useState({
     full_name: "",
@@ -146,45 +148,6 @@ function RegisterPage() {
     }
   }
 
-  if (sentTo) {
-    return (
-      <AuthShell
-        screen="register"
-        title={say("Check your inbox")}
-        subtitle={say("One last step before you can sign in.")}
-        footer={
-          <>
-            {say("Already verified?")}{" "}
-            <Link to="/login" className="au-link">
-              {say("Sign in")}
-            </Link>
-          </>
-        }
-      >
-        <div className="au-done">
-          <MailCheck size={40} strokeWidth={1.8} aria-hidden="true" />
-          <p className="au-text">
-            {say("We sent a verification link to")} <b dir="ltr">{sentTo}</b>
-          </p>
-          <p className="au-text">
-            {say(
-              "Open that email and click the link to activate your account. You won't be able to sign in until your email is verified.",
-            )}
-          </p>
-          <p className="au-text">
-            {say(
-              "Please check your spam / junk folder — the verification email often lands there. Mark it as “Not spam” so future emails reach your inbox.",
-            )}
-          </p>
-          <Link to="/login" className="fp-btn">
-            {say("Go to sign in")}
-            <ArrowRight size={18} strokeWidth={2.4} aria-hidden="true" />
-          </Link>
-        </div>
-      </AuthShell>
-    );
-  }
-
   return (
     <AuthShell
       screen="register"
@@ -200,6 +163,22 @@ function RegisterPage() {
         </>
       }
     >
+      {sentTo && (
+        <MailNote
+          title={say("Check your email")}
+          before={say("We sent a verification link to")}
+          email={sentTo}
+          onClose={() => void navigate({ to: "/login" })}
+          action={
+            <Link to="/login" className="fp-btn">
+              {say("Go to sign in")}
+              <ArrowRight size={18} strokeWidth={2.4} aria-hidden="true" />
+            </Link>
+          }
+        >
+          {say("Open that link to activate your account, then sign in.")}
+        </MailNote>
+      )}
       {error && <ErrorBox message={error} />}
 
       <GoogleButton label="Sign up with Google" onError={setError} />

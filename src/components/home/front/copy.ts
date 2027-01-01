@@ -9,10 +9,15 @@ export const COPY = {
   en: {
     opening: {
       title: ["For the nights", "before the exam."],
-      text: "20,000 questions written by medical students, in the order of your years and courses. Each one comes with its explanation.",
+      figures: [
+        ["20,000+", "Questions"],
+        ["30+", "Courses"],
+        ["400+", "Students"],
+      ],
       button: "Start practising",
-      buttonUser: "Continue studying",
-      xray: "An X-ray of a hand, with one small bone of the wrist circled in red.",
+      buttonUser: "Browse universities",
+      night:
+        "The AquaQBank girl at her desk at three in the morning, solving questions and falling asleep.",
       unis: "Where we study",
       places: {
         mutah: ["Mutah University", "Al-Karak, Jordan"],
@@ -63,15 +68,19 @@ export const COPY = {
         ["400+", "Students studying with us"],
       ],
     },
-    faq: { title: "Good to know." },
+    faq: { title: "Frequently asked questions" },
   },
   ar: {
     opening: {
       title: ["لليالي", "ما قبل الامتحان."],
-      text: "20,000 سؤال كتبها طلاب طب، مرتبة حسب سنواتك وموادك، ومع كل سؤال شرحه.",
+      figures: [
+        ["20,000+", "سؤال"],
+        ["30+", "مادة"],
+        ["400+", "طالب"],
+      ],
       button: "ابدأ التدرّب",
-      buttonUser: "تابع دراستك",
-      xray: "صورة أشعة ليد، وحول عظمة صغيرة من الرسغ دائرة حمراء.",
+      buttonUser: "تصفّح الجامعات",
+      night: "فتاة AquaQBank على مكتبها في الثالثة فجرًا، تحل الأسئلة ويغلبها النعاس.",
       unis: "أين ندرس",
       places: {
         mutah: ["جامعة مؤتة", "الكرك، الأردن"],
@@ -130,7 +139,7 @@ export const COPY = {
         ["400+", "طالب يدرسون معنا"],
       ],
     },
-    faq: { title: "يهمّك أن تعرف." },
+    faq: { title: "الأسئلة الشائعة" },
   },
 };
 

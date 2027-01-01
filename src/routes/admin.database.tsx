@@ -15,7 +15,6 @@ import {
   AlertTriangle,
   CheckCircle2,
 } from "lucide-react";
-import { SiteHeader } from "@/components/SiteHeader";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 
@@ -71,8 +70,8 @@ function Panel({
   children: React.ReactNode;
 }) {
   return (
-    <section className="mt-6 rounded-2xl border-2 border-border bg-card p-5 md:p-6">
-      <h2 className="flex items-center gap-2 text-lg font-black tracking-tight text-foreground">
+    <section className="mt-6 rounded-2xl border border-border bg-card p-5 md:p-6">
+      <h2 className="flex items-center gap-2 text-lg font-bold tracking-tight text-foreground">
         {icon}
         {title}
       </h2>
@@ -83,9 +82,9 @@ function Panel({
 
 function Stat({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
-    <div className="rounded-xl border-2 border-border bg-card p-4">
-      <div className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">{label}</div>
-      <div className="mt-1 text-2xl font-black text-foreground">{value}</div>
+    <div className="rounded-xl border border-border bg-card p-4">
+      <div className="text-xs font-bold first-letter:uppercase text-muted-foreground">{label}</div>
+      <div className="mt-1 text-2xl font-bold text-foreground">{value}</div>
       {hint ? <div className="mt-1 text-xs text-muted-foreground">{hint}</div> : null}
     </div>
   );
@@ -164,12 +163,10 @@ function DatabaseUltimate() {
 
   return (
     <div className="min-h-screen bg-muted/40">
-      <SiteHeader />
       <main className="mx-auto max-w-5xl px-5 py-12">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="text-xs font-black uppercase tracking-widest text-muted-foreground">Admin · Foundations</p>
-            <h1 className="mt-2 flex items-center gap-3 text-3xl font-black tracking-tight text-foreground md:text-4xl">
+            <h1 className="mt-2 flex items-center gap-3 text-3xl font-bold tracking-tight text-foreground md:text-4xl">
               <Database className="h-8 w-8 text-primary" /> Database Ultimate
             </h1>
             <p className="mt-2 max-w-2xl text-muted-foreground">
@@ -180,14 +177,14 @@ function DatabaseUltimate() {
           <button
             onClick={() => refetch()}
             disabled={isFetching}
-            className="inline-flex items-center gap-2 rounded-xl border-2 border-border bg-card px-4 py-2 text-sm font-bold text-foreground disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-4 py-2 text-sm font-semibold text-foreground disabled:opacity-50"
           >
             <RefreshCw className={`h-4 w-4 ${isFetching ? "animate-spin" : ""}`} /> Refresh
           </button>
         </div>
 
         {error && (
-          <div className="mt-6 rounded-xl border-2 border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+          <div className="mt-6 rounded-xl border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive">
             {(error as Error).message}
           </div>
         )}
@@ -201,21 +198,21 @@ function DatabaseUltimate() {
         </section>
 
         <div
-          className={`mt-4 flex items-start gap-3 rounded-2xl border-2 p-4 ${
+          className={`mt-4 flex items-start gap-3 rounded-2xl border p-4 ${
             health.tone === "good"
               ? "border-primary/40 bg-primary/5"
               : health.tone === "warn"
-                ? "border-amber-500/40 bg-amber-500/10"
+                ? "border-amber-200 bg-amber-50"
                 : "border-destructive/40 bg-destructive/10"
           }`}
         >
           {health.tone === "good" ? (
             <CheckCircle2 className="mt-0.5 h-5 w-5 text-primary" />
           ) : (
-            <AlertTriangle className="mt-0.5 h-5 w-5 text-amber-600" />
+            <AlertTriangle className="mt-0.5 h-5 w-5 text-amber-700" />
           )}
           <div>
-            <div className="text-sm font-black text-foreground">{health.label}</div>
+            <div className="text-sm font-bold text-foreground">{health.label}</div>
             <p className="text-sm text-muted-foreground">{health.text}</p>
           </div>
         </div>
@@ -230,8 +227,8 @@ function DatabaseUltimate() {
           </p>
           <div className="mt-4 grid gap-3 md:grid-cols-2">
             {PURPOSE.map((p) => (
-              <div key={p.area} className="rounded-xl border-2 border-border bg-muted/40 p-4">
-                <div className="flex items-center gap-2 text-sm font-black text-foreground">
+              <div key={p.area} className="rounded-xl border border-border bg-muted/40 p-4">
+                <div className="flex items-center gap-2 text-sm font-bold text-foreground">
                   {p.icon}
                   {p.area}
                 </div>
@@ -246,7 +243,7 @@ function DatabaseUltimate() {
 
         {/* Do I need to buy one */}
         <Panel title="Do you need to buy an external database?" icon={<Wallet className="h-5 w-5 text-primary" />}>
-          <p className="text-sm font-bold text-foreground">Short answer: no.</p>
+          <p className="text-sm font-semibold text-foreground">Short answer: no.</p>
           <p className="mt-2 text-sm text-foreground">
             AquaQBank already runs on a managed database that comes with the project — the same one powering sign-in, the
             question bank and payments right now. Buying a separate database from another company would cost money, add a
@@ -254,21 +251,21 @@ function DatabaseUltimate() {
             different places.
           </p>
           <div className="mt-4 grid gap-3 md:grid-cols-3">
-            <div className="rounded-xl border-2 border-border p-4">
-              <div className="text-xs font-black uppercase tracking-widest text-muted-foreground">Free / included</div>
+            <div className="rounded-xl border border-border p-4">
+              <div className="text-xs font-bold first-letter:uppercase text-muted-foreground">Free / included</div>
               <p className="mt-2 text-sm text-foreground">
                 Everything you have today: all tables, all accounts, all questions, backups and the admin tools.
               </p>
             </div>
-            <div className="rounded-xl border-2 border-border p-4">
-              <div className="text-xs font-black uppercase tracking-widest text-muted-foreground">Costs money later</div>
+            <div className="rounded-xl border border-border p-4">
+              <div className="text-xs font-bold first-letter:uppercase text-muted-foreground">Costs money later</div>
               <p className="mt-2 text-sm text-foreground">
                 Only three things move the bill: how many files you store, how much students download, and how big the
                 database server needs to be under heavy traffic.
               </p>
             </div>
-            <div className="rounded-xl border-2 border-border p-4">
-              <div className="text-xs font-black uppercase tracking-widest text-muted-foreground">Never worth buying</div>
+            <div className="rounded-xl border border-border p-4">
+              <div className="text-xs font-bold first-letter:uppercase text-muted-foreground">Never worth buying</div>
               <p className="mt-2 text-sm text-foreground">
                 A second database, a separate analytics database, or a paid caching service — at your scale these solve
                 problems you do not have.
@@ -286,11 +283,11 @@ function DatabaseUltimate() {
           </p>
           {data && (
             <div className="mt-4 space-y-2">
-              <div className="text-xs font-black uppercase tracking-widest text-muted-foreground">Biggest files today</div>
+              <div className="text-xs font-bold first-letter:uppercase text-muted-foreground">Biggest files today</div>
               {data.largest_files.slice(0, 5).map((f) => (
                 <div key={`${f.bucket}/${f.name}`} className="flex items-center justify-between gap-3 rounded-lg border border-border px-3 py-2 text-sm">
                   <span className="truncate text-foreground">{f.name}</span>
-                  <span className="shrink-0 font-bold text-muted-foreground">{fmtBytes(Number(f.bytes))}</span>
+                  <span className="shrink-0 font-semibold text-muted-foreground">{fmtBytes(Number(f.bytes))}</span>
                 </div>
               ))}
               {data.largest_files.length === 0 && (
@@ -305,7 +302,7 @@ function DatabaseUltimate() {
           <div className="overflow-x-auto">
             <table className="w-full min-w-[520px] text-sm">
               <thead>
-                <tr className="text-left text-xs font-black uppercase tracking-widest text-muted-foreground">
+                <tr className="text-left text-xs font-bold first-letter:uppercase text-muted-foreground">
                   <th className="py-2">Signal</th>
                   <th className="py-2">You're fine</th>
                   <th className="py-2">Watch this</th>
@@ -321,7 +318,7 @@ function DatabaseUltimate() {
                   ["Question bank", "under 50k questions", "50k–250k", "over 250k → archive old years"],
                 ].map((row) => (
                   <tr key={row[0]} className="border-t border-border">
-                    <td className="py-2 pe-3 font-bold">{row[0]}</td>
+                    <td className="py-2 pe-3 font-semibold">{row[0]}</td>
                     <td className="py-2 pe-3 text-muted-foreground">{row[1]}</td>
                     <td className="py-2 pe-3 text-muted-foreground">{row[2]}</td>
                     <td className="py-2 text-muted-foreground">{row[3]}</td>
@@ -367,13 +364,13 @@ function DatabaseUltimate() {
             <li>To restore: export first (so you can undo), then import, then verify one student account and one paid course before telling anyone.</li>
           </ul>
           <div className="mt-4 flex flex-wrap gap-2">
-            <Link to="/admin/backups" className="rounded-xl border-2 border-border bg-card px-4 py-2 text-sm font-bold text-foreground">
+            <Link to="/admin/backups" className="rounded-xl border border-border bg-card px-4 py-2 text-sm font-semibold text-foreground">
               Backups
             </Link>
-            <Link to="/admin/people" className="rounded-xl border-2 border-border bg-card px-4 py-2 text-sm font-bold text-foreground">
+            <Link to="/admin/people" className="rounded-xl border border-border bg-card px-4 py-2 text-sm font-semibold text-foreground">
               People Intelligence
             </Link>
-            <Link to="/admin/servers" className="rounded-xl border-2 border-border bg-card px-4 py-2 text-sm font-bold text-foreground">
+            <Link to="/admin/servers" className="rounded-xl border border-border bg-card px-4 py-2 text-sm font-semibold text-foreground">
               Servers &amp; Storage
             </Link>
           </div>
@@ -385,7 +382,7 @@ function DatabaseUltimate() {
             <div className="space-y-2">
               {data.tables.slice(0, 10).map((t) => (
                 <div key={t.name} className="flex items-center justify-between gap-3 rounded-lg border border-border px-3 py-2 text-sm">
-                  <span className="truncate font-bold text-foreground">{t.name}</span>
+                  <span className="truncate font-semibold text-foreground">{t.name}</span>
                   <span className="shrink-0 text-muted-foreground">
                     {Number(t.rows).toLocaleString()} rows · {fmtBytes(Number(t.bytes))}
                   </span>

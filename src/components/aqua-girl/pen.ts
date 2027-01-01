@@ -2,10 +2,22 @@
 // share one kind of line. Every shape is worked out for a moment t; no library and no pictures.
 
 export type Pt = [number, number];
-/** ink = lines, bg = her skin and shoes, blue = water, sky = light on the water, deep = water in shade,
- * mist = thin water, cloth = her scrubs, seam = lines on the scrubs, tube = her stethoscope. */
+/** ink = lines, word = what she writes on the page, bg = her skin and shoes, blue = water, sky = light on the water, deep = water in shade,
+ * mist = thin water, red and rose = the heart she draws, cloth = her scrubs, seam = lines on the scrubs, tube = her stethoscope. */
 export type Fill =
-  "ink" | "bg" | "blue" | "sky" | "deep" | "cloth" | "seam" | "tube" | "white" | "mist";
+  | "ink"
+  | "word"
+  | "bg"
+  | "blue"
+  | "sky"
+  | "deep"
+  | "cloth"
+  | "seam"
+  | "tube"
+  | "white"
+  | "mist"
+  | "red"
+  | "rose";
 export type Layer = { d: string; fill: Fill; o: number; alone: boolean };
 
 /* ---------- the pen: every line is worked out for a moment t, no library ---------- */

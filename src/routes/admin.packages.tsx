@@ -33,7 +33,6 @@ import {
   ArrowRight,
   RefreshCw,
 } from "lucide-react";
-import { SiteHeader } from "@/components/SiteHeader";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import {
@@ -66,10 +65,10 @@ type CourseLite = {
 
 const BADGE_PRESETS = [
   { label: "None", value: "" },
-  { label: "Hot Offer 🔥", value: "Hot Offer 🔥" },
-  { label: "Limited Time ⏳", value: "Limited Time ⏳" },
-  { label: "Best Value 💎", value: "Best Value 💎" },
-  { label: "Most Popular 🌟", value: "Most Popular 🌟" },
+  { label: "Hot Offer", value: "Hot Offer 🔥" },
+  { label: "Limited Time", value: "Limited Time ⏳" },
+  { label: "Best Value", value: "Best Value 💎" },
+  { label: "Most Popular", value: "Most Popular 🌟" },
 ];
 
 function AdminPackagesCenterPage() {
@@ -291,25 +290,20 @@ function AdminPackagesCenterPage() {
 
   if (authLoading || (!isAdmin && !authLoading)) {
     return (
-      <div className="min-h-screen bg-black text-white">
-        <SiteHeader />
-        <div className="pt-32 text-center text-white/50">Checking access…</div>
+      <div className="min-h-screen bg-background text-foreground">
+        <div className="pt-32 text-center text-muted-foreground">Checking access…</div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-black text-white">
-      <SiteHeader />
+    <div className="min-h-screen bg-background text-foreground">
       <main className="mx-auto max-w-7xl px-4 sm:px-6 md:px-10 pt-28 pb-24">
         {/* Top Header */}
         <div className="flex items-start justify-between gap-4 mb-8 flex-wrap">
           <div>
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/10 text-amber-400 border border-amber-400/30 text-xs font-bold uppercase tracking-widest mb-2">
-              <PackageIcon className="w-3.5 h-3.5" /> Packages Center · مركز الباقات
-            </div>
-            <h1 className="font-serif text-3xl md:text-4xl font-bold">Manage Packages & Bundles</h1>
-            <p className="text-sm text-white/60 mt-1 max-w-2xl">
+            <h1 className="text-3xl md:text-4xl font-semibold">Manage Packages & Bundles</h1>
+            <p className="text-sm text-muted-foreground mt-1 max-w-2xl">
               Create course bundles or lecture packs (fixed or student-choice), add cover images, set discounts with original prices, configure promotional badges (Hot Offer, Limited Time), and connect directly to Paddle.
             </p>
           </div>
@@ -318,13 +312,13 @@ function AdminPackagesCenterPage() {
             <Link
               to="/packages"
               target="_blank"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 px-4 py-2.5 text-xs font-semibold text-white/80 transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-muted hover:bg-muted px-4 py-2.5 text-xs font-semibold text-foreground transition-colors"
             >
               <ExternalLink className="w-3.5 h-3.5" /> View Public Section
             </Link>
             <button
               onClick={() => setShowNew((v) => !v)}
-              className="inline-flex items-center gap-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-black font-extrabold tracking-wide px-4 py-2.5 text-sm shadow-lg shadow-amber-400/20 transition-transform active:scale-95"
+              className="inline-flex items-center gap-2 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-bold px-4 py-2.5 text-sm shadow-lg transition-transform active:scale-95"
             >
               <Plus className="w-4 h-4" /> {showNew ? "Close Form" : "New Package"}
             </button>
@@ -333,41 +327,41 @@ function AdminPackagesCenterPage() {
 
         {/* Quick Stats Bar */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-8">
-          <div className="rounded-2xl border border-white/10 bg-zinc-900/50 p-4">
-            <div className="text-[11px] font-bold text-white/50 uppercase tracking-wider">Total Packages</div>
-            <div className="text-2xl font-bold font-serif mt-1 text-white">{stats.total}</div>
+          <div className="rounded-2xl border border-border bg-card p-4">
+            <div className="text-xs font-semibold text-muted-foreground first-letter:uppercase">Total Packages</div>
+            <div className="text-2xl font-semibold mt-1 text-foreground">{stats.total}</div>
           </div>
-          <div className="rounded-2xl border border-white/10 bg-zinc-900/50 p-4">
-            <div className="text-[11px] font-bold text-emerald-400 uppercase tracking-wider">Published Live</div>
-            <div className="text-2xl font-bold font-serif mt-1 text-emerald-400">{stats.published}</div>
+          <div className="rounded-2xl border border-border bg-card p-4">
+            <div className="text-xs font-semibold text-emerald-700 first-letter:uppercase">Published Live</div>
+            <div className="text-2xl font-semibold mt-1 text-emerald-700">{stats.published}</div>
           </div>
-          <div className="rounded-2xl border border-white/10 bg-zinc-900/50 p-4">
-            <div className="text-[11px] font-bold text-rose-400 uppercase tracking-wider">Active Discounts</div>
-            <div className="text-2xl font-bold font-serif mt-1 text-rose-400">{stats.discounted}</div>
+          <div className="rounded-2xl border border-border bg-card p-4">
+            <div className="text-xs font-semibold text-rose-700 first-letter:uppercase">Active Discounts</div>
+            <div className="text-2xl font-semibold mt-1 text-rose-700">{stats.discounted}</div>
           </div>
-          <div className="rounded-2xl border border-white/10 bg-zinc-900/50 p-4">
-            <div className="text-[11px] font-bold text-sky-400 uppercase tracking-wider">Paddle Ready</div>
-            <div className="text-2xl font-bold font-serif mt-1 text-sky-400">{stats.paddleReady}</div>
+          <div className="rounded-2xl border border-border bg-card p-4">
+            <div className="text-xs font-semibold text-primary first-letter:uppercase">Paddle Ready</div>
+            <div className="text-2xl font-semibold mt-1 text-primary">{stats.paddleReady}</div>
           </div>
         </div>
 
         {error && (
-          <div className="mb-6 flex items-start gap-2 rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-sm text-rose-200">
+          <div className="mb-6 flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
             <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" /> {error}
           </div>
         )}
 
         {/* CREATE PACKAGE MODAL / SUITE */}
         {showNew && (
-          <div className="mb-8 rounded-3xl border border-amber-400/30 bg-zinc-900/90 p-6 md:p-8 backdrop-blur-md shadow-2xl relative overflow-hidden">
-            <div className="absolute top-0 right-0 w-64 h-64 bg-amber-400/5 rounded-full blur-3xl -z-10 pointer-events-none" />
-            <div className="flex items-center justify-between pb-4 mb-6 border-b border-white/10">
-              <h2 className="text-xl font-bold flex items-center gap-2 text-amber-400">
+          <div className="mb-8 rounded-2xl border border-amber-200 bg-card p-6 md:p-8 backdrop-blur-md shadow-2xl relative overflow-hidden">
+            <div className="absolute top-0 right-0 w-64 h-64 bg-amber-50 rounded-full blur-3xl -z-10 pointer-events-none" />
+            <div className="flex items-center justify-between pb-4 mb-6 border-b border-border">
+              <h2 className="text-xl font-semibold flex items-center gap-2 text-amber-700">
                 <Sparkles className="w-5 h-5" /> Create New Package
               </h2>
               <button
                 onClick={() => setShowNew(false)}
-                className="text-white/40 hover:text-white p-1 rounded-lg"
+                className="text-muted-foreground hover:text-foreground p-1 rounded-lg"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -379,7 +373,7 @@ function AdminPackagesCenterPage() {
                   value={nName}
                   onChange={(e) => setNName(e.target.value)}
                   placeholder="e.g. Year 3 Medical Mastery Bundle or 3-Courses Choice Pass"
-                  className="w-full rounded-xl bg-black/60 border border-white/15 px-3.5 py-2.5 text-sm outline-none focus:border-amber-400"
+                  className="w-full rounded-xl bg-card border border-border px-3.5 py-2.5 text-sm outline-none focus:border-primary"
                 />
               </Field>
 
@@ -387,7 +381,7 @@ function AdminPackagesCenterPage() {
                 <select
                   value={nKind}
                   onChange={(e) => setNKind(e.target.value as PackageKind)}
-                  className="w-full rounded-xl bg-black/60 border border-white/15 px-3.5 py-2.5 text-sm outline-none focus:border-amber-400"
+                  className="w-full rounded-xl bg-card border border-border px-3.5 py-2.5 text-sm outline-none focus:border-primary"
                 >
                   <option value="courses">Question Bank Courses (دورات بنك الأسئلة)</option>
                   <option value="lectures">Lecture Courses (دورات المحاضرات المسجلة)</option>
@@ -398,30 +392,30 @@ function AdminPackagesCenterPage() {
               {/* Pricing & Discounts */}
               <Field label="Sale Price (USD) *">
                 <div className="relative">
-                  <span className="absolute left-3.5 top-2.5 text-white/40 text-sm">$</span>
+                  <span className="absolute left-3.5 top-2.5 text-muted-foreground text-sm">$</span>
                   <input
                     value={nPrice}
                     onChange={(e) => setNPrice(e.target.value)}
                     placeholder="49"
                     inputMode="decimal"
-                    className="w-full rounded-xl bg-black/60 border border-white/15 pl-8 pr-3.5 py-2.5 text-sm outline-none focus:border-amber-400 font-serif"
+                    className="w-full rounded-xl bg-card border border-border pl-8 pr-3.5 py-2.5 text-sm outline-none focus:border-primary"
                   />
                 </div>
               </Field>
 
               <Field label="Original Price (Strikethrough / Discount)">
                 <div className="relative">
-                  <span className="absolute left-3.5 top-2.5 text-white/40 text-sm">$</span>
+                  <span className="absolute left-3.5 top-2.5 text-muted-foreground text-sm">$</span>
                   <input
                     value={nOriginalPrice}
                     onChange={(e) => setNOriginalPrice(e.target.value)}
                     placeholder="89 (Optional for discount tag)"
                     inputMode="decimal"
-                    className="w-full rounded-xl bg-black/60 border border-white/15 pl-8 pr-3.5 py-2.5 text-sm outline-none focus:border-amber-400 font-serif"
+                    className="w-full rounded-xl bg-card border border-border pl-8 pr-3.5 py-2.5 text-sm outline-none focus:border-primary"
                   />
                 </div>
                 {nOriginalPrice && Number(nOriginalPrice) > Number(nPrice) && Number(nPrice) > 0 && (
-                  <div className="mt-1.5 flex items-center gap-1.5 text-xs text-rose-400 font-bold">
+                  <div className="mt-1.5 flex items-center gap-1.5 text-xs text-rose-700 font-semibold">
                     <Percent className="w-3.5 h-3.5" />
                     Save {Math.round(((Number(nOriginalPrice) - Number(nPrice)) / Number(nOriginalPrice)) * 100)}% (${Number(nOriginalPrice) - Number(nPrice)} OFF)
                   </div>
@@ -441,8 +435,8 @@ function AdminPackagesCenterPage() {
                       }}
                       className={`px-2 py-1 text-xs rounded-lg border transition-colors ${
                         nBadge === b.value && !nCustomBadge
-                          ? "bg-amber-400 text-black border-amber-400 font-bold"
-                          : "border-white/15 text-white/70 hover:bg-white/5"
+                          ? "bg-primary text-primary-foreground border-primary font-semibold"
+                          : "border-border text-muted-foreground hover:bg-muted"
                       }`}
                     >
                       {b.label}
@@ -456,7 +450,7 @@ function AdminPackagesCenterPage() {
                     setNBadge("");
                   }}
                   placeholder="Or write custom phrase e.g. Special Ramadan Deal"
-                  className="w-full rounded-xl bg-black/60 border border-white/15 px-3 py-2 text-xs outline-none focus:border-amber-400"
+                  className="w-full rounded-xl bg-card border border-border px-3 py-2 text-xs outline-none focus:border-primary"
                 />
               </Field>
 
@@ -466,26 +460,26 @@ function AdminPackagesCenterPage() {
                   <button
                     type="button"
                     onClick={() => setNSelectionMode("fixed")}
-                    className={`p-2.5 rounded-xl border text-xs font-bold transition-all text-left ${
+                    className={`p-2.5 rounded-xl border text-xs font-semibold transition-all text-left ${
                       nSelectionMode === "fixed"
-                        ? "bg-amber-400 text-black border-amber-400"
-                        : "border-white/15 text-white/70 hover:bg-white/5"
+                        ? "bg-primary text-primary-foreground border-primary"
+                        : "border-border text-muted-foreground hover:bg-muted"
                     }`}
                   >
                     <div>Fixed Bundle</div>
-                    <div className="text-[10px] font-normal opacity-80 mt-0.5">Admin pre-selects courses</div>
+                    <div className="text-xs font-normal opacity-80 mt-0.5">Admin pre-selects courses</div>
                   </button>
                   <button
                     type="button"
                     onClick={() => setNSelectionMode("student_choice")}
-                    className={`p-2.5 rounded-xl border text-xs font-bold transition-all text-left ${
+                    className={`p-2.5 rounded-xl border text-xs font-semibold transition-all text-left ${
                       nSelectionMode === "student_choice"
-                        ? "bg-amber-400 text-black border-amber-400"
-                        : "border-white/15 text-white/70 hover:bg-white/5"
+                        ? "bg-primary text-primary-foreground border-primary"
+                        : "border-border text-muted-foreground hover:bg-muted"
                     }`}
                   >
                     <div>Student Choice</div>
-                    <div className="text-[10px] font-normal opacity-80 mt-0.5">Student picks N courses</div>
+                    <div className="text-xs font-normal opacity-80 mt-0.5">Student picks N courses</div>
                   </button>
                 </div>
               </Field>
@@ -499,9 +493,9 @@ function AdminPackagesCenterPage() {
                     value={nChoiceCount}
                     onChange={(e) => setNChoiceCount(Math.max(1, Number(e.target.value) || 1))}
                     placeholder="3"
-                    className="w-full rounded-xl bg-black/60 border border-white/15 px-3.5 py-2.5 text-sm outline-none focus:border-amber-400"
+                    className="w-full rounded-xl bg-card border border-border px-3.5 py-2.5 text-sm outline-none focus:border-primary"
                   />
-                  <div className="text-[10px] text-white/40 mt-1">
+                  <div className="text-xs text-muted-foreground mt-1">
                     Student will be prompted to pick this many items before checkout.
                   </div>
                 </Field>
@@ -513,10 +507,10 @@ function AdminPackagesCenterPage() {
                   <button
                     type="button"
                     onClick={() => setNType("individual")}
-                    className={`p-2.5 rounded-xl border text-xs font-bold inline-flex items-center justify-center gap-1.5 ${
+                    className={`p-2.5 rounded-xl border text-xs font-semibold inline-flex items-center justify-center gap-1.5 ${
                       nType === "individual"
-                        ? "bg-amber-400 text-black border-amber-400"
-                        : "border-white/15 text-white/70 hover:bg-white/5"
+                        ? "bg-primary text-primary-foreground border-primary"
+                        : "border-border text-muted-foreground hover:bg-muted"
                     }`}
                   >
                     <User className="w-3.5 h-3.5" /> Individual (1 Seat)
@@ -524,10 +518,10 @@ function AdminPackagesCenterPage() {
                   <button
                     type="button"
                     onClick={() => setNType("group")}
-                    className={`p-2.5 rounded-xl border text-xs font-bold inline-flex items-center justify-center gap-1.5 ${
+                    className={`p-2.5 rounded-xl border text-xs font-semibold inline-flex items-center justify-center gap-1.5 ${
                       nType === "group"
-                        ? "bg-amber-400 text-black border-amber-400"
-                        : "border-white/15 text-white/70 hover:bg-white/5"
+                        ? "bg-primary text-primary-foreground border-primary"
+                        : "border-border text-muted-foreground hover:bg-muted"
                     }`}
                   >
                     <Users className="w-3.5 h-3.5" /> Group Seats
@@ -542,7 +536,7 @@ function AdminPackagesCenterPage() {
                     min={2}
                     value={nGroupSize}
                     onChange={(e) => setNGroupSize(Math.max(2, Number(e.target.value) || 2))}
-                    className="w-full rounded-xl bg-black/60 border border-white/15 px-3.5 py-2.5 text-sm outline-none focus:border-amber-400"
+                    className="w-full rounded-xl bg-card border border-border px-3.5 py-2.5 text-sm outline-none focus:border-primary"
                   />
                 </Field>
               )}
@@ -554,13 +548,13 @@ function AdminPackagesCenterPage() {
                     value={nImageUrl}
                     onChange={(e) => setNImageUrl(e.target.value)}
                     placeholder="https://... or /assets/... (shown on package card)"
-                    className="flex-1 rounded-xl bg-black/60 border border-white/15 px-3.5 py-2.5 text-sm outline-none focus:border-amber-400"
+                    className="flex-1 rounded-xl bg-card border border-border px-3.5 py-2.5 text-sm outline-none focus:border-primary"
                   />
                   {nImageUrl && (
                     <img
                       src={nImageUrl}
                       alt="preview"
-                      className="w-11 h-11 rounded-lg object-cover border border-white/20 shrink-0"
+                      className="w-11 h-11 rounded-lg object-cover border border-border shrink-0"
                       onError={(e) => ((e.target as HTMLElement).style.display = "none")}
                     />
                   )}
@@ -574,7 +568,7 @@ function AdminPackagesCenterPage() {
                   onChange={(e) => setNDesc(e.target.value)}
                   rows={2}
                   placeholder="Describe what value students get from this package..."
-                  className="w-full rounded-xl bg-black/60 border border-white/15 px-3.5 py-2 text-sm outline-none focus:border-amber-400"
+                  className="w-full rounded-xl bg-card border border-border px-3.5 py-2 text-sm outline-none focus:border-primary"
                 />
               </Field>
 
@@ -585,23 +579,23 @@ function AdminPackagesCenterPage() {
                   onChange={(e) => setNNotes(e.target.value)}
                   rows={2}
                   placeholder="e.g. Valid for full 2026/2027 academic year · Includes all updates & questions"
-                  className="w-full rounded-xl bg-black/60 border border-white/15 px-3.5 py-2 text-sm outline-none focus:border-amber-400"
+                  className="w-full rounded-xl bg-card border border-border px-3.5 py-2 text-sm outline-none focus:border-primary"
                 />
               </Field>
             </div>
 
-            <div className="mt-6 pt-4 border-t border-white/10 flex items-center justify-end gap-3">
+            <div className="mt-6 pt-4 border-t border-border flex items-center justify-end gap-3">
               <button
                 type="button"
                 onClick={() => setShowNew(false)}
-                className="rounded-xl px-4 py-2.5 text-xs font-semibold text-white/70 hover:bg-white/5 transition-colors"
+                className="rounded-xl px-4 py-2.5 text-xs font-semibold text-muted-foreground hover:bg-muted transition-colors"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={handleCreate}
-                className="inline-flex items-center gap-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-black font-extrabold px-6 py-2.5 text-sm shadow-lg shadow-amber-400/20 transition-all"
+                className="inline-flex items-center gap-2 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-bold px-6 py-2.5 text-sm shadow-lg transition-all"
               >
                 <Save className="w-4 h-4" /> Create Draft Package
               </button>
@@ -616,7 +610,7 @@ function AdminPackagesCenterPage() {
               { id: "all", label: "All" },
               { id: "published", label: "Published" },
               { id: "draft", label: "Drafts" },
-              { id: "discounted", label: "Discounts & Offers 🔥" },
+              { id: "discounted", label: "Discounts & Offers" },
               { id: "choice", label: "Student Choice" },
             ].map((tab) => (
               <button
@@ -624,8 +618,8 @@ function AdminPackagesCenterPage() {
                 onClick={() => setStatusFilter(tab.id as any)}
                 className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors ${
                   statusFilter === tab.id
-                    ? "bg-white text-black font-bold shadow"
-                    : "bg-zinc-900 border border-white/10 text-white/60 hover:text-white"
+                    ? "bg-primary text-primary-foreground font-semibold shadow"
+                    : "bg-card border border-border text-muted-foreground hover:text-foreground"
                 }`}
               >
                 {tab.label}
@@ -633,8 +627,8 @@ function AdminPackagesCenterPage() {
             ))}
           </div>
 
-          <div className="flex items-center rounded-xl border border-white/15 bg-zinc-900 px-3 py-2 gap-2 w-full sm:w-72">
-            <Search className="w-4 h-4 text-white/40 shrink-0" />
+          <div className="flex items-center rounded-xl border border-border bg-card px-3 py-2 gap-2 w-full sm:w-72">
+            <Search className="w-4 h-4 text-muted-foreground shrink-0" />
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
@@ -642,7 +636,7 @@ function AdminPackagesCenterPage() {
               className="w-full bg-transparent text-xs outline-none placeholder-white/30"
             />
             {query && (
-              <button onClick={() => setQuery("")} className="text-white/40 hover:text-white">
+              <button onClick={() => setQuery("")} className="text-muted-foreground hover:text-foreground">
                 <X className="w-3.5 h-3.5" />
               </button>
             )}
@@ -651,14 +645,14 @@ function AdminPackagesCenterPage() {
 
         {/* Packages List */}
         {loading ? (
-          <div className="text-center py-20 text-white/40 text-sm">
-            <Loader2 className="w-5 h-5 animate-spin inline mr-2 text-amber-400" /> Loading packages...
+          <div className="text-center py-20 text-muted-foreground text-sm">
+            <Loader2 className="w-5 h-5 animate-spin inline mr-2 text-amber-700" /> Loading packages...
           </div>
         ) : filtered.length === 0 ? (
-          <div className="rounded-3xl border border-white/10 bg-zinc-900/30 p-12 text-center">
-            <PackageIcon className="w-12 h-12 mx-auto text-white/20 mb-3" />
-            <h3 className="text-base font-bold text-white/80">No packages found</h3>
-            <p className="text-xs text-white/40 mt-1 max-w-sm mx-auto">
+          <div className="rounded-2xl border border-border bg-card p-12 text-center">
+            <PackageIcon className="w-12 h-12 mx-auto text-muted-foreground mb-3" />
+            <h3 className="text-base font-semibold text-foreground">No packages found</h3>
+            <p className="text-xs text-muted-foreground mt-1 max-w-sm mx-auto">
               {packages.length === 0
                 ? "No packages have been created yet. Click 'New Package' to build your first bundle."
                 : "No packages match the current filter or search criteria."}
@@ -666,7 +660,7 @@ function AdminPackagesCenterPage() {
             {packages.length === 0 && (
               <button
                 onClick={() => setShowNew(true)}
-                className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-amber-400 text-black font-bold text-xs px-4 py-2"
+                className="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-primary text-primary-foreground font-semibold text-xs px-4 py-2"
               >
                 <Plus className="w-3.5 h-3.5" /> Create first package
               </button>
@@ -691,50 +685,50 @@ function AdminPackagesCenterPage() {
                   key={p.id}
                   className={`rounded-2xl border transition-all ${
                     expanded
-                      ? "border-amber-400/40 bg-zinc-900/90 shadow-xl"
-                      : "border-white/10 bg-zinc-900/50 hover:border-white/20"
+                      ? "border-amber-200 bg-card shadow-xl"
+                      : "border-border bg-card hover:border-foreground/30"
                   }`}
                 >
                   <div className="flex items-center gap-3.5 p-4 flex-wrap sm:flex-nowrap">
                     {/* Expand toggle */}
                     <button
                       onClick={() => setExpandedId(expanded ? null : p.id)}
-                      className="w-8 h-8 rounded-lg hover:bg-white/10 flex items-center justify-center text-white/60 shrink-0"
+                      className="w-8 h-8 rounded-lg hover:bg-muted flex items-center justify-center text-muted-foreground shrink-0"
                     >
                       {expanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
                     </button>
 
                     {/* Thumbnail */}
-                    <div className="w-12 h-12 rounded-xl overflow-hidden bg-black/60 border border-white/10 shrink-0 flex items-center justify-center relative">
+                    <div className="w-12 h-12 rounded-xl overflow-hidden bg-muted border border-border shrink-0 flex items-center justify-center relative">
                       {p.image_url ? (
                         <img src={p.image_url} alt={p.name} className="w-full h-full object-cover" />
                       ) : (
-                        <PackageIcon className="w-5 h-5 text-amber-400/80" />
+                        <PackageIcon className="w-5 h-5 text-amber-700" />
                       )}
                     </div>
 
                     {/* Details */}
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="font-bold text-sm text-white truncate">{p.name}</span>
+                        <span className="font-semibold text-sm text-foreground truncate">{p.name}</span>
                         {p.badge_text && (
-                          <span className="inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md bg-rose-500/20 text-rose-300 border border-rose-500/30">
+                          <span className="inline-flex items-center gap-1 text-xs font-bold first-letter:uppercase px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-200">
                             <Flame className="w-2.5 h-2.5" /> {p.badge_text}
                           </span>
                         )}
                         {!p.published && (
-                          <span className="text-[10px] uppercase tracking-widest font-bold text-amber-400/90 bg-amber-400/10 px-2 py-0.5 rounded border border-amber-400/20">
+                          <span className="text-xs first-letter:uppercase font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
                             Draft
                           </span>
                         )}
                         {p.selection_mode === "student_choice" && (
-                          <span className="text-[10px] uppercase tracking-wider font-bold text-sky-400 bg-sky-400/10 px-2 py-0.5 rounded border border-sky-400/20">
+                          <span className="text-xs first-letter:uppercase font-semibold text-primary bg-primary/10 px-2 py-0.5 rounded border border-primary/30">
                             Pick Any {p.choice_count || 3}
                           </span>
                         )}
                       </div>
 
-                      <div className="flex items-center gap-2 text-[11px] text-white/50 mt-1 flex-wrap">
+                      <div className="flex items-center gap-2 text-xs text-muted-foreground mt-1 flex-wrap">
                         <span>{p.package_type === "group" ? `Group (${p.group_size} seats)` : "Individual"}</span>
                         <span>•</span>
                         <span>{p.package_kind || "courses"}</span>
@@ -748,11 +742,11 @@ function AdminPackagesCenterPage() {
                         )}
                         <span>•</span>
                         {p.paddle_price_id ? (
-                          <span className="text-emerald-400 font-mono text-[10px] flex items-center gap-1">
+                          <span className="text-emerald-700 font-mono text-xs flex items-center gap-1">
                             <CheckCircle2 className="w-3 h-3" /> Paddle Synced
                           </span>
                         ) : (
-                          <span className="text-amber-400 text-[10px] flex items-center gap-1">
+                          <span className="text-amber-700 text-xs flex items-center gap-1">
                             <AlertCircle className="w-3 h-3" /> No Paddle Price
                           </span>
                         )}
@@ -762,17 +756,17 @@ function AdminPackagesCenterPage() {
                     {/* Price & Discounts */}
                     <div className="text-right shrink-0">
                       <div className="flex items-baseline gap-1.5 justify-end">
-                        <span className="font-serif text-xl font-bold text-white tabular-nums">
+                        <span className="text-xl font-semibold text-foreground tabular-nums">
                           ${Number(p.price).toFixed(0)}
                         </span>
                         {hasDiscount && (
-                          <span className="text-xs text-white/40 line-through tabular-nums font-serif">
+                          <span className="text-xs text-muted-foreground line-through tabular-nums">
                             ${Number(p.original_price).toFixed(0)}
                           </span>
                         )}
                       </div>
                       {hasDiscount && (
-                        <div className="text-[10px] text-rose-400 font-bold">
+                        <div className="text-xs text-rose-700 font-semibold">
                           Save {discountPct}%
                         </div>
                       )}
@@ -785,8 +779,8 @@ function AdminPackagesCenterPage() {
                       title={p.published ? "Unpublish (Make Draft)" : "Publish (Make Public)"}
                       className={`w-9 h-9 rounded-xl flex items-center justify-center transition-colors shrink-0 ${
                         p.published
-                          ? "bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30 border border-emerald-500/40"
-                          : "bg-white/5 text-white/40 hover:bg-white/10 border border-white/10"
+                          ? "bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200"
+                          : "bg-card text-muted-foreground hover:bg-muted border border-border"
                       }`}
                     >
                       {p.published ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
@@ -797,7 +791,7 @@ function AdminPackagesCenterPage() {
                       onClick={() => handleDelete(p.id)}
                       disabled={busyId === p.id}
                       title="Delete package"
-                      className="w-9 h-9 rounded-xl flex items-center justify-center text-rose-300 hover:bg-rose-500/15 border border-rose-500/20 transition-colors shrink-0"
+                      className="w-9 h-9 rounded-xl flex items-center justify-center text-rose-700 hover:bg-rose-100 border border-rose-200 transition-colors shrink-0"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -957,11 +951,11 @@ function PackageEditor({
   }
 
   return (
-    <div className="bg-black/60 p-5 md:p-6 grid grid-cols-1 lg:grid-cols-2 gap-6 border-t border-white/10">
+    <div className="bg-muted p-5 md:p-6 grid grid-cols-1 lg:grid-cols-2 gap-6 border-t border-border">
       {/* LEFT COLUMN: DETAILS, IMAGES, BADGES */}
       <div className="space-y-4">
         <div className="flex items-center justify-between">
-          <h4 className="text-xs uppercase tracking-widest font-bold text-amber-400">
+          <h4 className="text-xs first-letter:uppercase font-semibold text-amber-700">
             Package Presentation & Details
           </h4>
         </div>
@@ -970,7 +964,7 @@ function PackageEditor({
           <input
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="w-full rounded-xl bg-black/60 border border-white/15 px-3 py-2 text-sm outline-none focus:border-amber-400"
+            className="w-full rounded-xl bg-card border border-border px-3 py-2 text-sm outline-none focus:border-primary"
           />
         </Field>
 
@@ -979,7 +973,7 @@ function PackageEditor({
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             rows={2}
-            className="w-full rounded-xl bg-black/60 border border-white/15 px-3 py-2 text-sm outline-none focus:border-amber-400"
+            className="w-full rounded-xl bg-card border border-border px-3 py-2 text-sm outline-none focus:border-primary"
           />
         </Field>
 
@@ -989,13 +983,13 @@ function PackageEditor({
               value={imageUrl}
               onChange={(e) => setImageUrl(e.target.value)}
               placeholder="https://... or /assets/..."
-              className="flex-1 rounded-xl bg-black/60 border border-white/15 px-3 py-2 text-sm outline-none focus:border-amber-400"
+              className="flex-1 rounded-xl bg-card border border-border px-3 py-2 text-sm outline-none focus:border-primary"
             />
             {imageUrl && (
               <img
                 src={imageUrl}
                 alt="preview"
-                className="w-10 h-10 rounded-lg object-cover border border-white/20 shrink-0"
+                className="w-10 h-10 rounded-lg object-cover border border-border shrink-0"
                 onError={(e) => ((e.target as HTMLElement).style.display = "none")}
               />
             )}
@@ -1011,8 +1005,8 @@ function PackageEditor({
                 onClick={() => setBadgeText(b.value)}
                 className={`px-2 py-1 text-xs rounded-lg border transition-colors ${
                   badgeText === b.value
-                    ? "bg-amber-400 text-black border-amber-400 font-bold"
-                    : "border-white/15 text-white/70 hover:bg-white/5"
+                    ? "bg-primary text-primary-foreground border-primary font-semibold"
+                    : "border-border text-muted-foreground hover:bg-muted"
                 }`}
               >
                 {b.label}
@@ -1022,8 +1016,8 @@ function PackageEditor({
           <input
             value={badgeText}
             onChange={(e) => setBadgeText(e.target.value)}
-            placeholder="e.g. Hot Offer 🔥 or Limited Time ⏳"
-            className="w-full rounded-xl bg-black/60 border border-white/15 px-3 py-2 text-xs outline-none focus:border-amber-400"
+            placeholder="e.g. Hot Offer or Limited Time "
+            className="w-full rounded-xl bg-card border border-border px-3 py-2 text-xs outline-none focus:border-primary"
           />
         </Field>
 
@@ -1033,20 +1027,20 @@ function PackageEditor({
             onChange={(e) => setNotes(e.target.value)}
             rows={2}
             placeholder="Special notes displayed to buyer on the package card..."
-            className="w-full rounded-xl bg-black/60 border border-white/15 px-3 py-2 text-sm outline-none focus:border-amber-400"
+            className="w-full rounded-xl bg-card border border-border px-3 py-2 text-sm outline-none focus:border-primary"
           />
         </Field>
 
         {/* PRICING & DISCOUNTS */}
-        <div className="p-4 rounded-xl border border-white/10 bg-zinc-900/60 space-y-3">
-          <div className="text-xs uppercase tracking-widest font-bold text-amber-400">Pricing & Discount Engine</div>
+        <div className="p-4 rounded-xl border border-border bg-card space-y-3">
+          <div className="text-xs first-letter:uppercase font-semibold text-amber-700">Pricing & Discount Engine</div>
           <div className="grid grid-cols-2 gap-3">
             <Field label="Sale Price (USD)">
               <input
                 value={price}
                 onChange={(e) => setPrice(e.target.value)}
                 inputMode="decimal"
-                className="w-full rounded-xl bg-black/60 border border-white/15 px-3 py-2 text-sm font-serif"
+                className="w-full rounded-xl bg-muted border border-border px-3 py-2 text-sm"
               />
             </Field>
             <Field label="Original Price (Strikethrough)">
@@ -1055,27 +1049,27 @@ function PackageEditor({
                 onChange={(e) => setOriginalPrice(e.target.value)}
                 placeholder="Optional"
                 inputMode="decimal"
-                className="w-full rounded-xl bg-black/60 border border-white/15 px-3 py-2 text-sm font-serif"
+                className="w-full rounded-xl bg-muted border border-border px-3 py-2 text-sm"
               />
             </Field>
           </div>
           {hasDiscount && (
-            <div className="text-xs text-rose-400 font-bold flex items-center gap-1.5">
+            <div className="text-xs text-rose-700 font-semibold flex items-center gap-1.5">
               <Percent className="w-3.5 h-3.5" /> Shows active discount: {discountPct}% OFF (${Number(originalPrice) - Number(price)} savings)
             </div>
           )}
         </div>
 
         {/* PADDLE PAYMENT INTEGRATION */}
-        <div className="p-4 rounded-xl border border-white/10 bg-zinc-900/60 space-y-3">
+        <div className="p-4 rounded-xl border border-border bg-card space-y-3">
           <div className="flex items-center justify-between">
-            <div className="text-xs uppercase tracking-widest font-bold text-sky-400">Paddle Integration</div>
+            <div className="text-xs first-letter:uppercase font-semibold text-primary">Paddle Integration</div>
             {paddlePriceId ? (
-              <span className="text-[10px] text-emerald-400 font-bold bg-emerald-500/15 px-2 py-0.5 rounded border border-emerald-500/30">
+              <span className="text-xs text-emerald-700 font-semibold bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
                 Connected ✓
               </span>
             ) : (
-              <span className="text-[10px] text-amber-400 font-bold bg-amber-500/15 px-2 py-0.5 rounded border border-amber-500/30">
+              <span className="text-xs text-amber-700 font-semibold bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
                 Not Connected
               </span>
             )}
@@ -1086,13 +1080,13 @@ function PackageEditor({
                 value={paddlePriceId}
                 onChange={(e) => setPaddlePriceId(e.target.value)}
                 placeholder="e.g. pri_01j..."
-                className="flex-1 rounded-xl bg-black/60 border border-white/15 px-3 py-2 text-xs font-mono"
+                className="flex-1 rounded-xl bg-muted border border-border px-3 py-2 text-xs font-mono"
               />
               <button
                 type="button"
                 disabled={syncingPaddle || Number(price) <= 0}
                 onClick={handleSyncPaddle}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-black font-bold px-3 py-2 text-xs disabled:opacity-50 shrink-0"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-semibold px-3 py-2 text-xs disabled:opacity-50 shrink-0"
               >
                 {syncingPaddle ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <RefreshCw className="w-3.5 h-3.5" />}
                 Sync Paddle
@@ -1104,7 +1098,7 @@ function PackageEditor({
         <button
           disabled={saving}
           onClick={saveMeta}
-          className="inline-flex items-center gap-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-black font-extrabold px-5 py-2.5 text-xs shadow-md transition-all disabled:opacity-50"
+          className="inline-flex items-center gap-2 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-bold px-5 py-2.5 text-xs shadow-md transition-all disabled:opacity-50"
         >
           <Save className="w-3.5 h-3.5" /> Save Details & Pricing
         </button>
@@ -1113,10 +1107,10 @@ function PackageEditor({
       {/* RIGHT COLUMN: COURSES & SELECTION STRATEGY */}
       <div className="space-y-4">
         <div className="flex items-center justify-between">
-          <h4 className="text-xs uppercase tracking-widest font-bold text-amber-400">
+          <h4 className="text-xs first-letter:uppercase font-semibold text-amber-700">
             Bundled Courses & Strategy
           </h4>
-          <span className="text-[11px] text-white/50">{picked.length} item(s) in bundle</span>
+          <span className="text-xs text-muted-foreground">{picked.length} item(s) in bundle</span>
         </div>
 
         {/* Mode switcher */}
@@ -1124,52 +1118,52 @@ function PackageEditor({
           <button
             type="button"
             onClick={() => setSelectionMode("fixed")}
-            className={`p-2.5 rounded-xl border text-xs font-bold text-left transition-colors ${
+            className={`p-2.5 rounded-xl border text-xs font-semibold text-left transition-colors ${
               selectionMode === "fixed"
-                ? "bg-amber-400 text-black border-amber-400"
-                : "border-white/15 text-white/70 hover:bg-white/5"
+                ? "bg-primary text-primary-foreground border-primary"
+                : "border-border text-muted-foreground hover:bg-muted"
             }`}
           >
             <div>Fixed Bundle</div>
-            <div className="text-[10px] font-normal opacity-80">All items granted upon purchase</div>
+            <div className="text-xs font-normal opacity-80">All items granted upon purchase</div>
           </button>
           <button
             type="button"
             onClick={() => setSelectionMode("student_choice")}
-            className={`p-2.5 rounded-xl border text-xs font-bold text-left transition-colors ${
+            className={`p-2.5 rounded-xl border text-xs font-semibold text-left transition-colors ${
               selectionMode === "student_choice"
-                ? "bg-amber-400 text-black border-amber-400"
-                : "border-white/15 text-white/70 hover:bg-white/5"
+                ? "bg-primary text-primary-foreground border-primary"
+                : "border-border text-muted-foreground hover:bg-muted"
             }`}
           >
             <div>Student Choice</div>
-            <div className="text-[10px] font-normal opacity-80">Student selects items at checkout</div>
+            <div className="text-xs font-normal opacity-80">Student selects items at checkout</div>
           </button>
         </div>
 
         {selectionMode === "student_choice" && (
-          <div className="p-3 rounded-xl border border-sky-400/30 bg-sky-500/10 text-xs text-sky-200 flex items-center justify-between gap-3">
+          <div className="p-3 rounded-xl border border-primary/30 bg-primary/10 text-xs text-primary flex items-center justify-between gap-3">
             <div>
-              <span className="font-bold">Student Choice Mode:</span> Student will pick from eligible items.
+              <span className="font-semibold">Student Choice Mode:</span> Student will pick from eligible items.
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-[11px] uppercase tracking-wider font-bold">Pick Count:</span>
+              <span className="text-xs first-letter:uppercase font-semibold">Pick Count:</span>
               <input
                 type="number"
                 min={1}
                 max={20}
                 value={choiceCount}
                 onChange={(e) => setChoiceCount(Math.max(1, Number(e.target.value) || 1))}
-                className="w-16 rounded-lg bg-black/60 border border-sky-400/40 px-2 py-1 text-center font-bold text-white text-xs"
+                className="w-16 rounded-lg bg-muted border border-primary/30 px-2 py-1 text-center font-semibold text-foreground text-xs"
               />
             </div>
           </div>
         )}
 
         {/* Configured Courses List */}
-        <div className="rounded-xl border border-white/10 bg-black/40 max-h-80 overflow-y-auto divide-y divide-white/5">
+        <div className="rounded-xl border border-border bg-muted max-h-80 overflow-y-auto divide-y divide-border">
           {picked.length === 0 ? (
-            <div className="px-4 py-8 text-center text-xs text-white/40">
+            <div className="px-4 py-8 text-center text-xs text-muted-foreground">
               No courses configured yet. Pick courses from below to add them to this package.
             </div>
           ) : (
@@ -1178,18 +1172,18 @@ function PackageEditor({
               if (!c) return null;
               const isLectures = c.kind === "lectures";
               return (
-                <div key={p.courseId} className="flex items-start gap-3 p-3 hover:bg-white/[0.02]">
-                  <div className="grid place-items-center w-6 h-6 rounded-md bg-amber-400/15 text-amber-400 shrink-0 mt-0.5">
+                <div key={p.courseId} className="flex items-start gap-3 p-3 hover:bg-muted">
+                  <div className="grid place-items-center w-6 h-6 rounded-md bg-amber-50 text-amber-700 shrink-0 mt-0.5">
                     <Check className="w-3.5 h-3.5" />
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-1.5 flex-wrap">
-                      <span className="text-xs font-bold text-white truncate">{c.title}</span>
-                      <span className="text-[9px] uppercase tracking-widest px-1.5 py-0.5 rounded bg-white/10 text-white/60">
+                      <span className="text-xs font-semibold text-foreground truncate">{c.title}</span>
+                      <span className="text-xs first-letter:uppercase px-1.5 py-0.5 rounded bg-muted text-muted-foreground">
                         Year {c.year}
                       </span>
                       {isLectures && (
-                        <span className="text-[9px] uppercase tracking-widest px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-300">
+                        <span className="text-xs first-letter:uppercase px-1.5 py-0.5 rounded bg-primary/10 text-primary">
                           Lectures
                         </span>
                       )}
@@ -1202,12 +1196,12 @@ function PackageEditor({
                         )
                       }
                       placeholder="Optional note for this item (e.g. Includes midterm + final)"
-                      className="mt-1.5 w-full bg-transparent border-b border-white/10 focus:border-amber-400 text-xs py-0.5 outline-none text-white/80 placeholder-white/25"
+                      className="mt-1.5 w-full bg-transparent border-b border-border focus:border-primary text-xs py-0.5 outline-none text-foreground placeholder-white/25"
                     />
                   </div>
                   <button
                     onClick={() => setPicked((cur) => cur.filter((x) => x.courseId !== p.courseId))}
-                    className="w-7 h-7 rounded-lg hover:bg-rose-500/20 text-rose-400 flex items-center justify-center shrink-0"
+                    className="w-7 h-7 rounded-lg hover:bg-rose-100 text-rose-700 flex items-center justify-center shrink-0"
                   >
                     <X className="w-3.5 h-3.5" />
                   </button>
@@ -1220,7 +1214,7 @@ function PackageEditor({
         {/* Add more courses */}
         {available.length > 0 && (
           <div className="space-y-2">
-            <div className="text-[10px] uppercase tracking-widest text-white/40 font-bold">
+            <div className="text-xs first-letter:uppercase text-muted-foreground font-semibold">
               Add Course or Lecture Course to Bundle
             </div>
             <div className="flex gap-2">
@@ -1228,7 +1222,7 @@ function PackageEditor({
                 value={courseSearch}
                 onChange={(e) => setCourseSearch(e.target.value)}
                 placeholder="Search available courses..."
-                className="flex-1 rounded-xl bg-black/60 border border-white/15 px-3 py-1.5 text-xs outline-none focus:border-amber-400"
+                className="flex-1 rounded-xl bg-card border border-border px-3 py-1.5 text-xs outline-none focus:border-primary"
               />
             </div>
             <select
@@ -1237,7 +1231,7 @@ function PackageEditor({
                 if (!e.target.value) return;
                 setPicked([...picked, { courseId: e.target.value, note: null }]);
               }}
-              className="w-full rounded-xl bg-black/60 border border-white/15 px-3 py-2 text-xs outline-none focus:border-amber-400"
+              className="w-full rounded-xl bg-card border border-border px-3 py-2 text-xs outline-none focus:border-primary"
             >
               <option value="">Select course to add...</option>
               {available.map((c) => (
@@ -1252,7 +1246,7 @@ function PackageEditor({
         <button
           disabled={saving}
           onClick={saveCourses}
-          className="inline-flex items-center gap-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-black font-extrabold px-5 py-2.5 text-xs shadow-md transition-all disabled:opacity-50"
+          className="inline-flex items-center gap-2 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-bold px-5 py-2.5 text-xs shadow-md transition-all disabled:opacity-50"
         >
           <Save className="w-3.5 h-3.5" /> Save Bundled Courses
         </button>
@@ -1272,7 +1266,7 @@ function Field({
 }) {
   return (
     <label className={`block ${className ?? ""}`}>
-      <div className="text-[10px] uppercase tracking-widest text-white/50 font-bold mb-1.5">
+      <div className="text-xs first-letter:uppercase text-muted-foreground font-semibold mb-1.5">
         {label}
       </div>
       {children}

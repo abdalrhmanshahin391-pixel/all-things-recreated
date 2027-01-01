@@ -1,4 +1,4 @@
-/** Every word of the pages the side bar opens: all courses, my notes, profile, read with answers. */
+/** Every word of the pages the side bar opens: all courses, my notes, profile, study mode. */
 const plural = (n: number, one: string, many = `${one}s`) =>
   `${n.toLocaleString("en-US")} ${n === 1 ? one : many}`;
 
@@ -137,33 +137,19 @@ export const PROFILE = {
   billingFailed: "Could not open billing. Try again.",
 };
 
-export const READ = {
-  title: "Read with answers",
-  text: "Every question with its answer already marked. Cover the answers when you want to try yourself.",
-  cover: "Cover the answers",
-  covered: "Answers covered",
-  topics: "Topics",
+export const STUDY = {
+  title: "Study mode",
+  topic: "Topic",
   topicOf: (i: number, n: number) => `Topic ${i} of ${n}`,
-  questions: (n: number) => plural(n, "question"),
-  answer: "Show the answer",
-  marked: "Right answer",
-  explain: "Why",
-  hide: "Hide",
-  noExplanation: "This question has no explanation yet.",
-  several: "More than one answer is right.",
-  answerIs: (letters: string) => `Answer ${letters}`,
   practise: "Practise this topic",
   next: "Next topic",
-  previous: "Previous topic",
   edit: "Edit these questions",
-  challenge: "Kept for the course challenge until you finish it.",
-  noTopics: "This course has no questions to read yet.",
+  noTopics: "This course has no questions to study yet.",
   empty:
-    "There is nothing to read in this topic. It may be empty, or not open on your account yet.",
+    "There is nothing to study in this topic. It may be empty, or not open on your account yet.",
   toCourse: "Back to the course",
   failed: "The questions could not be loaded. Check your connection.",
-  retry: "Try again",
-  signIn: "Sign in to read this course with its answers.",
+  signIn: "Sign in to study this course.",
   signInButton: "Sign in",
   loading: "Opening the questions",
 };
