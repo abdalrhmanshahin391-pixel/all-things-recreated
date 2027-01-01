@@ -195,6 +195,32 @@ export async function driveUploadBytes(opts: {
   return j.id;
 }
 
+/** One page of the files in this Drive, by name. */
+export async function driveListNames(page: string | null) {
+  const q = encodeURIComponent("trashed = false and mimeType != 'application/vnd.google-apps.folder'");
+  const fields = encodeURIComponent("nextPageToken,files(id,name,capabilities(canRename))");
+  const j = await driveJson<{
+    nextPageToken?: string;
+    files?: Array<{ id: string; name: string; capabilities?: { canRename?: boolean } }>;
+  }>(
+    `/drive/v3/files?q=${q}&fields=${fields}&pageSize=1000&supportsAllDrives=true&includeItemsFromAllDrives=true` +
+      (page ? `&pageToken=${encodeURIComponent(page)}` : ""),
+  );
+  return {
+    files: (j.files ?? []).map((f) => ({ id: f.id, name: f.name, canRename: f.capabilities?.canRename !== false })),
+    next: j.nextPageToken ?? null,
+  };
+}
+
+/** Changes only the name: the file, its links and who can open it stay as they are. */
+export async function driveRename(fileId: string, name: string) {
+  await driveJson(`/drive/v3/files/${encodeURIComponent(fileId)}?fields=id&supportsAllDrives=true`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json; charset=UTF-8" },
+    body: JSON.stringify({ name }),
+  });
+}
+
 export async function driveAbout() {
   const j = await driveJson<{ storageQuota?: { limit?: string; usage?: string; usageInDrive?: string }; user?: { emailAddress?: string } }>(
     `/drive/v3/about?fields=storageQuota,user(emailAddress)`,

@@ -36,7 +36,13 @@ import {
   firstClosed,
   type AquaResource,
 } from "@/lib/committee-aqua";
-import { uploadFileToDrive, removeDriveFile, type DriveUploadPhase } from "@/lib/committee-drive";
+import {
+  nameDriveFile,
+  removeDriveFile,
+  uploadFileToDrive,
+  type DriveUploadPhase,
+} from "@/lib/committee-drive";
+import { driveNameFor } from "@/lib/drive-names";
 import { touchCommitteeSnapshot } from "@/lib/committee-snapshot-touch";
 import { sendAquaToQa } from "@/lib/aqua-review.functions";
 import {
@@ -817,7 +823,7 @@ function SummaryDialog({
         setPhase("uploading");
         drive = await uploadFileToDrive(file, {
           categoryId,
-          fileName: file.name,
+          fileName: driveNameFor(title, file.name),
           onProgress: setPct,
           onPhase: setPhase,
         });
@@ -859,6 +865,8 @@ function SummaryDialog({
         if (drive?.fileId) await removeDriveFile(drive.fileId);
         throw new Error(explainAquaError(error));
       }
+      if (editing?.drive_file_id && !drive && title.trim() !== editing.title)
+        void nameDriveFile(editing.id);
       // the file this one replaced is not needed any more (unless another place still uses it)
       if (drive && editing?.drive_file_id) {
         const { count } = await supabase

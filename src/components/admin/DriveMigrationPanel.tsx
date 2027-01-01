@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { HardDriveUpload, RefreshCw, CheckCircle2, AlertTriangle } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { uploadFileToDrive } from "@/lib/committee-drive";
+import { driveNameFor } from "@/lib/drive-names";
 import { driveAccountStatus } from "@/lib/committee-drive.functions";
 
 type Row = {
@@ -77,7 +78,7 @@ export function DriveMigrationPanel() {
         const res = await fetch(signed.data.signedUrl);
         if (!res.ok) throw new Error(`download failed (${res.status})`);
         const blob = await res.blob();
-        const name = path.split("/").pop() || `${first.title}.pdf`;
+        const name = driveNameFor(first.title, path);
         const drive = await uploadFileToDrive(blob, {
           categoryId: first.category_id,
           fileName: name,

@@ -77,7 +77,13 @@ import {
   yearLine,
 } from "@/components/committee/parts";
 import { SubjectTop } from "@/components/committee/SubjectTop";
-import { uploadFileToDrive, removeDriveFile, type DriveUploadPhase } from "@/lib/committee-drive";
+import {
+  nameDriveFile,
+  removeDriveFile,
+  uploadFileToDrive,
+  type DriveUploadPhase,
+} from "@/lib/committee-drive";
+import { driveNameFor } from "@/lib/drive-names";
 import { touchCommitteeSnapshot } from "@/lib/committee-snapshot-touch";
 import { VideoModal } from "@/components/committee/VideoModal";
 import { useCommitteeVersion } from "@/lib/committee-version";
@@ -1456,7 +1462,7 @@ function ResourceForm({
       try {
         drive = await uploadFileToDrive(file, {
           categoryId: form.categoryId,
-          fileName: file.name,
+          fileName: driveNameFor(title, file.name),
           onProgress: setUploadPct,
           onPhase: setUploadPhase,
         });
@@ -1522,6 +1528,7 @@ function ResourceForm({
       setSaveErr(message);
       return toast.error(message);
     }
+    if (ed?.drive_file_id && !drive && title.trim() !== ed.title) void nameDriveFile(ed.id);
     setUploadPct(100);
     toast.success(ed ? "Updated" : "Added");
     if (!ed) {
@@ -1744,10 +1751,9 @@ function BulkUpload({
       setProgress({ done: i, total: files.length, current: f.name, percent: 0 });
       try {
         if (f.size > 1024 * 1024 * 1024) throw new Error("over 1 GB");
-        const safeName = f.name.replace(/[^\w.\-() ]+/g, "_").slice(-120);
         const drive = await uploadFileToDrive(f, {
           categoryId,
-          fileName: safeName,
+          fileName: driveNameFor(cleanTitleFromFilename(f.name), f.name),
           onProgress: (percent) =>
             setProgress({ done: i, total: files.length, current: f.name, percent }),
         });

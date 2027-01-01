@@ -1,4 +1,4 @@
-import { startDriveUpload, finishDriveUpload, uploadDriveBase64, deleteDriveFile } from "@/lib/committee-drive.functions";
+import { startDriveUpload, finishDriveUpload, uploadDriveBase64, deleteDriveFile, nameDriveFileOf } from "@/lib/committee-drive.functions";
 import { supabase } from "@/integrations/supabase/client";
 
 export type DriveFileResult = {
@@ -274,6 +274,15 @@ export async function uploadFileToDrive(
     })) as DriveFileResult;
     opts.onProgress?.(99);
     return res;
+  }
+}
+
+/** After a title was changed: the download gets the new name too. The title itself is already saved. */
+export async function nameDriveFile(resourceId: string) {
+  try {
+    await nameDriveFileOf({ data: { resourceId } });
+  } catch (e) {
+    console.warn("The file in Google Drive kept its old name", e);
   }
 }
 
