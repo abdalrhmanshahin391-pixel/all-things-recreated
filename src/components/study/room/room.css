@@ -42,7 +42,8 @@
   content-visibility: visible;
 }
 /* No weight, so that the pages' own files win whichever of them the browser reads first. */
-:where(.sr) :where(h1, h2, h3, p, ul, ol, dl, dd) {
+/* What is in .sr-shared (the challenge) brings its own spaces. */
+:where(.sr) :where(h1, h2, h3, p, ul, ol, dl, dd):where(:not(.sr-shared *)) {
   margin: 0;
   padding: 0;
 }
@@ -782,6 +783,46 @@
   font-weight: 600;
   letter-spacing: 0;
   white-space: nowrap;
+}
+.sr-shared {
+  max-width: 768px;
+  margin-inline: auto;
+}
+.sr-trophy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  padding: 20px;
+  border: 1px solid var(--sr-line);
+  border-radius: 16px;
+  background: var(--t-card);
+}
+.sr-trophy > svg {
+  flex: none;
+  color: var(--t-flag);
+}
+.sr-trophy > div {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+.sr-trophy h2 {
+  font-size: 20px;
+  line-height: 1.25;
+}
+.sr-trophy p {
+  margin-top: 4px;
+  color: var(--sr-muted);
+  font-size: 15px;
+  line-height: 1.45;
+}
+@media (max-width: 560px) {
+  .sr-trophy > div {
+    flex-basis: calc(100% - 42px);
+  }
+  .sr-trophy > .sr-btn {
+    width: 100%;
+  }
 }
 .sr-challenge {
   display: inline-flex;

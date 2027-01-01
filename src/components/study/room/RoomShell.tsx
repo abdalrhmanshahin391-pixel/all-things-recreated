@@ -11,6 +11,7 @@ import {
   NotebookPen,
   Plus,
   Sun,
+  Trophy,
   UserRound,
   X,
 } from "lucide-react";
@@ -21,20 +22,24 @@ import { useLang } from "@/components/LanguageProvider";
 import { useTheme } from "@/components/ThemeProvider";
 import { supabase } from "@/integrations/supabase/client";
 import { ROOM } from "@/components/study/room/copy";
+import { CHALLENGE } from "@/components/study/room/menu-copy";
 import "@/components/study/room/room.css";
 
 export type RoomPlace =
-  "dashboard" | "courses" | "notes" | "profile" | "overview" | "new" | "session";
+  "dashboard" | "courses" | "notes" | "profile" | "overview" | "new" | "session" | "challenge";
 
 /** The frame around the dashboard, the pages of its menu and the course pages: a side bar, or a top bar on a phone. */
 export function RoomShell({
   place,
   course,
+  challenge,
   paper,
   children,
 }: {
   place: RoomPlace;
   course?: { id: string; title: string };
+  /** The course's challenge in the menu: its page for a student, its dashboard (what this does) for an admin. */
+  challenge?: "page" | (() => void);
   /** The home page's paper behind the page (front.css), and which stains it has. */
   paper?: "courses";
   children: ReactNode;
@@ -109,6 +114,30 @@ export function RoomShell({
             <Plus size={19} aria-hidden="true" />
             {c.newSession}
           </Link>
+          {challenge === "page" && (
+            <Link
+              to="/courses/$courseId/challenge"
+              params={{ courseId: course.id }}
+              aria-current={here("challenge")}
+              onClick={close}
+            >
+              <Trophy size={19} aria-hidden="true" />
+              {CHALLENGE.menu}
+            </Link>
+          )}
+          {typeof challenge === "function" && (
+            <button
+              type="button"
+              aria-haspopup="dialog"
+              onClick={() => {
+                close();
+                challenge();
+              }}
+            >
+              <Trophy size={19} aria-hidden="true" />
+              {CHALLENGE.menu}
+            </button>
+          )}
         </nav>
       )}
       <nav className="sr-nav" aria-label={c.profile}>

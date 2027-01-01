@@ -20,7 +20,7 @@ const OUTCOME = {
 
 const MEDAL: Record<number, string> = {
   1: "bg-amber-400 text-amber-950",
-  2: "bg-slate-300 text-slate-900",
+  2: "bg-[#cbd5e1] text-[#0f172a]",
   3: "bg-orange-300 text-orange-950",
 };
 

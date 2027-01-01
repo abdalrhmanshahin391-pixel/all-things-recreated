@@ -137,6 +137,37 @@ export const PROFILE = {
   billingFailed: "Could not open billing. Try again.",
 };
 
+const size = (n: number, seconds: number) => `${plural(n, "question")}, ${seconds} seconds each.`;
+export const CHALLENGE = {
+  menu: "Challenge",
+  dashboard: "Challenge dashboard",
+  none: (n: number, seconds: number) => ({
+    title: "Take the course challenge",
+    text: `${size(n, seconds)} One attempt, ranked against your classmates.`,
+    button: "View challenge",
+  }),
+  active: {
+    title: "Your challenge is in progress",
+    text: "The question you left is marked wrong. Continue with the next one.",
+    button: "Resume",
+  },
+  finished: {
+    title: "Challenge finished",
+    text: "See your rank, the leaderboard and the right answers.",
+    button: "See results",
+  },
+  on: (n: number, seconds: number) => ({
+    title: "The challenge is on",
+    text: `${size(n, seconds)} Follow the players and the results.`,
+    button: "Open dashboard",
+  }),
+  off: {
+    title: "The challenge is off",
+    text: "Only admins see this. Choose its topics and turn it on for students.",
+    button: "Set it up",
+  },
+};
+
 export const STUDY = {
   title: "Study mode",
   topic: "Topic",
