@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { ChevronDown, Flag } from "lucide-react";
+import { ChevronDown, Flag, Trophy } from "lucide-react";
 import type { CourseTools } from "@/components/study/room/CourseTools";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { num, ROOM } from "@/components/study/room/copy";
@@ -136,14 +136,14 @@ export function TopicPicker({
   lang,
   groups,
   progress,
-  challengeTopics,
+  badged,
   choice,
   tools,
 }: {
   lang: RoomLang;
   groups: RoomGroup[];
   progress: Map<string, TopicProgress>;
-  challengeTopics: Set<string>;
+  badged: string[];
   choice: TopicChoice;
   /** An admin's menus. */
   tools?: CourseTools;
@@ -157,6 +157,14 @@ export function TopicPicker({
       <span className="sr-flagged">
         <Flag size={14} fill="currentColor" aria-hidden="true" />
         {c.course.flaggedCount(n)}
+      </span>
+    );
+
+  const badge = (topics: RoomTopic[]) =>
+    topics.some((t) => badged.includes(t.id)) && (
+      <span className="sr-challenge">
+        <Trophy size={13} aria-hidden="true" />
+        {c.course.challenge}
       </span>
     );
 
@@ -202,6 +210,7 @@ export function TopicPicker({
                   >
                     <span>
                       <bdi>{g.name}</bdi>
+                      {badge(g.topics)}
                       <small>
                         {c.make.nTopics(g.topics.length)}
                         {n > 0 && ` · ${c.course.chosen(n)}`}
@@ -228,9 +237,7 @@ export function TopicPicker({
                         <span className="sr-topic-name">
                           <bdi>{t.name}</bdi>
                           {t.label && <small className="sr-tag">{t.label}</small>}
-                          {challengeTopics.has(t.id) && (
-                            <small className="sr-tag">{c.course.challenge}</small>
-                          )}
+                          {badge([t])}
                           {flag(flaggedIn(t))}
                         </span>
                         <Bar value={done} of={t.questions} />

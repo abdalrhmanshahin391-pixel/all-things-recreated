@@ -19,6 +19,7 @@ export function CourseView({
   progress,
   sessions,
   challengeTopics,
+  badged,
   challenge,
   onDeviceOnly,
   onRemoveSession,
@@ -35,6 +36,8 @@ export function CourseView({
   sessions: StudySession[];
   /** Topics kept for the course challenge until the student plays or ignores it. */
   challengeTopics: Set<string>;
+  /** The topics of a challenge this person can see: they and their sections say so. */
+  badged: string[];
   challenge?: ReactNode;
   onDeviceOnly: boolean;
   onRemoveSession: (id: string) => Promise<void>;
@@ -117,7 +120,7 @@ export function CourseView({
         lang={lang}
         groups={groups}
         progress={progress}
-        challengeTopics={challengeTopics}
+        badged={badged}
         choice={choice}
         tools={tools}
       />

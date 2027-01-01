@@ -765,11 +765,11 @@
   font-weight: 400;
   letter-spacing: 0;
 }
-.sr-section h3 svg:last-child {
+.sr-section h3 button > svg {
   flex: none;
   transition: transform 160ms ease-out;
 }
-.sr-section [aria-expanded="true"] svg:last-child {
+.sr-section [aria-expanded="true"] > svg {
   transform: rotate(180deg);
 }
 .sr-flagged {
@@ -782,6 +782,25 @@
   font-weight: 600;
   letter-spacing: 0;
   white-space: nowrap;
+}
+.sr-challenge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--t-flag) 14%, transparent);
+  color: var(--t-flag);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+/* The space is the name's, so a badge on a line of its own starts where the name does. */
+.sr :is(bdi, .sr-tag):has(+ .sr-challenge) {
+  margin-inline-end: 8px;
 }
 .sr-topic-name .sr-flagged {
   margin-inline-start: 10px;
