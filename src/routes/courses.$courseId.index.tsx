@@ -7,8 +7,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { coursePageKey, fetchCoursePage, fetchPoolCounts, poolCountsKey } from "@/lib/course-page";
 import { SiteHeader } from "@/components/SiteHeader";
 import { ChallengeAdminCard } from "@/components/challenge/ChallengeAdminCard";
-import { ChallengeDashboard } from "@/components/challenge/ChallengeDashboard";
-import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { ChallengeDialog } from "@/components/study/room/CourseChallenge";
 import { ChallengeBanner, ChallengeTag } from "@/components/challenge/ChallengeBanner";
 import { challengeIsVisible, useChallengeStatusState } from "@/components/challenge/useChallengeStatus";
 import { restrictedSubjectIds } from "@/lib/challenge";
@@ -758,12 +757,7 @@ function CourseDetailPage() {
 
             <ChallengeBanner courseId={courseId} status={challengeStatus} onShowDashboard={isAdmin ? () => setChallengeDashOpen(true) : undefined} />
             {isAdmin && (
-              <Dialog open={challengeDashOpen} onOpenChange={setChallengeDashOpen}>
-                <DialogContent aria-describedby={undefined} className="block h-[100dvh] max-w-5xl overflow-y-auto p-0 sm:h-[88vh]">
-                  <DialogTitle className="sr-only">Challenge dashboard</DialogTitle>
-                  <ChallengeDashboard courseId={courseId} onSaved={refreshChallenge} />
-                </DialogContent>
-              </Dialog>
+              <ChallengeDialog courseId={courseId} open={challengeDashOpen} onOpenChange={setChallengeDashOpen} onSaved={refreshChallenge} />
             )}
 
             <div className="flex items-end justify-between mb-4">

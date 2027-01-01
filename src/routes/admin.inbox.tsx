@@ -2,17 +2,19 @@ import { useEffect, useState, type FormEvent } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Letter } from "@/components/inbox/Inbox";
+import { InboxGirl, Letter } from "@/components/inbox/Inbox";
 import { useAuth } from "@/hooks/useAuth";
 import { guardRedirect } from "@/lib/guard-redirect";
 import {
   cleanLink,
   deleteMessage,
   inboxKey,
+  POSES,
   saveMessage,
   useSentMessages,
   type InboxDraft,
   type InboxMessage,
+  type InboxPose,
 } from "@/lib/inbox";
 
 export const Route = createFileRoute("/admin/inbox")({
@@ -22,7 +24,15 @@ export const Route = createFileRoute("/admin/inbox")({
   component: AdminInbox,
 });
 
-const EMPTY = { tag: "News", title: "", text: "", withButton: false, label: "", href: "" };
+const EMPTY = {
+  tag: "News",
+  title: "",
+  text: "",
+  withButton: false,
+  label: "",
+  href: "",
+  pose: "jump" as InboxPose,
+};
 const field =
   "mt-1.5 block w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-base text-foreground";
 const quiet = "min-h-11 rounded-xl border border-border px-4 text-sm font-semibold hover:bg-muted";
@@ -56,6 +66,7 @@ function AdminInbox() {
     text: form.text.trim(),
     button:
       form.withButton && form.label.trim() && href ? { label: form.label.trim(), href } : null,
+    pose: form.pose,
   };
   const preview: InboxMessage = {
     ...draft,
@@ -64,7 +75,6 @@ function AdminInbox() {
     button: form.withButton ? { label: form.label.trim() || "Button", href: href ?? "/" } : null,
     id: "preview",
     at: new Date().toISOString(),
-    pose: "jump",
   };
 
   const clear = () => {
@@ -111,6 +121,7 @@ function AdminInbox() {
       withButton: !!m.button,
       label: m.button?.label ?? "",
       href: m.button?.href ?? "",
+      pose: m.pose,
     });
     setEditing(m.id);
     setAsking(null);
@@ -143,6 +154,23 @@ function AdminInbox() {
               onChange={(e) => set({ tag: e.target.value })}
             />
           </label>
+          <fieldset className="min-w-0">
+            <legend className="text-sm font-semibold">Picture</legend>
+            <div className="ib-poses">
+              {POSES.map(([pose, name]) => (
+                <label key={pose}>
+                  <input
+                    type="radio"
+                    name="pose"
+                    checked={form.pose === pose}
+                    onChange={() => set({ pose })}
+                  />
+                  <InboxGirl pose={pose} height={74} />
+                  {name}
+                </label>
+              ))}
+            </div>
+          </fieldset>
           <label className="text-sm font-semibold">
             Title
             <input
