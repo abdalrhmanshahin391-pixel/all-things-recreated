@@ -1,20 +1,22 @@
 import type { ReactNode } from "react";
 import { BookFace } from "@/components/committee/parts";
 
-/** The top of a subject: the book that was taken off the shelf, and its name beside it. */
+/** The top of a subject: its photograph or its sign, and its name beside it. */
 export function SubjectTop({
   id,
   name,
+  year,
+  image,
   icon,
-  cloth,
   light,
   text,
   tag,
 }: {
   id: string;
   name: string;
+  year: number;
+  image?: string | null;
   icon: string;
-  cloth?: number | null;
   light?: boolean;
   text: string;
   tag?: ReactNode;
@@ -22,7 +24,7 @@ export function SubjectTop({
   return (
     <header className="cm-subject">
       <div aria-hidden="true">
-        <BookFace id={id} name={name} icon={icon} cloth={cloth ?? 0} light={light} />
+        <BookFace id={id} name={name} year={year} image={image} icon={icon} light={light} />
       </div>
       <div>
         <h1>

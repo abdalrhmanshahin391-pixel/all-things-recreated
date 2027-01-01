@@ -36,9 +36,9 @@
 .nt-page {
   margin-top: 16px;
   border-radius: 16px;
-  background: #ffffff;
+  background: var(--t-card);
   box-shadow:
-    0 0 0 1px rgb(18 17 23 / 0.08),
+    0 0 0 1px rgb(var(--t-ink-rgb) / 0.08),
     0 20px 40px -24px rgb(18 17 23 / 0.35);
 }
 .nt-note {
@@ -140,7 +140,7 @@
   stroke-linecap: round;
 }
 .nt-ink {
-  color: var(--sr-blue);
+  color: var(--t-link);
   font-size: 17px;
   font-weight: 500;
   line-height: 1.5;
@@ -149,7 +149,7 @@
 }
 .nt-write {
   min-height: 44px;
-  color: var(--sr-blue);
+  color: var(--t-link);
   font-size: 16px;
   font-weight: 600;
   text-align: start;
@@ -163,7 +163,7 @@
   border-radius: 10px;
   outline: none;
   box-shadow: 0 0 0 4px rgb(43 109 240 / 0.16);
-  color: var(--sr-blue);
+  color: var(--t-link);
   font-size: 17px;
   font-weight: 500;
   line-height: 1.45;
@@ -171,7 +171,7 @@
 }
 .nt-failed {
   margin-top: 10px !important;
-  color: #a50f35;
+  color: var(--t-bad-ink);
   font-size: 15px;
 }
 .nt-tools {
@@ -188,7 +188,7 @@
   font-weight: 600;
 }
 .nt-tools [data-main] {
-  color: var(--sr-blue);
+  color: var(--t-link);
   font-weight: 700;
 }
 
@@ -204,7 +204,7 @@
   margin-top: 18px;
 }
 .nt-yours textarea {
-  color: var(--sr-blue) !important;
+  color: var(--t-link) !important;
   font-weight: 500;
 }
 

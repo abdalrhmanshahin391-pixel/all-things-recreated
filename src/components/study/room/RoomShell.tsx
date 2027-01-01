@@ -2,44 +2,56 @@ import { useState, type ReactNode } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
   BookOpen,
-  Eye,
+  ClipboardPen,
   LayoutGrid,
   ListChecks,
   LogOut,
   Menu,
+  Moon,
   NotebookPen,
-  Pencil,
   Plus,
+  Sun,
   UserRound,
   X,
 } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
+import { MenuRecall } from "@/components/ExamRecallModal";
+import { InboxButton } from "@/components/inbox/Inbox";
 import { useLang } from "@/components/LanguageProvider";
-import { useAuth } from "@/hooks/useAuth";
+import { useTheme } from "@/components/ThemeProvider";
 import { supabase } from "@/integrations/supabase/client";
 import { ROOM } from "@/components/study/room/copy";
 import "@/components/study/room/room.css";
 
 export type RoomPlace =
-  "dashboard" | "courses" | "notes" | "profile" | "overview" | "new" | "read" | "session";
+  "dashboard" | "courses" | "notes" | "profile" | "overview" | "new" | "session";
 
 /** The frame around the dashboard, the pages of its menu and the course pages: a side bar, or a top bar on a phone. */
 export function RoomShell({
   place,
   course,
+  paper,
   children,
 }: {
   place: RoomPlace;
   course?: { id: string; title: string };
+  /** The home page's paper behind the page (front.css), and which stains it has. */
+  paper?: "courses";
   children: ReactNode;
 }) {
   const { lang } = useLang();
-  const { isAdmin } = useAuth();
+  const { dark, toggle } = useTheme();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
+  const [recall, setRecall] = useState(false);
   const c = ROOM[lang].nav;
   const close = () => setOpen(false);
   const here = (p: RoomPlace) => (p === place ? ("page" as const) : undefined);
+  const exit = (
+    <Link to="/" className="sr-exit" aria-label={c.exit} title={c.exit}>
+      <LogOut size={22} aria-hidden="true" className="sr-turn" />
+    </Link>
+  );
   const signOut = async () => {
     await supabase.auth.signOut();
     navigate({ to: "/" });
@@ -60,6 +72,17 @@ export function RoomShell({
           <NotebookPen size={19} aria-hidden="true" />
           {c.notes}
         </Link>
+        <button
+          type="button"
+          aria-haspopup="dialog"
+          onClick={() => {
+            close();
+            setRecall(true);
+          }}
+        >
+          <ClipboardPen size={19} aria-hidden="true" />
+          {c.recall}
+        </button>
       </nav>
       {course && (
         <nav className="sr-nav" aria-label={course.title}>
@@ -69,6 +92,7 @@ export function RoomShell({
           <Link
             to="/courses/$courseId"
             params={{ courseId: course.id }}
+            activeOptions={{ exact: true }}
             aria-current={here("overview")}
             onClick={close}
           >
@@ -76,42 +100,15 @@ export function RoomShell({
             {c.overview}
           </Link>
           <Link
-            to="/courses/$courseId/new"
+            to="/courses/$courseId"
             params={{ courseId: course.id }}
+            search={{ choose: 1 }}
             aria-current={here("new")}
             onClick={close}
           >
             <Plus size={19} aria-hidden="true" />
             {c.newSession}
           </Link>
-          <Link
-            to="/courses/$courseId/run"
-            params={{ courseId: course.id }}
-            search={{
-              mode: "study",
-              subjects: "all",
-              timed: 0,
-              duration: 0,
-              pool: "all",
-              t: undefined,
-            }}
-            aria-current={here("read")}
-            onClick={close}
-          >
-            <Eye size={19} aria-hidden="true" />
-            {c.read}
-          </Link>
-          {isAdmin && (
-            <Link
-              to="/courses/$courseId"
-              params={{ courseId: course.id }}
-              search={{ manage: 1 }}
-              onClick={close}
-            >
-              <Pencil size={19} aria-hidden="true" />
-              {c.manage}
-            </Link>
-          )}
         </nav>
       )}
       <nav className="sr-nav" aria-label={c.profile}>
@@ -119,6 +116,10 @@ export function RoomShell({
           <UserRound size={19} aria-hidden="true" />
           {c.profile}
         </Link>
+        <button type="button" onClick={toggle}>
+          {dark ? <Sun size={19} aria-hidden="true" /> : <Moon size={19} aria-hidden="true" />}
+          {dark ? c.light : c.dark}
+        </button>
         <button type="button" onClick={signOut}>
           <LogOut size={19} aria-hidden="true" />
           {c.signOut}
@@ -134,6 +135,8 @@ export function RoomShell({
           <Link to="/" aria-label="AquaQBank">
             <Logo className="sr-logo" />
           </Link>
+          {place === "dashboard" && exit}
+          <InboxButton />
           <button
             type="button"
             className="sr-menu"
@@ -151,13 +154,25 @@ export function RoomShell({
           </div>
         )}
         <aside className="sr-side">
-          <Link to="/" aria-label="AquaQBank">
-            <Logo className="sr-logo" />
-          </Link>
+          <div className="sr-side-top">
+            <Link to="/" aria-label="AquaQBank">
+              <Logo className="sr-logo" />
+            </Link>
+            <InboxButton />
+          </div>
           {links}
         </aside>
-        <main className="sr-main">{children}</main>
+        <div className={paper && "fp-paper"} data-side={paper}>
+          {place === "dashboard" && (
+            <div className="sr-line-top">
+              <span>{c.dashboard}</span>
+              {exit}
+            </div>
+          )}
+          <main className="sr-main">{children}</main>
+        </div>
       </div>
+      <MenuRecall open={recall} onOpenChange={setRecall} />
     </div>
   );
 }

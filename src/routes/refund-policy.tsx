@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
-import { LegalArticle } from "./terms";
+import { LegalArticle } from "@/components/legal/LegalArticle";
 import { REFUND_EN, REFUND_AR } from "@/lib/legal-content";
 
 export const Route = createFileRoute("/refund-policy")({

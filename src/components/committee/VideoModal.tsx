@@ -99,7 +99,7 @@ export function VideoModal({
             <X size={18} aria-hidden="true" />
           </button>
         </div>
-        <div className="relative w-full aspect-video bg-foreground">
+        <div className="relative w-full aspect-video bg-[#0a151c]">
           {isIframe ? (
             <iframe
               src={iframeSrc}

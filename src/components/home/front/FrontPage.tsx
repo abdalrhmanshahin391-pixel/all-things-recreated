@@ -1,6 +1,5 @@
 import type { SectionNode } from "@/lib/site-structure";
 import { SiteHeader } from "@/components/SiteHeader";
-import { EventEntryButtons } from "@/components/events/EventButtons";
 import { InstallAppBanner } from "@/components/InstallAppButton";
 import { NotificationsPrompt } from "@/components/NotificationsPrompt";
 import { SectionRenderer } from "@/components/pagebuilder/SectionRenderer";
@@ -23,13 +22,13 @@ export function FrontPage({ tree }: { tree?: SectionNode[] }) {
   const on = (key: string) => tree?.find((n) => n.builtin_key === key)?.visible !== false;
   const added = tree?.filter((n) => !n.builtin_key && n.visible !== false) ?? [];
   return (
-    <div className="fp hp min-h-screen">
+    <div className="fp fp-paper hp min-h-screen">
       {signedIn && <SiteHeader />}
       <Opening
         signedIn={signedIn}
         bar={signedIn ? null : loading ? <div className="fp-bar-in" /> : <FrontBar />}
       />
-      <EventEntryButtons />
+      {/* The event's card is off for now: put back <EventEntryButtons /> here to show it. */}
       {/* The years stand where the universities did, and keep their switch. For the cards of the
           universities again, put back <Universities /> from Universities.tsx. */}
       {on("universities") && <Years totals={false} />}

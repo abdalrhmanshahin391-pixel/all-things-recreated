@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { ArrowLeft, ArrowRight, Flag, LayoutGrid, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Flag, LayoutGrid, Pause, Play, X } from "lucide-react";
 import type { CapturePayload } from "@/components/ExplanationPanel";
 import { ProtectedContent } from "@/components/protect/ProtectedContent";
+import { ProtectionNotice } from "@/components/protect/ProtectionNotice";
 import { clock, ROOM } from "@/components/study/room/copy";
-import { Bar, sessionName, type RoomLang } from "@/components/study/room/parts";
+import { Bar, Cells, sessionName, type RoomLang } from "@/components/study/room/parts";
 import { QuestionBody } from "@/components/study/room/QuestionBody";
 import type { RoomQuestion } from "@/components/study/room/questions";
 import { nextOpen, tally, type StudySession } from "@/lib/study-room/session";
@@ -20,6 +21,9 @@ export function PlayView({
   onSubmit,
   onMove,
   onFlag,
+  paused,
+  onPause,
+  onResume,
   onFinish,
   onLeave,
   onNote,
@@ -34,6 +38,10 @@ export function PlayView({
   onSubmit: (q: RoomQuestion) => void;
   onMove: (position: number) => void;
   onFlag: (questionId: string) => void;
+  /** the clock is stopped and the questions are covered */
+  paused: boolean;
+  onPause: () => void;
+  onResume: () => void;
   onFinish: () => void;
   onLeave: () => void;
   onNote: (q: RoomQuestion, note: CapturePayload) => void;
@@ -130,6 +138,7 @@ export function PlayView({
 
       <main className="sr-play">
         <div ref={top} className="sr-q">
+          <ProtectionNotice className="mb-5" />
           <ProtectedContent context="quiz" scope="card" consentScope={`course:${s.courseId}`}>
             <QuestionBody
               key={id}
@@ -172,7 +181,7 @@ export function PlayView({
               <X size={20} aria-hidden="true" />
             </button>
           </div>
-          <ol className="sr-cells" dir="ltr">
+          <Cells at={s.position} open={map}>
             {s.questionIds.map((qid, i) => {
               const x = s.answers[qid];
               const state = x?.s ? (x.r ? "right" : "wrong") : x?.o.length ? "answered" : undefined;
@@ -196,9 +205,20 @@ export function PlayView({
                 </li>
               );
             })}
-          </ol>
+          </Cells>
           <button type="button" className="sr-btn sr-btn-quiet" onClick={finish}>
             {exam ? c.finishExam : c.finish}
+          </button>
+          <button
+            type="button"
+            className="sr-btn sr-btn-quiet sr-pause"
+            onClick={() => {
+              setMap(false);
+              onPause();
+            }}
+          >
+            <Pause size={18} aria-hidden="true" />
+            {exam ? c.pauseExam : c.pause}
           </button>
         </aside>
       </main>
@@ -246,6 +266,34 @@ export function PlayView({
           </button>
         </div>
       </footer>
+
+      {paused && (
+        <div className="sr-veil sr-veil-paused">
+          <div className="sr-ask" role="dialog" aria-modal="true" aria-labelledby="sr-paused-title">
+            <h2 id="sr-paused-title">{exam ? c.pausedExam : c.paused}</h2>
+            <p>
+              {c.question(s.position + 1, t.total)}
+              {s.secondsLeft !== null && (
+                <>
+                  {" · "}
+                  {c.timeLeft(clock(s.secondsLeft))}
+                </>
+              )}
+              <br />
+              {c.pausedText}
+            </p>
+            <div>
+              <button type="button" className="sr-btn" autoFocus onClick={onResume}>
+                <Play size={18} aria-hidden="true" />
+                {c.resume}
+              </button>
+              <button type="button" className="sr-btn sr-btn-quiet" onClick={onLeave}>
+                {c.leaveNow}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {asking && (
         <div className="sr-veil" onClick={() => setAsking(false)}>

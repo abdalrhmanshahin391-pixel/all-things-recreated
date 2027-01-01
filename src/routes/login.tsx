@@ -8,6 +8,7 @@ import {
   saveRememberedLogin,
   clearRememberedLogin,
 } from "@/lib/remember-login";
+import { MailNote } from "@/components/auth/MailNote";
 import { AuthShell, ErrorBox, Field, PasswordField } from "@/components/AuthShell";
 import { useSay } from "@/components/auth/copy";
 import { GoogleButton, AuthDivider } from "@/components/auth/GoogleButton";
@@ -40,6 +41,8 @@ function LoginPage() {
   const [remember, setRemember] = useState(true);
   const [hasSaved, setHasSaved] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  /** The address that was not verified yet, while the note about it is open. */
+  const [unverified, setUnverified] = useState<string | null>(null);
   const [blocked, setBlocked] = useState<{
     kind: "block" | "suspend";
     message: string | null;
@@ -98,9 +101,7 @@ function LoginPage() {
       if (signInError) {
         const msg = (signInError.message ?? "").toLowerCase();
         if (msg.includes("confirm") || msg.includes("verif")) {
-          setError(
-            "Your email isn't verified yet. Please open the verification link we sent you, then sign in again. If it isn't in your inbox, check your spam / junk folder.",
-          );
+          setUnverified(email);
         } else {
           setError(t("cms.login.errInvalid"));
         }
@@ -187,6 +188,22 @@ function LoginPage() {
             </button>
           </div>
         </div>
+      )}
+
+      {unverified && (
+        <MailNote
+          title={say("Verify your email first")}
+          before={say("We sent a verification link to")}
+          email={unverified}
+          onClose={() => setUnverified(null)}
+          action={
+            <button type="button" className="fp-btn" onClick={() => setUnverified(null)}>
+              {say("Back to sign in")}
+            </button>
+          }
+        >
+          {say("Open that link, then sign in again.")}
+        </MailNote>
       )}
 
       {error && <ErrorBox message={error} />}

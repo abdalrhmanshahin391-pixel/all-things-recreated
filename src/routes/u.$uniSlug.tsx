@@ -4,6 +4,7 @@ import {
   readNext,
   universitiesQuery,
   universityCountsQuery,
+  universityLine,
   universityQuery,
   universityTilesQuery,
   universityYearsQuery,
@@ -25,7 +26,7 @@ export const Route = createFileRoute("/u/$uniSlug")({
       }
       return {
         name: data?.name ?? null,
-        description: data?.description ?? null,
+        description: universityLine(data?.description),
         city: data?.city ?? null,
         country: data?.country ?? null,
       };

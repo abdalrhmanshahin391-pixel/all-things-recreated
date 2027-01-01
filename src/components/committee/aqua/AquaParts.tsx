@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 
 /*
- * Building blocks of the AQUA version: the library at night, where what the team has opened has its
- * light on. The colours are the night half of committee.css.
+ * Building blocks of the AQUA version: its cards are open or coming soon, and the
+ * committee opens them with a switch.
  */
 
 /** The light switch the committee has on every card: on means open for students. */
@@ -40,7 +40,7 @@ export function OpenToggle({
 }
 
 /**
- * One card of the night (a year, a semester, a module or a subject).
+ * One card of the AQUA side (a year, a semester, a module or a subject).
  * Students cannot enter a closed card; the committee can, and gets the light switch.
  */
 export function AquaCard({

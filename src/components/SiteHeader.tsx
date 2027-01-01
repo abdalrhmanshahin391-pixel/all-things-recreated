@@ -6,7 +6,6 @@ import {
   LogOut,
   ChevronDown,
   BookOpen,
-  Sparkles,
   Menu,
   X,
   ShieldCheck,
@@ -17,6 +16,7 @@ import {
   GraduationCap,
   Package as PackageIcon,
   Flag,
+  Moon,
 } from "lucide-react";
 
 import { supabase } from "@/integrations/supabase/client";
@@ -26,9 +26,12 @@ import { EventEntryButtons } from "@/components/events/EventButtons";
 
 import { AquaFace } from "@/components/brand/AquaFace";
 import { useLang } from "@/components/LanguageProvider";
+import { useTheme } from "@/components/ThemeProvider";
+import { ThemeButton } from "@/components/ThemeButton";
 import { RaziWordmark } from "@/components/brand/RaziWordmark";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
 import { resolveHeaderSkin } from "@/components/header/header-designs";
+import { InboxButton } from "@/components/inbox/Inbox";
 import { InstallAppButton } from "@/components/InstallAppButton";
 import {
   useNavItems,
@@ -62,6 +65,7 @@ export function SiteHeader(_props: { variant?: "dark" | "light" } = {}) {
   const { t } = useTranslation();
   const { user, profile, isAdmin, isRealAdmin, isGolden, isTeacher, isQa, isCommittee, isCommitteeHead, adminMode, setAdminMode, loading: authLoading } = useAuth();
   const { lang } = useLang();
+  const { dark, toggle: toggleDark } = useTheme();
   const settings = useSiteSettings();
   const skin = resolveHeaderSkin(settings.header_style);
   const isLectureStaff = useLectureStaff();
@@ -238,17 +242,23 @@ export function SiteHeader(_props: { variant?: "dark" | "light" } = {}) {
                   <span className="am-switch" aria-hidden="true" />
                 </button>
               )}
+              <button
+                type="button"
+                role="switch"
+                aria-checked={dark}
+                onClick={toggleDark}
+                className="am-item"
+              >
+                <Moon size={18} />
+                <span className="am-word">{lang === "ar" ? "الوضع الداكن" : "Dark mode"}</span>
+                <span className="am-switch" aria-hidden="true" />
+              </button>
               <MenuLink to="/dashboard" icon={<LayoutGrid size={16} />} onClick={() => setOpen(false)}>
                 {lang === "ar" ? "لوحتي" : "Dashboard"}
               </MenuLink>
               <MenuLink to="/profile" icon={<Settings size={16} />} onClick={() => setOpen(false)}>
                 {t("cms.header.profileSettings")}
               </MenuLink>
-              {isAdmin && (
-                <MenuLink to="/summaries" icon={<Sparkles size={16} />} onClick={() => setOpen(false)}>
-                  {t("cms.header.summaries")}
-                </MenuLink>
-              )}
               <MenuLink to="/notes" icon={<BookOpen size={16} />} onClick={() => setOpen(false)}>
                 {t("cms.header.myNotes")}
               </MenuLink>
@@ -359,6 +369,8 @@ export function SiteHeader(_props: { variant?: "dark" | "light" } = {}) {
             skin.rail ? "lg:ps-6 lg:border-s lg:border-border" : ""
           }`}
         >
+          <ThemeButton />
+          <InboxButton />
           {accountBlock()}
 
           {/* Signed out, phone and iPad: the links. Signed in, they are in the account menu. */}

@@ -7,7 +7,6 @@ import {
   FolderInput, Search, CheckSquare, Square, X, AlertTriangle,
 } from "lucide-react";
 import { toast } from "sonner";
-import { SiteHeader } from "@/components/SiteHeader";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { QB_SEMESTERS, QB_YEARS, sortGroups, type QbMeta } from "@/lib/question-bank";
@@ -317,12 +316,11 @@ function QuestionBankPage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <SiteHeader />
       <main className="mx-auto max-w-6xl px-4 py-8 space-y-6">
         <header className="flex flex-wrap items-center gap-3">
           <div className="rounded-xl bg-primary/10 p-2 text-primary"><Library className="h-6 w-6" /></div>
           <div className="flex-1 min-w-[200px]">
-            <h1 className="text-2xl font-black text-foreground">Question Bank</h1>
+            <h1 className="text-2xl font-bold text-foreground">Question Bank</h1>
             <p className="text-sm text-muted-foreground">
               Park finished question sets on Google Drive and drop them into any course later.
             </p>
@@ -330,12 +328,12 @@ function QuestionBankPage() {
           <button
             onClick={exportAll}
             disabled={busy === "export"}
-            className="inline-flex items-center gap-2 rounded-lg border border-border px-3 py-2 text-sm font-bold text-foreground hover:bg-muted disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-lg border border-border px-3 py-2 text-sm font-semibold text-foreground hover:bg-muted disabled:opacity-50"
           >
             {busy === "export" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
             Export backup
           </button>
-          <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-border px-3 py-2 text-sm font-bold text-foreground hover:bg-muted">
+          <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-border px-3 py-2 text-sm font-semibold text-foreground hover:bg-muted">
             {busy === "import" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
             Import backup
             <input
@@ -356,7 +354,7 @@ function QuestionBankPage() {
 
         {/* Save a new group */}
         <section className="rounded-2xl border border-border bg-card p-5 space-y-4">
-          <h2 className="text-lg font-black text-foreground">Save questions as a group</h2>
+          <h2 className="text-lg font-bold text-foreground">Save questions as a group</h2>
           <div className="grid gap-3 sm:grid-cols-3">
             <Field label="Course">
               <select value={courseId} onChange={(e) => setCourseId(e.target.value)} className={selectCls}>
@@ -396,14 +394,14 @@ function QuestionBankPage() {
             <button
               onClick={() => save()}
               disabled={busy === "save"}
-              className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-bold text-primary-foreground hover:opacity-90 disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-50"
             >
               {busy === "save" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
               Save whole subject as a group
             </button>
             <button
               onClick={openPicker}
-              className="inline-flex items-center gap-2 rounded-lg border border-border px-4 py-2 text-sm font-bold text-foreground hover:bg-muted"
+              className="inline-flex items-center gap-2 rounded-lg border border-border px-4 py-2 text-sm font-semibold text-foreground hover:bg-muted"
             >
               <CheckSquare className="h-4 w-4" /> Pick individual questions
             </button>
@@ -422,7 +420,7 @@ function QuestionBankPage() {
                 className={`${inputCls} pl-9`}
               />
             </div>
-            <span className="text-sm font-bold text-muted-foreground">{visible.length} group(s)</span>
+            <span className="text-sm font-semibold text-muted-foreground">{visible.length} group(s)</span>
           </div>
 
           {shelves.length === 0 && (
@@ -433,14 +431,14 @@ function QuestionBankPage() {
 
           {shelves.map(([shelf, list]) => (
             <div key={shelf} className="rounded-2xl border border-border bg-card">
-              <h3 className="border-b border-border px-4 py-2 text-xs font-black uppercase tracking-wide text-muted-foreground">
+              <h3 className="border-b border-border px-4 py-2 text-xs font-bold first-letter:uppercase text-muted-foreground">
                 {shelf}
               </h3>
               <ul className="divide-y divide-border">
                 {list.map((g) => (
                   <li key={g.id} className="flex flex-wrap items-center gap-2 px-4 py-3">
                     <div className="min-w-[160px] flex-1">
-                      <p className="font-bold text-foreground">{g.name}</p>
+                      <p className="font-semibold text-foreground">{g.name}</p>
                       <p className="text-xs text-muted-foreground">
                         {g.count} question(s){g.source ? ` · from ${g.source}` : ""} · saved {new Date(g.created_at).toLocaleDateString()}
                       </p>
@@ -454,7 +452,7 @@ function QuestionBankPage() {
                         setTargetName(g.name);
                         setTargetCourse(courses[0]?.id ?? "");
                       }}
-                      className="inline-flex items-center gap-2 rounded-lg bg-primary px-3 py-1.5 text-xs font-bold text-primary-foreground hover:opacity-90"
+                      className="inline-flex items-center gap-2 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground hover:opacity-90"
                     >
                       <FolderInput className="h-4 w-4" /> Add to course
                     </button>
@@ -496,7 +494,7 @@ function QuestionBankPage() {
             <button
               onClick={() => save(Object.keys(picked).filter((k) => picked[k]))}
               disabled={!pickedCount || busy === "save"}
-              className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-bold text-primary-foreground disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-50"
             >
               {busy === "save" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
               Save {pickedCount} as group
@@ -535,7 +533,7 @@ function QuestionBankPage() {
             <button
               onClick={addToCourse}
               disabled={busy === "add"}
-              className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-bold text-primary-foreground disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-50"
             >
               {busy === "add" ? <Loader2 className="h-4 w-4 animate-spin" /> : <FolderInput className="h-4 w-4" />}
               Add to course
@@ -566,7 +564,7 @@ function QuestionBankPage() {
             <button
               onClick={saveEdit}
               disabled={busy === "edit"}
-              className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-bold text-primary-foreground disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-50"
             >
               {busy === "edit" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
               Save changes
@@ -582,12 +580,12 @@ const inputCls =
   "w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40";
 const selectCls = inputCls;
 const ghostBtn =
-  "rounded-lg border border-border px-3 py-2 text-sm font-bold text-foreground hover:bg-muted";
+  "rounded-lg border border-border px-3 py-2 text-sm font-semibold text-foreground hover:bg-muted";
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="block space-y-1">
-      <span className="text-xs font-bold uppercase tracking-wide text-muted-foreground">{label}</span>
+      <span className="text-xs font-semibold first-letter:uppercase text-muted-foreground">{label}</span>
       {children}
     </label>
   );
@@ -609,10 +607,10 @@ function IconBtn({
 
 function Modal({ title, children, onClose }: { title: string; children: React.ReactNode; onClose: () => void }) {
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-4">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4">
       <div className="w-full max-w-2xl rounded-2xl border border-border bg-card p-5 shadow-xl">
         <div className="mb-4 flex items-center justify-between gap-3">
-          <h3 className="text-lg font-black text-foreground">{title}</h3>
+          <h3 className="text-lg font-bold text-foreground">{title}</h3>
           <button onClick={onClose} className="rounded-lg p-1 text-muted-foreground hover:bg-muted"><X className="h-5 w-5" /></button>
         </div>
         {children}

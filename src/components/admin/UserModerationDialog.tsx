@@ -3,7 +3,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { adminSetUserBlock, adminDeleteUser, type AdminUserRow } from "@/lib/admin-users.functions";
 
-const input = "w-full rounded-lg border-2 border-border bg-background px-3 py-2 text-sm";
+const input = "w-full rounded-lg border border-border bg-background px-3 py-2 text-sm";
 
 export function UserModerationDialog({
   user,
@@ -69,9 +69,9 @@ export function UserModerationDialog({
   }
 
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-black/60 p-5" role="dialog" aria-modal="true">
-      <div className="w-full max-w-lg rounded-2xl border-2 border-border bg-card p-6">
-        <h2 className="text-lg font-black text-foreground">Manage {name}</h2>
+    <div className="fixed inset-0 z-50 grid place-items-center bg-black/50 p-5" role="dialog" aria-modal="true">
+      <div className="w-full max-w-lg rounded-2xl border border-border bg-card p-6">
+        <h2 className="text-lg font-bold text-foreground">Manage {name}</h2>
         <p className="mt-1 text-xs text-muted-foreground">
           {user.locked_at
             ? user.lock_kind === "suspend"
@@ -86,7 +86,7 @@ export function UserModerationDialog({
               key={k}
               type="button"
               onClick={() => setKind(k)}
-              className={`flex-1 rounded-xl border-2 px-3 py-2 text-sm font-bold ${
+              className={`flex-1 rounded-xl border px-3 py-2 text-sm font-semibold ${
                 kind === k
                   ? "border-primary bg-primary text-primary-foreground"
                   : "border-border bg-background text-muted-foreground"
@@ -99,7 +99,7 @@ export function UserModerationDialog({
 
         {kind === "suspend" && (
           <div className="mt-4">
-            <label className="text-xs font-black uppercase tracking-widest text-muted-foreground">
+            <label className="text-xs font-bold first-letter:uppercase text-muted-foreground">
               Access returns on
             </label>
             <input
@@ -112,7 +112,7 @@ export function UserModerationDialog({
         )}
 
         <div className="mt-4">
-          <label className="text-xs font-black uppercase tracking-widest text-muted-foreground">
+          <label className="text-xs font-bold first-letter:uppercase text-muted-foreground">
             Reason shown to the user
           </label>
           <textarea
@@ -128,7 +128,7 @@ export function UserModerationDialog({
             type="button"
             disabled={busy}
             onClick={() => apply(kind)}
-            className="rounded-xl border-2 border-border bg-primary px-4 py-2 text-sm font-black text-primary-foreground disabled:opacity-60"
+            className="rounded-xl border border-border bg-primary px-4 py-2 text-sm font-bold text-primary-foreground disabled:opacity-60"
           >
             {kind === "block" ? "Block account" : "Stop account"}
           </button>
@@ -137,7 +137,7 @@ export function UserModerationDialog({
               type="button"
               disabled={busy}
               onClick={() => apply("none")}
-              className="rounded-xl border-2 border-border bg-background px-4 py-2 text-sm font-bold disabled:opacity-60"
+              className="rounded-xl border border-border bg-background px-4 py-2 text-sm font-semibold disabled:opacity-60"
             >
               Unblock
             </button>
@@ -146,14 +146,14 @@ export function UserModerationDialog({
             type="button"
             disabled={busy}
             onClick={handleDelete}
-            className="rounded-xl border-2 border-red-300 bg-red-50 px-4 py-2 text-sm font-black text-red-700 disabled:opacity-60"
+            className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-2 text-sm font-bold text-rose-700 disabled:opacity-60"
           >
             Delete account
           </button>
           <button
             type="button"
             onClick={onClose}
-            className="ms-auto rounded-xl border-2 border-border px-4 py-2 text-sm font-bold"
+            className="ms-auto rounded-xl border border-border px-4 py-2 text-sm font-semibold"
           >
             Close
           </button>

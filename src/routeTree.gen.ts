@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
+import { Route as AdminRouteImport } from './routes/admin'
 import { Route as CommitteeRouteImport } from './routes/committee'
 import { Route as CoursesRouteImport } from './routes/courses'
 import { Route as DashboardRouteImport } from './routes/dashboard'
@@ -19,7 +20,6 @@ import { Route as LecturesRouteImport } from './routes/lectures'
 import { Route as LockedRouteImport } from './routes/locked'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as McpRouteImport } from './routes/mcp'
-import { Route as MentorRouteImport } from './routes/mentor'
 import { Route as NotesRouteImport } from './routes/notes'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ProfileRouteImport } from './routes/profile'
@@ -36,51 +36,35 @@ import { Route as Char91DotmcpChar93ListToolsRouteImport } from './routes/[.mcp]
 import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminAboutRouteImport } from './routes/admin.about'
-import { Route as AdminAdStudioRouteImport } from './routes/admin.ad-studio'
 import { Route as AdminAiKeysRouteImport } from './routes/admin.ai-keys'
-import { Route as AdminAquaMcqForgeRouteImport } from './routes/admin.aqua-mcq-forge'
 import { Route as AdminBackupsRouteImport } from './routes/admin.backups'
 import { Route as AdminCommitteeRouteImport } from './routes/admin.committee'
 import { Route as AdminCommitteeLogRouteImport } from './routes/admin.committee-log'
-import { Route as AdminContentRouteImport } from './routes/admin.content'
 import { Route as AdminContentProtectionRouteImport } from './routes/admin.content-protection'
 import { Route as AdminCouponsRouteImport } from './routes/admin.coupons'
-import { Route as AdminCourseControlRouteImport } from './routes/admin.course-control'
 import { Route as AdminCoursesRouteImport } from './routes/admin.courses'
-import { Route as AdminCoursesHubRouteImport } from './routes/admin.courses-hub'
 import { Route as AdminDatabaseRouteImport } from './routes/admin.database'
 import { Route as AdminDevicesRouteImport } from './routes/admin.devices'
-import { Route as AdminGeminiKeysRouteImport } from './routes/admin.gemini-keys'
-import { Route as AdminGermanRouteImport } from './routes/admin.german'
-import { Route as AdminGroupsRouteImport } from './routes/admin.groups'
-import { Route as AdminJarvisBatchRouteImport } from './routes/admin.jarvis-batch'
-import { Route as AdminJarvisBatchV2RouteImport } from './routes/admin.jarvis-batch-v2'
-import { Route as AdminJarvisBatchV2IpadRouteImport } from './routes/admin.jarvis-batch-v2-ipad'
+import { Route as AdminInboxRouteImport } from './routes/admin.inbox'
 import { Route as AdminLectureCentreRouteImport } from './routes/admin.lecture-centre'
 import { Route as AdminLecturesRouteImport } from './routes/admin.lectures'
 import { Route as AdminLegalRouteImport } from './routes/admin.legal'
-import { Route as AdminMarketingRouteImport } from './routes/admin.marketing'
 import { Route as AdminNavigationRouteImport } from './routes/admin.navigation'
 import { Route as AdminNotificationsRouteImport } from './routes/admin.notifications'
 import { Route as AdminPackagesRouteImport } from './routes/admin.packages'
-import { Route as AdminPdfSlicerRouteImport } from './routes/admin.pdf-slicer'
 import { Route as AdminPeopleRouteImport } from './routes/admin.people'
 import { Route as AdminQuestionBankRouteImport } from './routes/admin.question-bank'
-import { Route as AdminQuestionGeneratorRouteImport } from './routes/admin.question-generator'
 import { Route as AdminQuestionReportsRouteImport } from './routes/admin.question-reports'
 import { Route as AdminQuestionsRouteImport } from './routes/admin.questions'
+import { Route as AdminRecallsRouteImport } from './routes/admin.recalls'
 import { Route as AdminRolesRouteImport } from './routes/admin.roles'
 import { Route as AdminServersRouteImport } from './routes/admin.servers'
 import { Route as AdminShowcaseVideosRouteImport } from './routes/admin.showcase-videos'
-import { Route as AdminSiteSettingsRouteImport } from './routes/admin.site-settings'
-import { Route as AdminSonicRouteImport } from './routes/admin.sonic'
-import { Route as AdminStudyHubRouteImport } from './routes/admin.study-hub'
 import { Route as AdminSupportRouteImport } from './routes/admin.support'
 import { Route as AdminThemeRouteImport } from './routes/admin.theme'
 import { Route as AdminTransferRouteImport } from './routes/admin.transfer'
 import { Route as AdminUniversitiesRouteImport } from './routes/admin.universities'
 import { Route as AdminUsersRouteImport } from './routes/admin.users'
-import { Route as AdminVisionProBatchRouteImport } from './routes/admin.vision-pro-batch'
 import { Route as ApiAquaReviewReportRouteImport } from './routes/api/aqua-review-report'
 import { Route as ApiCommitteeDriveUploadRouteImport } from './routes/api/committee-drive-upload'
 import { Route as ApiCommitteeSectionZipRouteImport } from './routes/api/committee-section-zip'
@@ -112,22 +96,11 @@ import { Route as StudyHubIndexRouteImport } from './routes/study-hub.index'
 import { Route as StudyHubExamsRouteImport } from './routes/study-hub.exams'
 import { Route as StudyHubFocusRouteImport } from './routes/study-hub.focus'
 import { Route as StudyHubTodoRouteImport } from './routes/study-hub.todo'
-import { Route as SummariesIndexRouteImport } from './routes/summaries.index'
-import { Route as SummariesSummaryIdRouteImport } from './routes/summaries.$summaryId'
-import { Route as SummariesNewRouteImport } from './routes/summaries.new'
 import { Route as UUniSlugRouteImport } from './routes/u.$uniSlug'
 import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
 import { Route as Char91DotmcpChar93InvokeToolToolRouteImport } from './routes/[.mcp]/invoke-tool/$tool'
-import { Route as AdminAquaMcqForgeIndexRouteImport } from './routes/admin.aqua-mcq-forge.index'
-import { Route as AdminAquaMcqForgeJobIdRouteImport } from './routes/admin.aqua-mcq-forge.$jobId'
-import { Route as AdminEventsIndexRouteImport } from './routes/admin.events.index'
-import { Route as AdminEventsEventIdRouteImport } from './routes/admin.events.$eventId'
-import { Route as AdminGermanIndexRouteImport } from './routes/admin.german.index'
-import { Route as AdminGermanCourseIdRouteImport } from './routes/admin.german.$courseId'
 import { Route as AdminLecturesIndexRouteImport } from './routes/admin.lectures.index'
 import { Route as AdminLecturesCourseIdRouteImport } from './routes/admin.lectures.$courseId'
-import { Route as AdminPagesIndexRouteImport } from './routes/admin.pages.index'
-import { Route as AdminPagesPageIdRouteImport } from './routes/admin.pages.$pageId'
 import { Route as AdminUniTilesUniIdRouteImport } from './routes/admin.uni-tiles.$uniId'
 import { Route as ApiGermanTtsRouteImport } from './routes/api/german/tts'
 import { Route as ApiPublicLectureRemindersRouteImport } from './routes/api/public/lecture-reminders'
@@ -150,10 +123,6 @@ import { Route as HyGuidesSlugRouteImport } from './routes/hy.guides.$slug'
 import { Route as LecturesCourseIdIndexRouteImport } from './routes/lectures.$courseId.index'
 import { Route as RuGuidesIndexRouteImport } from './routes/ru.guides.index'
 import { Route as RuGuidesSlugRouteImport } from './routes/ru.guides.$slug'
-import { Route as AdminAquaMcqForgeJobIdIndexRouteImport } from './routes/admin.aqua-mcq-forge.$jobId.index'
-import { Route as AdminAquaMcqForgeJobIdImportRouteImport } from './routes/admin.aqua-mcq-forge.$jobId.import'
-import { Route as AdminAquaMcqForgeJobIdReviewRouteImport } from './routes/admin.aqua-mcq-forge.$jobId.review'
-import { Route as AdminGermanCourseIdManageRouteImport } from './routes/admin.german.$courseId.manage'
 import { Route as ApiPublicPaymentsWebhookRouteImport } from './routes/api/public/payments/webhook'
 import { Route as CoursesCourseIdSessionSessionIdRouteImport } from './routes/courses.$courseId.session.$sessionId'
 import { Route as GermanCourseIdReviewIndexRouteImport } from './routes/german.$courseId.review.index'
@@ -170,6 +139,11 @@ const IndexRoute = IndexRouteImport.update({
 const AboutRoute = AboutRouteImport.update({
   id: '/about',
   path: '/about',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CommitteeRoute = CommitteeRouteImport.update({
@@ -210,11 +184,6 @@ const LoginRoute = LoginRouteImport.update({
 const McpRoute = McpRouteImport.update({
   id: '/mcp',
   path: '/mcp',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const MentorRoute = MentorRouteImport.update({
-  id: '/mentor',
-  path: '/mentor',
   getParentRoute: () => rootRouteImport,
 } as any)
 const NotesRoute = NotesRouteImport.update({
@@ -290,239 +259,159 @@ const Char91DotwellKnownChar93OauthProtectedResourceRoute =
     getParentRoute: () => rootRouteImport,
   } as any)
 const AdminIndexRoute = AdminIndexRouteImport.update({
-  id: '/admin/',
-  path: '/admin/',
-  getParentRoute: () => rootRouteImport,
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdminRoute,
 } as any)
 const AdminAboutRoute = AdminAboutRouteImport.update({
-  id: '/admin/about',
-  path: '/admin/about',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AdminAdStudioRoute = AdminAdStudioRouteImport.update({
-  id: '/admin/ad-studio',
-  path: '/admin/ad-studio',
-  getParentRoute: () => rootRouteImport,
+  id: '/about',
+  path: '/about',
+  getParentRoute: () => AdminRoute,
 } as any)
 const AdminAiKeysRoute = AdminAiKeysRouteImport.update({
-  id: '/admin/ai-keys',
-  path: '/admin/ai-keys',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AdminAquaMcqForgeRoute = AdminAquaMcqForgeRouteImport.update({
-  id: '/admin/aqua-mcq-forge',
-  path: '/admin/aqua-mcq-forge',
-  getParentRoute: () => rootRouteImport,
+  id: '/ai-keys',
+  path: '/ai-keys',
+  getParentRoute: () => AdminRoute,
 } as any)
 const AdminBackupsRoute = AdminBackupsRouteImport.update({
-  id: '/admin/backups',
-  path: '/admin/backups',
-  getParentRoute: () => rootRouteImport,
+  id: '/backups',
+  path: '/backups',
+  getParentRoute: () => AdminRoute,
 } as any)
 const AdminCommitteeRoute = AdminCommitteeRouteImport.update({
-  id: '/admin/committee',
-  path: '/admin/committee',
-  getParentRoute: () => rootRouteImport,
+  id: '/committee',
+  path: '/committee',
+  getParentRoute: () => AdminRoute,
 } as any)
 const AdminCommitteeLogRoute = AdminCommitteeLogRouteImport.update({
-  id: '/admin/committee-log',
-  path: '/admin/committee-log',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AdminContentRoute = AdminContentRouteImport.update({
-  id: '/admin/content',
-  path: '/admin/content',
-  getParentRoute: () => rootRouteImport,
+  id: '/committee-log',
+  path: '/committee-log',
+  getParentRoute: () => AdminRoute,
 } as any)
 const AdminContentProtectionRoute = AdminContentProtectionRouteImport.update({
-  id: '/admin/content-protection',
-  path: '/admin/content-protection',
-  getParentRoute: () => rootRouteImport,
+  id: '/content-protection',
+  path: '/content-protection',
+  getParentRoute: () => AdminRoute,
 } as any)
 const AdminCouponsRoute = AdminCouponsRouteImport.update({
-  id: '/admin/coupons',
-  path: '/admin/coupons',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AdminCourseControlRoute = AdminCourseControlRouteImport.update({
-  id: '/admin/course-control',
-  path: '/admin/course-control',
-  getParentRoute: () => rootRouteImport,
+  id: '/coupons',
+  path: '/coupons',
+  getParentRoute: () => AdminRoute,
 } as any)
 const AdminCoursesRoute = AdminCoursesRouteImport.update({
-  id: '/admin/courses',
-  path: '/admin/courses',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AdminCoursesHubRoute = AdminCoursesHubRouteImport.update({
-  id: '/admin/courses-hub',
-  path: '/admin/courses-hub',
-  getParentRoute: () => rootRouteImport,
+  id: '/courses',
+  path: '/courses',
+  getParentRoute: () => AdminRoute,
 } as any)
 const AdminDatabaseRoute = AdminDatabaseRouteImport.update({
-  id: '/admin/database',
-  path: '/admin/database',
-  getParentRoute: () => rootRouteImport,
+  id: '/database',
+  path: '/database',
+  getParentRoute: () => AdminRoute,
 } as any)
 const AdminDevicesRoute = AdminDevicesRouteImport.update({
-  id: '/admin/devices',
-  path: '/admin/devices',
-  getParentRoute: () => rootRouteImport,
+  id: '/devices',
+  path: '/devices',
+  getParentRoute: () => AdminRoute,
 } as any)
-const AdminGeminiKeysRoute = AdminGeminiKeysRouteImport.update({
-  id: '/admin/gemini-keys',
-  path: '/admin/gemini-keys',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AdminGermanRoute = AdminGermanRouteImport.update({
-  id: '/admin/german',
-  path: '/admin/german',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AdminGroupsRoute = AdminGroupsRouteImport.update({
-  id: '/admin/groups',
-  path: '/admin/groups',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AdminJarvisBatchRoute = AdminJarvisBatchRouteImport.update({
-  id: '/admin/jarvis-batch',
-  path: '/admin/jarvis-batch',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AdminJarvisBatchV2Route = AdminJarvisBatchV2RouteImport.update({
-  id: '/admin/jarvis-batch-v2',
-  path: '/admin/jarvis-batch-v2',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AdminJarvisBatchV2IpadRoute = AdminJarvisBatchV2IpadRouteImport.update({
-  id: '/admin/jarvis-batch-v2-ipad',
-  path: '/admin/jarvis-batch-v2-ipad',
-  getParentRoute: () => rootRouteImport,
+const AdminInboxRoute = AdminInboxRouteImport.update({
+  id: '/inbox',
+  path: '/inbox',
+  getParentRoute: () => AdminRoute,
 } as any)
 const AdminLectureCentreRoute = AdminLectureCentreRouteImport.update({
-  id: '/admin/lecture-centre',
-  path: '/admin/lecture-centre',
-  getParentRoute: () => rootRouteImport,
+  id: '/lecture-centre',
+  path: '/lecture-centre',
+  getParentRoute: () => AdminRoute,
 } as any)
 const AdminLecturesRoute = AdminLecturesRouteImport.update({
-  id: '/admin/lectures',
-  path: '/admin/lectures',
-  getParentRoute: () => rootRouteImport,
+  id: '/lectures',
+  path: '/lectures',
+  getParentRoute: () => AdminRoute,
 } as any)
 const AdminLegalRoute = AdminLegalRouteImport.update({
-  id: '/admin/legal',
-  path: '/admin/legal',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AdminMarketingRoute = AdminMarketingRouteImport.update({
-  id: '/admin/marketing',
-  path: '/admin/marketing',
-  getParentRoute: () => rootRouteImport,
+  id: '/legal',
+  path: '/legal',
+  getParentRoute: () => AdminRoute,
 } as any)
 const AdminNavigationRoute = AdminNavigationRouteImport.update({
-  id: '/admin/navigation',
-  path: '/admin/navigation',
-  getParentRoute: () => rootRouteImport,
+  id: '/navigation',
+  path: '/navigation',
+  getParentRoute: () => AdminRoute,
 } as any)
 const AdminNotificationsRoute = AdminNotificationsRouteImport.update({
-  id: '/admin/notifications',
-  path: '/admin/notifications',
-  getParentRoute: () => rootRouteImport,
+  id: '/notifications',
+  path: '/notifications',
+  getParentRoute: () => AdminRoute,
 } as any)
 const AdminPackagesRoute = AdminPackagesRouteImport.update({
-  id: '/admin/packages',
-  path: '/admin/packages',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AdminPdfSlicerRoute = AdminPdfSlicerRouteImport.update({
-  id: '/admin/pdf-slicer',
-  path: '/admin/pdf-slicer',
-  getParentRoute: () => rootRouteImport,
+  id: '/packages',
+  path: '/packages',
+  getParentRoute: () => AdminRoute,
 } as any)
 const AdminPeopleRoute = AdminPeopleRouteImport.update({
-  id: '/admin/people',
-  path: '/admin/people',
-  getParentRoute: () => rootRouteImport,
+  id: '/people',
+  path: '/people',
+  getParentRoute: () => AdminRoute,
 } as any)
 const AdminQuestionBankRoute = AdminQuestionBankRouteImport.update({
-  id: '/admin/question-bank',
-  path: '/admin/question-bank',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AdminQuestionGeneratorRoute = AdminQuestionGeneratorRouteImport.update({
-  id: '/admin/question-generator',
-  path: '/admin/question-generator',
-  getParentRoute: () => rootRouteImport,
+  id: '/question-bank',
+  path: '/question-bank',
+  getParentRoute: () => AdminRoute,
 } as any)
 const AdminQuestionReportsRoute = AdminQuestionReportsRouteImport.update({
-  id: '/admin/question-reports',
-  path: '/admin/question-reports',
-  getParentRoute: () => rootRouteImport,
+  id: '/question-reports',
+  path: '/question-reports',
+  getParentRoute: () => AdminRoute,
 } as any)
 const AdminQuestionsRoute = AdminQuestionsRouteImport.update({
-  id: '/admin/questions',
-  path: '/admin/questions',
-  getParentRoute: () => rootRouteImport,
+  id: '/questions',
+  path: '/questions',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminRecallsRoute = AdminRecallsRouteImport.update({
+  id: '/recalls',
+  path: '/recalls',
+  getParentRoute: () => AdminRoute,
 } as any)
 const AdminRolesRoute = AdminRolesRouteImport.update({
-  id: '/admin/roles',
-  path: '/admin/roles',
-  getParentRoute: () => rootRouteImport,
+  id: '/roles',
+  path: '/roles',
+  getParentRoute: () => AdminRoute,
 } as any)
 const AdminServersRoute = AdminServersRouteImport.update({
-  id: '/admin/servers',
-  path: '/admin/servers',
-  getParentRoute: () => rootRouteImport,
+  id: '/servers',
+  path: '/servers',
+  getParentRoute: () => AdminRoute,
 } as any)
 const AdminShowcaseVideosRoute = AdminShowcaseVideosRouteImport.update({
-  id: '/admin/showcase-videos',
-  path: '/admin/showcase-videos',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AdminSiteSettingsRoute = AdminSiteSettingsRouteImport.update({
-  id: '/admin/site-settings',
-  path: '/admin/site-settings',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AdminSonicRoute = AdminSonicRouteImport.update({
-  id: '/admin/sonic',
-  path: '/admin/sonic',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AdminStudyHubRoute = AdminStudyHubRouteImport.update({
-  id: '/admin/study-hub',
-  path: '/admin/study-hub',
-  getParentRoute: () => rootRouteImport,
+  id: '/showcase-videos',
+  path: '/showcase-videos',
+  getParentRoute: () => AdminRoute,
 } as any)
 const AdminSupportRoute = AdminSupportRouteImport.update({
-  id: '/admin/support',
-  path: '/admin/support',
-  getParentRoute: () => rootRouteImport,
+  id: '/support',
+  path: '/support',
+  getParentRoute: () => AdminRoute,
 } as any)
 const AdminThemeRoute = AdminThemeRouteImport.update({
-  id: '/admin/theme',
-  path: '/admin/theme',
-  getParentRoute: () => rootRouteImport,
+  id: '/theme',
+  path: '/theme',
+  getParentRoute: () => AdminRoute,
 } as any)
 const AdminTransferRoute = AdminTransferRouteImport.update({
-  id: '/admin/transfer',
-  path: '/admin/transfer',
-  getParentRoute: () => rootRouteImport,
+  id: '/transfer',
+  path: '/transfer',
+  getParentRoute: () => AdminRoute,
 } as any)
 const AdminUniversitiesRoute = AdminUniversitiesRouteImport.update({
-  id: '/admin/universities',
-  path: '/admin/universities',
-  getParentRoute: () => rootRouteImport,
+  id: '/universities',
+  path: '/universities',
+  getParentRoute: () => AdminRoute,
 } as any)
 const AdminUsersRoute = AdminUsersRouteImport.update({
-  id: '/admin/users',
-  path: '/admin/users',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AdminVisionProBatchRoute = AdminVisionProBatchRouteImport.update({
-  id: '/admin/vision-pro-batch',
-  path: '/admin/vision-pro-batch',
-  getParentRoute: () => rootRouteImport,
+  id: '/users',
+  path: '/users',
+  getParentRoute: () => AdminRoute,
 } as any)
 const ApiAquaReviewReportRoute = ApiAquaReviewReportRouteImport.update({
   id: '/api/aqua-review-report',
@@ -680,21 +569,6 @@ const StudyHubTodoRoute = StudyHubTodoRouteImport.update({
   path: '/todo',
   getParentRoute: () => StudyHubRoute,
 } as any)
-const SummariesIndexRoute = SummariesIndexRouteImport.update({
-  id: '/summaries/',
-  path: '/summaries/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SummariesSummaryIdRoute = SummariesSummaryIdRouteImport.update({
-  id: '/summaries/$summaryId',
-  path: '/summaries/$summaryId',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SummariesNewRoute = SummariesNewRouteImport.update({
-  id: '/summaries/new',
-  path: '/summaries/new',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const UUniSlugRoute = UUniSlugRouteImport.update({
   id: '/u/$uniSlug',
   path: '/u/$uniSlug',
@@ -711,36 +585,6 @@ const Char91DotmcpChar93InvokeToolToolRoute =
     path: '/.mcp/invoke-tool/$tool',
     getParentRoute: () => rootRouteImport,
   } as any)
-const AdminAquaMcqForgeIndexRoute = AdminAquaMcqForgeIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => AdminAquaMcqForgeRoute,
-} as any)
-const AdminAquaMcqForgeJobIdRoute = AdminAquaMcqForgeJobIdRouteImport.update({
-  id: '/$jobId',
-  path: '/$jobId',
-  getParentRoute: () => AdminAquaMcqForgeRoute,
-} as any)
-const AdminEventsIndexRoute = AdminEventsIndexRouteImport.update({
-  id: '/admin/events/',
-  path: '/admin/events/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AdminEventsEventIdRoute = AdminEventsEventIdRouteImport.update({
-  id: '/admin/events/$eventId',
-  path: '/admin/events/$eventId',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AdminGermanIndexRoute = AdminGermanIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => AdminGermanRoute,
-} as any)
-const AdminGermanCourseIdRoute = AdminGermanCourseIdRouteImport.update({
-  id: '/$courseId',
-  path: '/$courseId',
-  getParentRoute: () => AdminGermanRoute,
-} as any)
 const AdminLecturesIndexRoute = AdminLecturesIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -751,20 +595,10 @@ const AdminLecturesCourseIdRoute = AdminLecturesCourseIdRouteImport.update({
   path: '/$courseId',
   getParentRoute: () => AdminLecturesRoute,
 } as any)
-const AdminPagesIndexRoute = AdminPagesIndexRouteImport.update({
-  id: '/admin/pages/',
-  path: '/admin/pages/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AdminPagesPageIdRoute = AdminPagesPageIdRouteImport.update({
-  id: '/admin/pages/$pageId',
-  path: '/admin/pages/$pageId',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const AdminUniTilesUniIdRoute = AdminUniTilesUniIdRouteImport.update({
-  id: '/admin/uni-tiles/$uniId',
-  path: '/admin/uni-tiles/$uniId',
-  getParentRoute: () => rootRouteImport,
+  id: '/uni-tiles/$uniId',
+  path: '/uni-tiles/$uniId',
+  getParentRoute: () => AdminRoute,
 } as any)
 const ApiGermanTtsRoute = ApiGermanTtsRouteImport.update({
   id: '/api/german/tts',
@@ -873,30 +707,6 @@ const RuGuidesSlugRoute = RuGuidesSlugRouteImport.update({
   path: '/ru/guides/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AdminAquaMcqForgeJobIdIndexRoute =
-  AdminAquaMcqForgeJobIdIndexRouteImport.update({
-    id: '/',
-    path: '/',
-    getParentRoute: () => AdminAquaMcqForgeJobIdRoute,
-  } as any)
-const AdminAquaMcqForgeJobIdImportRoute =
-  AdminAquaMcqForgeJobIdImportRouteImport.update({
-    id: '/import',
-    path: '/import',
-    getParentRoute: () => AdminAquaMcqForgeJobIdRoute,
-  } as any)
-const AdminAquaMcqForgeJobIdReviewRoute =
-  AdminAquaMcqForgeJobIdReviewRouteImport.update({
-    id: '/review',
-    path: '/review',
-    getParentRoute: () => AdminAquaMcqForgeJobIdRoute,
-  } as any)
-const AdminGermanCourseIdManageRoute =
-  AdminGermanCourseIdManageRouteImport.update({
-    id: '/manage',
-    path: '/manage',
-    getParentRoute: () => AdminGermanCourseIdRoute,
-  } as any)
 const ApiPublicPaymentsWebhookRoute =
   ApiPublicPaymentsWebhookRouteImport.update({
     id: '/api/public/payments/webhook',
@@ -940,6 +750,7 @@ const LovableEmailAuthWebhookRoute = LovableEmailAuthWebhookRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/admin': typeof AdminRouteWithChildren
   '/committee': typeof CommitteeRouteWithChildren
   '/courses': typeof CoursesRouteWithChildren
   '/dashboard': typeof DashboardRoute
@@ -948,7 +759,6 @@ export interface FileRoutesByFullPath {
   '/locked': typeof LockedRoute
   '/login': typeof LoginRoute
   '/mcp': typeof McpRoute
-  '/mentor': typeof MentorRoute
   '/notes': typeof NotesRoute
   '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
@@ -964,51 +774,35 @@ export interface FileRoutesByFullPath {
   '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/admin/about': typeof AdminAboutRoute
-  '/admin/ad-studio': typeof AdminAdStudioRoute
   '/admin/ai-keys': typeof AdminAiKeysRoute
-  '/admin/aqua-mcq-forge': typeof AdminAquaMcqForgeRouteWithChildren
   '/admin/backups': typeof AdminBackupsRoute
   '/admin/committee': typeof AdminCommitteeRoute
   '/admin/committee-log': typeof AdminCommitteeLogRoute
-  '/admin/content': typeof AdminContentRoute
   '/admin/content-protection': typeof AdminContentProtectionRoute
   '/admin/coupons': typeof AdminCouponsRoute
-  '/admin/course-control': typeof AdminCourseControlRoute
   '/admin/courses': typeof AdminCoursesRoute
-  '/admin/courses-hub': typeof AdminCoursesHubRoute
   '/admin/database': typeof AdminDatabaseRoute
   '/admin/devices': typeof AdminDevicesRoute
-  '/admin/gemini-keys': typeof AdminGeminiKeysRoute
-  '/admin/german': typeof AdminGermanRouteWithChildren
-  '/admin/groups': typeof AdminGroupsRoute
-  '/admin/jarvis-batch': typeof AdminJarvisBatchRoute
-  '/admin/jarvis-batch-v2': typeof AdminJarvisBatchV2Route
-  '/admin/jarvis-batch-v2-ipad': typeof AdminJarvisBatchV2IpadRoute
+  '/admin/inbox': typeof AdminInboxRoute
   '/admin/lecture-centre': typeof AdminLectureCentreRoute
   '/admin/lectures': typeof AdminLecturesRouteWithChildren
   '/admin/legal': typeof AdminLegalRoute
-  '/admin/marketing': typeof AdminMarketingRoute
   '/admin/navigation': typeof AdminNavigationRoute
   '/admin/notifications': typeof AdminNotificationsRoute
   '/admin/packages': typeof AdminPackagesRoute
-  '/admin/pdf-slicer': typeof AdminPdfSlicerRoute
   '/admin/people': typeof AdminPeopleRoute
   '/admin/question-bank': typeof AdminQuestionBankRoute
-  '/admin/question-generator': typeof AdminQuestionGeneratorRoute
   '/admin/question-reports': typeof AdminQuestionReportsRoute
   '/admin/questions': typeof AdminQuestionsRoute
+  '/admin/recalls': typeof AdminRecallsRoute
   '/admin/roles': typeof AdminRolesRoute
   '/admin/servers': typeof AdminServersRoute
   '/admin/showcase-videos': typeof AdminShowcaseVideosRoute
-  '/admin/site-settings': typeof AdminSiteSettingsRoute
-  '/admin/sonic': typeof AdminSonicRoute
-  '/admin/study-hub': typeof AdminStudyHubRoute
   '/admin/support': typeof AdminSupportRoute
   '/admin/theme': typeof AdminThemeRoute
   '/admin/transfer': typeof AdminTransferRoute
   '/admin/universities': typeof AdminUniversitiesRoute
   '/admin/users': typeof AdminUsersRoute
-  '/admin/vision-pro-batch': typeof AdminVisionProBatchRoute
   '/api/aqua-review-report': typeof ApiAquaReviewReportRoute
   '/api/committee-drive-upload': typeof ApiCommitteeDriveUploadRoute
   '/api/committee-section-zip': typeof ApiCommitteeSectionZipRoute
@@ -1034,8 +828,6 @@ export interface FileRoutesByFullPath {
   '/study-hub/exams': typeof StudyHubExamsRoute
   '/study-hub/focus': typeof StudyHubFocusRoute
   '/study-hub/todo': typeof StudyHubTodoRoute
-  '/summaries/$summaryId': typeof SummariesSummaryIdRoute
-  '/summaries/new': typeof SummariesNewRoute
   '/u/$uniSlug': typeof UUniSlugRoute
   '/admin/': typeof AdminIndexRoute
   '/committee/': typeof CommitteeIndexRoute
@@ -1044,14 +836,9 @@ export interface FileRoutesByFullPath {
   '/lectures/': typeof LecturesIndexRoute
   '/packages/': typeof PackagesIndexRoute
   '/study-hub/': typeof StudyHubIndexRoute
-  '/summaries/': typeof SummariesIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
-  '/admin/aqua-mcq-forge/$jobId': typeof AdminAquaMcqForgeJobIdRouteWithChildren
-  '/admin/events/$eventId': typeof AdminEventsEventIdRoute
-  '/admin/german/$courseId': typeof AdminGermanCourseIdRouteWithChildren
   '/admin/lectures/$courseId': typeof AdminLecturesCourseIdRoute
-  '/admin/pages/$pageId': typeof AdminPagesPageIdRoute
   '/admin/uni-tiles/$uniId': typeof AdminUniTilesUniIdRoute
   '/api/german/tts': typeof ApiGermanTtsRoute
   '/api/public/lecture-reminders': typeof ApiPublicLectureRemindersRoute
@@ -1068,27 +855,19 @@ export interface FileRoutesByFullPath {
   '/german/$courseId/tap': typeof GermanCourseIdTapRoute
   '/hy/guides/$slug': typeof HyGuidesSlugRoute
   '/ru/guides/$slug': typeof RuGuidesSlugRoute
-  '/admin/aqua-mcq-forge/': typeof AdminAquaMcqForgeIndexRoute
-  '/admin/events/': typeof AdminEventsIndexRoute
-  '/admin/german/': typeof AdminGermanIndexRoute
   '/admin/lectures/': typeof AdminLecturesIndexRoute
-  '/admin/pages/': typeof AdminPagesIndexRoute
   '/committee/$year/': typeof CommitteeYearIndexRoute
   '/courses/$courseId/': typeof CoursesCourseIdIndexRoute
   '/german/$courseId/': typeof GermanCourseIdIndexRoute
   '/hy/guides/': typeof HyGuidesIndexRoute
   '/lectures/$courseId/': typeof LecturesCourseIdIndexRoute
   '/ru/guides/': typeof RuGuidesIndexRoute
-  '/admin/aqua-mcq-forge/$jobId/import': typeof AdminAquaMcqForgeJobIdImportRoute
-  '/admin/aqua-mcq-forge/$jobId/review': typeof AdminAquaMcqForgeJobIdReviewRoute
-  '/admin/german/$courseId/manage': typeof AdminGermanCourseIdManageRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/courses/$courseId/session/$sessionId': typeof CoursesCourseIdSessionSessionIdRoute
   '/german/$courseId/review/run': typeof GermanCourseIdReviewRunRoute
   '/lectures/$courseId/quiz/$quizId': typeof LecturesCourseIdQuizQuizIdRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
-  '/admin/aqua-mcq-forge/$jobId/': typeof AdminAquaMcqForgeJobIdIndexRoute
   '/german/$courseId/review/': typeof GermanCourseIdReviewIndexRoute
 }
 export interface FileRoutesByTo {
@@ -1099,7 +878,6 @@ export interface FileRoutesByTo {
   '/locked': typeof LockedRoute
   '/login': typeof LoginRoute
   '/mcp': typeof McpRoute
-  '/mentor': typeof MentorRoute
   '/notes': typeof NotesRoute
   '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
@@ -1114,48 +892,34 @@ export interface FileRoutesByTo {
   '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/admin/about': typeof AdminAboutRoute
-  '/admin/ad-studio': typeof AdminAdStudioRoute
   '/admin/ai-keys': typeof AdminAiKeysRoute
   '/admin/backups': typeof AdminBackupsRoute
   '/admin/committee': typeof AdminCommitteeRoute
   '/admin/committee-log': typeof AdminCommitteeLogRoute
-  '/admin/content': typeof AdminContentRoute
   '/admin/content-protection': typeof AdminContentProtectionRoute
   '/admin/coupons': typeof AdminCouponsRoute
-  '/admin/course-control': typeof AdminCourseControlRoute
   '/admin/courses': typeof AdminCoursesRoute
-  '/admin/courses-hub': typeof AdminCoursesHubRoute
   '/admin/database': typeof AdminDatabaseRoute
   '/admin/devices': typeof AdminDevicesRoute
-  '/admin/gemini-keys': typeof AdminGeminiKeysRoute
-  '/admin/groups': typeof AdminGroupsRoute
-  '/admin/jarvis-batch': typeof AdminJarvisBatchRoute
-  '/admin/jarvis-batch-v2': typeof AdminJarvisBatchV2Route
-  '/admin/jarvis-batch-v2-ipad': typeof AdminJarvisBatchV2IpadRoute
+  '/admin/inbox': typeof AdminInboxRoute
   '/admin/lecture-centre': typeof AdminLectureCentreRoute
   '/admin/legal': typeof AdminLegalRoute
-  '/admin/marketing': typeof AdminMarketingRoute
   '/admin/navigation': typeof AdminNavigationRoute
   '/admin/notifications': typeof AdminNotificationsRoute
   '/admin/packages': typeof AdminPackagesRoute
-  '/admin/pdf-slicer': typeof AdminPdfSlicerRoute
   '/admin/people': typeof AdminPeopleRoute
   '/admin/question-bank': typeof AdminQuestionBankRoute
-  '/admin/question-generator': typeof AdminQuestionGeneratorRoute
   '/admin/question-reports': typeof AdminQuestionReportsRoute
   '/admin/questions': typeof AdminQuestionsRoute
+  '/admin/recalls': typeof AdminRecallsRoute
   '/admin/roles': typeof AdminRolesRoute
   '/admin/servers': typeof AdminServersRoute
   '/admin/showcase-videos': typeof AdminShowcaseVideosRoute
-  '/admin/site-settings': typeof AdminSiteSettingsRoute
-  '/admin/sonic': typeof AdminSonicRoute
-  '/admin/study-hub': typeof AdminStudyHubRoute
   '/admin/support': typeof AdminSupportRoute
   '/admin/theme': typeof AdminThemeRoute
   '/admin/transfer': typeof AdminTransferRoute
   '/admin/universities': typeof AdminUniversitiesRoute
   '/admin/users': typeof AdminUsersRoute
-  '/admin/vision-pro-batch': typeof AdminVisionProBatchRoute
   '/api/aqua-review-report': typeof ApiAquaReviewReportRoute
   '/api/committee-drive-upload': typeof ApiCommitteeDriveUploadRoute
   '/api/committee-section-zip': typeof ApiCommitteeSectionZipRoute
@@ -1178,8 +942,6 @@ export interface FileRoutesByTo {
   '/study-hub/exams': typeof StudyHubExamsRoute
   '/study-hub/focus': typeof StudyHubFocusRoute
   '/study-hub/todo': typeof StudyHubTodoRoute
-  '/summaries/$summaryId': typeof SummariesSummaryIdRoute
-  '/summaries/new': typeof SummariesNewRoute
   '/u/$uniSlug': typeof UUniSlugRoute
   '/admin': typeof AdminIndexRoute
   '/committee': typeof CommitteeIndexRoute
@@ -1188,13 +950,9 @@ export interface FileRoutesByTo {
   '/lectures': typeof LecturesIndexRoute
   '/packages': typeof PackagesIndexRoute
   '/study-hub': typeof StudyHubIndexRoute
-  '/summaries': typeof SummariesIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
-  '/admin/events/$eventId': typeof AdminEventsEventIdRoute
-  '/admin/german/$courseId': typeof AdminGermanCourseIdRouteWithChildren
   '/admin/lectures/$courseId': typeof AdminLecturesCourseIdRoute
-  '/admin/pages/$pageId': typeof AdminPagesPageIdRoute
   '/admin/uni-tiles/$uniId': typeof AdminUniTilesUniIdRoute
   '/api/german/tts': typeof ApiGermanTtsRoute
   '/api/public/lecture-reminders': typeof ApiPublicLectureRemindersRoute
@@ -1210,33 +968,26 @@ export interface FileRoutesByTo {
   '/german/$courseId/tap': typeof GermanCourseIdTapRoute
   '/hy/guides/$slug': typeof HyGuidesSlugRoute
   '/ru/guides/$slug': typeof RuGuidesSlugRoute
-  '/admin/aqua-mcq-forge': typeof AdminAquaMcqForgeIndexRoute
-  '/admin/events': typeof AdminEventsIndexRoute
-  '/admin/german': typeof AdminGermanIndexRoute
   '/admin/lectures': typeof AdminLecturesIndexRoute
-  '/admin/pages': typeof AdminPagesIndexRoute
   '/committee/$year': typeof CommitteeYearIndexRoute
   '/courses/$courseId': typeof CoursesCourseIdIndexRoute
   '/german/$courseId': typeof GermanCourseIdIndexRoute
   '/hy/guides': typeof HyGuidesIndexRoute
   '/lectures/$courseId': typeof LecturesCourseIdIndexRoute
   '/ru/guides': typeof RuGuidesIndexRoute
-  '/admin/aqua-mcq-forge/$jobId/import': typeof AdminAquaMcqForgeJobIdImportRoute
-  '/admin/aqua-mcq-forge/$jobId/review': typeof AdminAquaMcqForgeJobIdReviewRoute
-  '/admin/german/$courseId/manage': typeof AdminGermanCourseIdManageRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/courses/$courseId/session/$sessionId': typeof CoursesCourseIdSessionSessionIdRoute
   '/german/$courseId/review/run': typeof GermanCourseIdReviewRunRoute
   '/lectures/$courseId/quiz/$quizId': typeof LecturesCourseIdQuizQuizIdRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
-  '/admin/aqua-mcq-forge/$jobId': typeof AdminAquaMcqForgeJobIdIndexRoute
   '/german/$courseId/review': typeof GermanCourseIdReviewIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/admin': typeof AdminRouteWithChildren
   '/committee': typeof CommitteeRouteWithChildren
   '/courses': typeof CoursesRouteWithChildren
   '/dashboard': typeof DashboardRoute
@@ -1245,7 +996,6 @@ export interface FileRoutesById {
   '/locked': typeof LockedRoute
   '/login': typeof LoginRoute
   '/mcp': typeof McpRoute
-  '/mentor': typeof MentorRoute
   '/notes': typeof NotesRoute
   '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
@@ -1261,51 +1011,35 @@ export interface FileRoutesById {
   '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/admin/about': typeof AdminAboutRoute
-  '/admin/ad-studio': typeof AdminAdStudioRoute
   '/admin/ai-keys': typeof AdminAiKeysRoute
-  '/admin/aqua-mcq-forge': typeof AdminAquaMcqForgeRouteWithChildren
   '/admin/backups': typeof AdminBackupsRoute
   '/admin/committee': typeof AdminCommitteeRoute
   '/admin/committee-log': typeof AdminCommitteeLogRoute
-  '/admin/content': typeof AdminContentRoute
   '/admin/content-protection': typeof AdminContentProtectionRoute
   '/admin/coupons': typeof AdminCouponsRoute
-  '/admin/course-control': typeof AdminCourseControlRoute
   '/admin/courses': typeof AdminCoursesRoute
-  '/admin/courses-hub': typeof AdminCoursesHubRoute
   '/admin/database': typeof AdminDatabaseRoute
   '/admin/devices': typeof AdminDevicesRoute
-  '/admin/gemini-keys': typeof AdminGeminiKeysRoute
-  '/admin/german': typeof AdminGermanRouteWithChildren
-  '/admin/groups': typeof AdminGroupsRoute
-  '/admin/jarvis-batch': typeof AdminJarvisBatchRoute
-  '/admin/jarvis-batch-v2': typeof AdminJarvisBatchV2Route
-  '/admin/jarvis-batch-v2-ipad': typeof AdminJarvisBatchV2IpadRoute
+  '/admin/inbox': typeof AdminInboxRoute
   '/admin/lecture-centre': typeof AdminLectureCentreRoute
   '/admin/lectures': typeof AdminLecturesRouteWithChildren
   '/admin/legal': typeof AdminLegalRoute
-  '/admin/marketing': typeof AdminMarketingRoute
   '/admin/navigation': typeof AdminNavigationRoute
   '/admin/notifications': typeof AdminNotificationsRoute
   '/admin/packages': typeof AdminPackagesRoute
-  '/admin/pdf-slicer': typeof AdminPdfSlicerRoute
   '/admin/people': typeof AdminPeopleRoute
   '/admin/question-bank': typeof AdminQuestionBankRoute
-  '/admin/question-generator': typeof AdminQuestionGeneratorRoute
   '/admin/question-reports': typeof AdminQuestionReportsRoute
   '/admin/questions': typeof AdminQuestionsRoute
+  '/admin/recalls': typeof AdminRecallsRoute
   '/admin/roles': typeof AdminRolesRoute
   '/admin/servers': typeof AdminServersRoute
   '/admin/showcase-videos': typeof AdminShowcaseVideosRoute
-  '/admin/site-settings': typeof AdminSiteSettingsRoute
-  '/admin/sonic': typeof AdminSonicRoute
-  '/admin/study-hub': typeof AdminStudyHubRoute
   '/admin/support': typeof AdminSupportRoute
   '/admin/theme': typeof AdminThemeRoute
   '/admin/transfer': typeof AdminTransferRoute
   '/admin/universities': typeof AdminUniversitiesRoute
   '/admin/users': typeof AdminUsersRoute
-  '/admin/vision-pro-batch': typeof AdminVisionProBatchRoute
   '/api/aqua-review-report': typeof ApiAquaReviewReportRoute
   '/api/committee-drive-upload': typeof ApiCommitteeDriveUploadRoute
   '/api/committee-section-zip': typeof ApiCommitteeSectionZipRoute
@@ -1331,8 +1065,6 @@ export interface FileRoutesById {
   '/study-hub/exams': typeof StudyHubExamsRoute
   '/study-hub/focus': typeof StudyHubFocusRoute
   '/study-hub/todo': typeof StudyHubTodoRoute
-  '/summaries/$summaryId': typeof SummariesSummaryIdRoute
-  '/summaries/new': typeof SummariesNewRoute
   '/u/$uniSlug': typeof UUniSlugRoute
   '/admin/': typeof AdminIndexRoute
   '/committee/': typeof CommitteeIndexRoute
@@ -1341,14 +1073,9 @@ export interface FileRoutesById {
   '/lectures/': typeof LecturesIndexRoute
   '/packages/': typeof PackagesIndexRoute
   '/study-hub/': typeof StudyHubIndexRoute
-  '/summaries/': typeof SummariesIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
-  '/admin/aqua-mcq-forge/$jobId': typeof AdminAquaMcqForgeJobIdRouteWithChildren
-  '/admin/events/$eventId': typeof AdminEventsEventIdRoute
-  '/admin/german/$courseId': typeof AdminGermanCourseIdRouteWithChildren
   '/admin/lectures/$courseId': typeof AdminLecturesCourseIdRoute
-  '/admin/pages/$pageId': typeof AdminPagesPageIdRoute
   '/admin/uni-tiles/$uniId': typeof AdminUniTilesUniIdRoute
   '/api/german/tts': typeof ApiGermanTtsRoute
   '/api/public/lecture-reminders': typeof ApiPublicLectureRemindersRoute
@@ -1365,27 +1092,19 @@ export interface FileRoutesById {
   '/german/$courseId/tap': typeof GermanCourseIdTapRoute
   '/hy/guides/$slug': typeof HyGuidesSlugRoute
   '/ru/guides/$slug': typeof RuGuidesSlugRoute
-  '/admin/aqua-mcq-forge/': typeof AdminAquaMcqForgeIndexRoute
-  '/admin/events/': typeof AdminEventsIndexRoute
-  '/admin/german/': typeof AdminGermanIndexRoute
   '/admin/lectures/': typeof AdminLecturesIndexRoute
-  '/admin/pages/': typeof AdminPagesIndexRoute
   '/committee/$year/': typeof CommitteeYearIndexRoute
   '/courses/$courseId/': typeof CoursesCourseIdIndexRoute
   '/german/$courseId/': typeof GermanCourseIdIndexRoute
   '/hy/guides/': typeof HyGuidesIndexRoute
   '/lectures/$courseId/': typeof LecturesCourseIdIndexRoute
   '/ru/guides/': typeof RuGuidesIndexRoute
-  '/admin/aqua-mcq-forge/$jobId/import': typeof AdminAquaMcqForgeJobIdImportRoute
-  '/admin/aqua-mcq-forge/$jobId/review': typeof AdminAquaMcqForgeJobIdReviewRoute
-  '/admin/german/$courseId/manage': typeof AdminGermanCourseIdManageRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/courses/$courseId/session/$sessionId': typeof CoursesCourseIdSessionSessionIdRoute
   '/german/$courseId/review/run': typeof GermanCourseIdReviewRunRoute
   '/lectures/$courseId/quiz/$quizId': typeof LecturesCourseIdQuizQuizIdRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
-  '/admin/aqua-mcq-forge/$jobId/': typeof AdminAquaMcqForgeJobIdIndexRoute
   '/german/$courseId/review/': typeof GermanCourseIdReviewIndexRoute
 }
 export interface FileRouteTypes {
@@ -1393,6 +1112,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/about'
+    | '/admin'
     | '/committee'
     | '/courses'
     | '/dashboard'
@@ -1401,7 +1121,6 @@ export interface FileRouteTypes {
     | '/locked'
     | '/login'
     | '/mcp'
-    | '/mentor'
     | '/notes'
     | '/privacy'
     | '/profile'
@@ -1417,51 +1136,35 @@ export interface FileRouteTypes {
     | '/.mcp/list-tools'
     | '/.well-known/oauth-protected-resource'
     | '/admin/about'
-    | '/admin/ad-studio'
     | '/admin/ai-keys'
-    | '/admin/aqua-mcq-forge'
     | '/admin/backups'
     | '/admin/committee'
     | '/admin/committee-log'
-    | '/admin/content'
     | '/admin/content-protection'
     | '/admin/coupons'
-    | '/admin/course-control'
     | '/admin/courses'
-    | '/admin/courses-hub'
     | '/admin/database'
     | '/admin/devices'
-    | '/admin/gemini-keys'
-    | '/admin/german'
-    | '/admin/groups'
-    | '/admin/jarvis-batch'
-    | '/admin/jarvis-batch-v2'
-    | '/admin/jarvis-batch-v2-ipad'
+    | '/admin/inbox'
     | '/admin/lecture-centre'
     | '/admin/lectures'
     | '/admin/legal'
-    | '/admin/marketing'
     | '/admin/navigation'
     | '/admin/notifications'
     | '/admin/packages'
-    | '/admin/pdf-slicer'
     | '/admin/people'
     | '/admin/question-bank'
-    | '/admin/question-generator'
     | '/admin/question-reports'
     | '/admin/questions'
+    | '/admin/recalls'
     | '/admin/roles'
     | '/admin/servers'
     | '/admin/showcase-videos'
-    | '/admin/site-settings'
-    | '/admin/sonic'
-    | '/admin/study-hub'
     | '/admin/support'
     | '/admin/theme'
     | '/admin/transfer'
     | '/admin/universities'
     | '/admin/users'
-    | '/admin/vision-pro-batch'
     | '/api/aqua-review-report'
     | '/api/committee-drive-upload'
     | '/api/committee-section-zip'
@@ -1487,8 +1190,6 @@ export interface FileRouteTypes {
     | '/study-hub/exams'
     | '/study-hub/focus'
     | '/study-hub/todo'
-    | '/summaries/$summaryId'
-    | '/summaries/new'
     | '/u/$uniSlug'
     | '/admin/'
     | '/committee/'
@@ -1497,14 +1198,9 @@ export interface FileRouteTypes {
     | '/lectures/'
     | '/packages/'
     | '/study-hub/'
-    | '/summaries/'
     | '/.lovable/oauth/consent'
     | '/.mcp/invoke-tool/$tool'
-    | '/admin/aqua-mcq-forge/$jobId'
-    | '/admin/events/$eventId'
-    | '/admin/german/$courseId'
     | '/admin/lectures/$courseId'
-    | '/admin/pages/$pageId'
     | '/admin/uni-tiles/$uniId'
     | '/api/german/tts'
     | '/api/public/lecture-reminders'
@@ -1521,27 +1217,19 @@ export interface FileRouteTypes {
     | '/german/$courseId/tap'
     | '/hy/guides/$slug'
     | '/ru/guides/$slug'
-    | '/admin/aqua-mcq-forge/'
-    | '/admin/events/'
-    | '/admin/german/'
     | '/admin/lectures/'
-    | '/admin/pages/'
     | '/committee/$year/'
     | '/courses/$courseId/'
     | '/german/$courseId/'
     | '/hy/guides/'
     | '/lectures/$courseId/'
     | '/ru/guides/'
-    | '/admin/aqua-mcq-forge/$jobId/import'
-    | '/admin/aqua-mcq-forge/$jobId/review'
-    | '/admin/german/$courseId/manage'
     | '/api/public/payments/webhook'
     | '/courses/$courseId/session/$sessionId'
     | '/german/$courseId/review/run'
     | '/lectures/$courseId/quiz/$quizId'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
-    | '/admin/aqua-mcq-forge/$jobId/'
     | '/german/$courseId/review/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -1552,7 +1240,6 @@ export interface FileRouteTypes {
     | '/locked'
     | '/login'
     | '/mcp'
-    | '/mentor'
     | '/notes'
     | '/privacy'
     | '/profile'
@@ -1567,48 +1254,34 @@ export interface FileRouteTypes {
     | '/.mcp/list-tools'
     | '/.well-known/oauth-protected-resource'
     | '/admin/about'
-    | '/admin/ad-studio'
     | '/admin/ai-keys'
     | '/admin/backups'
     | '/admin/committee'
     | '/admin/committee-log'
-    | '/admin/content'
     | '/admin/content-protection'
     | '/admin/coupons'
-    | '/admin/course-control'
     | '/admin/courses'
-    | '/admin/courses-hub'
     | '/admin/database'
     | '/admin/devices'
-    | '/admin/gemini-keys'
-    | '/admin/groups'
-    | '/admin/jarvis-batch'
-    | '/admin/jarvis-batch-v2'
-    | '/admin/jarvis-batch-v2-ipad'
+    | '/admin/inbox'
     | '/admin/lecture-centre'
     | '/admin/legal'
-    | '/admin/marketing'
     | '/admin/navigation'
     | '/admin/notifications'
     | '/admin/packages'
-    | '/admin/pdf-slicer'
     | '/admin/people'
     | '/admin/question-bank'
-    | '/admin/question-generator'
     | '/admin/question-reports'
     | '/admin/questions'
+    | '/admin/recalls'
     | '/admin/roles'
     | '/admin/servers'
     | '/admin/showcase-videos'
-    | '/admin/site-settings'
-    | '/admin/sonic'
-    | '/admin/study-hub'
     | '/admin/support'
     | '/admin/theme'
     | '/admin/transfer'
     | '/admin/universities'
     | '/admin/users'
-    | '/admin/vision-pro-batch'
     | '/api/aqua-review-report'
     | '/api/committee-drive-upload'
     | '/api/committee-section-zip'
@@ -1631,8 +1304,6 @@ export interface FileRouteTypes {
     | '/study-hub/exams'
     | '/study-hub/focus'
     | '/study-hub/todo'
-    | '/summaries/$summaryId'
-    | '/summaries/new'
     | '/u/$uniSlug'
     | '/admin'
     | '/committee'
@@ -1641,13 +1312,9 @@ export interface FileRouteTypes {
     | '/lectures'
     | '/packages'
     | '/study-hub'
-    | '/summaries'
     | '/.lovable/oauth/consent'
     | '/.mcp/invoke-tool/$tool'
-    | '/admin/events/$eventId'
-    | '/admin/german/$courseId'
     | '/admin/lectures/$courseId'
-    | '/admin/pages/$pageId'
     | '/admin/uni-tiles/$uniId'
     | '/api/german/tts'
     | '/api/public/lecture-reminders'
@@ -1663,32 +1330,25 @@ export interface FileRouteTypes {
     | '/german/$courseId/tap'
     | '/hy/guides/$slug'
     | '/ru/guides/$slug'
-    | '/admin/aqua-mcq-forge'
-    | '/admin/events'
-    | '/admin/german'
     | '/admin/lectures'
-    | '/admin/pages'
     | '/committee/$year'
     | '/courses/$courseId'
     | '/german/$courseId'
     | '/hy/guides'
     | '/lectures/$courseId'
     | '/ru/guides'
-    | '/admin/aqua-mcq-forge/$jobId/import'
-    | '/admin/aqua-mcq-forge/$jobId/review'
-    | '/admin/german/$courseId/manage'
     | '/api/public/payments/webhook'
     | '/courses/$courseId/session/$sessionId'
     | '/german/$courseId/review/run'
     | '/lectures/$courseId/quiz/$quizId'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
-    | '/admin/aqua-mcq-forge/$jobId'
     | '/german/$courseId/review'
   id:
     | '__root__'
     | '/'
     | '/about'
+    | '/admin'
     | '/committee'
     | '/courses'
     | '/dashboard'
@@ -1697,7 +1357,6 @@ export interface FileRouteTypes {
     | '/locked'
     | '/login'
     | '/mcp'
-    | '/mentor'
     | '/notes'
     | '/privacy'
     | '/profile'
@@ -1713,51 +1372,35 @@ export interface FileRouteTypes {
     | '/.mcp/list-tools'
     | '/.well-known/oauth-protected-resource'
     | '/admin/about'
-    | '/admin/ad-studio'
     | '/admin/ai-keys'
-    | '/admin/aqua-mcq-forge'
     | '/admin/backups'
     | '/admin/committee'
     | '/admin/committee-log'
-    | '/admin/content'
     | '/admin/content-protection'
     | '/admin/coupons'
-    | '/admin/course-control'
     | '/admin/courses'
-    | '/admin/courses-hub'
     | '/admin/database'
     | '/admin/devices'
-    | '/admin/gemini-keys'
-    | '/admin/german'
-    | '/admin/groups'
-    | '/admin/jarvis-batch'
-    | '/admin/jarvis-batch-v2'
-    | '/admin/jarvis-batch-v2-ipad'
+    | '/admin/inbox'
     | '/admin/lecture-centre'
     | '/admin/lectures'
     | '/admin/legal'
-    | '/admin/marketing'
     | '/admin/navigation'
     | '/admin/notifications'
     | '/admin/packages'
-    | '/admin/pdf-slicer'
     | '/admin/people'
     | '/admin/question-bank'
-    | '/admin/question-generator'
     | '/admin/question-reports'
     | '/admin/questions'
+    | '/admin/recalls'
     | '/admin/roles'
     | '/admin/servers'
     | '/admin/showcase-videos'
-    | '/admin/site-settings'
-    | '/admin/sonic'
-    | '/admin/study-hub'
     | '/admin/support'
     | '/admin/theme'
     | '/admin/transfer'
     | '/admin/universities'
     | '/admin/users'
-    | '/admin/vision-pro-batch'
     | '/api/aqua-review-report'
     | '/api/committee-drive-upload'
     | '/api/committee-section-zip'
@@ -1783,8 +1426,6 @@ export interface FileRouteTypes {
     | '/study-hub/exams'
     | '/study-hub/focus'
     | '/study-hub/todo'
-    | '/summaries/$summaryId'
-    | '/summaries/new'
     | '/u/$uniSlug'
     | '/admin/'
     | '/committee/'
@@ -1793,14 +1434,9 @@ export interface FileRouteTypes {
     | '/lectures/'
     | '/packages/'
     | '/study-hub/'
-    | '/summaries/'
     | '/.lovable/oauth/consent'
     | '/.mcp/invoke-tool/$tool'
-    | '/admin/aqua-mcq-forge/$jobId'
-    | '/admin/events/$eventId'
-    | '/admin/german/$courseId'
     | '/admin/lectures/$courseId'
-    | '/admin/pages/$pageId'
     | '/admin/uni-tiles/$uniId'
     | '/api/german/tts'
     | '/api/public/lecture-reminders'
@@ -1817,33 +1453,26 @@ export interface FileRouteTypes {
     | '/german/$courseId/tap'
     | '/hy/guides/$slug'
     | '/ru/guides/$slug'
-    | '/admin/aqua-mcq-forge/'
-    | '/admin/events/'
-    | '/admin/german/'
     | '/admin/lectures/'
-    | '/admin/pages/'
     | '/committee/$year/'
     | '/courses/$courseId/'
     | '/german/$courseId/'
     | '/hy/guides/'
     | '/lectures/$courseId/'
     | '/ru/guides/'
-    | '/admin/aqua-mcq-forge/$jobId/import'
-    | '/admin/aqua-mcq-forge/$jobId/review'
-    | '/admin/german/$courseId/manage'
     | '/api/public/payments/webhook'
     | '/courses/$courseId/session/$sessionId'
     | '/german/$courseId/review/run'
     | '/lectures/$courseId/quiz/$quizId'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
-    | '/admin/aqua-mcq-forge/$jobId/'
     | '/german/$courseId/review/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
+  AdminRoute: typeof AdminRouteWithChildren
   CommitteeRoute: typeof CommitteeRouteWithChildren
   CoursesRoute: typeof CoursesRouteWithChildren
   DashboardRoute: typeof DashboardRoute
@@ -1852,7 +1481,6 @@ export interface RootRouteChildren {
   LockedRoute: typeof LockedRoute
   LoginRoute: typeof LoginRoute
   McpRoute: typeof McpRoute
-  MentorRoute: typeof MentorRoute
   NotesRoute: typeof NotesRoute
   PrivacyRoute: typeof PrivacyRoute
   ProfileRoute: typeof ProfileRoute
@@ -1867,52 +1495,6 @@ export interface RootRouteChildren {
   WelcomeRoute: typeof WelcomeRoute
   Char91DotmcpChar93ListToolsRoute: typeof Char91DotmcpChar93ListToolsRoute
   Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
-  AdminAboutRoute: typeof AdminAboutRoute
-  AdminAdStudioRoute: typeof AdminAdStudioRoute
-  AdminAiKeysRoute: typeof AdminAiKeysRoute
-  AdminAquaMcqForgeRoute: typeof AdminAquaMcqForgeRouteWithChildren
-  AdminBackupsRoute: typeof AdminBackupsRoute
-  AdminCommitteeRoute: typeof AdminCommitteeRoute
-  AdminCommitteeLogRoute: typeof AdminCommitteeLogRoute
-  AdminContentRoute: typeof AdminContentRoute
-  AdminContentProtectionRoute: typeof AdminContentProtectionRoute
-  AdminCouponsRoute: typeof AdminCouponsRoute
-  AdminCourseControlRoute: typeof AdminCourseControlRoute
-  AdminCoursesRoute: typeof AdminCoursesRoute
-  AdminCoursesHubRoute: typeof AdminCoursesHubRoute
-  AdminDatabaseRoute: typeof AdminDatabaseRoute
-  AdminDevicesRoute: typeof AdminDevicesRoute
-  AdminGeminiKeysRoute: typeof AdminGeminiKeysRoute
-  AdminGermanRoute: typeof AdminGermanRouteWithChildren
-  AdminGroupsRoute: typeof AdminGroupsRoute
-  AdminJarvisBatchRoute: typeof AdminJarvisBatchRoute
-  AdminJarvisBatchV2Route: typeof AdminJarvisBatchV2Route
-  AdminJarvisBatchV2IpadRoute: typeof AdminJarvisBatchV2IpadRoute
-  AdminLectureCentreRoute: typeof AdminLectureCentreRoute
-  AdminLecturesRoute: typeof AdminLecturesRouteWithChildren
-  AdminLegalRoute: typeof AdminLegalRoute
-  AdminMarketingRoute: typeof AdminMarketingRoute
-  AdminNavigationRoute: typeof AdminNavigationRoute
-  AdminNotificationsRoute: typeof AdminNotificationsRoute
-  AdminPackagesRoute: typeof AdminPackagesRoute
-  AdminPdfSlicerRoute: typeof AdminPdfSlicerRoute
-  AdminPeopleRoute: typeof AdminPeopleRoute
-  AdminQuestionBankRoute: typeof AdminQuestionBankRoute
-  AdminQuestionGeneratorRoute: typeof AdminQuestionGeneratorRoute
-  AdminQuestionReportsRoute: typeof AdminQuestionReportsRoute
-  AdminQuestionsRoute: typeof AdminQuestionsRoute
-  AdminRolesRoute: typeof AdminRolesRoute
-  AdminServersRoute: typeof AdminServersRoute
-  AdminShowcaseVideosRoute: typeof AdminShowcaseVideosRoute
-  AdminSiteSettingsRoute: typeof AdminSiteSettingsRoute
-  AdminSonicRoute: typeof AdminSonicRoute
-  AdminStudyHubRoute: typeof AdminStudyHubRoute
-  AdminSupportRoute: typeof AdminSupportRoute
-  AdminThemeRoute: typeof AdminThemeRoute
-  AdminTransferRoute: typeof AdminTransferRoute
-  AdminUniversitiesRoute: typeof AdminUniversitiesRoute
-  AdminUsersRoute: typeof AdminUsersRoute
-  AdminVisionProBatchRoute: typeof AdminVisionProBatchRoute
   ApiAquaReviewReportRoute: typeof ApiAquaReviewReportRoute
   ApiCommitteeDriveUploadRoute: typeof ApiCommitteeDriveUploadRoute
   ApiCommitteeSectionZipRoute: typeof ApiCommitteeSectionZipRoute
@@ -1929,18 +1511,11 @@ export interface RootRouteChildren {
   MyCoursesRoute: typeof MyCoursesRoute
   MyLecturesRoute: typeof MyLecturesRoute
   PSlugRoute: typeof PSlugRoute
-  SummariesSummaryIdRoute: typeof SummariesSummaryIdRoute
-  SummariesNewRoute: typeof SummariesNewRoute
   UUniSlugRoute: typeof UUniSlugRoute
-  AdminIndexRoute: typeof AdminIndexRoute
   GuidesIndexRoute: typeof GuidesIndexRoute
   PackagesIndexRoute: typeof PackagesIndexRoute
-  SummariesIndexRoute: typeof SummariesIndexRoute
   DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
   Char91DotmcpChar93InvokeToolToolRoute: typeof Char91DotmcpChar93InvokeToolToolRoute
-  AdminEventsEventIdRoute: typeof AdminEventsEventIdRoute
-  AdminPagesPageIdRoute: typeof AdminPagesPageIdRoute
-  AdminUniTilesUniIdRoute: typeof AdminUniTilesUniIdRoute
   ApiGermanTtsRoute: typeof ApiGermanTtsRoute
   ApiPublicLectureRemindersRoute: typeof ApiPublicLectureRemindersRoute
   ApiPublicPushDispatchRoute: typeof ApiPublicPushDispatchRoute
@@ -1951,8 +1526,6 @@ export interface RootRouteChildren {
   GermanCourseIdTapRoute: typeof GermanCourseIdTapRoute
   HyGuidesSlugRoute: typeof HyGuidesSlugRoute
   RuGuidesSlugRoute: typeof RuGuidesSlugRoute
-  AdminEventsIndexRoute: typeof AdminEventsIndexRoute
-  AdminPagesIndexRoute: typeof AdminPagesIndexRoute
   GermanCourseIdIndexRoute: typeof GermanCourseIdIndexRoute
   HyGuidesIndexRoute: typeof HyGuidesIndexRoute
   RuGuidesIndexRoute: typeof RuGuidesIndexRoute
@@ -1975,6 +1548,13 @@ declare module '@tanstack/react-router' {
       path: '/about'
       fullPath: '/about'
       preLoaderRoute: typeof AboutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/committee': {
@@ -2031,13 +1611,6 @@ declare module '@tanstack/react-router' {
       path: '/mcp'
       fullPath: '/mcp'
       preLoaderRoute: typeof McpRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/mentor': {
-      id: '/mentor'
-      path: '/mentor'
-      fullPath: '/mentor'
-      preLoaderRoute: typeof MentorRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/notes': {
@@ -2140,332 +1713,220 @@ declare module '@tanstack/react-router' {
     }
     '/admin/': {
       id: '/admin/'
-      path: '/admin'
+      path: '/'
       fullPath: '/admin/'
       preLoaderRoute: typeof AdminIndexRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof AdminRoute
     }
     '/admin/about': {
       id: '/admin/about'
-      path: '/admin/about'
+      path: '/about'
       fullPath: '/admin/about'
       preLoaderRoute: typeof AdminAboutRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin/ad-studio': {
-      id: '/admin/ad-studio'
-      path: '/admin/ad-studio'
-      fullPath: '/admin/ad-studio'
-      preLoaderRoute: typeof AdminAdStudioRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof AdminRoute
     }
     '/admin/ai-keys': {
       id: '/admin/ai-keys'
-      path: '/admin/ai-keys'
+      path: '/ai-keys'
       fullPath: '/admin/ai-keys'
       preLoaderRoute: typeof AdminAiKeysRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin/aqua-mcq-forge': {
-      id: '/admin/aqua-mcq-forge'
-      path: '/admin/aqua-mcq-forge'
-      fullPath: '/admin/aqua-mcq-forge'
-      preLoaderRoute: typeof AdminAquaMcqForgeRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof AdminRoute
     }
     '/admin/backups': {
       id: '/admin/backups'
-      path: '/admin/backups'
+      path: '/backups'
       fullPath: '/admin/backups'
       preLoaderRoute: typeof AdminBackupsRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof AdminRoute
     }
     '/admin/committee': {
       id: '/admin/committee'
-      path: '/admin/committee'
+      path: '/committee'
       fullPath: '/admin/committee'
       preLoaderRoute: typeof AdminCommitteeRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof AdminRoute
     }
     '/admin/committee-log': {
       id: '/admin/committee-log'
-      path: '/admin/committee-log'
+      path: '/committee-log'
       fullPath: '/admin/committee-log'
       preLoaderRoute: typeof AdminCommitteeLogRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin/content': {
-      id: '/admin/content'
-      path: '/admin/content'
-      fullPath: '/admin/content'
-      preLoaderRoute: typeof AdminContentRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof AdminRoute
     }
     '/admin/content-protection': {
       id: '/admin/content-protection'
-      path: '/admin/content-protection'
+      path: '/content-protection'
       fullPath: '/admin/content-protection'
       preLoaderRoute: typeof AdminContentProtectionRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof AdminRoute
     }
     '/admin/coupons': {
       id: '/admin/coupons'
-      path: '/admin/coupons'
+      path: '/coupons'
       fullPath: '/admin/coupons'
       preLoaderRoute: typeof AdminCouponsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin/course-control': {
-      id: '/admin/course-control'
-      path: '/admin/course-control'
-      fullPath: '/admin/course-control'
-      preLoaderRoute: typeof AdminCourseControlRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof AdminRoute
     }
     '/admin/courses': {
       id: '/admin/courses'
-      path: '/admin/courses'
+      path: '/courses'
       fullPath: '/admin/courses'
       preLoaderRoute: typeof AdminCoursesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin/courses-hub': {
-      id: '/admin/courses-hub'
-      path: '/admin/courses-hub'
-      fullPath: '/admin/courses-hub'
-      preLoaderRoute: typeof AdminCoursesHubRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof AdminRoute
     }
     '/admin/database': {
       id: '/admin/database'
-      path: '/admin/database'
+      path: '/database'
       fullPath: '/admin/database'
       preLoaderRoute: typeof AdminDatabaseRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof AdminRoute
     }
     '/admin/devices': {
       id: '/admin/devices'
-      path: '/admin/devices'
+      path: '/devices'
       fullPath: '/admin/devices'
       preLoaderRoute: typeof AdminDevicesRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof AdminRoute
     }
-    '/admin/gemini-keys': {
-      id: '/admin/gemini-keys'
-      path: '/admin/gemini-keys'
-      fullPath: '/admin/gemini-keys'
-      preLoaderRoute: typeof AdminGeminiKeysRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin/german': {
-      id: '/admin/german'
-      path: '/admin/german'
-      fullPath: '/admin/german'
-      preLoaderRoute: typeof AdminGermanRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin/groups': {
-      id: '/admin/groups'
-      path: '/admin/groups'
-      fullPath: '/admin/groups'
-      preLoaderRoute: typeof AdminGroupsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin/jarvis-batch': {
-      id: '/admin/jarvis-batch'
-      path: '/admin/jarvis-batch'
-      fullPath: '/admin/jarvis-batch'
-      preLoaderRoute: typeof AdminJarvisBatchRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin/jarvis-batch-v2': {
-      id: '/admin/jarvis-batch-v2'
-      path: '/admin/jarvis-batch-v2'
-      fullPath: '/admin/jarvis-batch-v2'
-      preLoaderRoute: typeof AdminJarvisBatchV2RouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin/jarvis-batch-v2-ipad': {
-      id: '/admin/jarvis-batch-v2-ipad'
-      path: '/admin/jarvis-batch-v2-ipad'
-      fullPath: '/admin/jarvis-batch-v2-ipad'
-      preLoaderRoute: typeof AdminJarvisBatchV2IpadRouteImport
-      parentRoute: typeof rootRouteImport
+    '/admin/inbox': {
+      id: '/admin/inbox'
+      path: '/inbox'
+      fullPath: '/admin/inbox'
+      preLoaderRoute: typeof AdminInboxRouteImport
+      parentRoute: typeof AdminRoute
     }
     '/admin/lecture-centre': {
       id: '/admin/lecture-centre'
-      path: '/admin/lecture-centre'
+      path: '/lecture-centre'
       fullPath: '/admin/lecture-centre'
       preLoaderRoute: typeof AdminLectureCentreRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof AdminRoute
     }
     '/admin/lectures': {
       id: '/admin/lectures'
-      path: '/admin/lectures'
+      path: '/lectures'
       fullPath: '/admin/lectures'
       preLoaderRoute: typeof AdminLecturesRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof AdminRoute
     }
     '/admin/legal': {
       id: '/admin/legal'
-      path: '/admin/legal'
+      path: '/legal'
       fullPath: '/admin/legal'
       preLoaderRoute: typeof AdminLegalRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin/marketing': {
-      id: '/admin/marketing'
-      path: '/admin/marketing'
-      fullPath: '/admin/marketing'
-      preLoaderRoute: typeof AdminMarketingRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof AdminRoute
     }
     '/admin/navigation': {
       id: '/admin/navigation'
-      path: '/admin/navigation'
+      path: '/navigation'
       fullPath: '/admin/navigation'
       preLoaderRoute: typeof AdminNavigationRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof AdminRoute
     }
     '/admin/notifications': {
       id: '/admin/notifications'
-      path: '/admin/notifications'
+      path: '/notifications'
       fullPath: '/admin/notifications'
       preLoaderRoute: typeof AdminNotificationsRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof AdminRoute
     }
     '/admin/packages': {
       id: '/admin/packages'
-      path: '/admin/packages'
+      path: '/packages'
       fullPath: '/admin/packages'
       preLoaderRoute: typeof AdminPackagesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin/pdf-slicer': {
-      id: '/admin/pdf-slicer'
-      path: '/admin/pdf-slicer'
-      fullPath: '/admin/pdf-slicer'
-      preLoaderRoute: typeof AdminPdfSlicerRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof AdminRoute
     }
     '/admin/people': {
       id: '/admin/people'
-      path: '/admin/people'
+      path: '/people'
       fullPath: '/admin/people'
       preLoaderRoute: typeof AdminPeopleRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof AdminRoute
     }
     '/admin/question-bank': {
       id: '/admin/question-bank'
-      path: '/admin/question-bank'
+      path: '/question-bank'
       fullPath: '/admin/question-bank'
       preLoaderRoute: typeof AdminQuestionBankRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin/question-generator': {
-      id: '/admin/question-generator'
-      path: '/admin/question-generator'
-      fullPath: '/admin/question-generator'
-      preLoaderRoute: typeof AdminQuestionGeneratorRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof AdminRoute
     }
     '/admin/question-reports': {
       id: '/admin/question-reports'
-      path: '/admin/question-reports'
+      path: '/question-reports'
       fullPath: '/admin/question-reports'
       preLoaderRoute: typeof AdminQuestionReportsRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof AdminRoute
     }
     '/admin/questions': {
       id: '/admin/questions'
-      path: '/admin/questions'
+      path: '/questions'
       fullPath: '/admin/questions'
       preLoaderRoute: typeof AdminQuestionsRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/recalls': {
+      id: '/admin/recalls'
+      path: '/recalls'
+      fullPath: '/admin/recalls'
+      preLoaderRoute: typeof AdminRecallsRouteImport
+      parentRoute: typeof AdminRoute
     }
     '/admin/roles': {
       id: '/admin/roles'
-      path: '/admin/roles'
+      path: '/roles'
       fullPath: '/admin/roles'
       preLoaderRoute: typeof AdminRolesRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof AdminRoute
     }
     '/admin/servers': {
       id: '/admin/servers'
-      path: '/admin/servers'
+      path: '/servers'
       fullPath: '/admin/servers'
       preLoaderRoute: typeof AdminServersRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof AdminRoute
     }
     '/admin/showcase-videos': {
       id: '/admin/showcase-videos'
-      path: '/admin/showcase-videos'
+      path: '/showcase-videos'
       fullPath: '/admin/showcase-videos'
       preLoaderRoute: typeof AdminShowcaseVideosRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin/site-settings': {
-      id: '/admin/site-settings'
-      path: '/admin/site-settings'
-      fullPath: '/admin/site-settings'
-      preLoaderRoute: typeof AdminSiteSettingsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin/sonic': {
-      id: '/admin/sonic'
-      path: '/admin/sonic'
-      fullPath: '/admin/sonic'
-      preLoaderRoute: typeof AdminSonicRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin/study-hub': {
-      id: '/admin/study-hub'
-      path: '/admin/study-hub'
-      fullPath: '/admin/study-hub'
-      preLoaderRoute: typeof AdminStudyHubRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof AdminRoute
     }
     '/admin/support': {
       id: '/admin/support'
-      path: '/admin/support'
+      path: '/support'
       fullPath: '/admin/support'
       preLoaderRoute: typeof AdminSupportRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof AdminRoute
     }
     '/admin/theme': {
       id: '/admin/theme'
-      path: '/admin/theme'
+      path: '/theme'
       fullPath: '/admin/theme'
       preLoaderRoute: typeof AdminThemeRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof AdminRoute
     }
     '/admin/transfer': {
       id: '/admin/transfer'
-      path: '/admin/transfer'
+      path: '/transfer'
       fullPath: '/admin/transfer'
       preLoaderRoute: typeof AdminTransferRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof AdminRoute
     }
     '/admin/universities': {
       id: '/admin/universities'
-      path: '/admin/universities'
+      path: '/universities'
       fullPath: '/admin/universities'
       preLoaderRoute: typeof AdminUniversitiesRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof AdminRoute
     }
     '/admin/users': {
       id: '/admin/users'
-      path: '/admin/users'
+      path: '/users'
       fullPath: '/admin/users'
       preLoaderRoute: typeof AdminUsersRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin/vision-pro-batch': {
-      id: '/admin/vision-pro-batch'
-      path: '/admin/vision-pro-batch'
-      fullPath: '/admin/vision-pro-batch'
-      preLoaderRoute: typeof AdminVisionProBatchRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof AdminRoute
     }
     '/api/aqua-review-report': {
       id: '/api/aqua-review-report'
@@ -2684,27 +2145,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StudyHubTodoRouteImport
       parentRoute: typeof StudyHubRoute
     }
-    '/summaries/': {
-      id: '/summaries/'
-      path: '/summaries'
-      fullPath: '/summaries/'
-      preLoaderRoute: typeof SummariesIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/summaries/$summaryId': {
-      id: '/summaries/$summaryId'
-      path: '/summaries/$summaryId'
-      fullPath: '/summaries/$summaryId'
-      preLoaderRoute: typeof SummariesSummaryIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/summaries/new': {
-      id: '/summaries/new'
-      path: '/summaries/new'
-      fullPath: '/summaries/new'
-      preLoaderRoute: typeof SummariesNewRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/u/$uniSlug': {
       id: '/u/$uniSlug'
       path: '/u/$uniSlug'
@@ -2726,48 +2166,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Char91DotmcpChar93InvokeToolToolRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/admin/aqua-mcq-forge/': {
-      id: '/admin/aqua-mcq-forge/'
-      path: '/'
-      fullPath: '/admin/aqua-mcq-forge/'
-      preLoaderRoute: typeof AdminAquaMcqForgeIndexRouteImport
-      parentRoute: typeof AdminAquaMcqForgeRoute
-    }
-    '/admin/aqua-mcq-forge/$jobId': {
-      id: '/admin/aqua-mcq-forge/$jobId'
-      path: '/$jobId'
-      fullPath: '/admin/aqua-mcq-forge/$jobId'
-      preLoaderRoute: typeof AdminAquaMcqForgeJobIdRouteImport
-      parentRoute: typeof AdminAquaMcqForgeRoute
-    }
-    '/admin/events/': {
-      id: '/admin/events/'
-      path: '/admin/events'
-      fullPath: '/admin/events/'
-      preLoaderRoute: typeof AdminEventsIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin/events/$eventId': {
-      id: '/admin/events/$eventId'
-      path: '/admin/events/$eventId'
-      fullPath: '/admin/events/$eventId'
-      preLoaderRoute: typeof AdminEventsEventIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin/german/': {
-      id: '/admin/german/'
-      path: '/'
-      fullPath: '/admin/german/'
-      preLoaderRoute: typeof AdminGermanIndexRouteImport
-      parentRoute: typeof AdminGermanRoute
-    }
-    '/admin/german/$courseId': {
-      id: '/admin/german/$courseId'
-      path: '/$courseId'
-      fullPath: '/admin/german/$courseId'
-      preLoaderRoute: typeof AdminGermanCourseIdRouteImport
-      parentRoute: typeof AdminGermanRoute
-    }
     '/admin/lectures/': {
       id: '/admin/lectures/'
       path: '/'
@@ -2782,26 +2180,12 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminLecturesCourseIdRouteImport
       parentRoute: typeof AdminLecturesRoute
     }
-    '/admin/pages/': {
-      id: '/admin/pages/'
-      path: '/admin/pages'
-      fullPath: '/admin/pages/'
-      preLoaderRoute: typeof AdminPagesIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin/pages/$pageId': {
-      id: '/admin/pages/$pageId'
-      path: '/admin/pages/$pageId'
-      fullPath: '/admin/pages/$pageId'
-      preLoaderRoute: typeof AdminPagesPageIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/admin/uni-tiles/$uniId': {
       id: '/admin/uni-tiles/$uniId'
-      path: '/admin/uni-tiles/$uniId'
+      path: '/uni-tiles/$uniId'
       fullPath: '/admin/uni-tiles/$uniId'
       preLoaderRoute: typeof AdminUniTilesUniIdRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof AdminRoute
     }
     '/api/german/tts': {
       id: '/api/german/tts'
@@ -2950,34 +2334,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RuGuidesSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/admin/aqua-mcq-forge/$jobId/': {
-      id: '/admin/aqua-mcq-forge/$jobId/'
-      path: '/'
-      fullPath: '/admin/aqua-mcq-forge/$jobId/'
-      preLoaderRoute: typeof AdminAquaMcqForgeJobIdIndexRouteImport
-      parentRoute: typeof AdminAquaMcqForgeJobIdRoute
-    }
-    '/admin/aqua-mcq-forge/$jobId/import': {
-      id: '/admin/aqua-mcq-forge/$jobId/import'
-      path: '/import'
-      fullPath: '/admin/aqua-mcq-forge/$jobId/import'
-      preLoaderRoute: typeof AdminAquaMcqForgeJobIdImportRouteImport
-      parentRoute: typeof AdminAquaMcqForgeJobIdRoute
-    }
-    '/admin/aqua-mcq-forge/$jobId/review': {
-      id: '/admin/aqua-mcq-forge/$jobId/review'
-      path: '/review'
-      fullPath: '/admin/aqua-mcq-forge/$jobId/review'
-      preLoaderRoute: typeof AdminAquaMcqForgeJobIdReviewRouteImport
-      parentRoute: typeof AdminAquaMcqForgeJobIdRoute
-    }
-    '/admin/german/$courseId/manage': {
-      id: '/admin/german/$courseId/manage'
-      path: '/manage'
-      fullPath: '/admin/german/$courseId/manage'
-      preLoaderRoute: typeof AdminGermanCourseIdManageRouteImport
-      parentRoute: typeof AdminGermanCourseIdRoute
-    }
     '/api/public/payments/webhook': {
       id: '/api/public/payments/webhook'
       path: '/api/public/payments/webhook'
@@ -3029,6 +2385,92 @@ declare module '@tanstack/react-router' {
     }
   }
 }
+
+interface AdminLecturesRouteChildren {
+  AdminLecturesCourseIdRoute: typeof AdminLecturesCourseIdRoute
+  AdminLecturesIndexRoute: typeof AdminLecturesIndexRoute
+}
+
+const AdminLecturesRouteChildren: AdminLecturesRouteChildren = {
+  AdminLecturesCourseIdRoute: AdminLecturesCourseIdRoute,
+  AdminLecturesIndexRoute: AdminLecturesIndexRoute,
+}
+
+const AdminLecturesRouteWithChildren = AdminLecturesRoute._addFileChildren(
+  AdminLecturesRouteChildren,
+)
+
+interface AdminRouteChildren {
+  AdminAboutRoute: typeof AdminAboutRoute
+  AdminAiKeysRoute: typeof AdminAiKeysRoute
+  AdminBackupsRoute: typeof AdminBackupsRoute
+  AdminCommitteeRoute: typeof AdminCommitteeRoute
+  AdminCommitteeLogRoute: typeof AdminCommitteeLogRoute
+  AdminContentProtectionRoute: typeof AdminContentProtectionRoute
+  AdminCouponsRoute: typeof AdminCouponsRoute
+  AdminCoursesRoute: typeof AdminCoursesRoute
+  AdminDatabaseRoute: typeof AdminDatabaseRoute
+  AdminDevicesRoute: typeof AdminDevicesRoute
+  AdminInboxRoute: typeof AdminInboxRoute
+  AdminLectureCentreRoute: typeof AdminLectureCentreRoute
+  AdminLecturesRoute: typeof AdminLecturesRouteWithChildren
+  AdminLegalRoute: typeof AdminLegalRoute
+  AdminNavigationRoute: typeof AdminNavigationRoute
+  AdminNotificationsRoute: typeof AdminNotificationsRoute
+  AdminPackagesRoute: typeof AdminPackagesRoute
+  AdminPeopleRoute: typeof AdminPeopleRoute
+  AdminQuestionBankRoute: typeof AdminQuestionBankRoute
+  AdminQuestionReportsRoute: typeof AdminQuestionReportsRoute
+  AdminQuestionsRoute: typeof AdminQuestionsRoute
+  AdminRecallsRoute: typeof AdminRecallsRoute
+  AdminRolesRoute: typeof AdminRolesRoute
+  AdminServersRoute: typeof AdminServersRoute
+  AdminShowcaseVideosRoute: typeof AdminShowcaseVideosRoute
+  AdminSupportRoute: typeof AdminSupportRoute
+  AdminThemeRoute: typeof AdminThemeRoute
+  AdminTransferRoute: typeof AdminTransferRoute
+  AdminUniversitiesRoute: typeof AdminUniversitiesRoute
+  AdminUsersRoute: typeof AdminUsersRoute
+  AdminIndexRoute: typeof AdminIndexRoute
+  AdminUniTilesUniIdRoute: typeof AdminUniTilesUniIdRoute
+}
+
+const AdminRouteChildren: AdminRouteChildren = {
+  AdminAboutRoute: AdminAboutRoute,
+  AdminAiKeysRoute: AdminAiKeysRoute,
+  AdminBackupsRoute: AdminBackupsRoute,
+  AdminCommitteeRoute: AdminCommitteeRoute,
+  AdminCommitteeLogRoute: AdminCommitteeLogRoute,
+  AdminContentProtectionRoute: AdminContentProtectionRoute,
+  AdminCouponsRoute: AdminCouponsRoute,
+  AdminCoursesRoute: AdminCoursesRoute,
+  AdminDatabaseRoute: AdminDatabaseRoute,
+  AdminDevicesRoute: AdminDevicesRoute,
+  AdminInboxRoute: AdminInboxRoute,
+  AdminLectureCentreRoute: AdminLectureCentreRoute,
+  AdminLecturesRoute: AdminLecturesRouteWithChildren,
+  AdminLegalRoute: AdminLegalRoute,
+  AdminNavigationRoute: AdminNavigationRoute,
+  AdminNotificationsRoute: AdminNotificationsRoute,
+  AdminPackagesRoute: AdminPackagesRoute,
+  AdminPeopleRoute: AdminPeopleRoute,
+  AdminQuestionBankRoute: AdminQuestionBankRoute,
+  AdminQuestionReportsRoute: AdminQuestionReportsRoute,
+  AdminQuestionsRoute: AdminQuestionsRoute,
+  AdminRecallsRoute: AdminRecallsRoute,
+  AdminRolesRoute: AdminRolesRoute,
+  AdminServersRoute: AdminServersRoute,
+  AdminShowcaseVideosRoute: AdminShowcaseVideosRoute,
+  AdminSupportRoute: AdminSupportRoute,
+  AdminThemeRoute: AdminThemeRoute,
+  AdminTransferRoute: AdminTransferRoute,
+  AdminUniversitiesRoute: AdminUniversitiesRoute,
+  AdminUsersRoute: AdminUsersRoute,
+  AdminIndexRoute: AdminIndexRoute,
+  AdminUniTilesUniIdRoute: AdminUniTilesUniIdRoute,
+}
+
+const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 
 interface CommitteeYearRouteChildren {
   CommitteeYearSubjectRoute: typeof CommitteeYearSubjectRoute
@@ -3144,76 +2586,6 @@ const StudyHubRouteWithChildren = StudyHubRoute._addFileChildren(
   StudyHubRouteChildren,
 )
 
-interface AdminAquaMcqForgeJobIdRouteChildren {
-  AdminAquaMcqForgeJobIdImportRoute: typeof AdminAquaMcqForgeJobIdImportRoute
-  AdminAquaMcqForgeJobIdReviewRoute: typeof AdminAquaMcqForgeJobIdReviewRoute
-  AdminAquaMcqForgeJobIdIndexRoute: typeof AdminAquaMcqForgeJobIdIndexRoute
-}
-
-const AdminAquaMcqForgeJobIdRouteChildren: AdminAquaMcqForgeJobIdRouteChildren =
-  {
-    AdminAquaMcqForgeJobIdImportRoute: AdminAquaMcqForgeJobIdImportRoute,
-    AdminAquaMcqForgeJobIdReviewRoute: AdminAquaMcqForgeJobIdReviewRoute,
-    AdminAquaMcqForgeJobIdIndexRoute: AdminAquaMcqForgeJobIdIndexRoute,
-  }
-
-const AdminAquaMcqForgeJobIdRouteWithChildren =
-  AdminAquaMcqForgeJobIdRoute._addFileChildren(
-    AdminAquaMcqForgeJobIdRouteChildren,
-  )
-
-interface AdminAquaMcqForgeRouteChildren {
-  AdminAquaMcqForgeJobIdRoute: typeof AdminAquaMcqForgeJobIdRouteWithChildren
-  AdminAquaMcqForgeIndexRoute: typeof AdminAquaMcqForgeIndexRoute
-}
-
-const AdminAquaMcqForgeRouteChildren: AdminAquaMcqForgeRouteChildren = {
-  AdminAquaMcqForgeJobIdRoute: AdminAquaMcqForgeJobIdRouteWithChildren,
-  AdminAquaMcqForgeIndexRoute: AdminAquaMcqForgeIndexRoute,
-}
-
-const AdminAquaMcqForgeRouteWithChildren =
-  AdminAquaMcqForgeRoute._addFileChildren(AdminAquaMcqForgeRouteChildren)
-
-interface AdminGermanCourseIdRouteChildren {
-  AdminGermanCourseIdManageRoute: typeof AdminGermanCourseIdManageRoute
-}
-
-const AdminGermanCourseIdRouteChildren: AdminGermanCourseIdRouteChildren = {
-  AdminGermanCourseIdManageRoute: AdminGermanCourseIdManageRoute,
-}
-
-const AdminGermanCourseIdRouteWithChildren =
-  AdminGermanCourseIdRoute._addFileChildren(AdminGermanCourseIdRouteChildren)
-
-interface AdminGermanRouteChildren {
-  AdminGermanCourseIdRoute: typeof AdminGermanCourseIdRouteWithChildren
-  AdminGermanIndexRoute: typeof AdminGermanIndexRoute
-}
-
-const AdminGermanRouteChildren: AdminGermanRouteChildren = {
-  AdminGermanCourseIdRoute: AdminGermanCourseIdRouteWithChildren,
-  AdminGermanIndexRoute: AdminGermanIndexRoute,
-}
-
-const AdminGermanRouteWithChildren = AdminGermanRoute._addFileChildren(
-  AdminGermanRouteChildren,
-)
-
-interface AdminLecturesRouteChildren {
-  AdminLecturesCourseIdRoute: typeof AdminLecturesCourseIdRoute
-  AdminLecturesIndexRoute: typeof AdminLecturesIndexRoute
-}
-
-const AdminLecturesRouteChildren: AdminLecturesRouteChildren = {
-  AdminLecturesCourseIdRoute: AdminLecturesCourseIdRoute,
-  AdminLecturesIndexRoute: AdminLecturesIndexRoute,
-}
-
-const AdminLecturesRouteWithChildren = AdminLecturesRoute._addFileChildren(
-  AdminLecturesRouteChildren,
-)
-
 interface GermanCourseIdReviewRouteChildren {
   GermanCourseIdReviewRunRoute: typeof GermanCourseIdReviewRunRoute
   GermanCourseIdReviewIndexRoute: typeof GermanCourseIdReviewIndexRoute
@@ -3230,6 +2602,7 @@ const GermanCourseIdReviewRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
+  AdminRoute: AdminRouteWithChildren,
   CommitteeRoute: CommitteeRouteWithChildren,
   CoursesRoute: CoursesRouteWithChildren,
   DashboardRoute: DashboardRoute,
@@ -3238,7 +2611,6 @@ const rootRouteChildren: RootRouteChildren = {
   LockedRoute: LockedRoute,
   LoginRoute: LoginRoute,
   McpRoute: McpRoute,
-  MentorRoute: MentorRoute,
   NotesRoute: NotesRoute,
   PrivacyRoute: PrivacyRoute,
   ProfileRoute: ProfileRoute,
@@ -3254,52 +2626,6 @@ const rootRouteChildren: RootRouteChildren = {
   Char91DotmcpChar93ListToolsRoute: Char91DotmcpChar93ListToolsRoute,
   Char91DotwellKnownChar93OauthProtectedResourceRoute:
     Char91DotwellKnownChar93OauthProtectedResourceRoute,
-  AdminAboutRoute: AdminAboutRoute,
-  AdminAdStudioRoute: AdminAdStudioRoute,
-  AdminAiKeysRoute: AdminAiKeysRoute,
-  AdminAquaMcqForgeRoute: AdminAquaMcqForgeRouteWithChildren,
-  AdminBackupsRoute: AdminBackupsRoute,
-  AdminCommitteeRoute: AdminCommitteeRoute,
-  AdminCommitteeLogRoute: AdminCommitteeLogRoute,
-  AdminContentRoute: AdminContentRoute,
-  AdminContentProtectionRoute: AdminContentProtectionRoute,
-  AdminCouponsRoute: AdminCouponsRoute,
-  AdminCourseControlRoute: AdminCourseControlRoute,
-  AdminCoursesRoute: AdminCoursesRoute,
-  AdminCoursesHubRoute: AdminCoursesHubRoute,
-  AdminDatabaseRoute: AdminDatabaseRoute,
-  AdminDevicesRoute: AdminDevicesRoute,
-  AdminGeminiKeysRoute: AdminGeminiKeysRoute,
-  AdminGermanRoute: AdminGermanRouteWithChildren,
-  AdminGroupsRoute: AdminGroupsRoute,
-  AdminJarvisBatchRoute: AdminJarvisBatchRoute,
-  AdminJarvisBatchV2Route: AdminJarvisBatchV2Route,
-  AdminJarvisBatchV2IpadRoute: AdminJarvisBatchV2IpadRoute,
-  AdminLectureCentreRoute: AdminLectureCentreRoute,
-  AdminLecturesRoute: AdminLecturesRouteWithChildren,
-  AdminLegalRoute: AdminLegalRoute,
-  AdminMarketingRoute: AdminMarketingRoute,
-  AdminNavigationRoute: AdminNavigationRoute,
-  AdminNotificationsRoute: AdminNotificationsRoute,
-  AdminPackagesRoute: AdminPackagesRoute,
-  AdminPdfSlicerRoute: AdminPdfSlicerRoute,
-  AdminPeopleRoute: AdminPeopleRoute,
-  AdminQuestionBankRoute: AdminQuestionBankRoute,
-  AdminQuestionGeneratorRoute: AdminQuestionGeneratorRoute,
-  AdminQuestionReportsRoute: AdminQuestionReportsRoute,
-  AdminQuestionsRoute: AdminQuestionsRoute,
-  AdminRolesRoute: AdminRolesRoute,
-  AdminServersRoute: AdminServersRoute,
-  AdminShowcaseVideosRoute: AdminShowcaseVideosRoute,
-  AdminSiteSettingsRoute: AdminSiteSettingsRoute,
-  AdminSonicRoute: AdminSonicRoute,
-  AdminStudyHubRoute: AdminStudyHubRoute,
-  AdminSupportRoute: AdminSupportRoute,
-  AdminThemeRoute: AdminThemeRoute,
-  AdminTransferRoute: AdminTransferRoute,
-  AdminUniversitiesRoute: AdminUniversitiesRoute,
-  AdminUsersRoute: AdminUsersRoute,
-  AdminVisionProBatchRoute: AdminVisionProBatchRoute,
   ApiAquaReviewReportRoute: ApiAquaReviewReportRoute,
   ApiCommitteeDriveUploadRoute: ApiCommitteeDriveUploadRoute,
   ApiCommitteeSectionZipRoute: ApiCommitteeSectionZipRoute,
@@ -3316,18 +2642,11 @@ const rootRouteChildren: RootRouteChildren = {
   MyCoursesRoute: MyCoursesRoute,
   MyLecturesRoute: MyLecturesRoute,
   PSlugRoute: PSlugRoute,
-  SummariesSummaryIdRoute: SummariesSummaryIdRoute,
-  SummariesNewRoute: SummariesNewRoute,
   UUniSlugRoute: UUniSlugRoute,
-  AdminIndexRoute: AdminIndexRoute,
   GuidesIndexRoute: GuidesIndexRoute,
   PackagesIndexRoute: PackagesIndexRoute,
-  SummariesIndexRoute: SummariesIndexRoute,
   DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
   Char91DotmcpChar93InvokeToolToolRoute: Char91DotmcpChar93InvokeToolToolRoute,
-  AdminEventsEventIdRoute: AdminEventsEventIdRoute,
-  AdminPagesPageIdRoute: AdminPagesPageIdRoute,
-  AdminUniTilesUniIdRoute: AdminUniTilesUniIdRoute,
   ApiGermanTtsRoute: ApiGermanTtsRoute,
   ApiPublicLectureRemindersRoute: ApiPublicLectureRemindersRoute,
   ApiPublicPushDispatchRoute: ApiPublicPushDispatchRoute,
@@ -3338,8 +2657,6 @@ const rootRouteChildren: RootRouteChildren = {
   GermanCourseIdTapRoute: GermanCourseIdTapRoute,
   HyGuidesSlugRoute: HyGuidesSlugRoute,
   RuGuidesSlugRoute: RuGuidesSlugRoute,
-  AdminEventsIndexRoute: AdminEventsIndexRoute,
-  AdminPagesIndexRoute: AdminPagesIndexRoute,
   GermanCourseIdIndexRoute: GermanCourseIdIndexRoute,
   HyGuidesIndexRoute: HyGuidesIndexRoute,
   RuGuidesIndexRoute: RuGuidesIndexRoute,

@@ -52,16 +52,16 @@ export const Route = createFileRoute("/courses/")({
 /** Every course. A signed-in student stays in the study room; a visitor has the site's own bar. */
 function CoursesPage() {
   const { user, loading } = useAuth();
-  if (loading) return <div className="sr" aria-busy="true" />;
+  if (loading) return <div className="sr fp-paper" data-side="courses" aria-busy="true" />;
   if (user) {
     return (
-      <RoomShell place="courses">
+      <RoomShell place="courses" paper="courses">
         <Courses userId={user.id} />
       </RoomShell>
     );
   }
   return (
-    <>
+    <div className="fp-paper" data-side="courses">
       <div className="fp">
         <FrontBar />
       </div>
@@ -70,7 +70,7 @@ function CoursesPage() {
           <Courses />
         </main>
       </div>
-    </>
+    </div>
   );
 }
 
@@ -101,15 +101,7 @@ function Courses({ userId }: { userId?: string }) {
     );
   }
   if (!years) return <CoursesBlank />;
-  const recall = (
-    <ExamRecall
-      groups={years.map((y) => ({
-        year: y.year,
-        label: y.name,
-        courses: y.courses.map((x) => ({ id: x.id, title: x.title })),
-      }))}
-    />
-  );
+  const recall = <ExamRecall years={years} />;
   if (!years.length) {
     return (
       <>

@@ -76,7 +76,7 @@ export function GrantAccessCard({ courseId }: { courseId: string }) {
   }
 
   return (
-    <section className="rounded-lg border border-border bg-card p-5 shadow-[var(--shadow-card)]">
+    <section className="rounded-lg border border-border bg-card p-5">
       <div className="flex items-center gap-2 mb-3">
         <UserPlus className="text-primary" size={18} />
         <h2 className="font-semibold text-sm text-foreground">Grant this course to a user</h2>
@@ -112,16 +112,16 @@ export function GrantAccessCard({ courseId }: { courseId: string }) {
             >
               <div className="min-w-0">
                 <div className="text-sm text-foreground font-semibold truncate">{h.username}</div>
-                <div className="text-[11px] text-muted-foreground truncate">{h.full_name || h.email}</div>
+                <div className="text-xs text-muted-foreground truncate">{h.full_name || h.email}</div>
               </div>
-              <span className="text-[11px] font-semibold text-primary shrink-0">Grant →</span>
+              <span className="text-xs font-semibold text-primary shrink-0">Grant →</span>
             </button>
           ))}
         </div>
       )}
 
       <div className="mt-4">
-        <div className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground mb-2">
+        <div className="text-xs font-semibold first-letter:uppercase text-muted-foreground mb-2">
           Currently has access ({members.length})
         </div>
         {members.length === 0 ? (
@@ -135,7 +135,7 @@ export function GrantAccessCard({ courseId }: { courseId: string }) {
               >
                 <div className="min-w-0">
                   <div className="text-sm text-foreground font-semibold truncate">{m.username}</div>
-                  <div className="text-[11px] text-muted-foreground truncate">{m.full_name || m.email}</div>
+                  <div className="text-xs text-muted-foreground truncate">{m.full_name || m.email}</div>
                 </div>
                 <button
                   onClick={() => revoke(m.user_id)}

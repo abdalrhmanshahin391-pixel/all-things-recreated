@@ -384,7 +384,7 @@ function LectureCoursePage() {
             ) : (
               <div className="absolute inset-0 bg-muted" />
             )}
-            <div className="absolute inset-0 bg-gradient-to-t from-foreground/50 via-transparent to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#0a151c]/50 via-transparent to-transparent" />
             <div className="absolute inset-0 grid place-items-center">
               <div className="grid place-items-center h-16 w-16 rounded-full bg-background/95 text-primary shadow-lg group-hover:scale-110 transition-transform">
                 <Play size={26} strokeWidth={2.5} className="ml-1" fill="currentColor" />

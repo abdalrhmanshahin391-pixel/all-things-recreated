@@ -1,21 +1,15 @@
 import { ShieldAlert } from "lucide-react";
 
-/**
- * Legal notice shown at the top of protected areas
- * (lecture courses and the question bank).
- */
+/** The legal notice at the top of a course, of a session and of study mode, and of the lecture courses. */
 export function ProtectionNotice({ className = "" }: { className?: string }) {
   return (
     <div
-      className={`rounded-xl border border-border bg-[color:var(--cream)] px-4 py-3 flex items-start gap-3 ${className}`}
       role="note"
+      dir="ltr"
+      className={`flex items-start gap-2.5 rounded-xl border border-[color:var(--t-line)] bg-[color:var(--t-pale)] px-4 py-3 text-[15px] font-medium leading-snug text-[color:var(--t-ink)] ${className}`}
     >
-      <ShieldAlert size={16} className="text-[color:var(--gold-ink)] mt-0.5 shrink-0" />
-      <div className="min-w-0 space-y-1">
-        <p className="text-xs font-semibold text-foreground">
-          This content is protected, and publishing it may expose you to legal liability.
-        </p>
-      </div>
+      <ShieldAlert size={19} className="shrink-0 text-[color:var(--t-link)]" aria-hidden="true" />
+      This content is protected, and publishing it may expose you to legal liability.
     </div>
   );
 }

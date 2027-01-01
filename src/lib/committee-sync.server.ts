@@ -37,7 +37,7 @@ export async function writeSnapshotToDrive(db: any, universitySlug?: string) {
 
   // Mirror the small images so a relink can restore them too.
   const images: Array<{ bucket: string; path: string; drive_file_id: string }> = [];
-  const imageFiles = snap.files.filter((f) => f.bucket === "committee-images");
+  const imageFiles = snap.files.filter((f) => f.bucket === "course-images");
   for (const f of imageFiles) {
     try {
       const { data, error } = await db.storage.from(f.bucket).download(f.path);

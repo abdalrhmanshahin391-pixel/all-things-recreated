@@ -43,10 +43,17 @@
   height: auto;
   margin-inline: auto;
   border-radius: 16px;
-  background: #ffffff;
+  background: var(--t-card);
   box-shadow:
-    0 0 0 1px rgb(18 17 23 / 0.08),
+    0 0 0 1px rgb(var(--t-ink-rgb) / 0.08),
     0 28px 56px -28px rgb(18 17 23 / 0.35);
+}
+/* A printed page, with its black words in the file: in the dark it is turned over to light on dark,
+   and the handwriting keeps its colours. */
+.dark .ab-sheet {
+  background: #e1e2e6;
+  box-shadow: none;
+  filter: invert(1) hue-rotate(180deg);
 }
 
 /* 2. Why */
@@ -121,48 +128,98 @@
   text-decoration: none;
 }
 .ab .ab-card a:focus-visible {
-  outline-color: #ffffff;
+  outline-color: var(--t-card);
 }
 
-/* 4. The patient: words in the evening sky, a city of lit windows under them */
+/* 4. The patient: a bright hospital corridor, so a shade rises from its foot for the words to stand in.
+   On a phone the picture is square and runs out into the same dark. */
 .ab-patient {
   position: relative;
-  display: flex;
-  min-height: 178vw;
-  background: #b9c3dc;
+  display: grid;
+  align-items: end;
+  min-height: 128vw;
+  background: #020a10;
+  color: #ffffff;
 }
 .ab-patient > img {
   position: absolute;
-  inset: 0;
+  inset: 0 0 auto;
   width: 100%;
-  height: 100%;
+  height: 100vw;
   object-fit: cover;
-  object-position: 24% 100%;
+  object-position: 53% 50%;
+  mask-image: linear-gradient(to top, transparent 4%, #000000 34%);
 }
 .ab-patient > .fp-wrap {
+  position: relative;
+  z-index: 2;
   width: 100%;
-  padding-top: 56px;
+  padding-block: 92vw 44px;
 }
 .ab .ab-patient .ab-text {
-  color: var(--fp-ink);
+  color: #dbe3e8;
 }
-.ab-points {
+
+/* 5. The doctors we want to become: three lines to live by, and what each one asks. */
+.ab-ward {
+  padding-block: 64px 20px;
+}
+.ab-ward ul {
   display: grid;
-  padding-block: 20px 72px;
-  font-size: 20px;
-  font-weight: 600;
-  line-height: 1.35;
-  letter-spacing: -0.02em;
+  margin: 32px 0 0;
+  padding: 0;
   list-style: none;
 }
-.ab-points:lang(ar) {
+.ab-ward li {
+  padding-block: 22px 26px;
+  border-top: 1px solid var(--fp-line);
+}
+.ab-ward h3 {
+  margin: 0;
+  font-family: var(--fp-font);
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+}
+.ab-ward li p,
+.ab-end p {
+  margin: 10px 0 0;
+  color: var(--fp-muted);
+  font-size: 17px;
+  line-height: 1.55;
+}
+.ab-ward h3:lang(ar) {
   letter-spacing: 0;
 }
-.ab-points li {
-  padding-block: 16px;
+
+/* 6. The end: a desk at night, and the way in. */
+.ab-end {
+  padding-block: 24px 72px;
 }
-.ab-points li + li {
-  border-top: 1px solid var(--fp-line);
+.ab-end-card {
+  display: grid;
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--fp-night);
+  color: #ffffff;
+}
+.ab-end-card > img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1.3;
+  object-fit: cover;
+  object-position: 50% 45%;
+}
+.ab-end-card > div {
+  padding: 32px 22px 26px;
+}
+.ab .ab-end p {
+  color: #c5cfd6;
+  font-size: 18px;
+}
+.ab-end .fp-btn {
+  margin-top: 26px;
 }
 
 @media (width >= 640px) {
@@ -171,7 +228,24 @@
     align-items: center;
   }
   .ab-patient {
-    min-height: 110vw;
+    min-height: min(72vw, 1080px);
+  }
+  .ab-patient > img {
+    height: 100%;
+    object-position: 50% 60%;
+    mask-image: none;
+  }
+  .ab-patient::before {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    background:
+      linear-gradient(to top, rgb(2 10 16 / 0.92), rgb(2 10 16 / 0.72) 28%, rgb(2 10 16 / 0) 66%),
+      linear-gradient(to right, rgb(2 10 16 / 0.45), rgb(2 10 16 / 0) 55%);
+    content: "";
+  }
+  .ab-patient > .fp-wrap {
+    padding-block: 54vw 40px;
   }
 }
 @media (width >= 768px) {
@@ -189,13 +263,21 @@
     justify-content: flex-start;
     gap: 32px;
   }
-  .ab-points {
+  .ab-ward ul {
     grid-template-columns: repeat(3, 1fr);
     gap: 36px;
-    padding-block: 40px 56px;
   }
-  .ab-points li + li {
-    border: 0;
+  .ab-end-card {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  }
+  .ab-end-card > img {
+    height: 100%;
+    min-height: 420px;
+    aspect-ratio: auto;
+  }
+  .ab-end-card > div {
+    align-self: center;
+    padding: 48px 40px;
   }
 }
 @media (width >= 1024px) {
@@ -242,13 +324,10 @@
     margin-top: 32px;
   }
   .ab-patient {
-    min-height: min(76vw, 1080px);
-  }
-  .ab-patient > img {
-    object-position: 50% 100%;
+    min-height: min(61vw, 1080px);
   }
   .ab-patient > .fp-wrap {
-    padding-top: 88px;
+    padding-block: 0 56px;
   }
   .ab-patient h2 {
     max-width: 10em;
@@ -260,11 +339,23 @@
     line-height: 1.3;
     letter-spacing: 0;
   }
-  .ab .fp-end h2 {
-    max-width: 10em;
+  .ab-ward {
+    padding-block: 104px 32px;
   }
-  .ab-points {
-    padding-block: 56px 72px;
+  .ab-ward ul {
+    gap: 48px;
+    margin-top: 48px;
+  }
+  .ab-ward h3 {
     font-size: 23px;
+  }
+  .ab-end {
+    padding-block: 48px 104px;
+  }
+  .ab-end-card > img {
+    min-height: 500px;
+  }
+  .ab-end-card > div {
+    padding: 64px 56px;
   }
 }

@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { queryOptions, useQuery, useQueryClient } from "@tanstack/react-query";
 import { committeeYearQuery } from "@/lib/committee-queries";
 import { useEffect, useMemo, useState } from "react";
-import { ArrowRight, History, Pencil, Plus, Trash2, UsersRound } from "lucide-react";
+import { History, Pencil, Plus, Trash2, UsersRound } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { aquaTreeQuery } from "@/lib/committee-aqua";
@@ -36,7 +36,8 @@ import {
   Way,
 } from "@/components/committee/parts";
 import { TelegramQrCard } from "@/components/committee/TelegramQrCard";
-import { YearFace, YearsHead, yearsSpan } from "@/components/committee/Years";
+import { StudyPlanCard, YearFace, YearsHead, yearsSpan } from "@/components/committee/Years";
+import { OtherSide } from "@/components/committee/aqua/VersionSwitch";
 import { useCommitteeVersion } from "@/lib/committee-version";
 import { AquaHome } from "@/components/committee/aqua/AquaHome";
 
@@ -62,11 +63,11 @@ export const Route = createFileRoute("/committee/")({
 function CommitteeHome() {
   const { isAqua, setVersion } = useCommitteeVersion();
   const { keep } = Route.useSearch();
-  // Opening the committee page from outside always starts on the University side (the switch still works while the page is open),
+  // Opening the committee page from outside always starts on the AQUA summaries (the switch still works while the page is open),
   // but coming back from a year page keeps the version the visitor was in.
   // This effect is declared after the one inside useCommitteeVersion, so it wins over the version remembered in the browser.
   useEffect(() => {
-    if (!keep) setVersion("university");
+    if (!keep) setVersion("aqua");
   }, [setVersion, keep]);
   return isAqua ? <AquaHome /> : <CommitteePage />;
 }
@@ -122,8 +123,8 @@ function CommitteePage() {
   }
 
   return (
-    <CommitteeShell>
-      <Way>
+    <CommitteeShell side="university">
+      <Way end={<OtherSide to="aqua" />}>
         <BackToUniversity />
       </Way>
       <YearsHead title="Medicine and Surgery Committee" note="Free">
@@ -193,7 +194,7 @@ function CommitteePage() {
             );
           })}
           <li className="cm-years-end">
-            <StudyPlanCard steps={years?.length ?? 0} />
+            <StudyPlanCard />
           </li>
         </ul>
       )}
@@ -312,24 +313,5 @@ function YearForm({
         {saving ? "Saving..." : "Save"}
       </button>
     </CommitteeDialog>
-  );
-}
-
-/** The last place after the years, for the plan that runs through all of them: one step for each. */
-function StudyPlanCard({ steps }: { steps: number }) {
-  return (
-    <Link to="/committee/study-plan" className="cm-end-card">
-      <span className="cm-steps" aria-hidden="true">
-        {Array.from({ length: Math.min(steps, 9) }, (_, i) => (
-          <i key={i} />
-        ))}
-      </span>
-      <b>Medicine study plan</b>
-      <small>Every subject, semester and exam type, from Zero course to Sixth</small>
-      <span className="cm-go">
-        Open plan
-        <ArrowRight size={18} strokeWidth={2.4} aria-hidden="true" />
-      </span>
-    </Link>
   );
 }

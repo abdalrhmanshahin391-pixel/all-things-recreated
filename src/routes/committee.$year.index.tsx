@@ -14,6 +14,7 @@ import {
   primaryBtn,
   primaryBtnStyle,
 } from "@/components/committee/Dialog";
+import { SubjectPicture } from "@/components/committee/SubjectPicture";
 import { SubjectTag, TagColors } from "@/components/committee/SubjectTag";
 import {
   ClosedWrap,
@@ -78,7 +79,7 @@ function yearQueryOptions(year: string) {
         supabase
           .from("committee_subjects")
           .select(
-            `id, year_id, semester_id, module_id, name, icon_key, sort_order, tag_label, tag_color, ${CLOSED_SELECT}`,
+            `id, year_id, semester_id, module_id, name, icon_key, image_url, sort_order, tag_label, tag_color, ${CLOSED_SELECT}`,
           )
           .eq("year_id", y.id)
           .order("sort_order"),
@@ -141,6 +142,7 @@ type Subject = {
   module_id: string | null;
   name: string;
   icon_key: string;
+  image_url: string | null;
   sort_order: number;
   tag_label?: string | null;
   tag_color?: string | null;
@@ -263,7 +265,7 @@ function YearPage() {
         };
 
   return (
-    <CommitteeShell>
+    <CommitteeShell side="university">
       <Way end={<VersionSwitch />}>
         {activeModule ? (
           <button type="button" onClick={() => openModule(undefined)} className="cm-back">
@@ -401,16 +403,14 @@ function YearPage() {
             !(activeSemester && !activeModule && semesterSubjects.length > 0) && (
               <Note
                 title="No subjects here yet."
-                text={
-                  canManage ? "Press Add subject to put the first one on the shelf." : undefined
-                }
+                text={canManage ? "Press Add subject to add the first one." : undefined}
               />
             )
           ) : (
             <section className="cm-sec" aria-label="Subjects">
               {activeSemester && !activeModule && semesterModules.length > 0 && <h2>Subjects</h2>}
               <ul className="cm-shelf">
-                {visibleSubjects.map((s, i) => (
+                {visibleSubjects.map((s) => (
                   <li key={s.id}>
                     <ClosedWrap info={s} canManage={canManage}>
                       <Link
@@ -422,13 +422,20 @@ function YearPage() {
                         viewTransition
                         className="cm-book-link"
                       >
-                        <BookFace id={s.id} name={s.name} icon={s.icon_key} cloth={i}>
+                        <BookFace
+                          id={s.id}
+                          name={s.name}
+                          year={yearNumber}
+                          image={s.image_url}
+                          icon={s.icon_key}
+                        >
                           <SubjectTag label={s.tag_label} color={s.tag_color} />
                         </BookFace>
                       </Link>
                     </ClosedWrap>
                     {canManage && (
                       <div className="cm-over-tools">
+                        <SubjectPicture id={s.id} name={s.name} image={s.image_url} />
                         <IconButton icon={Pencil} label="Edit" onClick={() => setEditing(s)} />
                         <IconButton icon={Trash2} label="Delete" danger onClick={() => del(s)} />
                       </div>

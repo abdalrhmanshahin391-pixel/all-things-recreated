@@ -4,6 +4,7 @@ import { ENGLISH_ONLY } from "@/i18n";
 import { Logo } from "@/components/brand/Logo";
 import { EventEntryButtons } from "@/components/events/EventButtons";
 import { useLang } from "@/components/LanguageProvider";
+import { ThemeButton } from "@/components/ThemeButton";
 import {
   canSee,
   isExternal,
@@ -14,7 +15,7 @@ import {
 } from "@/lib/site-structure";
 
 /**
- * The bar of the home page for visitors: no strip of its own, it stands on the photograph.
+ * The bar of the home page for visitors: no strip of its own, it stands on the page.
  * Its links are the ones set in the admin. Signed-in people get the site's full bar instead.
  */
 export function FrontBar() {
@@ -42,6 +43,7 @@ export function FrontBar() {
         </nav>
         <div className="fp-bar-end">
           {language && <span className="fp-bar-wide">{language}</span>}
+          <ThemeButton />
           <Link to="/login" className="fp-bar-link">
             {ar ? "تسجيل الدخول" : "Sign in"}
           </Link>

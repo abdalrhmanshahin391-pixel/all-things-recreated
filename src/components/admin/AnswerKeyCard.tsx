@@ -118,17 +118,17 @@ export function AnswerKeyCard({
     <div className="rounded-2xl border border-border bg-card p-4 space-y-3 shadow-sm">
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <span className="grid size-9 place-items-center rounded-xl bg-emerald-500/10 text-emerald-600">
+          <span className="grid size-9 place-items-center rounded-xl bg-emerald-50 text-emerald-700">
             <KeyRound size={17} />
           </span>
           <div>
             <div className="flex items-center gap-2 flex-wrap">
-              <p className="text-sm font-black">Answer Key / مفتاح الإجابات</p>
-              <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-300">
+              <p className="text-sm font-bold">Answer Key / مفتاح الإجابات</p>
+              <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
                 {answeredQuestions} / {totalQuestions} answered
               </span>
               {detectedCount > 0 && (
-                <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] font-bold text-amber-700 dark:text-amber-400">
+                <span className="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-700 dark:text-amber-400">
                   {detectedCount} detected in PDF
                 </span>
               )}
@@ -147,7 +147,7 @@ export function AnswerKeyCard({
           disabled={disabled || busy}
           onClick={() => setOpen(!open)}
           className={`h-7 w-12 shrink-0 rounded-full transition-colors disabled:opacity-40 ${
-            open ? "bg-emerald-600" : "bg-muted"
+            open ? "bg-primary" : "bg-muted"
           }`}
         >
           <span
@@ -162,12 +162,12 @@ export function AnswerKeyCard({
         <div className="pt-2 border-t border-border/60 space-y-3">
           {/* Detected PDF answers notification banner */}
           {showDetectedBanner && (
-            <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5">
+            <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5">
               <div className="text-xs">
-                <p className="font-bold text-amber-800 dark:text-amber-300">
+                <p className="font-semibold text-amber-700 dark:text-amber-300">
                   PDF Answers Detected / تم اكتشاف إجابات في الـ PDF
                 </p>
-                <p className="text-amber-700/90 dark:text-amber-400/90 text-[11px] mt-0.5">
+                <p className="text-amber-700 dark:text-amber-400/90 text-xs mt-0.5">
                   Found {detectedCount} printed or highlighted answer(s) directly on the past-paper PDF pages.
                 </p>
               </div>
@@ -176,7 +176,7 @@ export function AnswerKeyCard({
                   type="button"
                   onClick={handleApplyDetected}
                   disabled={disabled || busy}
-                  className="inline-flex items-center gap-1 rounded-lg bg-amber-600 hover:bg-amber-700 px-3 py-1.5 text-xs font-bold text-white shadow-sm transition disabled:opacity-40"
+                  className="inline-flex items-center gap-1 rounded-lg bg-primary hover:bg-primary/90 px-3 py-1.5 text-xs font-semibold text-primary-foreground transition disabled:opacity-40"
                 >
                   {busy ? <Loader2 size={13} className="animate-spin" /> : <Sparkles size={13} />}
                   Use Detected Answers ({detectedCount})
@@ -185,7 +185,7 @@ export function AnswerKeyCard({
                   type="button"
                   onClick={() => setDismissDetected(true)}
                   disabled={busy}
-                  className="p-1 rounded-md text-amber-700 hover:bg-amber-500/20 text-xs font-medium dark:text-amber-300"
+                  className="p-1 rounded-md text-amber-700 hover:bg-amber-100 text-xs font-medium dark:text-amber-300"
                   title="Ignore detected answers"
                 >
                   <X size={15} />
@@ -222,7 +222,7 @@ export function AnswerKeyCard({
                 type="button"
                 onClick={handleClear}
                 disabled={disabled || busy}
-                className="inline-flex items-center gap-1 text-[11px] text-destructive hover:underline disabled:opacity-50"
+                className="inline-flex items-center gap-1 text-xs text-destructive hover:underline disabled:opacity-50"
               >
                 <Trash2 size={12} /> Clear all answers
               </button>
@@ -234,7 +234,7 @@ export function AnswerKeyCard({
               <div className="flex items-center justify-between text-xs text-muted-foreground">
                 <span className="inline-flex items-center gap-1">
                   <ListOrdered size={13} />
-                  Paste numbered list (<code className="text-[11px] font-mono">1. A</code>), pairs (<code className="text-[11px] font-mono">1:A 2:C</code>), or stream (<code className="text-[11px] font-mono">A B C D</code>)
+                  Paste numbered list (<code className="text-xs font-mono">1. A</code>), pairs (<code className="text-xs font-mono">1:A 2:C</code>), or stream (<code className="text-xs font-mono">A B C D</code>)
                 </span>
               </div>
 
@@ -244,18 +244,18 @@ export function AnswerKeyCard({
                 disabled={disabled || busy}
                 rows={4}
                 placeholder={`1. A\n2. C\n3. B\n4. D\n...or paste: 1:A, 2:B, 3:C, 4:D\n...or just letters: A B C D A B C`}
-                className="w-full rounded-xl border border-border bg-background p-3 text-xs font-mono placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                className="w-full rounded-xl border border-border bg-background p-3 text-xs font-mono placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary/30"
               />
 
               <div className="flex items-center justify-between gap-3">
-                <p className="text-[11px] text-muted-foreground">
+                <p className="text-xs text-muted-foreground">
                   You can also click letters (A–E) directly on any question card below.
                 </p>
                 <button
                   type="button"
                   onClick={handleApplyText}
                   disabled={disabled || busy || !text.trim()}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-emerald-700 disabled:opacity-40"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground transition hover:bg-primary/90 disabled:opacity-40"
                 >
                   {busy ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} />}
                   Apply Answer Key
@@ -279,20 +279,20 @@ export function AnswerKeyCard({
 
               <label
                 htmlFor="answer-key-pdf-upload"
-                className={`flex flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed p-6 text-center cursor-pointer transition ${
+                className={`flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed p-6 text-center cursor-pointer transition ${
                   pdfFile
-                    ? "border-emerald-500/50 bg-emerald-500/5"
-                    : "border-border hover:border-emerald-500/40 hover:bg-muted/30"
+                    ? "border-emerald-200 bg-emerald-50"
+                    : "border-border hover:border-emerald-200 hover:bg-muted/30"
                 }`}
               >
                 {pdfFile ? (
                   <>
-                    <div className="size-10 rounded-full bg-emerald-500/15 text-emerald-600 grid place-items-center">
+                    <div className="size-10 rounded-full bg-emerald-50 text-emerald-700 grid place-items-center">
                       <FileText size={20} />
                     </div>
                     <div>
-                      <p className="text-xs font-bold">{pdfFile.name}</p>
-                      <p className="text-[11px] text-muted-foreground">
+                      <p className="text-xs font-semibold">{pdfFile.name}</p>
+                      <p className="text-xs text-muted-foreground">
                         {(pdfFile.size / 1024).toFixed(1)} KB · Click to change file
                       </p>
                     </div>
@@ -303,8 +303,8 @@ export function AnswerKeyCard({
                       <Upload size={18} />
                     </div>
                     <div>
-                      <p className="text-xs font-bold">Choose Answer Key PDF / اختر ملف الإجابات</p>
-                      <p className="text-[11px] text-muted-foreground mt-0.5">
+                      <p className="text-xs font-semibold">Choose Answer Key PDF / اختر ملف الإجابات</p>
+                      <p className="text-xs text-muted-foreground mt-0.5">
                         Supports photos/scanned images of answer sheets, tables, or text PDFs (up to 20 MB)
                       </p>
                     </div>
@@ -313,14 +313,14 @@ export function AnswerKeyCard({
               </label>
 
               <div className="flex items-center justify-between gap-3">
-                <p className="text-[11px] text-muted-foreground">
+                <p className="text-xs text-muted-foreground">
                   Gemini Vision will transcribe question numbers & answers and map them to this job.
                 </p>
                 <button
                   type="button"
                   onClick={handleApplyPdf}
                   disabled={disabled || busy || !pdfFile}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-emerald-700 disabled:opacity-40"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground transition hover:bg-primary/90 disabled:opacity-40"
                 >
                   {busy ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} />}
                   Extract & Apply Answers

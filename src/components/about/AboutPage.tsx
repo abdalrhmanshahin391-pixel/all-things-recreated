@@ -104,9 +104,9 @@ export function AboutPage() {
 
         <section className="ab-patient" aria-labelledby="ab-patient-title">
           <img
-            src="/photos/yerevan-dusk.webp"
-            width={1546}
-            height={1261}
+            src="/photos/hospital-corridor.webp"
+            width={1800}
+            height={1121}
             alt={c.patient.photo}
             loading="lazy"
           />
@@ -115,19 +115,36 @@ export function AboutPage() {
             <p className="ab-text">{c.patient.text}</p>
           </div>
         </section>
-        <ul className="fp-wrap ab-points">
-          {c.patient.points.map((p) => (
-            <li key={p}>{p}</li>
-          ))}
-        </ul>
 
-        <section className="fp-night fp-end" aria-labelledby="ab-end-title">
-          <div className="fp-wrap">
-            <h2 id="ab-end-title">{c.end.title}</h2>
-            <Link to={start} className="fp-btn">
-              {signedIn ? c.buttonUser : c.end.button}
-              {arrow}
-            </Link>
+        <section className="fp-wrap ab-ward" aria-labelledby="ab-ward-title">
+          <h2 id="ab-ward-title">{c.ward.title}</h2>
+          <ul>
+            {c.ward.points.map(([title, text]) => (
+              <li key={title}>
+                <h3>{title}</h3>
+                <p>{text}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section className="fp-wrap ab-end" aria-labelledby="ab-end-title">
+          <div className="ab-end-card">
+            <img
+              src="/photos/writing-hands.webp"
+              width={1339}
+              height={1310}
+              alt=""
+              loading="lazy"
+            />
+            <div>
+              <h2 id="ab-end-title">{c.end.title}</h2>
+              <p>{c.end.text}</p>
+              <Link to={start} className="fp-btn">
+                {signedIn ? c.buttonUser : c.end.button}
+                {arrow}
+              </Link>
+            </div>
           </div>
         </section>
       </main>

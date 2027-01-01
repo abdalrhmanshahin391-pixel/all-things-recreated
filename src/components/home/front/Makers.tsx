@@ -2,9 +2,9 @@ import { Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import { useLang } from "@/components/LanguageProvider";
 import { COPY } from "@/components/home/front/copy";
-import { CITY_PHOTO } from "@/components/home/front/photos";
+import { MAKERS_PHOTO } from "@/components/home/front/photos";
 
-/** Who writes it, over the city they study in, and the team's own figures. */
+/** Who writes it, over the room they study for, and the team's own figures. */
 export function Makers() {
   const { lang } = useLang();
   const c = COPY[lang].makers;
@@ -13,9 +13,9 @@ export function Makers() {
       <div className="fp-wrap">
         <div className="hp-city">
           <img
-            src={CITY_PHOTO.src}
-            width={CITY_PHOTO.width}
-            height={CITY_PHOTO.height}
+            src={MAKERS_PHOTO.src}
+            width={MAKERS_PHOTO.width}
+            height={MAKERS_PHOTO.height}
             alt=""
             loading="lazy"
           />

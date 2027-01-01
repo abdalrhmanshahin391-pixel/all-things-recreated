@@ -142,16 +142,25 @@ export function QuestionListEditor({ subjectId }: { subjectId: string }) {
     );
     if (!ok) return;
     setBusy(true);
-    const { error: optErr } = await (supabase.from as any)("question_options").delete().in("question_id", ids);
-    if (optErr) {
-      setBusy(false);
-      toast.error(optErr.message);
-      return;
+    // A few at a time, so the site keeps answering while many are deleted.
+    let gone = 0;
+    let problem: string | null = null;
+    for (let i = 0; i < ids.length && !problem; i += 20) {
+      const part = ids.slice(i, i + 20);
+      const { error: optErr } = await (supabase.from as any)("question_options").delete().in("question_id", part);
+      if (optErr) {
+        problem = optErr.message;
+        break;
+      }
+      const { data, error } = await (supabase.from as any)("questions").delete().in("id", part).select("id");
+      if (error) problem = error.message;
+      else if (!data?.length) problem = "You may not have permission.";
+      gone += data?.length ?? 0;
     }
-    const { error } = await (supabase.from as any)("questions").delete().in("id", ids);
     setBusy(false);
-    if (error) {
-      toast.error(error.message);
+    if (problem) {
+      toast.error(`${gone} of ${ids.length} deleted. ${problem}`);
+      void load();
       return;
     }
     toast.success(ids.length === 1 ? "Question deleted." : `${ids.length} questions deleted.`);
@@ -164,9 +173,11 @@ export function QuestionListEditor({ subjectId }: { subjectId: string }) {
     const a = rows[index];
     const b = rows[target];
     setBusy(true);
-    await (supabase.from as any)("questions").update({ sort_order: b.sort_order }).eq("id", a.id);
-    await (supabase.from as any)("questions").update({ sort_order: a.sort_order }).eq("id", b.id);
+    const first = await (supabase.from as any)("questions").update({ sort_order: b.sort_order }).eq("id", a.id);
+    const second = await (supabase.from as any)("questions").update({ sort_order: a.sort_order }).eq("id", b.id);
     setBusy(false);
+    const moveErr = first.error ?? second.error;
+    if (moveErr) toast.error(moveErr.message);
     void load();
   }
 
@@ -491,15 +502,17 @@ export function EditQuestionDialog({
         onSaved();
         return;
       }
-      const { error: qErr } = await (supabase.from as any)("questions")
+      const { data: changed, error: qErr } = await (supabase.from as any)("questions")
         .update({
           stem: formatQuestionStem(stem.trim()),
           explanation: explanation.trim() || null,
           answer_mode: multi ? "multiple" : "single",
           image_url: imagePath,
         })
-        .eq("id", question.id);
+        .eq("id", question.id)
+        .select("id");
       if (qErr) throw qErr;
+      if (!changed?.length) throw new Error("Nothing was saved: you may not have permission. Sign in again and try once more.");
 
       const { error: delErr } = await (supabase.from as any)("question_options")
         .delete()
@@ -514,7 +527,19 @@ export function EditQuestionDialog({
         sort_order: i,
       }));
       const { error: insErr } = await (supabase.from as any)("question_options").insert(rows);
-      if (insErr) throw insErr;
+      if (insErr) {
+        // The old choices go back, so the question is never left without any.
+        await (supabase.from as any)("question_options").insert(
+          question.options.map((o, i) => ({
+            question_id: question.id,
+            label: o.label,
+            text: o.text,
+            is_correct: !!o.is_correct,
+            sort_order: o.sort_order ?? i,
+          })),
+        );
+        throw insErr;
+      }
 
       // Only now is it safe to remove a replaced/removed picture.
       if (question.image_url !== imagePath) void deleteQuestionImage(question.image_url).catch(() => {});

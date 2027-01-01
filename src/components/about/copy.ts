@@ -9,8 +9,9 @@ type Words = {
   buttonUser: string;
   story: { title: string; text: string[] };
   yerevan: { title: string; text: string; facts: [string, string][]; open: string };
-  patient: { title: string; text: string; points: string[]; photo: string };
-  end: { title: string; button: string };
+  patient: { title: string; text: string; photo: string };
+  ward: { title: string; points: [string, string][] };
+  end: { title: string; text: string; button: string };
 };
 
 export const ABOUT: { en: Words; ar: Words } = {
@@ -34,7 +35,7 @@ export const ABOUT: { en: Words; ar: Words } = {
     },
     yerevan: {
       title: "It began in Yerevan.",
-      text: "Medical students in the city had no single place to practise questions and find good study material. So we made one, around Yerevan State Medical University: its years, its courses, the way it asks.",
+      text: "We decided to build a question bank that makes studying easier, with the questions, the explanations and the study material all in one place.",
       facts: [
         ["20,000+", "questions"],
         ["200", "sources"],
@@ -45,14 +46,30 @@ export const ABOUT: { en: Words; ar: Words } = {
     patient: {
       title: "A patient is a person, not a case.",
       text: "Someone arrives carrying fear, a family, and a life they were in the middle of. We study for the day we meet them.",
-      points: [
-        "Listen before you label.",
-        "Honesty when you don’t know.",
-        "Care is part of the treatment.",
-      ],
-      photo: "Yerevan at dusk, its windows lit, with Mount Ararat on the horizon",
+      photo: "A nurse walking down a bright hospital corridor, seen from behind",
     },
-    end: { title: "Study hard. Someone will need\u00a0it.", button: "Create your account" },
+    ward: {
+      title: "The doctors we want to become.",
+      points: [
+        [
+          "Listen before you label.",
+          "Let the patient finish the story. Much of the diagnosis is already in it.",
+        ],
+        [
+          "Honesty when you don’t know.",
+          "Say so, then look it up or ask. A guess is a risk the patient takes, not you.",
+        ],
+        [
+          "Care is part of the treatment.",
+          "Explain, reassure, and come back to check. That helps people heal too.",
+        ],
+      ],
+    },
+    end: {
+      title: "Study hard. Someone will need\u00a0it.",
+      text: "The question you answer tonight may one day be the patient in front of you.",
+      button: "Create your account",
+    },
   },
   ar: {
     opening: {
@@ -85,9 +102,20 @@ export const ABOUT: { en: Words; ar: Words } = {
     patient: {
       title: "المريض إنسان، لا\u00a0حالة.",
       text: "يأتيك إنسان يحمل خوفًا وأهلًا وحياةً كان في منتصفها. ونحن ندرس من أجل اليوم الذي نلتقيه فيه.",
-      points: ["أنصت قبل أن تسمّي.", "الصدق حين لا تعرف.", "الرحمة جزء من العلاج."],
-      photo: "يريفان عند الغروب ونوافذها مضاءة، وجبل أرارات في الأفق",
+      photo: "ممرضة تمشي في ممر مستشفى مضيء",
     },
-    end: { title: "اجتهد، سيحتاج أحدهم\u00a0ذلك.", button: "أنشئ حسابك" },
+    ward: {
+      title: "الأطباء الذين نريد أن نكونهم.",
+      points: [
+        ["أنصت قبل أن تسمّي.", "دع المريض يُكمل قصته، فكثير من التشخيص موجود فيها."],
+        ["الصدق حين لا تعرف.", "قل ذلك، ثم ابحث أو اسأل. فالتخمين مخاطرة يتحمّلها المريض لا أنت."],
+        ["الرحمة جزء من العلاج.", "اشرح وطمئن وعُد لتطمئن. فهذا يساعد على الشفاء أيضًا."],
+      ],
+    },
+    end: {
+      title: "اجتهد، سيحتاج أحدهم\u00a0ذلك.",
+      text: "السؤال الذي تجيب عنه الليلة قد يكون يومًا المريض الجالس أمامك.",
+      button: "أنشئ حسابك",
+    },
   },
 };

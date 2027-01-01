@@ -56,6 +56,7 @@ export function SessionRoom({
   const [trouble, setTrouble] = useState<Trouble | null>(null);
   const [saved, setSaved] = useState<SaveState | null>(null);
   const [timeUp, setTimeUp] = useState(false);
+  const [paused, setPaused] = useState(false);
   const [note, setNote] = useState<SaveNotePayload | null>(null);
   const [round, setRound] = useState(0);
   const now = useRef<StudySession | null>(null);
@@ -153,7 +154,8 @@ export function SessionRoom({
   );
 
   // The clock.
-  const running = !!questions && session?.status === "open" && session.secondsLeft !== null;
+  const running =
+    !!questions && !paused && session?.status === "open" && session.secondsLeft !== null;
   useEffect(() => {
     if (!running) return;
     let last = Date.now();
@@ -328,6 +330,14 @@ export function SessionRoom({
         }}
         onMove={(position) => keep(moveTo(now.current!, position, Date.now()))}
         onFlag={flag}
+        paused={paused}
+        onPause={() => {
+          // what is here, and the time that is left, go to the account now
+          if (now.current) store.save(now.current);
+          setPaused(true);
+          void send();
+        }}
+        onResume={() => setPaused(false)}
         onFinish={() => end(false)}
         onLeave={() => navigate({ to: "/dashboard" })}
         onNote={takeNote}

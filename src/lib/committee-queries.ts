@@ -22,7 +22,7 @@ export function committeeYearQuery(year: string | number) {
       const [{ data: s }, { data: sem }, { data: allMods }] = await Promise.all([
         supabase
           .from("committee_subjects")
-          .select(`id, year_id, semester_id, module_id, name, icon_key, sort_order, tag_label, tag_color, ${CLOSED_SELECT}`)
+          .select(`id, year_id, semester_id, module_id, name, icon_key, image_url, sort_order, tag_label, tag_color, ${CLOSED_SELECT}`)
           .eq("year_id", y.id)
           .order("sort_order"),
         supabase

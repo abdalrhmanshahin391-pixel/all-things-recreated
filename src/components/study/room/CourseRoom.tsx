@@ -1,4 +1,5 @@
 import { useEffect, useMemo, type ReactNode } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { ChallengeBanner } from "@/components/challenge/ChallengeBanner";
 import {
@@ -7,12 +8,20 @@ import {
 } from "@/components/challenge/useChallengeStatus";
 import { useLang } from "@/components/LanguageProvider";
 import { ROOM } from "@/components/study/room/copy";
+import { useCourseTools } from "@/components/study/room/CourseTools";
 import { CourseView } from "@/components/study/room/CourseView";
-import { useRecentSessions, useRoomCourse, useSendWaiting } from "@/components/study/room/data";
+import {
+  ownedKey,
+  useRecentSessions,
+  useRemoveSession,
+  useRoomCourse,
+  useSendWaiting,
+} from "@/components/study/room/data";
 import { RoomShell, type RoomPlace } from "@/components/study/room/RoomShell";
 import { RoomBlank } from "@/components/study/room/RoomWait";
 import { useAuth } from "@/hooks/useAuth";
 import { ensureFreeEnrollment } from "@/lib/course-access";
+import { isZeroCourse, useCourseOptions } from "@/lib/course-options";
 import { restrictedSubjectIds } from "@/lib/challenge";
 import { capitalizeFirst } from "@/lib/text";
 
@@ -30,6 +39,7 @@ export function useCourseRoom(courseId: string) {
   const { user, isAdmin } = useAuth();
   const navigate = useNavigate();
   const room = useRoomCourse(user?.id, courseId);
+  const client = useQueryClient();
   const { status, loaded: challengeKnown } = useChallengeStatusState(courseId);
   const challengeTopics = useMemo(() => new Set(restrictedSubjectIds(status)), [status]);
   const course = (room.page.data?.course ?? null) as Course | null;
@@ -46,8 +56,14 @@ export function useCourseRoom(courseId: string) {
   const userId = user?.id;
   const closed = !!course?.coming_soon && !isAdmin;
   useEffect(() => {
-    if (userId && free && !closed) void ensureFreeEnrollment(userId, courseId, "questions");
-  }, [userId, free, closed, courseId]);
+    if (!userId || !free || closed) return;
+    void ensureFreeEnrollment(userId, courseId, "questions").then(() => {
+      const had = client.getQueryData<{ ids: string[] }>(ownedKey(userId));
+      if (had?.ids.includes(courseId)) return;
+      void client.invalidateQueries({ queryKey: ownedKey(userId) });
+      void client.invalidateQueries({ queryKey: ["my-courses", userId] });
+    });
+  }, [userId, free, closed, courseId, client]);
 
   return {
     ...room,
@@ -114,18 +130,28 @@ export function CourseFrame({
   );
 }
 
-export function CourseRoom({ courseId }: { courseId: string }) {
+export function CourseRoom({ courseId, ask }: { courseId: string; ask: boolean }) {
+  const navigate = useNavigate();
   const { lang } = useLang();
+  const options = useCourseOptions();
   const room = useCourseRoom(courseId);
   const sessions = useRecentSessions(room.user?.id, courseId);
+  const removeSession = useRemoveSession(room.user?.id);
   const { course, status } = room;
+  const { isAdmin } = useAuth();
+  const admin = useCourseTools(courseId, room.user?.id, isAdmin ? room.page.data : undefined);
   return (
     <CourseFrame room={room} place="overview">
       {course && (
         <CourseView
           lang={lang}
           now={Date.now()}
-          course={{ id: course.id, title: course.title, year: course.year }}
+          course={{
+            id: course.id,
+            title: course.title,
+            year: course.year,
+            zero: isZeroCourse(course.year, options),
+          }}
           groups={room.groups}
           progress={room.progress}
           sessions={sessions.data?.list ?? []}
@@ -136,9 +162,20 @@ export function CourseRoom({ courseId }: { courseId: string }) {
             ) : null
           }
           onDeviceOnly={sessions.data?.onDeviceOnly ?? false}
+          onRemoveSession={removeSession}
+          tools={admin.tools}
+          ask={ask && room.challengeKnown}
+          onAsked={() =>
+            void navigate({
+              to: "/courses/$courseId",
+              params: { courseId },
+              replace: true,
+              resetScroll: false,
+            })
+          }
         />
       )}
-      <p className="sr-legal">{ROOM[lang].legal}</p>
+      {admin.dialogs}
     </CourseFrame>
   );
 }

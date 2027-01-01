@@ -64,7 +64,6 @@ import {
 } from "@/components/committee/ExistingFilePicker";
 import { CopySectionDialog } from "@/components/committee/CopySectionDialog";
 import { FileLine, KindPicker, KINDS } from "@/components/committee/files";
-import { LinkedCourses } from "@/components/committee/LinkedCourses";
 import { BestSources } from "@/components/committee/BestSources";
 import {
   CommitteeShell,
@@ -370,7 +369,7 @@ function SubjectPage() {
   const closed = !canManage && !!subj?.is_closed;
 
   return (
-    <CommitteeShell>
+    <CommitteeShell side="university">
       <Way end={<VersionSwitch />}>
         <Link
           to="/committee/$year"
@@ -395,13 +394,12 @@ function SubjectPage() {
           <SubjectTop
             id={subject}
             name={subj?.name ?? "Subject"}
+            year={Number(year)}
+            image={subj?.image_url}
             icon={subj?.icon_key ?? "book"}
-            cloth={subj?.sort_order}
             text={listed(yearLine(Number(year)), fileCount > 0 && count(fileCount, "file"))}
             tag={<SubjectTag label={subj?.tag_label} color={subj?.tag_color} />}
           />
-
-          <LinkedCourses subjectId={subject} canManage={canManage} year={Number(year)} />
 
           <BestSources
             subjectId={subject}

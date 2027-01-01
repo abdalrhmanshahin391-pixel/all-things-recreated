@@ -202,6 +202,20 @@ function Bands({ detail }: { detail?: CourseDetail }) {
   );
 }
 
+/** The course as one bar: right, wrong and not solved yet. */
+function Marks({ right, answered, of }: { right: number; answered: number; of: number }) {
+  const { lang } = useLang();
+  const wrong = answered - right;
+  const words = MY_COPY[lang].marks(right, wrong, Math.max(0, of - answered));
+  return (
+    <span className="mc-marks" role="img" aria-label={words} title={words}>
+      {right > 0 && <i data-mark="right" style={{ flexGrow: right }} />}
+      {wrong > 0 && <i data-mark="wrong" style={{ flexGrow: wrong }} />}
+      {of > answered && <i style={{ flexGrow: of - answered }} />}
+    </span>
+  );
+}
+
 function YearSection({
   item,
   detail,
@@ -313,7 +327,9 @@ function CourseRow({
               <span key={i}>{f}</span>
             ))}
           </p>
-          {detail && <Bands detail={detail} />}
+          {detail && course.questions > 0 && (
+            <Marks right={detail.right} answered={detail.answered} of={course.questions} />
+          )}
           {detail && (started || detail.saved > 0) && (
             <p className="mc-course-done">
               {started && <b>{c.ofQuestions(detail.answered, course.questions)}</b>}

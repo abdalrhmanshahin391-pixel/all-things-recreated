@@ -1,19 +1,19 @@
 import type { CSSProperties, ReactNode } from "react";
+import { Link } from "@tanstack/react-router";
 import { YearPhoto, yearLine } from "@/components/committee/parts";
-import { VersionSwitch } from "@/components/committee/aqua/VersionSwitch";
 
-/** The opening of the page of the years, the same by day and by night. */
+/** The opening of the page of the years, the same on both sides. */
 export function YearsHead({
   title,
   note,
   children,
 }: {
-  title: string;
+  title: ReactNode;
   note?: string | null;
   children: ReactNode;
 }) {
   return (
-    <header className="cm-head">
+    <header className="cm-head cm-head-plain">
       <div>
         <h1>{title}</h1>
         <p>
@@ -21,12 +21,11 @@ export function YearsHead({
           {children}
         </p>
       </div>
-      <VersionSwitch variant="hero" />
     </header>
   );
 }
 
-/** One year: its photograph, with its name and what is in it at the foot. */
+/** One year: its photograph, and under it its name and what is in it. */
 export function YearFace({
   number,
   name,
@@ -55,3 +54,18 @@ export function YearFace({
 /** How many places the last card takes, so that the grid of the years always ends full. */
 export const yearsSpan = (years: number) =>
   ({ "--end-2": 2 - (years % 2), "--end-4": 4 - (years % 4) }) as CSSProperties;
+
+/** The last place after the years, for the plan that runs through all of them. */
+export function StudyPlanCard() {
+  return (
+    <Link to="/committee/study-plan" className="cm-year">
+      <span className="cm-photo">
+        <img src="/photos/study-plan.webp" width={1120} height={800} alt="" loading="lazy" />
+      </span>
+      <span className="cm-year-words">
+        <b>Study plan</b>
+        <small>Every subject, semester and exam type</small>
+      </span>
+    </Link>
+  );
+}

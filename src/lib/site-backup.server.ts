@@ -69,7 +69,7 @@ export async function buildExport(admin: any, mode: BackupMode): Promise<SiteBac
     }
     for (const c of tables["courses"] ?? []) push("course-images", c.image_url);
     for (const q of tables["questions"] ?? []) push("question-images", q.image_url);
-    for (const s of tables["committee_subjects"] ?? []) push("committee-images", s.image_url);
+    for (const s of tables["committee_subjects"] ?? []) push("course-images", s.image_url);
   }
 
   const drive_files: SiteBackup["drive_files"] = [];

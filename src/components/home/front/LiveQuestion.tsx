@@ -59,7 +59,7 @@ export function LiveQuestion() {
       <div role="status">
         {done && (
           <p className="fp-q-why">
-            <b>{picked === RIGHT ? "Correct." : `The answer is ${RIGHT}.`}</b> {WHY}
+            <b>{picked === RIGHT ? "Correct." : "Not this one."}</b> {WHY}
           </p>
         )}
       </div>

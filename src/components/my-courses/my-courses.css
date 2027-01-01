@@ -9,8 +9,13 @@
   --mc-2: #aec2e0;
   --mc-done: var(--fp-blue);
 }
+.dark .mc {
+  --mc-0: #34465f;
+  --mc-1: #222c3b;
+  --mc-2: #4a6285;
+}
 .mc-blue {
-  color: var(--fp-blue);
+  color: var(--t-link);
 }
 
 /* ---- The strip: arms, bands, and what is done -------------------------------------------------- */
@@ -213,7 +218,7 @@
   height: 100%;
   border-radius: 16px;
   box-shadow:
-    0 0 0 1px rgb(18 17 23 / 0.08),
+    0 0 0 1px rgb(var(--t-ink-rgb) / 0.08),
     0 20px 40px -24px rgb(18 17 23 / 0.35);
 }
 /* The upper part opens the course; the list of topics under it answers for itself. */
@@ -285,7 +290,7 @@
   flex-basis: 100%;
 }
 .mc-course-done b {
-  color: var(--fp-blue);
+  color: var(--t-link);
   font-weight: 700;
 }
 .mc-go {
@@ -294,7 +299,7 @@
   gap: 8px;
   margin-top: auto;
   padding-top: 16px;
-  color: var(--fp-blue);
+  color: var(--t-link);
   font-size: 17px;
   font-weight: 700;
 }
@@ -303,17 +308,30 @@
   margin-top: 18px;
   padding: 6px 11px;
   border-radius: 6px;
-  background: #eef3fd;
-  color: var(--fp-blue);
+  background: var(--t-blue-wash);
+  color: var(--t-link);
   font-size: 14px;
   font-weight: 600;
 }
-.mc-course-body > .mc-bands {
-  height: 22px;
+/* One bar for the course: green right, red wrong, gray not solved. A few answers still show. */
+.mc-marks {
+  display: flex;
+  gap: 2px;
+  height: 12px;
   margin-top: 16px;
+  overflow: hidden;
+  border-radius: 6px;
 }
-.mc-course-body > .mc-bands > span {
-  border-radius: 11px;
+.mc-marks i {
+  flex-basis: 0;
+  min-width: 6px;
+  background: var(--t-gap);
+}
+.mc-marks [data-mark="right"] {
+  background: #1f9d61;
+}
+.mc-marks [data-mark="wrong"] {
+  background: #d94545;
 }
 .mc-course-body > .mc-course-done {
   margin-top: 12px;
@@ -363,7 +381,7 @@
   color: var(--fp-muted);
 }
 .mc-topics li [data-started] {
-  color: var(--fp-blue);
+  color: var(--t-link);
   font-weight: 600;
 }
 .mc-more {

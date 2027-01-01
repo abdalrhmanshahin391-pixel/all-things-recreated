@@ -3,6 +3,8 @@ import { Link } from "@tanstack/react-router";
 import { ArrowLeft, Eye, EyeOff } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 import { useLang } from "@/components/LanguageProvider";
+import { ThemeButton } from "@/components/ThemeButton";
+import { AquaWrite } from "@/components/aqua-girl/AquaWrite";
 import { Drawing } from "@/components/auth/Drawing";
 import { AUTH_FACTS, AUTH_FIGURES, useSay, type AuthScreen } from "@/components/auth/copy";
 import "@/components/home/front/front.css";
@@ -46,12 +48,19 @@ export function AuthShell({
           <Link to="/" aria-label="AquaQBank">
             <Logo className="fp-logo" />
           </Link>
+          <ThemeButton />
         </div>
       </header>
 
       <main className="au-main fp-wrap" data-wide={wide ? "" : undefined}>
         <div className="au-figure">
-          <Drawing key={screen} name={AUTH_FIGURES[screen]} alt={alt} />
+          {screen === "register" ? (
+            <div className="au-art">
+              <AquaWrite title="heart" text={alt} />
+            </div>
+          ) : (
+            <Drawing key={screen} name={AUTH_FIGURES[screen]} alt={alt} />
+          )}
           <p className="au-fact">
             <b>{name}</b>
             {fact}

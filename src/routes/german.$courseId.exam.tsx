@@ -1,15 +1,13 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { SiteHeader } from "@/components/SiteHeader";
 import { useAuth } from "@/hooks/useAuth";
-import { ArrowLeft, Mic, Target, Volume2, Flag, Trophy, CheckCircle2, XCircle, GraduationCap, ChevronRight, Sparkles, Loader2 } from "lucide-react";
+import { ArrowLeft, Mic, Target, Volume2, Flag, Trophy, CheckCircle2, XCircle, GraduationCap, ChevronRight } from "lucide-react";
 import { ShadowingPlayer, type ShadowItem } from "@/components/german/ShadowingPlayer";
 import type { ShadowScore } from "@/lib/german-shadowing";
 import { speak } from "@/lib/german-shadowing";
 import { playCorrect, playWrong } from "@/lib/german-match-audio";
-import { generateSummary } from "@/lib/summaries.functions";
 import { toast } from "sonner";
 
 
@@ -59,9 +57,6 @@ function ExamPage() {
   const [tapItems, setTapItems] = useState<Entry[]>([]);
   const [results, setResults] = useState<Result[]>([]);
   const [flaggedIds, setFlaggedIds] = useState<Set<string>>(new Set());
-  const genFn = useServerFn(generateSummary);
-  const [summarizing, setSummarizing] = useState(false);
-  const [provider, setProvider] = useState<"lovable" | "gemini">("lovable");
   const correct = results.filter((r) => r.correct);
   const wrong = results.filter((r) => !r.correct);
   const scorePercent = results.length ? Math.round((correct.length / results.length) * 100) : 0;
@@ -213,43 +208,6 @@ function ExamPage() {
   }
 
   // Done
-  // Build a German-learning study summary from flagged (or all missed) items
-  async function makeStudySummary() {
-    // Prefer flagged items; fall back to all missed
-    const flaggedEntries = results.map((r) => r.entry).filter((e) => flaggedIds.has(e.id));
-    const seen = new Set<string>();
-    const picked = (flaggedEntries.length > 0 ? flaggedEntries : wrong.map((r) => r.entry))
-      .filter((e) => { if (seen.has(e.id)) return false; seen.add(e.id); return true; });
-    if (picked.length === 0) { toast.error("Nothing to summarize — red-flag some items first."); return; }
-
-    const list = picked.map((e, i) => `${i + 1}. **${e.german}** — ${e.english}`).join("\n");
-    const text = [
-      `You are a German language tutor making a study sheet for a student who just missed (or red-flagged) these items in an exam.`,
-      `This is NOT a medical summary. Make it a language-learning sheet. For EVERY item, build a memorable mini-card with: (1) German word/phrase, article + plural when relevant, (2) clear English translation, (3) simple pronunciation hint, (4) literal breakdown / root / word family, (5) a one-line memory hook in English, (6) one short German example sentence with English translation, (7) common mistake and why it is wrong.`,
-      `Group items by theme if useful. End with a quick-recall table (German | Meaning | Memory hook | Common trap), then a short speak-it-out drill where the student repeats German first, then English.`,
-      ``,
-      `Items:`,
-      list,
-    ].join("\n");
-
-    setSummarizing(true);
-    try {
-      const res = await genFn({ data: { kind: "text", text, length: "standard", tone: "concept", provider, titleOverride: `German Review — ${picked.length} items` } });
-      toast.success("Study summary ready!");
-      navigate({ to: "/summaries/$summaryId", params: { summaryId: res.id } });
-    } catch (e: any) {
-      const msg = e?.message ?? "Failed to generate";
-      if (provider === "gemini" && /gemini/i.test(msg)) {
-        toast.error("Gemini key missing — switching to Lovable AI. Tap again.");
-        setProvider("lovable");
-      } else {
-        toast.error(msg);
-      }
-    } finally {
-      setSummarizing(false);
-    }
-  }
-
   return (
     <div className="min-h-screen bg-[#F5F7FB]">
       <SiteHeader variant="light" />
@@ -262,31 +220,6 @@ function ExamPage() {
             <div className="rounded-2xl bg-blue-50 p-3"><div className="text-xs font-bold uppercase text-blue-700">Mark</div><div className="text-3xl font-extrabold text-blue-600">{scorePercent}%</div></div>
             <div className="rounded-2xl bg-emerald-50 p-3"><div className="text-xs font-bold uppercase text-emerald-700">Correct</div><div className="text-3xl font-extrabold text-emerald-600">{correct.length}</div></div>
             <div className="rounded-2xl bg-rose-50 p-3"><div className="text-xs font-bold uppercase text-rose-700">Missed</div><div className="text-3xl font-extrabold text-rose-600">{wrong.length}</div></div>
-          </div>
-        </div>
-
-        {/* Study summary CTA */}
-        <div className="mt-5 rounded-3xl bg-gradient-to-br from-indigo-600 to-purple-600 p-5 text-white shadow-lg">
-          <div className="flex items-start gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-white/15 grid place-items-center shrink-0"><Sparkles className="w-5 h-5" /></div>
-            <div className="flex-1 min-w-0">
-              <div className="font-extrabold">Turn missed items into a study sheet</div>
-              <div className="text-xs text-white/80 mt-0.5">Red-flag the tricky ones below, then tap. We'll write a German-learning summary with translations, mnemonics & example sentences.</div>
-              <div className="mt-3 flex flex-wrap items-center gap-2">
-                <div className="inline-flex rounded-full bg-white/10 p-0.5 text-[11px] font-bold">
-                  <button onClick={() => setProvider("lovable")} className={`px-3 py-1 rounded-full ${provider === "lovable" ? "bg-white text-indigo-700" : "text-white/80"}`}>Lovable AI</button>
-                  <button onClick={() => setProvider("gemini")} className={`px-3 py-1 rounded-full ${provider === "gemini" ? "bg-white text-indigo-700" : "text-white/80"}`}>Gemini</button>
-                </div>
-                <button
-                  onClick={makeStudySummary}
-                  disabled={summarizing}
-                  className="ml-auto inline-flex items-center gap-1.5 h-10 px-4 rounded-full bg-white text-indigo-700 font-bold text-sm disabled:opacity-60"
-                >
-                  {summarizing ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
-                  {summarizing ? "Writing…" : "Make summary"}
-                </button>
-              </div>
-            </div>
           </div>
         </div>
 

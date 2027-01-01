@@ -1,4 +1,4 @@
-import { Link, useLocation, type LinkProps } from "@tanstack/react-router";
+import { Link, type LinkProps } from "@tanstack/react-router";
 import { ArrowRight, ArrowUp, ArrowUpRight } from "lucide-react";
 import { useLang } from "@/components/LanguageProvider";
 import { MadeByLaith } from "@/components/MadeByLaith";
@@ -30,8 +30,6 @@ export function SiteFooter() {
   const c = FOOTER[lang === "ar" ? "ar" : "en"];
   const { user, isAdmin } = useAuth();
   const settings = useSiteSettings();
-  // Nothing about payment on the home page for now; every other page keeps the refund policy.
-  const home = useLocation({ select: (l) => l.pathname === "/" });
 
   const own = new Set([...c.columns.flatMap((col) => col.links), ...c.policies].map((l) => l.to));
   const added = useNavItems("footer").filter(
@@ -39,7 +37,6 @@ export function SiteFooter() {
       canSee(i, { signedIn: !!user, isAdmin }) &&
       !own.has(targetHref(i.target_kind, i.target_value)),
   );
-  const policies = c.policies.filter((l) => !(home && l.to === "/refund-policy"));
 
   // The tagline from the admin may open with the site's name; the small print says it once.
   const taglineNamesSite = settings.tagline.startsWith(settings.site_name);
@@ -98,7 +95,7 @@ export function SiteFooter() {
             <ArrowUpRight size={17} strokeWidth={2.2} aria-hidden="true" />
           </a>
           <nav className="sf-legal" aria-label={c.legal}>
-            {policies.map((l) => (
+            {c.policies.map((l) => (
               <Link key={l.to} to={l.to as LinkProps["to"]}>
                 {l.label}
               </Link>

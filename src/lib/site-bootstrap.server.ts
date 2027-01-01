@@ -53,7 +53,7 @@ async function load(): Promise<{ data: BootstrapData; ok: boolean }> {
 
   const [settingsRes, contentRes, navRes] = await Promise.all([
     (client.from as any)("site_settings").select(SETTINGS_COLUMNS).eq("id", true).maybeSingle(),
-    (client.from as any)("site_content").select("key,value_en,value_ar"),
+    (client.from as any)("site_content").select("key,value_en,value_ar").neq("group_key", "inbox"),
     (client.from as any)("site_nav_items").select("*").order("sort_order", { ascending: true }),
   ]);
 

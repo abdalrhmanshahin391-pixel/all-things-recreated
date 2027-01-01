@@ -1,7 +1,10 @@
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
+import { ProtectionNotice } from "@/components/protect/ProtectionNotice";
 import { num, ROOM } from "@/components/study/room/copy";
-import { Arrow, Bar, Figure, SessionList, type RoomLang } from "@/components/study/room/parts";
+import type { CourseTools } from "@/components/study/room/CourseTools";
+import { StartButtons, TopicPicker, useTopicChoice } from "@/components/study/room/TopicPicker";
+import { Figure, SessionList, type RoomLang } from "@/components/study/room/parts";
 import type { TopicProgress } from "@/lib/study-room/progress";
 import type { StudySession } from "@/lib/study-room/session";
 
@@ -18,10 +21,15 @@ export function CourseView({
   challengeTopics,
   challenge,
   onDeviceOnly,
+  onRemoveSession,
+  ask,
+  onAsked,
+  tools,
 }: {
   lang: RoomLang;
   now: number;
-  course: { id: string; title: string; year: number | null };
+  /** `zero`: the preparatory course, which has a number in the database but is no year. */
+  course: { id: string; title: string; year: number | null; zero: boolean };
   groups: RoomGroup[];
   progress: Map<string, TopicProgress>;
   sessions: StudySession[];
@@ -29,8 +37,15 @@ export function CourseView({
   challengeTopics: Set<string>;
   challenge?: ReactNode;
   onDeviceOnly: boolean;
+  onRemoveSession: (id: string) => Promise<void>;
+  /** Arrived by "New session" from another page. */
+  ask: boolean;
+  onAsked: () => void;
+  /** An admin's menus on the sections and topics. */
+  tools?: CourseTools;
 }) {
   const c = ROOM[lang];
+  const choice = useTopicChoice({ courseId: course.id, groups, challengeTopics, ask, onAsked });
   const topics = groups.flatMap((g) => g.topics);
   const total = topics.reduce((n, t) => n + t.questions, 0);
   const sum = topics.reduce(
@@ -58,17 +73,17 @@ export function CourseView({
             <bdi>{course.title}</bdi>
           </h1>
           <p>
-            {course.year ? `${c.course.year(course.year)} · ` : ""}
+            {course.zero
+              ? `${c.course.zero} · `
+              : course.year
+                ? `${c.course.year(course.year)} · `
+                : ""}
             {c.course.facts(topics.length, num(total))}
           </p>
         </div>
-        {topics.length > 0 && (
-          <Link to="/courses/$courseId/new" params={{ courseId: course.id }} className="sr-btn">
-            {c.nav.newSession}
-            <Arrow />
-          </Link>
-        )}
+        {choice.all.length > 0 && <StartButtons lang={lang} choice={choice} />}
       </div>
+      <ProtectionNotice className="mt-6" />
       <dl className="sr-figures">
         <Figure label={c.course.done} value={sum.done} note={c.course.of(num(total))} />
         <Figure
@@ -89,62 +104,23 @@ export function CourseView({
       </dl>
       {challenge && <div className="sr-block">{challenge}</div>}
 
-      <SessionList sessions={sessions} lang={lang} now={now} inCourse onDeviceOnly={onDeviceOnly} />
+      <SessionList
+        sessions={sessions}
+        lang={lang}
+        now={now}
+        inCourse
+        onDeviceOnly={onDeviceOnly}
+        onRemove={onRemoveSession}
+      />
 
-      <section className="sr-block" aria-labelledby="sr-topics-title">
-        <h2 id="sr-topics-title">{c.course.topics}</h2>
-        {topics.length === 0 ? (
-          <p className="sr-empty">{c.course.noTopics}</p>
-        ) : (
-          <p className="sr-muted" style={{ marginTop: 6 }}>
-            {c.course.topicsText}
-          </p>
-        )}
-        {groups
-          .filter((g) => g.topics.length > 0)
-          .map((g) => (
-            <div key={g.id} className="sr-group">
-              {groups.length > 1 && (
-                <h3>
-                  <bdi>{g.name}</bdi>
-                </h3>
-              )}
-              <ul className="sr-topics">
-                {g.topics.map((t) => {
-                  const done = Math.min(t.questions, progress.get(t.id)?.done ?? 0);
-                  const inside = (
-                    <>
-                      <span>
-                        <bdi>{t.name}</bdi>
-                        {t.label && <small className="sr-tag">{t.label}</small>}
-                        {challengeTopics.has(t.id) && (
-                          <small className="sr-tag">{c.course.challenge}</small>
-                        )}
-                      </span>
-                      <Bar value={done} of={t.questions} />
-                      <em dir="ltr">{c.course.topicCount(done, t.questions)}</em>
-                    </>
-                  );
-                  return (
-                    <li key={t.id}>
-                      {t.questions === 0 || challengeTopics.has(t.id) ? (
-                        <span data-off="">{inside}</span>
-                      ) : (
-                        <Link
-                          to="/courses/$courseId/new"
-                          params={{ courseId: course.id }}
-                          search={{ topics: t.id }}
-                        >
-                          {inside}
-                        </Link>
-                      )}
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          ))}
-      </section>
+      <TopicPicker
+        lang={lang}
+        groups={groups}
+        progress={progress}
+        challengeTopics={challengeTopics}
+        choice={choice}
+        tools={tools}
+      />
     </>
   );
 }

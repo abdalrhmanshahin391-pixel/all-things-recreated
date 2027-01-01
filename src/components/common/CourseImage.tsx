@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
 import { Stethoscope } from "lucide-react";
+import { coursePhoto } from "@/components/home/front/photos";
 import { publicCourseImageUrl, resolveCourseImageUrl } from "@/lib/course-image";
 
 /**
  * CourseImage — uses the fixed public URL of the picture (kept by the browser for a year) and
  * falls back to a signed URL, then to a medical-themed placeholder, if it cannot be loaded.
+ * A cover the team has replaced (COURSE_PHOTOS) shows the new picture instead.
  */
 export function CourseImage({
   value,
@@ -32,6 +34,19 @@ export function CourseImage({
     }
     setTriedSigned(true);
     resolveCourseImageUrl(value).then((u) => (u ? setUrl(u) : setFailed(true)));
+  }
+
+  const ours = coursePhoto(value);
+  if (ours) {
+    return (
+      <img
+        src={ours.src}
+        alt={alt}
+        className={className}
+        style={{ objectPosition: ours.focus }}
+        loading="lazy"
+      />
+    );
   }
 
   if (!url || failed) {

@@ -42,22 +42,22 @@ export function PaymentsCheck() {
   const missing = rows?.filter((r) => !r.hasAccess) ?? [];
 
   return (
-    <div className="rounded-2xl border border-border bg-white p-4 mb-6 text-slate-900">
+    <div className="rounded-2xl border border-border bg-card p-4 mb-6 text-foreground">
       <button type="button" onClick={() => setOpen((v) => !v)} className="flex w-full items-center justify-between gap-3 text-left">
-        <span className="inline-flex items-center gap-2 text-sm font-bold text-slate-900">
+        <span className="inline-flex items-center gap-2 text-sm font-semibold text-foreground">
           <ReceiptText className="w-4 h-4" /> Check payments (paid but the course did not open)
         </span>
-        <span className="text-xs text-slate-500">{open ? "Hide" : "Open"}</span>
+        <span className="text-xs text-muted-foreground">{open ? "Hide" : "Open"}</span>
       </button>
 
       {open && (
         <div className="mt-4 space-y-3">
           <div className="flex flex-wrap items-center gap-2 text-sm">
-            <label className="text-slate-600">Last</label>
+            <label className="text-muted-foreground">Last</label>
             <select
               value={days}
               onChange={(e) => setDays(Number(e.target.value))}
-              className="rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-sm text-slate-900"
+              className="rounded-lg border border-border bg-card px-2 py-1.5 text-sm text-foreground"
             >
               {[1, 3, 7, 14, 30, 60].map((d) => (
                 <option key={d} value={d}>
@@ -77,14 +77,14 @@ export function PaymentsCheck() {
 
           {rows && (
             <div className="text-sm">
-              <div className={`mb-2 font-semibold ${missing.length ? "text-rose-600" : "text-emerald-600"}`}>
+              <div className={`mb-2 font-semibold ${missing.length ? "text-rose-700" : "text-emerald-700"}`}>
                 {missing.length
                   ? `${missing.length} of ${rows.length} payments did not open the course`
                   : `All ${rows.length} payments opened their course`}
               </div>
               <div className="overflow-x-auto rounded-xl border border-border">
                 <table className="w-full min-w-[640px] text-left text-xs">
-                  <thead className="bg-slate-100 text-slate-600">
+                  <thead className="bg-muted text-muted-foreground">
                     <tr>
                       <th className="px-3 py-2">Date</th>
                       <th className="px-3 py-2">Buyer</th>
@@ -95,7 +95,7 @@ export function PaymentsCheck() {
                   </thead>
                   <tbody>
                     {rows.map((r) => (
-                      <tr key={r.transactionId} className="border-t border-slate-200 text-slate-900">
+                      <tr key={r.transactionId} className="border-t border-border text-foreground">
                         <td className="px-3 py-2 whitespace-nowrap">{r.billedAt ? new Date(r.billedAt).toLocaleString() : ""}</td>
                         <td className="px-3 py-2">{r.email || "—"}</td>
                         <td className="px-3 py-2">{r.packageId ? "Package" : r.courseTitle || "—"}</td>
@@ -104,12 +104,12 @@ export function PaymentsCheck() {
                         </td>
                         <td className="px-3 py-2">
                           {r.hasAccess ? (
-                            <span className="inline-flex items-center gap-1 text-emerald-600">
+                            <span className="inline-flex items-center gap-1 text-emerald-700">
                               <CheckCircle2 className="w-3.5 h-3.5" /> Opened
                             </span>
                           ) : (
                             <span className="flex flex-wrap items-center gap-2">
-                              <span className="inline-flex items-center gap-1 text-rose-600">
+                              <span className="inline-flex items-center gap-1 text-rose-700">
                                 <AlertTriangle className="w-3.5 h-3.5" /> Not opened
                               </span>
                               {r.userId && r.courseId && !r.packageId && (
@@ -117,12 +117,12 @@ export function PaymentsCheck() {
                                   type="button"
                                   onClick={() => grant(r)}
                                   disabled={granting === r.transactionId}
-                                  className="rounded-md bg-emerald-500 px-2 py-1 font-bold text-black hover:bg-emerald-400 disabled:opacity-50"
+                                  className="rounded-md bg-primary px-2 py-1 font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
                                 >
                                   {granting === r.transactionId ? "Opening…" : "Open the course"}
                                 </button>
                               )}
-                              {r.note && <span className="text-slate-500">{r.note}</span>}
+                              {r.note && <span className="text-muted-foreground">{r.note}</span>}
                             </span>
                           )}
                         </td>

@@ -5,6 +5,7 @@ import { committeeSubjectQuery, committeeYearQuery } from "@/lib/committee-queri
 import { useCommitteeRole } from "@/hooks/useCommitteeRole";
 import { AQUA_MIGRATION, aquaCountsQuery } from "@/lib/committee-aqua";
 import { BackToYears } from "@/components/committee/BackToYears";
+import { SubjectPicture } from "@/components/committee/SubjectPicture";
 import { SubjectTag } from "@/components/committee/SubjectTag";
 import {
   BookFace,
@@ -39,6 +40,7 @@ type Subject = {
   module_id: string | null;
   name: string;
   icon_key: string;
+  image_url: string | null;
   sort_order: number;
   tag_label?: string | null;
   tag_color?: string | null;
@@ -58,7 +60,7 @@ export function AquaYearPage({
   onSemester: (id: string | undefined) => void;
   onModule: (id: string | undefined) => void;
 }) {
-  const { canManage, canManageMembers } = useCommitteeRole();
+  const { canManage, canManageMembers, isAdmin } = useCommitteeRole();
   const qc = useQueryClient();
   const aqua = useAquaOpen();
   const { data, isLoading } = useQuery({
@@ -136,7 +138,7 @@ export function AquaYearPage({
   const lightsOf = (own: Subject[]) => own.map((x) => aqua.isOpen("subject", x.id));
 
   return (
-    <CommitteeShell night>
+    <CommitteeShell side="aqua">
       <Way end={<VersionSwitch />}>
         {activeModule ? (
           <button type="button" onClick={() => onModule(undefined)} className="cm-back">
@@ -272,7 +274,7 @@ export function AquaYearPage({
             <section className="cm-sec" aria-label="Subjects">
               {activeSemester && !activeModule && semesterModules.length > 0 && <h2>Subjects</h2>}
               <ul className="cm-shelf">
-                {visibleSubjects.map((s, i) => {
+                {visibleSubjects.map((s) => {
                   const open = aqua.isOpen("subject", s.id);
                   const n = counts?.[s.id] ?? 0;
                   const ancestors = [
@@ -302,11 +304,23 @@ export function AquaYearPage({
                           </Link>
                         )}
                       >
-                        <BookFace id={s.id} name={s.name} icon={s.icon_key} cloth={i} light={open}>
+                        <BookFace
+                          id={s.id}
+                          name={s.name}
+                          year={yearNumber}
+                          image={s.image_url}
+                          icon={s.icon_key}
+                          light={open}
+                        >
                           <small>{open ? count(n, "summary", "summaries") : "Coming soon"}</small>
                           <SubjectTag label={s.tag_label} color={s.tag_color} />
                         </BookFace>
                       </AquaCard>
+                      {isAdmin && (
+                        <div className="cm-over-tools">
+                          <SubjectPicture id={s.id} name={s.name} image={s.image_url} />
+                        </div>
+                      )}
                     </li>
                   );
                 })}

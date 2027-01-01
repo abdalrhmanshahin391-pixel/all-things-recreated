@@ -114,41 +114,40 @@ export function DriveMigrationPanel() {
   const quotaPct = q?.limit && q?.usage ? Math.min(100, Math.round((q.usage / q.limit) * 100)) : null;
 
   return (
-    <div className="rounded-2xl bg-white border border-slate-200 p-5 space-y-4">
+    <div className="rounded-2xl bg-card border border-border p-5 space-y-4">
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div>
-          <h2 className="font-black text-sm uppercase tracking-widest text-slate-700 flex items-center gap-2">
+          <h2 className="font-bold text-sm first-letter:uppercase text-foreground flex items-center gap-2">
             <HardDriveUpload size={16} /> Move files to Google Drive
           </h2>
-          <p className="text-xs text-slate-500 mt-1 max-w-xl">
+          <p className="text-xs text-muted-foreground mt-1 max-w-xl">
             Each file is copied into your Drive, made link-accessible, the library rows are pointed at it, and only then
             is the old copy removed. Safe to stop and continue later.
           </p>
         </div>
-        <div className="text-right text-xs text-slate-500">
-          {q?.email ? <div className="font-bold text-slate-700">{q.email}</div> : null}
+        <div className="text-right text-xs text-muted-foreground">
+          {q?.email ? <div className="font-semibold text-foreground">{q.email}</div> : null}
           {quotaPct !== null ? <div>{fmtBytes(q?.usage)} of {fmtBytes(q?.limit)} used ({quotaPct}%)</div> : null}
         </div>
       </div>
 
       <div className="flex items-center gap-3 flex-wrap">
-        <span className="text-sm font-bold text-slate-800">
+        <span className="text-sm font-semibold text-foreground">
           {pending.isLoading ? "Checking…" : `${groups.length} file${groups.length === 1 ? "" : "s"} still on the Lovable server`}
         </span>
         <button
           onClick={run}
           disabled={running || groups.length === 0}
-          className="px-4 py-2 rounded-xl text-sm font-black text-white disabled:opacity-50"
-          style={{ background: "linear-gradient(135deg,#6366F1 0%,#4F46E5 100%)" }}
+          className="px-4 py-2 rounded-xl text-sm font-bold bg-primary text-primary-foreground disabled:opacity-50"
         >
           {running ? "Moving…" : "Start moving"}
         </button>
         {running ? (
-          <button onClick={() => setStopRequested(true)} className="px-3 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-700">
+          <button onClick={() => setStopRequested(true)} className="px-3 py-2 rounded-xl text-sm font-semibold bg-muted text-foreground">
             Stop after this file
           </button>
         ) : (
-          <button onClick={() => pending.refetch()} className="px-3 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-700 inline-flex items-center gap-1.5">
+          <button onClick={() => pending.refetch()} className="px-3 py-2 rounded-xl text-sm font-semibold bg-muted text-foreground inline-flex items-center gap-1.5">
             <RefreshCw size={14} /> Refresh
           </button>
         )}
@@ -156,20 +155,20 @@ export function DriveMigrationPanel() {
 
       {current ? (
         <div className="space-y-1">
-          <div className="text-xs text-slate-600 truncate">Moving: {current}</div>
-          <div className="h-2 rounded-full bg-slate-100 overflow-hidden">
-            <div className="h-full bg-indigo-500 transition-all" style={{ width: `${pct}%` }} />
+          <div className="text-xs text-muted-foreground truncate">Moving: {current}</div>
+          <div className="h-2 rounded-full bg-muted overflow-hidden">
+            <div className="h-full bg-primary transition-all" style={{ width: `${pct}%` }} />
           </div>
         </div>
       ) : null}
 
       {log.length > 0 ? (
-        <div className="max-h-64 overflow-y-auto space-y-1 border-t border-slate-100 pt-3">
+        <div className="max-h-64 overflow-y-auto space-y-1 border-t border-border pt-3">
           {log.map((l, i) => (
             <div key={i} className="flex items-center gap-2 text-xs">
-              {l.ok ? <CheckCircle2 size={13} className="text-emerald-600 shrink-0" /> : <AlertTriangle size={13} className="text-rose-600 shrink-0" />}
-              <span className="font-semibold text-slate-700 truncate">{l.title}</span>
-              {l.note ? <span className="text-slate-400 truncate">— {l.note}</span> : null}
+              {l.ok ? <CheckCircle2 size={13} className="text-emerald-700 shrink-0" /> : <AlertTriangle size={13} className="text-rose-700 shrink-0" />}
+              <span className="font-semibold text-foreground truncate">{l.title}</span>
+              {l.note ? <span className="text-muted-foreground truncate">— {l.note}</span> : null}
             </div>
           ))}
         </div>

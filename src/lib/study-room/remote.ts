@@ -117,9 +117,10 @@ async function all<T>(page: (from: number, to: number) => PromiseLike<Answer<T[]
 /** The student's account, through the site's own sign-in: the database only shows them their rows. */
 export function accountRemote(userId: string): Remote {
   return {
-    async list({ courseId, limit }) {
-      let q = table("study_sessions").select("*").eq("user_id", userId);
+    async list({ courseId, courses, limit }) {
+      let q = table("study_sessions").select("*").eq("user_id", userId).neq("question_ids", "{}");
       if (courseId) q = q.eq("course_id", courseId);
+      if (courses) q = q.in("course_id", courses);
       const rows = await ask<Row[]>(q.order("touched_at", { ascending: false }).limit(limit));
       return (rows ?? []).map(fromRow);
     },

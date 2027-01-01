@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
-import { FolderInput, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import "@/components/study/room/room.css";
 import { getYearSortPriority, useCourseOptions, yearLabel } from "@/lib/course-options";
 import { moveToCourse } from "@/lib/subjects.functions";
 
@@ -20,10 +20,17 @@ export type MoveSource = {
   questionCount: number;
 };
 
-type CourseRow = { id: string; title: string; year: number | null; published: boolean | null; kind: string | null };
+type CourseRow = {
+  id: string;
+  title: string;
+  year: number | null;
+  published: boolean | null;
+  kind: string | null;
+};
 
 const NEW_SECTION = "__new__";
-const fieldClass = "mt-1 w-full rounded-md border border-border bg-card px-3 py-2 text-base font-normal sm:text-sm";
+const fieldClass =
+  "mt-1 w-full rounded-md border border-border bg-card px-3 py-2 text-base font-normal sm:text-sm";
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 /** Admin: move a whole section to another Questions course, or one topic to another section of this course or another. */
@@ -57,7 +64,10 @@ export function MoveToCourseDialog({
     queryKey: ["move-target-courses"],
     enabled: !!source,
     queryFn: async () => {
-      const { data, error } = await (supabase.from("courses") as any).select("id,title,year,published,kind").order("year").order("title");
+      const { data, error } = await (supabase.from("courses") as any)
+        .select("id,title,year,published,kind")
+        .order("year")
+        .order("title");
       if (error) throw error;
       return ((data ?? []) as CourseRow[]).filter((c) => (c.kind ?? "questions") === "questions");
     },
@@ -68,17 +78,23 @@ export function MoveToCourseDialog({
     enabled: isTopic && !!targetId,
     staleTime: 0,
     queryFn: async () => {
-      const { data, error } = await (supabase.from as any)("subject_groups").select("id,name").eq("course_id", targetId).order("sort_order");
+      const { data, error } = await (supabase.from as any)("subject_groups")
+        .select("id,name")
+        .eq("course_id", targetId)
+        .order("sort_order");
       if (error) throw error;
       return (data ?? []) as { id: string; name: string }[];
     },
   });
 
   const choices = (courses.data ?? []).filter((c) => isTopic || c.id !== courseId);
-  const years = [...new Set(choices.map((c) => c.year ?? 0))].sort((a, b) => getYearSortPriority(a, options) - getYearSortPriority(b, options));
+  const years = [...new Set(choices.map((c) => c.year ?? 0))].sort(
+    (a, b) => getYearSortPriority(a, options) - getYearSortPriority(b, options),
+  );
   const target = choices.find((c) => c.id === targetId) ?? null;
   const sameCourse = targetId === courseId;
-  const ready = !!target && (!isTopic || (sectionId === NEW_SECTION ? !!newSection.trim() : !!sectionId));
+  const ready =
+    !!target && (!isTopic || (sectionId === NEW_SECTION ? !!newSection.trim() : !!sectionId));
 
   async function run() {
     if (!source || !target || !ready || busy) return;
@@ -89,11 +105,17 @@ export function MoveToCourseDialog({
           ? {
               subjectId: source.id,
               targetCourseId: target.id,
-              ...(sectionId === NEW_SECTION ? { newGroupName: newSection.trim() } : { targetGroupId: sectionId }),
+              ...(sectionId === NEW_SECTION
+                ? { newGroupName: newSection.trim() }
+                : { targetGroupId: sectionId }),
             }
           : { groupId: source.id, targetCourseId: target.id },
       });
-      toast.success(sameCourse ? `"${res.name}" moved to its new section.` : `"${res.name}" moved to "${res.courseTitle}".`);
+      toast.success(
+        sameCourse
+          ? `"${res.name}" moved to its new section.`
+          : `"${res.name}" moved to "${res.courseTitle}".`,
+      );
       onDone(target.id);
       onClose();
     } catch (e: any) {
@@ -104,16 +126,15 @@ export function MoveToCourseDialog({
 
   return (
     <Dialog open={!!source} onOpenChange={(o) => !o && !busy && onClose()}>
-      <DialogContent className="max-w-md">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <FolderInput className="h-5 w-5" /> {isTopic ? "Move topic" : "Move section to another course"}
-          </DialogTitle>
-          <DialogDescription>
-            <b>{source?.name}</b>: {isTopic ? "" : `${plural(source?.topicCount ?? 0, "topic")}, `}
-            {plural(source?.questionCount ?? 0, "question")}. {isTopic ? "It goes to the end of the section you choose." : "It leaves this course and goes to the end of the other one."}
-          </DialogDescription>
-        </DialogHeader>
+      <DialogContent className="sr sr-dialog sr-edit">
+        <DialogTitle>{isTopic ? "Move this topic" : "Move this section"}</DialogTitle>
+        <DialogDescription>
+          <b>{source?.name}</b>: {isTopic ? "" : `${plural(source?.topicCount ?? 0, "topic")}, `}
+          {plural(source?.questionCount ?? 0, "question")}.{" "}
+          {isTopic
+            ? "It goes to the end of the section you choose."
+            : "It leaves this course and goes to the end of the other one."}
+        </DialogDescription>
 
         <label className="block text-sm font-semibold">
           {isTopic ? "Course" : "Move to"}
@@ -142,49 +163,74 @@ export function MoveToCourseDialog({
             ))}
           </select>
         </label>
-        {courses.isError && <p className="text-sm text-destructive">Could not load the courses. Close this and try again.</p>}
+        {courses.isError && (
+          <p className="text-sm text-destructive">
+            Could not load the courses. Close this and try again.
+          </p>
+        )}
 
         {isTopic && target && (
           <label className="block text-sm font-semibold">
             Section in {target.title}
-            <select value={sectionId} onChange={(e) => {
+            <select
+              value={sectionId}
+              onChange={(e) => {
                 setSectionId(e.target.value);
-                if (e.target.value === NEW_SECTION && !newSection && !sameCourse) setNewSection(source?.sectionName ?? "");
-              }} disabled={busy || sections.isLoading} className={fieldClass}>
-              <option value="">{sections.isLoading ? "Loading sections…" : "Choose a section…"}</option>
-              {(sections.data ?? []).filter((g) => g.id !== source?.sectionId).map((g) => (
-                <option key={g.id} value={g.id}>
-                  {g.name}
-                </option>
-              ))}
+                if (e.target.value === NEW_SECTION && !newSection && !sameCourse)
+                  setNewSection(source?.sectionName ?? "");
+              }}
+              disabled={busy || sections.isLoading}
+              className={fieldClass}
+            >
+              <option value="">
+                {sections.isLoading ? "Loading sections…" : "Choose a section…"}
+              </option>
+              {(sections.data ?? [])
+                .filter((g) => g.id !== source?.sectionId)
+                .map((g) => (
+                  <option key={g.id} value={g.id}>
+                    {g.name}
+                  </option>
+                ))}
               <option value={NEW_SECTION}>+ New section</option>
             </select>
           </label>
         )}
-        {isTopic && target && sections.isError && <p className="text-sm text-destructive">Could not load the sections of this course.</p>}
+        {isTopic && target && sections.isError && (
+          <p className="text-sm text-destructive">Could not load the sections of this course.</p>
+        )}
         {isTopic && target && sectionId === NEW_SECTION && (
           <label className="block text-sm font-semibold">
             Name of the new section
-            <input value={newSection} maxLength={200} onChange={(e) => setNewSection(e.target.value)} disabled={busy} className={fieldClass} />
+            <input
+              value={newSection}
+              maxLength={200}
+              onChange={(e) => setNewSection(e.target.value)}
+              disabled={busy}
+              className={fieldClass}
+            />
           </label>
         )}
 
         {target && !sameCourse && (
           <p className="text-sm text-muted-foreground">
             Students will need access to <b>{target.title}</b> to open these questions.
-            {target.published ? "" : " That course is hidden, so students will not see them until you publish it."} Their earlier answers and flags are kept.
+            {target.published
+              ? ""
+              : " That course is hidden, so students will not see them until you publish it."}{" "}
+            Their earlier answers and flags are kept.
           </p>
         )}
 
-        <DialogFooter>
-          <Button variant="outline" onClick={onClose} disabled={busy}>
+        <div className="sr-dialog-go">
+          <button type="button" className="sr-btn sr-btn-quiet" onClick={onClose} disabled={busy}>
             Cancel
-          </Button>
-          <Button onClick={run} disabled={!ready || busy}>
+          </button>
+          <button type="button" className="sr-btn" onClick={run} disabled={!ready || busy}>
             {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
             Move
-          </Button>
-        </DialogFooter>
+          </button>
+        </div>
       </DialogContent>
     </Dialog>
   );

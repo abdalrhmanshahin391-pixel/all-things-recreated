@@ -7,7 +7,7 @@
 .au {
   display: flex;
   flex-direction: column;
-  background: #f6f6f7;
+  background: var(--t-under);
 }
 .au-bar {
   display: grid;
@@ -109,9 +109,9 @@
 .au-card {
   padding: 28px 20px 24px;
   border-radius: 20px;
-  background: #ffffff;
+  background: var(--t-card);
   box-shadow:
-    0 0 0 1px rgb(18 17 23 / 0.1),
+    0 0 0 1px rgb(var(--t-ink-rgb) / 0.1),
     0 28px 56px -32px rgb(18 17 23 / 0.35);
 }
 .au-girl {
@@ -133,9 +133,9 @@
   width: 100%;
   min-height: 52px;
   padding: 8px 16px;
-  border: 1px solid #cfcfd5;
+  border: 1px solid var(--t-line-2);
   border-radius: 10px;
-  background: #ffffff;
+  background: var(--t-card);
   color: var(--fp-ink);
   font-size: 16.5px;
   font-weight: 600;
@@ -143,14 +143,14 @@
   transition: background 0.15s;
 }
 .au-google:hover {
-  background: #f6f6f7;
+  background: var(--t-pale);
 }
 .au-or {
   display: flex;
   align-items: center;
   gap: 14px;
   margin: 18px 0 14px;
-  color: #6b6b70;
+  color: var(--t-muted-2);
   font-size: 15px;
 }
 .au-or::before,
@@ -176,7 +176,7 @@
   font-weight: 600;
 }
 .au-optional {
-  color: #6b6b70;
+  color: var(--t-muted-2);
 }
 .au-box {
   position: relative;
@@ -185,9 +185,9 @@
   width: 100%;
   height: 52px;
   padding: 0 16px;
-  border: 1px solid #c4c4cb;
+  border: 1px solid var(--t-edge);
   border-radius: 10px;
-  background: #ffffff;
+  background: var(--t-card);
   color: var(--fp-ink);
   font-size: 16.5px;
   outline: none;
@@ -196,7 +196,7 @@
     box-shadow 0.15s;
 }
 .au-input::placeholder {
-  color: #76767c;
+  color: var(--t-faint);
   opacity: 1;
 }
 .au-input:focus {
@@ -221,11 +221,11 @@
   place-items: center;
   width: 52px;
   border-radius: 10px;
-  color: #5d5d63;
+  color: var(--t-muted);
   cursor: pointer;
 }
 .au-link {
-  color: #1f5fe0; /* the blue itself is a little faint for text on grey */
+  color: var(--t-link-2); /* the blue itself is a little faint for text on grey */
   font-weight: 600;
   text-decoration: none;
   cursor: pointer;
@@ -284,7 +284,7 @@
 }
 .au-small {
   margin: 0;
-  color: #5d5d63;
+  color: var(--t-muted);
   font-size: 13.5px;
   line-height: 1.5;
 }
@@ -292,21 +292,12 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-.au-done {
-  display: grid;
-  gap: 16px;
-  text-align: center;
-}
-.au-done > svg {
-  margin-inline: auto;
-  color: var(--fp-blue);
-}
 .au-error {
   margin: 0 0 18px;
   padding: 13px 16px;
   border-radius: 10px;
-  background: #fff1f2;
-  color: #a50f35;
+  background: var(--t-bad-pale);
+  color: var(--t-bad-ink);
   font-size: 15.5px;
   font-weight: 500;
   line-height: 1.45;
@@ -317,7 +308,7 @@
 .au-wait {
   height: 52px;
   border-radius: 10px;
-  background: #e9e9ec;
+  background: var(--t-mid);
 }
 .au-below {
   margin-top: 20px;
@@ -354,7 +345,7 @@
   max-width: 440px;
   padding: 28px 24px 24px;
   border-radius: 20px;
-  background: #ffffff;
+  background: var(--t-card);
   text-align: center;
 }
 .au .au-stop h2 {
@@ -362,9 +353,46 @@
   line-height: 1.2;
 }
 
+/* "Look in your email" (MailNote.tsx) */
+.au-mail {
+  width: calc(100% - 40px);
+  max-width: 420px;
+  margin: auto;
+  padding: 32px 28px 24px;
+  border: 0;
+  border-radius: 20px;
+  background: var(--t-card);
+  color: var(--fp-ink);
+  text-align: center;
+}
+.au-mail[open] {
+  display: grid;
+  gap: 12px;
+}
+.au-mail::backdrop {
+  background: rgb(10 21 28 / 0.6);
+}
+.au-mail-icon {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 4px;
+  border-radius: 50%;
+  background: var(--t-blue-pale);
+  color: var(--t-link);
+}
+.au .au-mail h2 {
+  font-size: 26px;
+  line-height: 1.2;
+}
+.au-mail .fp-btn {
+  margin-top: 10px;
+}
+
 .au-foot {
   padding-block: 28px 24px;
-  color: #5d5d63;
+  color: var(--t-muted);
   font-size: 14.5px;
 }
 .au-foot > div {
@@ -393,7 +421,7 @@
   justify-items: center;
   gap: 14px;
   padding: 24px;
-  background: #f6f6f7;
+  background: var(--t-under);
   text-align: center;
 }
 .au-hold img {

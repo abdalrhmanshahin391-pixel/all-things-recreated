@@ -1,4 +1,5 @@
 import { capitalizeFirst } from "@/lib/text";
+import { useCourseOptions, yearLabel } from "@/lib/course-options";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -46,8 +47,11 @@ import { RoomWait } from "@/components/study/room/RoomWait";
 import { MoveToCourseDialog, type MoveSource } from "@/components/course/MoveToCourseDialog";
 
 export const Route = createFileRoute("/courses/$courseId/")({
-  validateSearch: (s: Record<string, unknown>): { manage?: 1 } =>
-    s.manage === 1 || s.manage === "1" ? { manage: 1 } : {},
+  validateSearch: (s: Record<string, unknown>): { manage?: 1; choose?: 1 } => ({
+    ...(s.manage === 1 || s.manage === "1" ? { manage: 1 } : {}),
+    // "New session" from another page: choose the topics first.
+    ...(s.choose === 1 || s.choose === "1" ? { choose: 1 } : {}),
+  }),
   loader: async ({ params }) => {
     try {
       const { data } = await supabase
@@ -64,7 +68,7 @@ export const Route = createFileRoute("/courses/$courseId/")({
     const name = loaderData?.title ?? "Course";
     const title = `${name} — AquaQBank`;
     const description = loaderData?.title
-      ? `${name}${loaderData.year ? ` (year ${loaderData.year})` : ""} question bank on AquaQBank Academy for medical students, with midterm and final practice questions.`
+      ? `${name}${loaderData.year && loaderData.year <= 6 ? ` (year ${loaderData.year})` : ""} question bank on AquaQBank Academy for medical students, with midterm and final practice questions.`
       : "AquaQBank Academy medical question bank course.";
     const url = `https://aquaqbank.com/courses/${params.courseId}`;
     return {
@@ -97,14 +101,14 @@ export const Route = createFileRoute("/courses/$courseId/")({
 
 /**
  * A signed-in student gets the study room. Visitors see what the course holds, and an admin who
- * opens "Edit this course" (?manage=1) gets the page with the editing tools.
+ * adds ?manage=1 to the address gets the page with the editing tools.
  */
 function CoursePage() {
   const { courseId } = Route.useParams();
-  const { manage } = Route.useSearch();
+  const { manage, choose } = Route.useSearch();
   const { user, isAdmin, loading } = useAuth();
   if (loading) return <RoomWait words="" />;
-  if (user && !(isAdmin && manage)) return <CourseRoom courseId={courseId} />;
+  if (user && !(isAdmin && manage)) return <CourseRoom courseId={courseId} ask={!!choose} />;
   return <CourseDetailPage />;
 }
 
@@ -143,6 +147,7 @@ type Subject = {
 };
 
 function CourseDetailPage() {
+  const yearOptions = useCourseOptions();
   const { courseId } = Route.useParams();
   const navigate = useNavigate();
   const { user, isAdmin } = useAuth();
@@ -637,7 +642,7 @@ function CourseDetailPage() {
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-muted-foreground bg-background border border-border rounded-full px-3 py-1">
               <span className="w-1.5 h-1.5 rounded-full bg-accent" />
-              Year {course.year}{(course as any).semester ? ` · Sem ${(course as any).semester}` : ""} · {course.exam_type ?? "Mid + Final"}
+              {yearLabel(course.year, yearOptions)}{(course as any).semester ? ` · Sem ${(course as any).semester}` : ""} · {course.exam_type ?? "Mid + Final"}
             </span>
             {enrolled && (
               <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-accent bg-accent/10 border border-accent/30 rounded-full px-3 py-1">
@@ -989,19 +994,6 @@ function CourseDetailPage() {
                                   )}
                                 </div>
                               </button>
-
-                              {!sLocked && user && flaggedCount > 0 && (
-                                <Link
-                                  to="/summaries/new"
-                                  search={{ source: "flags", courseId, subjectId: s.id }}
-                                  onClick={(e) => e.stopPropagation()}
-                                  className="inline-flex items-center gap-1 text-[11px] font-bold text-rose-600 hover:text-rose-700 px-2 py-1 rounded-full bg-rose-50 hover:bg-rose-100 shrink-0"
-                                  title="Make a summary from your red-flagged questions in this topic"
-                                >
-                                  <Sparkles className="w-3 h-3" /> Flag summary
-                                </Link>
-                              )}
-
 
                               {isAdmin ? (
                                 <div className="flex flex-wrap items-center gap-2 pl-3 ml-auto border-l border-border max-w-full">

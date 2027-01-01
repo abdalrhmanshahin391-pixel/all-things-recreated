@@ -1,4 +1,5 @@
 import { capitalizeFirst } from "@/lib/text";
+import { useCourseOptions, yearLabel } from "@/lib/course-options";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
@@ -19,6 +20,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { SiteHeader } from "@/components/SiteHeader";
 import { initializePaddle } from "@/lib/paddle";
+import { coursePhoto } from "@/components/home/front/photos";
 import { resolveCourseImageUrl } from "@/lib/course-image";
 import { validateCoupon, applyCoupon } from "@/lib/coupons.functions";
 import { ensureFreeEnrollment, hasCourseAccess, isFreeCourse } from "@/lib/course-access";
@@ -99,6 +101,7 @@ const COUPON_ERRORS: Record<string, string> = {
 };
 
 function CheckoutPage() {
+  const yearOptions = useCourseOptions();
   const { courseId } = Route.useParams();
   const checkoutEnv = "live";
   const navigate = useNavigate();
@@ -378,9 +381,10 @@ function CheckoutPage() {
         <section className="mt-8 rounded-2xl border border-white/15 bg-[#0C1222]/90 backdrop-blur-xl shadow-[0_20px_50px_rgba(0,0,0,0.6)] overflow-hidden">
           {/* Course Preview */}
           <div className="flex items-center gap-4 p-6 border-b border-white/10 bg-white/[0.02]">
-            {coverUrl ? (
+            {coursePhoto(course.image_url) || coverUrl ? (
               <img
-                src={coverUrl}
+                src={coursePhoto(course.image_url)?.src ?? coverUrl ?? undefined}
+                style={{ objectPosition: coursePhoto(course.image_url)?.focus }}
                 alt={`${course.title} cover`}
                 className="w-20 h-20 rounded-xl object-cover border border-white/15 shadow-md shrink-0"
               />
@@ -391,7 +395,7 @@ function CheckoutPage() {
             )}
             <div className="min-w-0 flex-1">
               <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-cyan-500/10 text-cyan-300 border border-cyan-500/20">
-                Year {course.year}
+                {yearLabel(course.year, yearOptions)}
               </div>
               <h2 className="mt-1.5 text-xl font-extrabold text-white capitalize truncate tracking-tight">
                 {capitalizeFirst(course.title)}

@@ -4,15 +4,14 @@ import { useLang } from "@/components/LanguageProvider";
 /**
  * The words of the sign-in screens that are not edited in the admin (those are cms.login.* and
  * cms.register.*). Each screen has one drawing from a medical student's world that fits what is being
- * done there, and one checked fact about it: blood comes home, a hand is raised, a memory is lost and
+ * done there, and one checked fact about it: blood comes home, a heart starts to beat, a memory is lost and
  * found, a new key is cut, a person is told apart.
  */
 export type AuthScreen = "login" | "register" | "forgot" | "reset" | "welcome";
 
-/** In /public/sign-in. `alt` says what is drawn, `name` and `fact` stand under it. */
-export const AUTH_FIGURES: Record<AuthScreen, string> = {
+/** In /public/sign-in; a new account has the water girl instead, who draws a heart. `alt` says what is drawn, `name` and `fact` stand under it. */
+export const AUTH_FIGURES: Record<Exclude<AuthScreen, "register">, string> = {
   login: "heart",
-  register: "hand",
   forgot: "brain",
   reset: "key",
   welcome: "print",
@@ -29,9 +28,9 @@ export const AUTH_FACTS: Record<
       fact: "At rest it pumps about five litres a minute. That is roughly all your blood, out and back\u00a0again.",
     },
     register: {
-      alt: "An X-ray of a hand, with one small bone of the wrist circled in red.",
-      name: "The hand",
-      fact: "Each one has 27 bones. Your two hands hold more than a quarter of the bones in your\u00a0body.",
+      alt: "The AquaQBank water girl draws a heart on the wall with her marker, and it starts to beat.",
+      name: "The heart",
+      fact: "It beats about 100,000 times a day, and it makes its own rhythm without waiting for the\u00a0brain.",
     },
     forgot: {
       alt: "A brain in cut paper, with a small seahorse in a window in its side.",
@@ -56,9 +55,9 @@ export const AUTH_FACTS: Record<
       fact: "يضخ في الراحة نحو خمسة لترات في الدقيقة، أي كل دمك تقريبًا، ذهابًا وإيابًا.",
     },
     register: {
-      alt: "صورة أشعة ليد، وحول عظمة صغيرة في الرسغ دائرة حمراء.",
-      name: "اليد",
-      fact: "في كل يد 27 عظمة. في يديك معًا أكثر من ربع عظام جسمك.",
+      alt: "فتاة الماء ترسم قلبًا على الجدار بقلمها، فيبدأ بالنبض.",
+      name: "القلب",
+      fact: "ينبض نحو 100,000 مرة في اليوم، ويصنع إيقاعه بنفسه دون أن ينتظر الدماغ.",
     },
     forgot: {
       alt: "دماغ من ورق مقصوص، وفي نافذة في جانبه حصان بحر صغير.",
@@ -101,8 +100,8 @@ const AR: Record<string, string> = {
   "Not you? Use another email": "لست أنت؟ استخدم بريدًا آخر",
   "Can't sign in? Message us": "لا تستطيع الدخول؟ راسلنا",
   "Enter your password": "اكتب كلمة المرور",
-  "Your email isn't verified yet. Please open the verification link we sent you, then sign in again. If it isn't in your inbox, check your spam / junk folder.":
-    "لم تؤكّد بريدك بعد. افتح رابط التأكيد الذي أرسلناه إليك ثم سجّل الدخول من جديد. إذا لم تجده في الوارد، فابحث في مجلد الرسائل غير المرغوبة.",
+  "Verify your email first": "أكّد بريدك أولًا",
+  "Open that link, then sign in again.": "افتح الرابط ثم سجّل الدخول من جديد.",
   "Your account is temporarily stopped": "حسابك موقوف مؤقتًا",
   "Your account has been blocked": "حسابك محظور",
   "Access returns on": "يعود الدخول في",
@@ -112,16 +111,13 @@ const AR: Record<string, string> = {
   "Choose a username": "اختر اسم مستخدم",
   "At least 6 characters": "ستة أحرف على الأقل",
   "Re-enter your password": "أعد كتابة كلمة المرور",
-  "Check your inbox": "افتح بريدك",
-  "One last step before you can sign in.": "خطوة أخيرة قبل أن تدخل.",
-  "Already verified?": "أكّدت بريدك؟",
+  "Check your email": "افتح بريدك",
+  "Not there? Look in your spam or junk folder.": "لم تجده؟ ابحث في مجلد الرسائل غير المرغوبة.",
   "Sign in": "تسجيل الدخول",
   "Go to sign in": "إلى تسجيل الدخول",
   "We sent a verification link to": "أرسلنا رابط التأكيد إلى",
-  "Open that email and click the link to activate your account. You won't be able to sign in until your email is verified.":
-    "افتح الرسالة واضغط الرابط لتفعيل حسابك. لن تستطيع الدخول قبل تأكيد بريدك.",
-  "Please check your spam / junk folder — the verification email often lands there. Mark it as “Not spam” so future emails reach your inbox.":
-    "ابحث أيضًا في مجلد الرسائل غير المرغوبة، فكثيرًا ما تصل الرسالة إليه. علّمها «ليست غير مرغوبة» لتصلك رسائلنا القادمة في الوارد.",
+  "Open that link to activate your account, then sign in.":
+    "افتح الرابط لتفعيل حسابك، ثم سجّل الدخول.",
   "Please accept the Terms of Service and Privacy Policy to continue.":
     "يرجى الموافقة على شروط الخدمة وسياسة الخصوصية للمتابعة.",
   "Please check your information.": "يرجى مراجعة بياناتك.",
@@ -150,8 +146,9 @@ const AR: Record<string, string> = {
   "Remembered it?": "تذكّرتها؟",
   "Back to sign in": "العودة إلى تسجيل الدخول",
   "Please enter your email address.": "يرجى كتابة بريدك الإلكتروني.",
-  "If an account exists for this email, a reset link is on its way. It opens a page where you set a new password.":
-    "إذا كان لهذا البريد حساب، فالرابط في طريقه إليه. يفتح لك صفحة تختار فيها كلمة مرور جديدة.",
+  "We sent a link to set a new password to": "أرسلنا رابطًا لاختيار كلمة مرور جديدة إلى",
+  "It arrives in a few minutes if this email has an account.":
+    "يصل خلال دقائق إذا كان لهذا البريد حساب.",
   "Set a new password": "اختر كلمة مرور جديدة",
   "You will use it the next time you sign in.": "ستستخدمها في المرة القادمة التي تدخل فيها.",
   "Changed your mind?": "غيّرت رأيك؟",

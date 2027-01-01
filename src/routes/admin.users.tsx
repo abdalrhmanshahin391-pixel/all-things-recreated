@@ -25,7 +25,6 @@ import {
   GraduationCap,
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
-import { SiteHeader } from "@/components/SiteHeader";
 import { supabase } from "@/integrations/supabase/client";
 import {
   adminListUsersAndDevices,
@@ -58,13 +57,17 @@ export const Route = createFileRoute("/admin/users")({
 });
 
 type RoleKey = "admin" | "committee" | "committee_en" | "committee_head" | "golden" | "qa" | "qbank" | "teacher";
-type Filter = "all" | "admin" | "committee" | "committee_en" | "committee_head" | "golden" | "qa" | "qbank" | "teacher" | "none" | "unverified";
+type Filter = "all" | "admin" | "committee_en" | "committee_head" | "golden" | "none" | "unverified";
 
+/**
+ * committee, teacher, qa and qbank are no longer given to anybody (1 Jan 2027). Somebody who still has
+ * one keeps its button, so that it can be taken off.
+ */
 const ROLE_LABEL: Record<RoleKey, string> = {
   admin: "Admin",
   committee: "لجنة الطب والجراحة",
   committee_en: "Committee",
-  committee_head: "رئيس اللجنة",
+  committee_head: "Head of committee",
   golden: "Golden account",
   qa: "QA",
   qbank: "QBank",
@@ -115,13 +118,9 @@ function AdminUsersPage() {
     const q = query.trim().toLowerCase();
     return users.filter((u) => {
       if (filter === "admin" && !u.roles.includes("admin")) return false;
-      if (filter === "committee" && !u.roles.includes("committee")) return false;
       if (filter === "committee_en" && !u.roles.includes("committee_en")) return false;
       if (filter === "committee_head" && !u.roles.includes("committee_head")) return false;
       if (filter === "golden" && !u.roles.includes("golden")) return false;
-      if (filter === "teacher" && !u.roles.includes("teacher")) return false;
-      if (filter === "qa" && !u.roles.includes("qa")) return false;
-      if (filter === "qbank" && !u.roles.includes("qbank")) return false;
       if (filter === "none" && u.roles.length > 0) return false;
       if (filter === "unverified" && u.email_confirmed_at) return false;
       if (!q) return true;
@@ -138,13 +137,9 @@ function AdminUsersPage() {
     () => ({
       total: users.length,
       admins: users.filter((u) => u.roles.includes("admin")).length,
-      committee: users.filter((u) => u.roles.includes("committee")).length,
       committee_en: users.filter((u) => u.roles.includes("committee_en")).length,
       heads: users.filter((u) => u.roles.includes("committee_head")).length,
       golden: users.filter((u) => u.roles.includes("golden")).length,
-      teachers: users.filter((u) => u.roles.includes("teacher")).length,
-      qa: users.filter((u) => u.roles.includes("qa")).length,
-      qbank: users.filter((u) => u.roles.includes("qbank")).length,
     }),
     [users],
   );
@@ -246,10 +241,9 @@ function AdminUsersPage() {
 
   return (
     <div className="min-h-screen bg-muted/40 text-foreground">
-      <SiteHeader />
       <main className="mx-auto max-w-5xl px-5 pt-28 pb-20">
         <div className="mb-6">
-          <h1 className="text-3xl md:text-4xl font-black tracking-tight mb-2 inline-flex items-center gap-3">
+          <h1 className="text-3xl md:text-4xl font-bold tracking-tight mb-2 inline-flex items-center gap-3">
             <UsersIcon size={30} className="text-primary" /> Users &amp; Roles
           </h1>
           <p className="text-muted-foreground">
@@ -261,12 +255,9 @@ function AdminUsersPage() {
         <div className="flex flex-wrap gap-2 mb-6">
           <Stat label="Users" value={counts.total} />
           <Stat label="Admins" value={counts.admins} />
-          <Stat label="لجنة الطب والجراحة" value={counts.committee} />
           <Stat label="Committee" value={counts.committee_en} />
-          <Stat label="رؤساء اللجنة" value={counts.heads} />
+          <Stat label="Heads of committee" value={counts.heads} />
           <Stat label="Golden accounts" value={counts.golden} />
-          <Stat label="QA" value={counts.qa} />
-          <Stat label="QBank" value={counts.qbank} />
         </div>
 
         <div className="mb-6 rounded-2xl border border-border bg-card p-4 flex gap-3">
@@ -275,7 +266,7 @@ function AdminUsersPage() {
             <span className="font-semibold text-foreground">What can each role do?</span>{" "}
             <span className="font-semibold text-foreground">Admin</span> controls the whole
             administration site.{" "}
-            <span className="font-semibold text-foreground">لجنة الطب والجراحة / Committee</span> have
+            <span className="font-semibold text-foreground">Committee</span> has
             clearance to add, edit and upload years, semesters, subjects and resources inside the Committee
             section — nothing else.{" "}
             <span className="font-semibold text-foreground">Golden account</span> is a normal member
@@ -300,13 +291,9 @@ function AdminUsersPage() {
           {([
             ["all", "All"],
             ["admin", "Admins"],
-            ["committee", "لجنة الطب والجراحة"],
             ["committee_en", "Committee"],
-            ["committee_head", "رئيس اللجنة"],
+            ["committee_head", "Heads of committee"],
             ["golden", "Golden accounts"],
-            ["teacher", "Teachers"],
-            ["qa", "QA"],
-            ["qbank", "QBank"],
             ["none", "No role"],
             ["unverified", "Not verified"],
           ] as [Filter, string][]).map(([key, label]) => (
@@ -377,7 +364,7 @@ function AdminUsersPage() {
                 return (
                   <li key={u.id} className="px-5 py-4 text-sm">
                     <div className="flex items-start gap-4">
-                      <div className="grid place-items-center h-10 w-10 rounded-full bg-primary/10 text-primary font-bold shrink-0">
+                      <div className="grid place-items-center h-10 w-10 rounded-full bg-primary/10 text-primary font-semibold shrink-0">
                         {initial}
                       </div>
                       <div className="min-w-0 flex-1">
@@ -391,15 +378,15 @@ function AdminUsersPage() {
                         </div>
                       </div>
                       {u.locked_at && (
-                        <span className="shrink-0 rounded-full border border-red-300 bg-red-50 px-2 py-0.5 text-[11px] font-bold text-red-700">
+                        <span className="shrink-0 rounded-full border border-rose-200 bg-rose-50 px-2 py-0.5 text-xs font-semibold text-rose-700">
                           {u.lock_kind === "suspend" ? "Stopped" : "Blocked"}
                         </span>
                       )}
                       <span
-                        className={`shrink-0 inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-bold ${
+                        className={`shrink-0 inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-semibold ${
                           u.email_confirmed_at
-                            ? "border-emerald-300 bg-emerald-50 text-emerald-700"
-                            : "border-amber-300 bg-amber-50 text-amber-700"
+                            ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                            : "border-amber-200 bg-amber-50 text-amber-700"
                         }`}
                       >
                         {u.email_confirmed_at ? <MailCheck size={12} /> : <MailWarning size={12} />}
@@ -410,14 +397,14 @@ function AdminUsersPage() {
                           <button
                             disabled={busyVerify === u.id}
                             onClick={() => verifyUser(u)}
-                            className="shrink-0 rounded-lg border border-emerald-300 bg-emerald-50 px-2 py-1 text-[11px] font-bold text-emerald-700 disabled:opacity-60"
+                            className="shrink-0 rounded-lg border border-emerald-200 bg-emerald-50 px-2 py-1 text-xs font-semibold text-emerald-700 disabled:opacity-60"
                           >
                             Verify now
                           </button>
                           <button
                             disabled={busyVerify === u.id}
                             onClick={() => resendConfirmation(u)}
-                            className="shrink-0 rounded-lg border border-border px-2 py-1 text-[11px] font-bold text-muted-foreground hover:text-foreground disabled:opacity-60"
+                            className="shrink-0 rounded-lg border border-border px-2 py-1 text-xs font-semibold text-muted-foreground hover:text-foreground disabled:opacity-60"
                           >
                             Resend
                           </button>
@@ -432,7 +419,7 @@ function AdminUsersPage() {
                       </button>
                       <button
                         onClick={() => setModerating(u)}
-                        className="shrink-0 grid place-items-center h-8 w-8 rounded-lg border border-border text-muted-foreground hover:text-red-600"
+                        className="shrink-0 grid place-items-center h-8 w-8 rounded-lg border border-border text-muted-foreground hover:text-rose-700"
                         aria-label="Block or delete account"
                       >
                         <Ban size={14} />
@@ -458,14 +445,16 @@ function AdminUsersPage() {
                         busy={busyRole === `${u.id}:admin`}
                         onClick={() => toggleRole(u, "admin")}
                       />
-                      <RoleChip
-                        label={ROLE_LABEL.committee}
-                        icon={<UserCog size={13} />}
-                        active={u.roles.includes("committee")}
-                        busy={busyRole === `${u.id}:committee`}
-                        onClick={() => toggleRole(u, "committee")}
-                        variant="committee"
-                      />
+                      {u.roles.includes("committee") && (
+                        <RoleChip
+                          label={ROLE_LABEL.committee}
+                          icon={<UserCog size={13} />}
+                          active={u.roles.includes("committee")}
+                          busy={busyRole === `${u.id}:committee`}
+                          onClick={() => toggleRole(u, "committee")}
+                          variant="committee"
+                        />
+                      )}
                       <RoleChip
                         label={ROLE_LABEL.committee_en}
                         icon={<UserCog size={13} />}
@@ -489,33 +478,39 @@ function AdminUsersPage() {
                         busy={busyRole === `${u.id}:golden`}
                         onClick={() => toggleRole(u, "golden")}
                       />
-                      <RoleChip
-                        label={ROLE_LABEL.teacher}
-                        icon={<GraduationCap size={13} />}
-                        active={u.roles.includes("teacher")}
-                        busy={busyRole === `${u.id}:teacher`}
-                        onClick={() => toggleRole(u, "teacher")}
-                        variant="teacher"
-                      />
-                      <RoleChip
-                        label={ROLE_LABEL.qa}
-                        icon={<BadgeCheck size={13} />}
-                        active={u.roles.includes("qa")}
-                        busy={busyRole === `${u.id}:qa`}
-                        onClick={() => toggleRole(u, "qa")}
-                      />
-                      <RoleChip
-                        label={ROLE_LABEL.qbank}
-                        icon={<Database size={13} />}
-                        active={u.roles.includes("qbank")}
-                        busy={busyRole === `${u.id}:qbank`}
-                        onClick={() => toggleRole(u, "qbank")}
-                      />
+                      {u.roles.includes("teacher") && (
+                        <RoleChip
+                          label={ROLE_LABEL.teacher}
+                          icon={<GraduationCap size={13} />}
+                          active={u.roles.includes("teacher")}
+                          busy={busyRole === `${u.id}:teacher`}
+                          onClick={() => toggleRole(u, "teacher")}
+                          variant="teacher"
+                        />
+                      )}
+                      {u.roles.includes("qa") && (
+                        <RoleChip
+                          label={ROLE_LABEL.qa}
+                          icon={<BadgeCheck size={13} />}
+                          active={u.roles.includes("qa")}
+                          busy={busyRole === `${u.id}:qa`}
+                          onClick={() => toggleRole(u, "qa")}
+                        />
+                      )}
+                      {u.roles.includes("qbank") && (
+                        <RoleChip
+                          label={ROLE_LABEL.qbank}
+                          icon={<Database size={13} />}
+                          active={u.roles.includes("qbank")}
+                          busy={busyRole === `${u.id}:qbank`}
+                          onClick={() => toggleRole(u, "qbank")}
+                        />
+                      )}
                       {u.roles.includes("qbank") && (
                         <button
                           type="button"
                           onClick={() => setEditorsFor({ id: u.id, name: u.full_name || u.username || u.email || "User" })}
-                          className="inline-flex min-h-8 items-center gap-1 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-3 py-1 text-xs font-bold text-emerald-600 hover:bg-emerald-500/20"
+                          className="inline-flex min-h-8 items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 hover:bg-emerald-100"
                           title="Choose the courses whose questions this QBank member may edit"
                         >
                           Course editing
@@ -610,7 +605,7 @@ function AdminUsersPage() {
 function Stat({ label, value }: { label: string; value: number }) {
   return (
     <div className="rounded-full border border-border bg-card px-4 py-1.5 text-xs">
-      <span className="font-bold text-foreground">{value}</span>{" "}
+      <span className="font-semibold text-foreground">{value}</span>{" "}
       <span className="text-muted-foreground">{label}</span>
     </div>
   );
@@ -632,7 +627,7 @@ export function UserRoleBadge({ roles, size = "sm" }: { roles: string[]; size?: 
 
   if (specificRoles.length > 0) {
     return (
-      <span className="inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold border border-border bg-card text-foreground uppercase">
+      <span className="inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold border border-border bg-card text-foreground first-letter:uppercase">
         {specificRoles[0]}
       </span>
     );
@@ -658,9 +653,9 @@ function RoleChip({
 }) {
   const activeClass =
     variant === "committee"
-      ? "committee-chip font-bold shadow-sm"
+      ? "committee-chip font-semibold"
       : variant === "teacher"
-        ? "bg-emerald-600 text-white border-emerald-600 font-bold shadow-sm"
+        ? "bg-emerald-600 text-primary-foreground border-emerald-200 font-semibold"
         : "bg-primary text-primary-foreground border-primary";
 
   return (

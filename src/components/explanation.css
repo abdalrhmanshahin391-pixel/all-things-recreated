@@ -1,0 +1,174 @@
+/* The explanation under a question (ExplanationPanel.tsx), in the study room's own manner (room.css). */
+.ex {
+  --ex-ink: var(--t-ink);
+  --ex-muted: var(--t-muted);
+  --ex-line: var(--t-line);
+  --ex-blue: #2b6df0;
+  border-radius: 14px;
+  background: var(--t-card);
+  box-shadow: inset 0 0 0 1px var(--ex-line);
+  color: var(--ex-ink);
+}
+.ex-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 16px 18px 0;
+}
+.ex-head > b {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.ex-head > div {
+  display: flex;
+  gap: 8px;
+}
+.ex-head button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--ex-line);
+  border-radius: 10px;
+  background: var(--t-card);
+  color: var(--ex-ink);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ex-head button:hover {
+  background: var(--t-pale);
+}
+.ex-head button.ex-save {
+  border-color: var(--ex-blue);
+  background: var(--ex-blue);
+  color: #ffffff;
+}
+.ex-head button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.ex-tip {
+  margin: 12px 18px 0;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--t-blue-pale);
+  font-size: 15px;
+  line-height: 1.45;
+}
+.ex-body {
+  padding: 10px 18px 18px;
+  font-size: 16px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.ex-body[data-capture] ::selection {
+  background: var(--t-blue-pick);
+  color: var(--ex-ink);
+}
+.ex-body :is(h2, h3, h4) {
+  margin: 22px 0 4px;
+  color: var(--ex-ink);
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+}
+.ex-body > :first-child > :first-child {
+  margin-top: 0;
+}
+.ex-body p {
+  margin: 6px 0;
+}
+.ex-body :is(ul, ol) {
+  margin: 6px 0;
+  padding-inline-start: 20px;
+  list-style: disc;
+}
+.ex-body ol {
+  list-style: decimal;
+}
+.ex-body li {
+  margin: 5px 0;
+}
+.ex-body li::marker {
+  color: var(--ex-muted);
+}
+.ex-body strong {
+  color: inherit;
+  font-weight: 650;
+}
+.ex-body code {
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--t-soft);
+  font-size: 14px;
+}
+/* The line to remember */
+.ex-body .ex-key {
+  margin-top: 20px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--t-blue-pale);
+}
+.ex-key > h3 {
+  margin-top: 0;
+}
+.ex-key > :last-child {
+  margin-bottom: 0;
+}
+.ex-table {
+  margin: 14px 0;
+  overflow-x: auto;
+  border: 1px solid var(--ex-line);
+  border-radius: 12px;
+}
+.ex-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+  line-height: 1.5;
+  overflow-wrap: normal;
+}
+.ex-table :is(th, td) {
+  padding: 11px 14px;
+  text-align: start;
+  vertical-align: top;
+}
+.ex-table th {
+  background: var(--t-pale);
+  color: var(--ex-muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+.ex-table td {
+  border-top: 1px solid var(--ex-line);
+}
+.ex-table td:first-child {
+  font-weight: 600;
+}
+.ex-table td[data-right] {
+  color: var(--t-ok);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.ex-table td[data-wrong] {
+  color: var(--ex-muted);
+  white-space: nowrap;
+}
+@media (width >= 640px) {
+  .ex-head {
+    padding: 20px 24px 0;
+  }
+  .ex-tip {
+    margin-inline: 24px;
+  }
+  .ex-body {
+    padding: 12px 24px 24px;
+  }
+}

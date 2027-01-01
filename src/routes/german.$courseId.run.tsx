@@ -272,7 +272,7 @@ function RunPage() {
           {/* Header */}
           <div className="flex items-center justify-between gap-3 mb-4 flex-wrap">
             <button
-              onClick={() => navigate({ to: "/admin/german/$courseId", params: { courseId } })}
+              onClick={() => navigate({ to: "/german/$courseId", params: { courseId } })}
               className="inline-flex items-center gap-1.5 text-xs text-white/50 hover:text-emerald-300"
             >
               <ArrowLeft size={14} /> Back to course

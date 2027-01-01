@@ -217,6 +217,23 @@ export function dropMissing(s: StudySession, present: Set<string>): StudySession
 }
 
 /**
+ * A session the student removed: finished and empty. The account keeps this much of it, so that
+ * another device, which may still hold the whole session, learns that it is gone.
+ */
+export function emptied(s: StudySession, now: number): StudySession {
+  return {
+    ...s,
+    questionIds: [],
+    answers: {},
+    position: 0,
+    status: "finished",
+    finishedAt: s.finishedAt ?? now,
+  };
+}
+export const isRemoved = (s: Pick<StudySession, "status" | "questionIds">) =>
+  s.status === "finished" && s.questionIds.length === 0;
+
+/**
  * The same session changed on two devices. Nothing a student answered is lost: a submitted answer
  * beats one only chosen, the first submission stands, and otherwise the later choice does. An exam
  * that ended on one device has ended.
@@ -224,6 +241,8 @@ export function dropMissing(s: StudySession, present: Set<string>): StudySession
 export function merge(a: StudySession, b: StudySession): StudySession {
   const later = b.touchedAt > a.touchedAt ? b : a;
   const revision = Math.max(a.revision, b.revision);
+  const removed = [a, b].find(isRemoved);
+  if (removed) return { ...removed, revision };
   const ended = [a, b]
     .filter((x) => x.status === "finished")
     .sort((x, y) => (x.finishedAt ?? 0) - (y.finishedAt ?? 0))[0];

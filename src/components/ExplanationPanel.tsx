@@ -1,6 +1,6 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Scissors, X, StickyNote, Lightbulb, CheckCircle2, XCircle, Table as TableIcon } from "lucide-react";
-import ReactMarkdown from "react-markdown";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Scissors, StickyNote, X } from "lucide-react";
+import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
@@ -10,7 +10,7 @@ import "katex/dist/katex.min.css";
 import "katex/contrib/mhchem";
 import DOMPurify from "dompurify";
 import { cleanEducationalExplanation } from "@/lib/aqua-mcq-forge.explanation";
-
+import "@/components/explanation.css";
 
 type Section = {
   kind: "concept" | "correct" | "wrong" | "summary";
@@ -27,7 +27,10 @@ function normalizeMarkdownTables(raw: string): string {
   return raw.replace(
     /(\|[^\n]*\|)(\s*\|\s*[-:]+[-:\s|]*\|)([^\n]*)/g,
     (_m, header: string, sep: string, rest: string) => {
-      const rows = rest.trim().split(/(?<=\|)\s+(?=\|)/g).filter(Boolean);
+      const rows = rest
+        .trim()
+        .split(/(?<=\|)\s+(?=\|)/g)
+        .filter(Boolean);
       return `${header.trim()}\n${sep.trim()}\n${rows.map((r) => r.trim()).join("\n")}`;
     },
   );
@@ -78,7 +81,13 @@ function parseExplanation(raw: string): Section[] {
 
   type Marker = { kind: Section["kind"]; title: string; start: number; bodyStart: number };
   const markers: Marker[] = [];
-  if (cMatch) markers.push({ kind: "concept", title: "Concept", start: cMatch.idx, bodyStart: cMatch.idx + cMatch.len });
+  if (cMatch)
+    markers.push({
+      kind: "concept",
+      title: "Concept",
+      start: cMatch.idx,
+      bodyStart: cMatch.idx + cMatch.len,
+    });
   else if (!rMatch && !wMatch && !sMatch) {
     return [{ kind: "concept", title: "Concept", body: text }];
   } else {
@@ -88,9 +97,27 @@ function parseExplanation(raw: string): Section[] {
     const concept = text.slice(0, firstStart).trim();
     if (concept) markers.push({ kind: "concept", title: "Concept", start: 0, bodyStart: 0 });
   }
-  if (rMatch) markers.push({ kind: "correct", title: "Why the correct answer is right", start: rMatch.idx, bodyStart: rMatch.idx + rMatch.len });
-  if (wMatch) markers.push({ kind: "wrong", title: "Why the other options are wrong", start: wMatch.idx, bodyStart: wMatch.idx + wMatch.len });
-  if (sMatch) markers.push({ kind: "summary", title: "Summary", start: sMatch.idx, bodyStart: sMatch.idx + sMatch.len });
+  if (rMatch)
+    markers.push({
+      kind: "correct",
+      title: "Why the correct answer is right",
+      start: rMatch.idx,
+      bodyStart: rMatch.idx + rMatch.len,
+    });
+  if (wMatch)
+    markers.push({
+      kind: "wrong",
+      title: "Why the other options are wrong",
+      start: wMatch.idx,
+      bodyStart: wMatch.idx + wMatch.len,
+    });
+  if (sMatch)
+    markers.push({
+      kind: "summary",
+      title: "Summary",
+      start: sMatch.idx,
+      bodyStart: sMatch.idx + sMatch.len,
+    });
 
   markers.sort((a, b) => a.start - b.start);
   const sections: Section[] = [];
@@ -177,28 +204,22 @@ function styleCapturedHtml(rawHtml: string): string {
   return DOMPurify.sanitize(wrapper.innerHTML);
 }
 
-const headingStyles: Record<Section["kind"], { color: string; icon: React.ReactNode; label: string }> = {
-  concept: {
-    color: "text-amber-800",
-    icon: <Lightbulb className="w-[18px] h-[18px] text-amber-600" />,
-    label: "Concept",
-  },
-  correct: {
-    color: "text-emerald-700",
-    icon: <CheckCircle2 className="w-[18px] h-[18px] text-emerald-600" />,
-    label: "Why the correct answer is right",
-  },
-  wrong: {
-    color: "text-rose-700",
-    icon: <XCircle className="w-[18px] h-[18px] text-rose-600" />,
-    label: "Why the other options are wrong",
-  },
-  summary: {
-    color: "text-foreground",
-    icon: <TableIcon className="w-[18px] h-[18px] text-muted-foreground" />,
-    label: "Summary",
-  },
-};
+const LABELS =
+  "question understanding|key clues?|why it is correct|why the (?:correct )?answer is (?:right|correct)|why (?:the other|all) options? (?:are|is) (?:incorrect|correct|wrong)|clinical distinction|easy way to remember|high[- ]yield points?";
+/** A label the explanation was written with, at the start of a line: "**Key clues**", "High-yield point: …". */
+const LABEL = new RegExp(
+  `^[ \\t]*(#{1,6}[ \\t]*)?(\\*\\*)?(${LABELS})[ \\t]*(:)?(\\*\\*)?[ \\t]*(:)?[ \\t]*(.*)$`,
+  "gim",
+);
+/** Gives those labels, and any line that is bold from end to end, a heading of their own. */
+function withHeadings(body: string): string {
+  return body
+    .replace(LABEL, (line, hash, bold, label: string, c1, _end, c2, rest: string) =>
+      hash || bold || c1 || c2 || !rest ? `\n### ${label}\n\n${rest}` : line,
+    )
+    .replace(/^[ \t]*\*\*([^*\n]{2,80}?):?\*\*:?[ \t]*$/gm, "\n### $1\n");
+}
+const KEY = /^### (?:high[- ]yield|easy way to remember)/i;
 
 export function ExplanationPanel({ explanation, onCapture }: Props) {
   const [captureMode, setCaptureMode] = useState(false);
@@ -250,7 +271,9 @@ export function ExplanationPanel({ explanation, onCapture }: Props) {
       setFloatPos({ x, y });
     }
 
-    function onPointerUp() { requestAnimationFrame(updateFromSelection); }
+    function onPointerUp() {
+      requestAnimationFrame(updateFromSelection);
+    }
     function onSelChange() {
       const sel = window.getSelection();
       if (!sel || sel.isCollapsed) {
@@ -258,7 +281,9 @@ export function ExplanationPanel({ explanation, onCapture }: Props) {
         pendingRangeRef.current = null;
       }
     }
-    function onScroll() { requestAnimationFrame(updateFromSelection); }
+    function onScroll() {
+      requestAnimationFrame(updateFromSelection);
+    }
 
     document.addEventListener("pointerup", onPointerUp);
     document.addEventListener("selectionchange", onSelChange);
@@ -290,155 +315,88 @@ export function ExplanationPanel({ explanation, onCapture }: Props) {
     onCapture({ snippetHtml, snippetText: text });
   }
 
+  const only = sections.length === 1;
   return (
-    <div className="mx-5 mb-6 overflow-hidden rounded-2xl border border-border bg-[color:var(--cream)] text-foreground md:mx-9">
-      <div className="flex items-center justify-between gap-3 border-b border-border bg-card/70 px-5 py-3">
-        <div className="text-base font-semibold text-primary" style={{ fontFamily: "var(--font-heading)" }}>Explanation</div>
-        <div className="flex items-center gap-2">
-        {captureMode && (
-          <button
-            onClick={handleCapture}
-            onPointerDown={(e) => e.preventDefault()}
-            disabled={!floatPos}
-            type="button"
-            title={floatPos ? "Save the highlighted text as a note" : "Highlight some text first"}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-primary text-primary-foreground text-sm font-bold shadow-sm transition-all disabled:opacity-40 disabled:cursor-not-allowed"
-          >
-            <StickyNote className="w-4 h-4" />
-            Capture
+    <div className="ex">
+      <div className="ex-head">
+        <b>Explanation</b>
+        <div>
+          {captureMode && (
+            <button
+              type="button"
+              className="ex-save"
+              onClick={handleCapture}
+              onPointerDown={(e) => e.preventDefault()}
+              disabled={!floatPos}
+              title={floatPos ? "Save the highlighted text as a note" : "Highlight some text first"}
+            >
+              <StickyNote size={16} aria-hidden="true" />
+              Save
+            </button>
+          )}
+          <button type="button" onClick={toggleCapture}>
+            {captureMode ? (
+              <X size={16} aria-hidden="true" />
+            ) : (
+              <Scissors size={16} aria-hidden="true" />
+            )}
+            {captureMode ? "Cancel" : "Create note"}
           </button>
-        )}
-        <button
-          onClick={toggleCapture}
-          type="button"
-          title={captureMode ? "Cancel" : "Create a note from this explanation"}
-          className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-sm font-bold shadow-sm transition-all ${
-            captureMode
-              ? "bg-card text-rose-900 ring-2 ring-rose-300 hover:bg-rose-50"
-              : "bg-primary text-primary-foreground hover:from-orange-400 hover:to-rose-500"
-          }`}
-        >
-          {captureMode ? <X className="w-4 h-4" /> : <Scissors className="w-4 h-4" />}
-          {captureMode ? "Cancel" : "Create Note"}
-        </button>
         </div>
       </div>
-
-      <div
-        ref={containerRef}
-        className={`relative px-5 md:px-6 py-6 text-[15px] leading-relaxed ${
-          captureMode ? "bg-amber-50/40 ring-2 ring-inset ring-amber-300/60 capture-active" : ""
-        }`}
-      >
-        <style>{`
-          .capture-active ::selection { background:#fde68a; color:#0a0a0a; }
-          .capture-active ::-moz-selection { background:#fde68a; color:#0a0a0a; }
-        `}</style>
-
-        {captureMode && (
-          <div className="mb-4 text-xs text-rose-800 bg-rose-100/70 border border-rose-200 rounded-lg px-3 py-2">
-            Drag to highlight any text — including the summary table — then tap
-            <strong> Capture</strong> next to Cancel.
-          </div>
-        )}
-
-        {/* All sections live inside ONE unified box, headings colored, body neutral */}
-        <div className="space-y-6">
-          {sections.map((s, si) => (
-            <SectionBlock key={si} section={s} showDivider={si > 0} />
-          ))}
-        </div>
+      {captureMode && (
+        <p className="ex-tip">Highlight any part of the explanation, then press Save.</p>
+      )}
+      <div ref={containerRef} className="ex-body" data-capture={captureMode ? "" : undefined}>
+        {sections.map((s, i) => (
+          <SectionBlock key={i} section={s} bare={only && s.kind === "concept"} />
+        ))}
       </div>
-
     </div>
   );
 }
 
-function SectionBlock({ section, showDivider }: { section: Section; showDivider: boolean }) {
-  const h = headingStyles[section.kind];
-  return (
-    <div>
-      {showDivider && <div className="border-t border-border mb-5" aria-hidden />}
-      <div className="flex items-center gap-2 mb-2.5">
-        {h.icon}
-        <h3 className={`font-extrabold text-[15px] md:text-[16px] tracking-tight ${h.color}`}>
-          {h.label}
-        </h3>
-      </div>
+const PARTS: Components = {
+  table: ({ children }) => (
+    <div className="ex-table">
+      <table>{children}</table>
+    </div>
+  ),
+  td: ({ children }) => {
+    const raw = (Array.isArray(children) ? children : [children])
+      .filter((c) => typeof c === "string")
+      .join("");
+    const right = /✓/.test(raw);
+    return (
+      <td
+        data-right={right ? "" : undefined}
+        data-wrong={!right && /✗|✘/.test(raw) ? "" : undefined}
+      >
+        {children}
+      </td>
+    );
+  },
+};
 
-      <div className="text-foreground/90 [&_p]:my-2 [&_ul]:my-2 [&_ul]:pl-5 [&_ul]:list-disc [&_ol]:my-2 [&_ol]:pl-5 [&_ol]:list-decimal [&_li]:my-1 [&_strong]:font-bold [&_strong]:text-foreground [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:rounded [&_code]:bg-muted [&_code]:text-foreground [&_code]:text-[13px]">
+/** `bare`: the whole explanation is one piece, and needs no heading over it. */
+function SectionBlock({ section, bare }: { section: Section; bare: boolean }) {
+  const body = withHeadings(section.body).trim();
+  const title = bare || /^#{1,4} /.test(body) ? "" : `### ${section.title}\n\n`;
+  return (title + body)
+    .split(/(?=^### )/m)
+    .filter((part) => part.trim())
+    .map((part, i) => (
+      <div key={i} className={KEY.test(part) ? "ex-key" : undefined}>
         <ReactMarkdown
           remarkPlugins={[remarkGfm, remarkMath]}
-          rehypePlugins={[[rehypeKatex, { throwOnError: false, strict: false, trust: true }], rehypeChem]}
-
-          components={{
-            table: ({ children }) => (
-              <div
-                className="overflow-x-auto my-3 rounded-xl shadow-sm"
-                style={{ background: "#ffffff", border: "1px solid #e4dfd2" }}
-              >
-                <table
-                  className="w-full border-collapse"
-                  style={{ background: "#ffffff", color: "#0a0a0a", fontSize: 14, lineHeight: 1.55 }}
-                >
-                  {children}
-                </table>
-              </div>
-            ),
-            thead: ({ children }) => (
-              <thead style={{ background: "#13294B" }}>{children}</thead>
-            ),
-            th: ({ children }) => (
-              <th
-                className="text-left"
-                style={{
-                  color: "#ffffff",
-                  background: "#13294B",
-                  padding: "12px 14px",
-                  fontSize: 12,
-                  fontWeight: 700,
-                  textTransform: "uppercase",
-                  letterSpacing: "0.1em",
-                }}
-              >
-                {children}
-              </th>
-            ),
-            tr: ({ children }) => (
-              <tr style={{ background: "#ffffff", borderTop: "1px solid #ece8dc" }}>{children}</tr>
-            ),
-            td: ({ children }) => {
-              const raw = Array.isArray(children)
-                ? children.map((c) => (typeof c === "string" ? c : "")).join("")
-                : typeof children === "string"
-                  ? children
-                  : "";
-              const isCorrect = /✓/.test(raw);
-              const isWrong = /✗|✘|×/.test(raw) && !isCorrect;
-              let color = "#0a0a0a";
-              let weight: number | undefined;
-              if (isCorrect) { color = "#1f7a54"; weight = 700; }
-              else if (isWrong) { color = "#9aa0ab"; }
-              return (
-                <td
-                  style={{
-                    background: "#ffffff",
-                    color,
-                    padding: "12px 14px",
-                    verticalAlign: "top",
-                    fontWeight: weight,
-                  }}
-                  className="first:font-bold"
-                >
-                  {children}
-                </td>
-              );
-            },
-          }}
+          rehypePlugins={[
+            [rehypeKatex, { throwOnError: false, strict: false, trust: true }],
+            rehypeChem,
+          ]}
+          components={PARTS}
         >
-          {section.body}
+          {part}
         </ReactMarkdown>
       </div>
-    </div>
-  );
+    ));
 }

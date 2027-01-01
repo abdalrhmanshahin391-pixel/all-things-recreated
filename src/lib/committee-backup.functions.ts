@@ -10,7 +10,7 @@ import {
 
 export type CommitteeBackup = CommitteeSnapshot;
 
-const COMMITTEE_BUCKETS = ["committee-files", "committee-images"] as const;
+const COMMITTEE_BUCKETS = ["committee-files", "committee-images", "course-images"] as const;
 
 /** Builds the JSON tree; binary files are zipped client-side via signed URLs. */
 export const exportCommitteeBackupData = createServerFn({ method: "POST" })

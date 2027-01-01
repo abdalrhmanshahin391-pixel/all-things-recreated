@@ -3,13 +3,14 @@ import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, ArrowRight, Pencil } from "lucide-react";
 import { useLang } from "@/components/LanguageProvider";
-import { Building } from "@/components/universities/Building";
-import { Bar, Photo, Place, Tags, Where } from "@/components/universities/parts";
+import { PickYear } from "@/components/universities/PickYear";
+import { Bar, Photo, Place, spaceName, Tags, Where } from "@/components/universities/parts";
 import { useAuth } from "@/hooks/useAuth";
 import {
   closedNote,
   universitiesQuery,
   universityCountsQuery,
+  universityLine,
   universityQuery,
   universityTilesQuery,
   type NextHub,
@@ -32,7 +33,7 @@ const NEXT: Record<NextHub, TileKind> = {
 
 /**
  * One university. Its picture is the one that was opened on the list; under it the cards set in the
- * admin, then the building with a floor for each year, then the way to the other universities.
+ * admin, then the years, then the way to the other universities.
  */
 export function UniversityPage({ slug, next }: { slug: string; next?: NextHub }) {
   const { isAdmin } = useAuth();
@@ -77,7 +78,7 @@ export function UniversityPage({ slug, next }: { slug: string; next?: NextHub })
   const logo = publicUniversityImageUrl(uni.storage_path) ?? uni.logo_url;
   const text = uni.is_closed
     ? closedNote(uni, lang) || "This university is not open yet. Check back soon."
-    : uni.description;
+    : universityLine(uni.description);
 
   return (
     <div className="fp un min-h-screen">
@@ -101,7 +102,7 @@ export function UniversityPage({ slug, next }: { slug: string; next?: NextHub })
             <div className="un-top-words">
               {logo && uni.cover_path && <img className="un-logo" src={logo} alt="" />}
               <Tags uni={uni} />
-              <h1>{uni.name}</h1>
+              <h1>{spaceName(uni)}</h1>
               <Where uni={uni} />
               {text && <p className="un-note">{text}</p>}
               {uni.is_closed && isAdmin && <p className="un-note">Closed for students.</p>}
@@ -129,7 +130,7 @@ export function UniversityPage({ slug, next }: { slug: string; next?: NextHub })
           </ul>
         )}
         {inside && !isPending && (may("courses") || may("resources")) && (
-          <Building uni={uni} courses={may("courses")} resources={may("resources")} />
+          <PickYear uni={uni} courses={may("courses")} resources={may("resources")} />
         )}
 
         {others.length > 0 && (

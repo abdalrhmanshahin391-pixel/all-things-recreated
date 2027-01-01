@@ -7,7 +7,6 @@ import {
   Database, Image as ImageIcon, FolderArchive, ShieldCheck, RefreshCw, XCircle,
 } from "lucide-react";
 import { toast } from "sonner";
-import { SiteHeader } from "@/components/SiteHeader";
 import { QuestionCoursesBackup } from "@/components/admin/QuestionCoursesBackup";
 import { useAuth } from "@/hooks/useAuth";
 import {
@@ -294,19 +293,18 @@ function BackupsPage() {
     }
   }
 
-  if (loading || !user || !isAdmin) return <div className="min-h-screen bg-[#FAFAF9]" />;
+  if (loading || !user || !isAdmin) return <div className="min-h-screen bg-background" />;
 
   return (
-    <div className="min-h-screen bg-[#FAFAF9] text-slate-900">
-      <SiteHeader variant="light" />
+    <div className="min-h-screen bg-background text-foreground">
       <main className="mx-auto max-w-4xl px-6 pt-32 pb-20">
         <div className="flex items-center gap-3 mb-2">
-          <div className="h-10 w-10 rounded-xl bg-indigo-50 grid place-items-center">
-            <Archive size={20} className="text-indigo-600" />
+          <div className="h-10 w-10 rounded-xl bg-primary/10 grid place-items-center">
+            <Archive size={20} className="text-primary" />
           </div>
-          <h1 className="text-3xl md:text-4xl font-black tracking-tight">Backups</h1>
+          <h1 className="text-3xl md:text-4xl font-bold tracking-tight">Backups</h1>
         </div>
-        <p className="text-slate-500 mb-8">
+        <p className="text-muted-foreground mb-8">
           A full snapshot of your site: universities, courses, questions, the committee library
           (years, semesters, subjects, folders and files), site text, announcements, support,
           and every account with the courses they own.
@@ -315,10 +313,10 @@ function BackupsPage() {
         <QuestionCoursesBackup />
 
         {/* Export */}
-        <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm mb-4">
+        <section className="rounded-2xl border border-border bg-card p-5 mb-4">
           <div className="flex items-center gap-2 mb-3">
-            <Download size={18} className="text-emerald-600" />
-            <h2 className="font-bold">Export a backup</h2>
+            <Download size={18} className="text-emerald-700" />
+            <h2 className="font-semibold">Export a backup</h2>
           </div>
           <div className="grid gap-3 md:grid-cols-3 mb-4">
             {MODES.map((m) => {
@@ -330,12 +328,12 @@ function BackupsPage() {
                   onClick={() => setMode(m.id)}
                   disabled={!!busy}
                   className={`text-left rounded-xl border p-4 transition ${
-                    active ? "border-emerald-500 bg-emerald-50 ring-2 ring-emerald-200" : "border-slate-200 hover:border-slate-300"
+                    active ? "border-primary bg-primary/10 ring-1 ring-primary" : "border-border hover:border-foreground/30"
                   }`}
                 >
-                  <Icon size={18} className={active ? "text-emerald-600" : "text-slate-400"} />
-                  <div className="mt-2 text-sm font-bold">{m.title}</div>
-                  <div className="text-[11px] text-slate-500 mt-1 leading-snug">{m.note}</div>
+                  <Icon size={18} className={active ? "text-primary" : "text-muted-foreground"} />
+                  <div className="mt-2 text-sm font-semibold">{m.title}</div>
+                  <div className="text-xs text-muted-foreground mt-1 leading-snug">{m.note}</div>
                 </button>
               );
             })}
@@ -343,7 +341,7 @@ function BackupsPage() {
           <button
             onClick={handleExport}
             disabled={!!busy}
-            className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 text-white px-4 py-3 text-sm font-bold hover:bg-emerald-700 disabled:opacity-50"
+            className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-primary text-primary-foreground px-4 py-3 text-sm font-semibold hover:bg-primary/90 disabled:opacity-50"
           >
             {busy === "export" ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download size={16} />}
             {busy === "export" ? "Exporting…" : "Export backup"}
@@ -351,17 +349,17 @@ function BackupsPage() {
         </section>
 
         {/* Import */}
-        <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm mb-6">
+        <section className="rounded-2xl border border-border bg-card p-5 mb-6">
           <div className="flex items-center gap-2 mb-2">
-            <Upload size={18} className="text-indigo-600" />
-            <h2 className="font-bold">Restore a backup</h2>
+            <Upload size={18} className="text-primary" />
+            <h2 className="font-semibold">Restore a backup</h2>
           </div>
-          <p className="text-xs text-slate-500 mb-4">
-            Pick a <code className="text-[10px]">site-backup-*.json</code> or{" "}
-            <code className="text-[10px]">.zip</code> file. You'll see exactly what it contains
+          <p className="text-xs text-muted-foreground mb-4">
+            Pick a <code className="text-xs">site-backup-*.json</code> or{" "}
+            <code className="text-xs">.zip</code> file. You'll see exactly what it contains
             before anything is written. Restore never deletes — it overwrites matching rows and adds missing ones.
           </p>
-          <label className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 text-white px-4 py-3 text-sm font-bold hover:bg-indigo-700 cursor-pointer">
+          <label className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-primary text-primary-foreground px-4 py-3 text-sm font-semibold hover:bg-primary/90 cursor-pointer">
             {busy === "import" ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload size={16} />}
             {busy === "import" ? "Working…" : "Choose backup file"}
             <input
@@ -383,16 +381,16 @@ function BackupsPage() {
             ? null
             : Math.round((progress.done / Math.max(progress.total, 1)) * 100);
           return (
-          <div className="rounded-xl border border-slate-200 bg-white p-4 mb-4">
+          <div className="rounded-xl border border-border bg-card p-4 mb-4">
             <div className="flex items-center justify-between text-xs mb-1.5">
-              <span className="font-semibold text-slate-700">{progress.label}</span>
-              <span className="text-slate-500 tabular-nums">
+              <span className="font-semibold text-foreground">{progress.label}</span>
+              <span className="text-muted-foreground tabular-nums">
                 {pct === null ? "working…" : `${pct}% · ${progress.done}/${progress.total}`}
               </span>
             </div>
-            <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
+            <div className="h-2 bg-muted rounded-full overflow-hidden">
               <div
-                className={`h-full bg-indigo-500 transition-all ${pct === null ? "animate-pulse" : ""}`}
+                className={`h-full bg-primary transition-all ${pct === null ? "animate-pulse" : ""}`}
                 style={{ width: pct === null ? "35%" : `${pct}%` }}
               />
             </div>
@@ -401,23 +399,23 @@ function BackupsPage() {
         })()}
 
         {result && (
-          <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 flex gap-3 text-sm text-emerald-800 mb-4">
+          <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 flex gap-3 text-sm text-emerald-700 mb-4">
             <CheckCircle2 size={18} className="shrink-0 mt-0.5" />
             <div>{result}</div>
           </div>
         )}
 
         {report && (
-          <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm mb-6">
+          <section className="rounded-2xl border border-border bg-card p-5 mb-6">
             <div className="flex items-center gap-2 mb-3">
-              <ShieldCheck size={18} className="text-indigo-600" />
-              <h2 className="font-bold">Restore report</h2>
+              <ShieldCheck size={18} className="text-primary" />
+              <h2 className="font-semibold">Restore report</h2>
             </div>
             <div className="grid gap-1.5 max-h-72 overflow-auto text-xs">
               {report.map((r) => (
-                <div key={r.table} className="flex items-center justify-between border-b border-slate-100 pb-1.5">
-                  <span className="font-medium text-slate-700">{r.table.replace(/_/g, " ")}</span>
-                  <span className={r.failed.length ? "text-amber-600 font-semibold" : "text-emerald-600"}>
+                <div key={r.table} className="flex items-center justify-between border-b border-border pb-1.5">
+                  <span className="font-medium text-foreground">{r.table.replace(/_/g, " ")}</span>
+                  <span className={r.failed.length ? "text-amber-700 font-semibold" : "text-emerald-700"}>
                     {r.written}/{r.attempted}
                     {r.failed.length ? ` · ${r.failed.length} failed` : ""}
                   </span>
@@ -426,18 +424,18 @@ function BackupsPage() {
             </div>
             {failures.length > 0 && (
               <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3">
-                <div className="flex items-center gap-2 text-xs font-bold text-amber-800 mb-2">
+                <div className="flex items-center gap-2 text-xs font-semibold text-amber-700 mb-2">
                   <XCircle size={14} /> {failures.length} rows could not be written
                 </div>
                 <div className="max-h-40 overflow-auto space-y-1">
                   {failures.slice(0, 50).map((f, i) => (
-                    <div key={i} className="text-[11px] text-amber-800">
+                    <div key={i} className="text-xs text-amber-700">
                       <b>{f.table}</b> {f.id ? `#${String(f.id).slice(0, 8)}` : ""} — {f.error}
                     </div>
                   ))}
                 </div>
                 {failures.some((f) => isUserTable(f.table)) && (
-                  <p className="text-[11px] text-amber-700 mt-2">
+                  <p className="text-xs text-amber-700 mt-2">
                     Rows in account tables only restore if the same people have signed up in this
                     project — their login records live outside the backup.
                   </p>
@@ -447,7 +445,7 @@ function BackupsPage() {
           </section>
         )}
 
-        <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 flex gap-3 text-xs text-amber-800">
+        <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 flex gap-3 text-xs text-amber-700">
           <AlertTriangle size={16} className="shrink-0 mt-0.5" />
           <div>
             <b>Before you remix or make big changes:</b> take a <b>Database only</b> backup — it's small,
@@ -460,31 +458,31 @@ function BackupsPage() {
       {/* Preflight dialog */}
       {preflight && (
         <div className="fixed inset-0 z-[100] grid place-items-center bg-black/50 p-4">
-          <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl">
-            <h3 className="text-lg font-black mb-1">Review before restoring</h3>
-            <p className="text-xs text-slate-500 mb-4">
+          <div className="w-full max-w-lg rounded-2xl bg-card p-6 shadow-2xl">
+            <h3 className="text-lg font-bold mb-1">Review before restoring</h3>
+            <p className="text-xs text-muted-foreground mb-4">
               Exported {preflight.bundle.exported_at?.slice(0, 10) || "—"} ·{" "}
               {preflight.totalRows.toLocaleString()} rows ·{" "}
               {preflight.fileEntries.length} files. Nothing has been written yet.
             </p>
-            <div className="max-h-64 overflow-auto rounded-xl border border-slate-200 divide-y divide-slate-100 mb-4">
+            <div className="max-h-64 overflow-auto rounded-xl border border-border divide-y divide-border mb-4">
               {preflight.counts.map(([t, n]) => (
                 <div key={t} className="flex items-center justify-between px-3 py-1.5 text-xs">
-                  <span className="text-slate-700">{t.replace(/_/g, " ")}</span>
-                  <span className="font-semibold text-slate-900">{n.toLocaleString()}</span>
+                  <span className="text-foreground">{t.replace(/_/g, " ")}</span>
+                  <span className="font-semibold text-foreground">{n.toLocaleString()}</span>
                 </div>
               ))}
             </div>
             <div className="flex gap-2">
               <button
                 onClick={() => setPreflight(null)}
-                className="flex-1 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-bold hover:bg-slate-50"
+                className="flex-1 rounded-xl border border-border px-4 py-2.5 text-sm font-semibold hover:bg-muted"
               >
                 Cancel
               </button>
               <button
                 onClick={() => runRestore(preflight)}
-                className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 text-white px-4 py-2.5 text-sm font-bold hover:bg-indigo-700"
+                className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-primary text-primary-foreground px-4 py-2.5 text-sm font-semibold hover:bg-primary/90"
               >
                 <RefreshCw size={15} /> Restore now
               </button>

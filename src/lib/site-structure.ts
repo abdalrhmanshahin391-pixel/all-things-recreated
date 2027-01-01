@@ -73,7 +73,6 @@ export const BUILT_IN_ROUTES: Array<{ path: string; label: string }> = [
   { path: "/my/lectures", label: "My Lectures" },
   { path: "/packages", label: "Packages" },
   { path: "/committee", label: "Committee / Resources" },
-  { path: "/summaries", label: "Summaries" },
   { path: "/notes", label: "My Notes" },
   { path: "/profile", label: "Profile" },
   { path: "/support", label: "Support" },
@@ -104,7 +103,6 @@ export const DEFAULT_HEADER_NAV: Array<Omit<NavItem, "id">> = [
   { placement: "header", label_en: "My Courses", label_ar: "دوراتي", target_kind: "route", target_value: "/my/courses", style: "link", visibility: "auth", visible: true, sort_order: 1 },
   { placement: "header", label_en: "Packages", label_ar: "الباقات", target_kind: "route", target_value: "/packages", style: "link", visibility: "all", visible: true, sort_order: 2 },
   { placement: "header", label_en: "Resources", label_ar: "الموارد", target_kind: "route", target_value: "/committee", style: "pill", visibility: "all", visible: true, sort_order: 3 },
-  { placement: "header", label_en: "Summaries", label_ar: "الملخصات", target_kind: "route", target_value: "/summaries", style: "link", visibility: "admin", visible: true, sort_order: 4 },
 ];
 
 export const DEFAULT_HERO_NAV: Array<Omit<NavItem, "id">> = [
@@ -138,6 +136,8 @@ export function canSee(item: NavItem, opts: { signedIn: boolean; isAdmin: boolea
   // A link with no destination would silently land on the home page — hide it
   // until an admin picks where it should go.
   if (!item.target_value) return false;
+  // The AI summaries were taken off the site: a saved menu may still list them.
+  if (/^\/summaries(\/|$)/.test(item.target_value)) return false;
   if (item.visibility === "auth") return opts.signedIn;
   if (item.visibility === "guest") return !opts.signedIn;
   if (item.visibility === "admin") return opts.isAdmin;

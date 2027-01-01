@@ -388,7 +388,7 @@ export async function buildCommitteeSnapshot(
     fileSet.add(k);
     files.push({ bucket, path });
   };
-  for (const s of (subjects ?? []) as any[]) addFile("committee-images", s.image_url);
+  for (const s of (subjects ?? []) as any[]) addFile("course-images", s.image_url);
   for (const r of resources) {
     if (r.storage_provider === "drive" || r.drive_file_id) continue;
     addFile("committee-files", r.file_path);

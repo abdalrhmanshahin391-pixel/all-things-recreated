@@ -5,6 +5,7 @@ import { ROOM } from "@/components/study/room/copy";
 import { CourseFrame, useCourseRoom } from "@/components/study/room/CourseRoom";
 import { storeFor, useForgetStudy } from "@/components/study/room/data";
 import { NewSessionView, type NewSessionChoice } from "@/components/study/room/NewSessionView";
+import { forgetTicks } from "@/components/study/room/TopicPicker";
 import { loadCandidates } from "@/components/study/room/questions";
 import { useAuth } from "@/hooks/useAuth";
 import { latestMarks, pickQuestions } from "@/lib/study-room/progress";
@@ -12,6 +13,7 @@ import { newSession, type StudyFilter } from "@/lib/study-room/session";
 
 export const Route = createFileRoute("/courses/$courseId/new")({
   validateSearch: (s: Record<string, unknown>): { topics?: string; only?: StudyFilter } => ({
+    // Their ids with commas between, or "all".
     topics: typeof s.topics === "string" && s.topics ? s.topics : undefined,
     only: s.only === "new" || s.only === "wrong" || s.only === "flagged" ? s.only : undefined,
   }),
@@ -42,6 +44,17 @@ function NewSessionPage() {
     const next = `/courses/${courseId}/new${kept.size ? `?${kept}` : ""}`;
     navigate({ to: "/login", search: { next }, replace: true });
   }, [loading, user, courseId, topics, only, navigate]);
+
+  // Without topics, the course's page asks for them first.
+  useEffect(() => {
+    if (!user || topics || only) return;
+    void navigate({
+      to: "/courses/$courseId",
+      params: { courseId },
+      search: { choose: 1 },
+      replace: true,
+    });
+  }, [user, courseId, topics, only, navigate]);
 
   async function start(choice: NewSessionChoice) {
     if (!user || !room.course || starting.current) return;
@@ -82,6 +95,7 @@ function NewSessionPage() {
         Date.now(),
       );
       store.save(s);
+      forgetTicks(courseId);
       void store.push(s.id).then(forget);
       await navigate({
         to: "/courses/$courseId/session/$sessionId",
@@ -97,18 +111,20 @@ function NewSessionPage() {
   }
 
   // The choices show how many questions each leaves, so they wait for the student's own answers.
-  const ready = !!user && room.challengeKnown && !room.attempts.isPending && !room.flags.isPending;
+  const ask = !topics && !only;
+  const ready =
+    !ask && !!user && room.challengeKnown && !room.attempts.isPending && !room.flags.isPending;
   return (
     <CourseFrame room={room} place="new">
       {room.course && ready && (
         <NewSessionView
           key={`${topics ?? ""}:${only ?? ""}`}
           lang={lang}
-          courseTitle={room.course.title}
+          course={{ id: courseId, title: room.course.title }}
           groups={room.groups}
           progress={room.progress}
           challengeTopics={room.challengeTopics}
-          firstTopics={topics?.split(",") ?? []}
+          firstTopics={topics && topics !== "all" ? topics.split(",") : []}
           firstFilter={only ?? "all"}
           busy={busy}
           problem={problem}

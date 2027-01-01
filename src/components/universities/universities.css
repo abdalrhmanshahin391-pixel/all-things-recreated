@@ -1,10 +1,7 @@
 /*
  * The universities (.un), on top of the home page's front.css: the list, where each university is a
- * place to walk into, and a university's own page, where it is a building with a floor for each year.
+ * place to walk into, and a university's own page.
  */
-.un {
-  --un-mist: #cfdfff; /* a lit window, and the Aqua girl's own light */
-}
 .un-bar-wait {
   height: 68px;
 }
@@ -33,32 +30,32 @@
 .un-tags span {
   padding: 5px 11px;
   border-radius: 6px;
-  background: #e8effd;
-  color: #1f4694;
+  background: var(--t-blue-pale);
+  color: var(--t-blue-ink);
   font-size: 14px;
   font-weight: 600;
   line-height: 1.35;
 }
 /* The colours to choose from in the admin. */
 .un-tags [data-color="amber"] {
-  background: #fdf0d2;
-  color: #6b4a06;
+  background: var(--t-amber);
+  color: var(--t-amber-ink);
 }
 .un-tags [data-color="rose"] {
-  background: #ffe4e1;
-  color: #8c2720;
+  background: var(--t-rose);
+  color: var(--t-rose-ink);
 }
 .un-tags [data-color="indigo"] {
-  background: #e6e6fd;
-  color: #3a3790;
+  background: var(--t-indigo);
+  color: var(--t-indigo-ink);
 }
 .un-tags [data-color="sky"] {
-  background: #dcf1fb;
-  color: #155a7c;
+  background: var(--t-sky);
+  color: var(--t-sky-ink);
 }
 .un-tags [data-color="slate"] {
-  background: #ececef;
-  color: #3d3d45;
+  background: var(--t-mid);
+  color: var(--t-ink-2);
 }
 .un-tags [data-soon] {
   background: var(--fp-blue);
@@ -93,11 +90,12 @@
   letter-spacing: -0.04em;
 }
 .un .un-btn-ink {
+  color: var(--t-on-ink);
   background: var(--fp-ink);
 }
 .un .un-btn-line {
-  background: #ffffff;
-  box-shadow: inset 0 0 0 1.5px #c9c9ce;
+  background: var(--t-card);
+  box-shadow: inset 0 0 0 1.5px var(--t-edge);
   color: var(--fp-ink);
 }
 
@@ -152,7 +150,15 @@
   color: #ffffff;
   text-decoration: none;
 }
-.un-place::after {
+/* nothing of the card is left behind while its picture moves */
+.un-place:has(.un-photo) {
+  background: none;
+}
+/* The shade is part of the picture, and so are the corners, so they move with it when it grows. */
+.un-place .un-photo {
+  border-radius: inherit;
+}
+.un-place .un-photo::after {
   position: absolute;
   inset: 0;
   background: linear-gradient(
@@ -182,15 +188,9 @@
 .un-place-end .fp-btn {
   flex-basis: 100%;
 }
-.un-place .un-photo img {
-  transition: scale 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-a.un-place:hover .un-photo img {
-  scale: 1.03;
-}
 /* One that is not open yet: its lights are off. */
 [data-closed] .un-place {
-  min-height: 240px;
+  min-height: 320px;
 }
 [data-closed] .un-photo img {
   filter: grayscale(0.6) brightness(0.9);
@@ -204,10 +204,9 @@ a.un-place:hover .un-photo img {
   position: relative;
   color: #ffffff;
 }
-.un-top::before {
+.un-top .un-photo::after {
   position: absolute;
   inset: 0;
-  z-index: 1;
   background:
     linear-gradient(to bottom, rgb(10 21 28 / 0.72), rgb(10 21 28 / 0) 150px),
     linear-gradient(to right, rgb(10 21 28 / 0.5), rgb(10 21 28 / 0) 70%),
@@ -248,7 +247,7 @@ a.un-place:hover .un-photo img {
   min-height: 44px;
   padding-inline: 16px;
   border-radius: 10px;
-  background: #ffffff;
+  background: var(--t-card);
   color: var(--fp-ink);
 }
 .un-top-words h1 {
@@ -280,9 +279,9 @@ a.un-place:hover .un-photo img {
   height: 100%;
   padding: 22px 20px 20px;
   border-radius: 16px;
-  background: #ffffff;
+  background: var(--t-card);
   box-shadow:
-    0 0 0 1px rgb(18 17 23 / 0.08),
+    0 0 0 1px rgb(var(--t-ink-rgb) / 0.08),
     0 20px 40px -24px rgb(18 17 23 / 0.35);
 }
 .un-door[data-came] {
@@ -294,7 +293,7 @@ a.un-place:hover .un-photo img {
   position: absolute;
   top: 24px;
   right: 22px;
-  color: var(--fp-blue);
+  color: var(--t-link);
 }
 .un-door h2 {
   padding-right: 48px;
@@ -322,183 +321,53 @@ a.un-place:hover .un-photo img {
   font-size: 46px;
 }
 
-/* ---- The building: a floor for each year, a lit window for each open course --------------------------- */
+/* ---- The years: a button for each, and the girl who juggles them ------------------------------------ */
 .un-campus {
   margin-top: 72px;
-  padding-top: 72px;
+  padding-block: 64px 0;
   background: var(--fp-night);
   color: #ffffff;
 }
 .un-campus-words p {
-  max-width: 26em;
   margin: 12px 0 0;
   color: #c5cfd6;
   font-size: 18px;
   line-height: 1.5;
 }
-.un-house {
-  position: relative;
-  margin-top: 20px;
+.un .un-years {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 26px;
 }
-.un-house-girl {
-  --h: 190px;
-  position: relative;
-  z-index: 1;
-  display: block;
-  width: auto;
-  height: var(--h);
-  margin: 0 4% calc(var(--h) * -0.034) auto;
-}
-/* The edge of the roof, with the university's name cut into the stone under it. */
-.un-roof {
-  display: block;
-  margin-inline: 8px;
-  border-top: 12px solid #3b5464;
-  background: #1b2d39;
-  text-align: center;
-}
-.un-roof::before {
-  position: absolute;
-  inset-inline: 0;
-  height: 5px;
-  margin-top: -12px;
-  background: #5b7788;
-  content: "";
-}
-.un-roof b {
-  display: block;
-  overflow: hidden;
-  padding: 11px 16px 10px;
-  color: #9db3c2;
-  font-size: 17px;
-  font-weight: 700;
-  line-height: 1.2;
-  letter-spacing: 0.02em;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.un-floors {
-  margin-inline: 14px;
-  background: #13222c;
-}
-.un-floor {
-  display: grid;
-  grid-template-columns: 52px minmax(0, 1fr);
+.un-year {
+  display: flex;
   align-items: center;
-  width: 100%;
-  min-height: 56px;
-  padding: 0 14px 0 0;
-  border-top: 4px solid #1f3341;
-  color: #c5cfd6;
-  text-align: center;
-  cursor: pointer;
-  transition: background-color 0.2s;
+  min-height: 52px;
+  padding: 0 24px;
+  border-radius: 999px;
+  background: var(--t-card);
+  color: var(--fp-ink);
+  font-size: 17px;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
 }
-.un-floor > b {
-  font-size: 21px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-}
-.un-floor:hover {
-  background: #1b303d;
-}
-.un .un-floor:focus-visible {
-  outline-offset: -5px;
-  outline-color: #ffffff;
-}
-.un-floor[aria-pressed="true"] {
+.un-year:is(:hover, :focus-visible) {
   background: var(--fp-blue);
   color: #ffffff;
 }
-.un-windows {
-  display: grid;
-  grid-template-columns: repeat(var(--windows), minmax(0, 1fr));
-  align-items: end;
-  height: 52px;
-  padding-top: 11px;
+.un .un-year:focus-visible {
+  outline-color: var(--t-card);
 }
-.un-windows i {
-  width: min(24px, 72%);
-  height: 34px;
-  margin-inline: auto;
-  border-radius: 12px 12px 2px 2px;
-  background: #0b171f;
-  transition: background-color 0.2s;
-}
-.un-windows [data-on] {
-  background: var(--un-mist);
-}
-[aria-pressed="true"] .un-windows i {
-  background: #1d52bd;
-}
-[aria-pressed="true"] .un-windows [data-on] {
-  background: #ffffff;
-}
-.un-steps {
+.un-juggle {
   display: block;
-  height: 10px;
-  margin-inline: 6px;
-  background: #3b5464;
-}
-.un-inside {
-  position: relative;
-  margin-top: 20px;
-  padding: 22px 20px 20px;
-  border-radius: 16px;
-  background: #ffffff;
-  color: var(--fp-ink);
-}
-.un-campus > .fp-wrap {
-  padding-bottom: 72px;
-}
-.un-inside h3 {
-  margin: 0;
-  font-family: var(--fp-font);
-  font-size: 32px;
-  font-weight: 700;
-  line-height: 1.15;
-  letter-spacing: -0.035em;
-}
-.un-inside > p {
-  margin: 4px 0 0;
-  color: var(--fp-muted);
-  font-size: 17px;
-}
-.un-inside ul {
-  display: grid;
-  margin-top: 14px;
-}
-.un-inside li {
-  border-top: 1px solid var(--fp-line);
-}
-.un-inside :is(li a, li > span) {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 48px;
-  padding-block: 6px;
-  color: inherit;
-  font-size: 17px;
-  font-weight: 600;
-  line-height: 1.3;
-  text-decoration: none;
-}
-.un-inside li svg {
-  flex: none;
-  color: var(--fp-blue);
-}
-.un-inside li > span {
-  color: var(--fp-muted);
-  font-weight: 500;
-}
-.un-inside small {
-  font-size: 15px;
-}
-.un-inside-go {
-  display: grid;
-  gap: 10px;
-  margin-top: 18px;
+  width: auto;
+  height: 400px;
+  max-width: 100%;
+  margin: 28px auto 0;
 }
 
 /* ---- The others ----------------------------------------------------------------------------------- */
@@ -527,10 +396,6 @@ a.un-place:hover .un-photo img {
   .un-door-end {
     grid-template-columns: 1fr auto;
     align-items: end;
-  }
-  .un-inside-go {
-    display: flex;
-    flex-wrap: wrap;
   }
 }
 @media (width >= 768px) {
@@ -603,37 +468,10 @@ a.un-place:hover .un-photo img {
   }
   .un-campus {
     margin-top: 96px;
-    padding-top: 96px;
+    padding-top: 88px;
   }
-  .un-campus > .fp-wrap {
-    padding-bottom: 96px;
-  }
-  .un-house {
-    max-width: 560px;
-    margin-inline: auto;
-  }
-  .un-house-girl {
-    --h: 240px;
-  }
-  .un-floor {
-    grid-template-columns: 72px minmax(0, 1fr);
-    min-height: 60px;
-    padding-right: 24px;
-  }
-  .un-windows {
-    height: 56px;
-  }
-  .un-windows i {
-    width: 28px;
-    height: 38px;
-    border-radius: 14px 14px 2px 2px;
-  }
-  .un-inside {
-    padding: 28px;
-  }
-  .un-inside ul {
-    grid-template-columns: 1fr 1fr;
-    column-gap: 28px;
+  .un-juggle {
+    height: 480px;
   }
   .un-others .un-places {
     grid-template-columns: 1fr 1fr;
@@ -643,6 +481,22 @@ a.un-place:hover .un-photo img {
   }
 }
 @media (width >= 1024px) {
+  .un-campus > .fp-wrap {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 64px;
+    align-items: center;
+  }
+  .un-campus-words {
+    padding-bottom: 88px;
+  }
+  .un .un-years {
+    max-width: 520px;
+  }
+  .un-juggle {
+    height: 540px;
+    margin: -24px 24px 0 0;
+  }
   .un-head {
     --h: 270px;
   }
@@ -680,34 +534,94 @@ a.un-place:hover .un-photo img {
   .un-door-end .fp-btn {
     width: max-content;
   }
-  /* The words and the chosen floor on one side, the building on the other, on the same ground. */
-  .un-campus > .fp-wrap {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 500px);
-    grid-template-rows: auto 1fr;
-    column-gap: 64px;
-  }
-  .un-house {
-    grid-area: 1 / 2 / 3;
-    align-self: end;
-    width: 100%;
-    margin-top: 0;
-  }
-  .un-house-girl {
-    --h: 260px;
-  }
-  .un-inside {
-    align-self: end;
-    margin-top: 40px;
-  }
-  .un-campus-words p {
-    font-size: 20px;
-  }
 }
 
-/* Opening a university, its picture grows into the top of its page. */
+/*
+ * Opening a university, its picture grows into the top of its page, and going back it shrinks into its
+ * card. The card's picture is the whole photograph and the page's is a strip cut from it, so the card's
+ * is the one shown while it moves, cut more and more like the strip. The words and the cards
+ * leave first and come last, above the picture.
+ */
+.un-place .un-photo,
+.un-top .un-photo {
+  view-transition-name: var(--un-name);
+}
+.un-place-words {
+  view-transition-name: var(--un-name);
+  view-transition-class: uni-late;
+}
+.un-top > .fp-wrap {
+  view-transition-name: uni-top;
+  view-transition-class: uni-late;
+}
+.un .un-doors {
+  view-transition-name: uni-doors;
+  view-transition-class: uni-late;
+}
+/* Only a picture that can be opened from the list moves. */
+[data-closed] .un-place :is(.un-photo, .un-place-words),
+.un-others .un-place :is(.un-photo, .un-place-words) {
+  view-transition-name: none;
+}
+.un-top .un-photo {
+  view-transition-class: uni-strip;
+}
+.un-place .un-photo {
+  view-transition-class: uni-card;
+}
+.un-top .un-photo[data-uni="ysmu"] {
+  view-transition-class: uni-strip uni-ysmu;
+}
+.un-place .un-photo[data-uni="ysmu"] {
+  view-transition-class: uni-card uni-ysmu;
+}
+@keyframes un-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes un-out {
+  to {
+    opacity: 0;
+  }
+}
 ::view-transition-group(*) {
   animation-duration: 0.4s;
+}
+::view-transition-group(.uni-strip),
+::view-transition-group(.uni-card) {
+  animation-duration: 0.45s;
+  animation-timing-function: cubic-bezier(0.3, 0.1, 0.2, 1);
+}
+::view-transition-old(.uni-strip),
+::view-transition-new(.uni-strip),
+::view-transition-old(.uni-card),
+::view-transition-new(.uni-card) {
+  width: 100%;
+  height: 100%;
+  overflow: clip;
+  object-fit: cover;
+  mix-blend-mode: normal;
+}
+/* opening: the card's picture stays, and the page's own settles over it at the end */
+::view-transition-old(.uni-strip) {
+  animation: none;
+}
+::view-transition-new(.uni-strip) {
+  animation: un-in 0.2s 0.3s both;
+}
+/* going back: the card's picture is there from the start, under the page's for a moment */
+::view-transition-new(.uni-card) {
+  animation: un-in 0.15s both;
+}
+::view-transition-old(.uni-card) {
+  animation: none;
+}
+::view-transition-old(.uni-late) {
+  animation: un-out 0.12s both;
+}
+::view-transition-new(.uni-late) {
+  animation: un-in 0.25s 0.3s both;
 }
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*),
@@ -715,35 +629,40 @@ a.un-place:hover .un-photo img {
   ::view-transition-new(*) {
     animation: none;
   }
-  .un-place .un-photo img,
-  .un :is(.un-floor, .un-windows i) {
+  .un .un-year {
     transition: none;
   }
 }
 
 /*
- * How the cover of YSMU is cut (the night view, set in the admin): its lit sign stays clear of the
- * words. Another cover for YSMU needs these looked at again; other universities are cut in the middle.
+ * How the cover of YSMU is cut (Republic Square, photos.ts): the clock tower and its flag stay in view.
+ * Another cover for YSMU needs these looked at again; other universities are cut in the middle.
  */
+.un-photo[data-uni="ysmu"] img {
+  object-position: 8% 50%;
+}
+.un-top .un-photo[data-uni="ysmu"] img,
+::view-transition-old(.uni-strip.uni-ysmu),
+::view-transition-new(.uni-card.uni-ysmu) {
+  object-position: 8% 30%;
+}
+/* On a phone the name lies on the sunlit stone, so the shade starts above it. */
 @media (width < 768px) {
-  .un-photo[data-uni="ysmu"] img {
-    object-position: 86% 50%;
+  .un-place .un-photo[data-uni="ysmu"]::after {
+    background: linear-gradient(
+      to bottom,
+      rgb(10 21 28 / 0) 4%,
+      rgb(10 21 28 / 0.6) 32%,
+      rgb(10 21 28 / 0.74) 56%,
+      rgb(10 21 28 / 0.94) 86%
+    );
   }
 }
-@media (768px <= width < 1024px) {
-  .un-top .un-photo[data-uni="ysmu"] img {
-    position: absolute;
-    bottom: 0;
-    height: 130%;
-  }
+
+/* JUST's is the view from a window of the university: the building in it stays in view, in its colours. */
+.un-photo[data-uni="just-university"] img {
+  object-position: 50% 46%;
 }
-@media (width >= 1024px) {
-  .un-top .un-photo[data-uni="ysmu"] img {
-    object-position: 50% 92%;
-  }
-}
-@media (width >= 1400px) {
-  .un-top .un-photo[data-uni="ysmu"] img {
-    object-position: 50% 70%;
-  }
+[data-closed] .un-photo[data-uni="just-university"] img {
+  filter: none;
 }

@@ -1,0 +1,99 @@
+/* "Report error" on a question (ReportQuestionModal.tsx). Its window is .sr-dialog, from room.css. */
+.rq-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--t-line);
+  border-radius: 10px;
+  background: var(--t-card);
+  color: var(--t-muted);
+  font-size: 14px;
+  font-weight: 500;
+}
+.rq-open:hover:enabled {
+  border-color: var(--t-edge);
+  color: var(--t-ink);
+}
+.rq-open:disabled {
+  cursor: default;
+}
+.rq-stem {
+  display: -webkit-box;
+  overflow: hidden;
+  margin-top: 18px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--t-pale);
+  font-size: 15px;
+  line-height: 1.45;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+.rq-reasons {
+  display: grid;
+  gap: 8px;
+}
+.rq-reasons label {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 11px 14px;
+  border: 1px solid var(--t-line);
+  border-radius: 10px;
+  cursor: pointer;
+}
+.rq-reasons label:hover {
+  border-color: var(--t-edge);
+}
+.rq-reasons label:has(:checked) {
+  border-color: #2b6df0;
+  background: var(--t-blue-wash);
+  box-shadow: inset 0 0 0 1px #2b6df0;
+}
+.rq-reasons label:has(:focus-visible) {
+  outline: 3px solid rgb(43 109 240 / 0.35);
+  outline-offset: 2px;
+}
+.rq-reasons input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  outline: none;
+  accent-color: #2b6df0;
+}
+.rq-reasons b {
+  display: block;
+  font-size: 16px;
+  font-weight: 600;
+}
+.rq-reasons small {
+  display: block;
+  margin-top: 1px;
+  color: var(--t-muted);
+  font-size: 14px;
+  line-height: 1.4;
+}
+.rq-thanks {
+  padding-top: 12px;
+  text-align: center;
+}
+.rq-thanks > span {
+  display: inline-grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  margin-bottom: 18px;
+  border-radius: 50%;
+  background: var(--t-blue-pale);
+  color: var(--t-link);
+}
+.sr-dialog .rq-thanks h2 {
+  padding-inline-end: 0;
+}
+.rq-thanks .sr-btn {
+  width: 100%;
+  margin-top: 24px;
+}

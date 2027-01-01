@@ -1,0 +1,155 @@
+/* The exam recalls (.rc): every recall is a white sheet on the admin's paper. */
+.rc {
+  padding-block: 16px 96px;
+}
+.rc .ad-back {
+  margin-block: 0 12px;
+}
+.rc-note {
+  margin: 32px 0 0;
+  padding: 24px;
+  border-radius: 16px;
+  background: var(--t-card);
+  font-size: 17px;
+  line-height: 1.5;
+}
+.rc-note .ad-quiet {
+  margin-top: 16px;
+}
+.rc-tools {
+  display: grid;
+  gap: 10px;
+  margin-top: 28px;
+}
+.rc-tools :is(select, input) {
+  width: 100%;
+  min-width: 0;
+  padding-inline: 14px;
+}
+.rc-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--t-card);
+  box-shadow: 0 0 0 1px rgb(var(--t-ink-rgb) / 0.09);
+}
+.rc-tabs button {
+  flex: 1;
+  min-height: 44px;
+  padding-inline: 18px;
+  border-radius: 999px;
+  color: var(--fp-ink);
+  font-size: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.rc-tabs span {
+  color: var(--fp-muted);
+  font-variant-numeric: tabular-nums;
+}
+.rc-tabs button[aria-pressed="true"] {
+  background: var(--fp-ink);
+  color: var(--t-on-ink);
+}
+.rc-tabs button[aria-pressed="true"] span {
+  color: var(--t-on-ink-2);
+}
+.rc-list {
+  display: grid;
+  gap: 16px;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.rc-card {
+  min-width: 0;
+  padding: 22px 20px 18px;
+  border-radius: 18px;
+  background: var(--t-card);
+  box-shadow:
+    0 0 0 1px rgb(var(--t-ink-rgb) / 0.08),
+    0 18px 32px -26px rgb(10 21 40 / 0.6);
+}
+.rc-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.rc-kind {
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: var(--t-blue-soft);
+  color: var(--t-link-2);
+  font-size: 14px;
+  font-weight: 600;
+}
+.rc-done {
+  background: var(--t-mid);
+  color: var(--t-ink-2);
+}
+.rc-where {
+  margin: 4px 0 0;
+  color: var(--fp-muted);
+  font-size: 16px;
+}
+.rc-text {
+  max-width: 46em;
+  margin: 16px 0 0;
+  font-size: 17px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.rc-answer {
+  max-width: 46em;
+  margin: 16px 0 0;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--t-blue-wash);
+  font-size: 16px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.rc-answer b {
+  display: block;
+  font-weight: 600;
+}
+.rc-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 24px;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--t-line);
+}
+.rc-foot p {
+  margin: 0;
+  color: var(--fp-muted);
+  font-size: 15px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.rc-do {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+}
+.rc .rc-delete {
+  border-color: var(--t-bad);
+  background: #be123c;
+  color: #ffffff;
+}
+@media (width >= 768px) {
+  .rc-tools {
+    grid-template-columns: auto minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1.5fr);
+  }
+  .rc-card {
+    padding: 26px 30px 20px;
+  }
+}
