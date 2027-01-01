@@ -2,6 +2,10 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { subscribeAuth, getAuthSnapshot } from "@/lib/auth-store";
 import { needsOnboarding } from "@/lib/onboarding";
+import { Logo } from "@/components/brand/Logo";
+import { useSay } from "@/components/auth/copy";
+import "@/components/home/front/front.css";
+import "@/components/auth/auth.css";
 
 export const Route = createFileRoute("/auth/callback")({
   ssr: false,
@@ -28,6 +32,7 @@ function safeNext(): string {
 function AuthCallback() {
   const [failed, setFailed] = useState(false);
   const navigate = useNavigate();
+  const say = useSay();
 
   useEffect(() => {
     let done = false;
@@ -94,21 +99,17 @@ function AuthCallback() {
   }, [navigate]);
 
   return (
-    <div className="min-h-screen grid place-items-center bg-background px-6 text-center">
-      <div>
-        <div
-          className="mx-auto h-10 w-10 rounded-full border-4 border-border animate-spin"
-          style={{ borderTopColor: "var(--primary)" }}
-        />
-        <p className="mt-5 text-sm font-bold text-foreground">
-          {failed ? "We couldn't finish signing you in." : "Signing you in…"}
-        </p>
-        {failed && (
-          <a href="/login" className="mt-4 inline-block text-sm font-black underline">
-            Back to sign in
-          </a>
-        )}
-      </div>
+    <div className="fp au-hold min-h-screen">
+      <Logo className="fp-logo" />
+      {!failed && <img src="/sign-in/pulse.svg" alt="" width={320} height={104} />}
+      <p className="au-text" role="status">
+        {say(failed ? "We couldn't finish signing you in." : "Signing you in…")}
+      </p>
+      {failed && (
+        <a href="/login" className="au-link">
+          {say("Back to sign in")}
+        </a>
+      )}
     </div>
   );
 }

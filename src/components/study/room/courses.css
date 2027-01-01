@@ -1,0 +1,347 @@
+/* All courses (.cs), inside the study room (room.css). */
+.cs-head .sr-search button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 44px;
+  margin-inline-end: -8px;
+}
+.sr-search input::-webkit-search-cancel-button {
+  display: none;
+}
+
+/*
+ * The box of slides. It stands in the page until its pictures have gone under the top edge; then
+ * the labels stay there. --glass is the height of the picture, which is what may leave.
+ */
+.cs-tray {
+  --glass: 132px;
+  position: sticky;
+  top: calc(-1 * var(--glass) - 6px);
+  z-index: 10;
+  margin: 24px calc(var(--sr-side) * -1) 0;
+  background: #ffffff;
+}
+.cs-tray ul {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 98px;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 0 var(--sr-side) 10px;
+  scrollbar-width: none;
+}
+.cs-tray ul::-webkit-scrollbar {
+  display: none;
+}
+.cs-slide {
+  display: block;
+  padding: 6px 6px 0;
+  border-radius: 10px;
+  background: #ffffff;
+  box-shadow: inset 0 0 0 1px var(--sr-line);
+  color: var(--sr-ink);
+  text-decoration: none;
+}
+.cs-glass {
+  display: block;
+  overflow: hidden;
+  height: var(--glass);
+  border-radius: 6px 6px 0 0;
+  background: var(--sr-pale);
+}
+.cs-glass[data-kind="all"] img {
+  object-position: 72% 50%;
+}
+.cs-glass img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.cs-label {
+  display: block;
+  margin: 0 -6px;
+  padding: 9px 6px 10px 12px;
+  border-radius: 0 0 10px 10px;
+}
+.cs-label b,
+.cs-label small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cs-label b {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+.cs-label small {
+  color: var(--sr-muted);
+  font-size: 13.5px;
+  line-height: 1.35;
+}
+.cs-slide[aria-current] .cs-label {
+  background: var(--sr-ink);
+  color: #ffffff;
+}
+.cs-slide[aria-current] .cs-label small {
+  color: #c5cfd6;
+}
+.cs-slide[data-off] {
+  opacity: 0.4;
+}
+.cs-none {
+  padding: 40px 0 20px;
+  font-size: 19px;
+}
+
+/* ---- One year ------------------------------------------------------------------------------- */
+.cs-year {
+  margin-top: 44px;
+  scroll-margin-top: 92px;
+}
+.cs-year-head {
+  display: grid;
+  gap: 4px 24px;
+}
+.cs-year-head p {
+  margin-top: 2px;
+  color: var(--sr-muted);
+}
+.cs-grid {
+  display: grid;
+  gap: 14px;
+  margin-top: 18px;
+}
+.cs-grid > li {
+  display: grid;
+}
+.cs-card {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  overflow: hidden;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow:
+    0 0 0 1px rgb(18 17 23 / 0.08),
+    0 16px 32px -24px rgb(18 17 23 / 0.35);
+  color: var(--sr-ink);
+  text-decoration: none;
+}
+.cs-photo {
+  position: relative;
+  min-height: 128px;
+  background: var(--sr-night);
+}
+.cs-photo > :is(img, div) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* On a height that isn't a whole pixel the dark ground would show as a line under the picture. */
+.cs-photo > img {
+  height: calc(100% + 1px);
+}
+.cs-photo > div {
+  background: var(--sr-night) !important;
+}
+.cs-photo > div svg {
+  width: 34px;
+  color: #ffffff !important;
+}
+.cs-tag {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: calc(100% - 16px);
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: #ffffff;
+  color: var(--sr-ink);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.cs-tag i {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.cs-body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 14px 16px 6px;
+}
+.cs-body b {
+  margin-bottom: 4px;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+.cs-body small {
+  color: var(--sr-muted);
+  font-size: 14.5px;
+  line-height: 1.45;
+}
+.cs-foot {
+  margin-top: auto;
+  padding-top: 10px;
+}
+.cs-done {
+  display: block;
+}
+.cs-done small {
+  display: block;
+  margin-top: 6px;
+}
+.cs-go {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 8px;
+  min-height: 44px;
+  color: var(--sr-blue);
+  font-size: 16px;
+  font-weight: 700;
+}
+.cs-go em {
+  color: var(--sr-ink);
+  font-style: normal;
+  font-weight: 600;
+}
+.cs-go s {
+  color: var(--sr-muted);
+  font-weight: 400;
+}
+.cs-go svg {
+  margin-inline-start: auto;
+}
+.cs-card[data-closed] .cs-photo > :is(img, div) {
+  filter: grayscale(1);
+  opacity: 0.55;
+}
+.cs-card[data-closed] .cs-body {
+  padding-bottom: 16px;
+  color: var(--sr-muted);
+}
+
+/* ---- After the exam ------------------------------------------------------------------------- */
+.cs-recall {
+  display: grid;
+  gap: 20px;
+  margin-top: 64px;
+  padding: 26px 22px;
+  border-radius: 16px;
+  background: var(--sr-night);
+  color: #ffffff;
+}
+.cs-recall p {
+  max-width: 34em;
+  margin-top: 8px;
+  color: #c5cfd6;
+  font-size: 17px;
+}
+.cs-recall .sr-btn {
+  background: #ffffff;
+  color: var(--sr-ink);
+}
+
+/* ---- Before the courses are here ------------------------------------------------------------- */
+.cs-blank > div {
+  height: 96px;
+  border-radius: 16px;
+  background: var(--sr-pale);
+}
+.cs-blank > div + div {
+  height: 220px;
+  margin-top: 24px;
+}
+.cs-blank .cs-grid {
+  margin-top: 44px;
+}
+.cs-blank li {
+  height: 128px;
+  border-radius: 16px;
+  background: var(--sr-pale);
+}
+
+/* A visitor has no room yet: the same page under the site's own bar, as wide as that bar. */
+.cs-visitor .sr-main {
+  max-width: 1240px;
+  padding-top: 20px;
+}
+
+@media (width >= 640px) {
+  .cs-grid {
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 18px;
+  }
+  .cs-card {
+    grid-template-rows: auto 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cs-photo {
+    min-height: 0;
+    aspect-ratio: 16 / 10;
+  }
+  .cs-body {
+    padding: 16px 18px 8px;
+  }
+  .cs-blank li {
+    height: 300px;
+  }
+  .cs-year-head {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+  }
+  .cs-year-head .sr-tabs {
+    margin-top: 0;
+  }
+}
+@media (width >= 768px) {
+  .cs-head .sr-search {
+    width: 250px;
+  }
+  .cs-tray {
+    --glass: 190px;
+    margin-top: 30px;
+  }
+  .cs-tray ul {
+    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+    grid-auto-columns: auto;
+  }
+  .cs-year {
+    margin-top: 52px;
+  }
+  .cs-tray + .cs-year {
+    margin-top: 32px;
+  }
+  .cs-recall {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 40px;
+    align-items: center;
+    padding: 36px 34px;
+  }
+}
+@media (hover: hover) {
+  .cs-slide:is(a):not([aria-current]):hover .cs-label b {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .cs-card:is(a):hover b {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+  }
+}

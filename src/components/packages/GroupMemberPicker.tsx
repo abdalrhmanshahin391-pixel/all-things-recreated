@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { Search, X, UserPlus, Loader2 } from "lucide-react";
+import { Search, UserPlus, X } from "lucide-react";
+import { GROUP as c } from "@/components/packages/copy";
+import { Strip, type Place } from "@/components/packages/Strip";
 import { searchUsersForGroup } from "@/lib/packages.functions";
 
 export type GroupMember = { id: string; username: string; full_name: string; email: string };
@@ -59,40 +61,45 @@ export function GroupMemberPicker({
     onChange(value.filter((m) => m.id !== id));
   }
 
+  const full = value.length >= neededCount;
+  const places: Place[] = [
+    { kind: "tablet", words: c.you },
+    ...Array.from({ length: neededCount }, (_, i): Place => {
+      const m = value[i];
+      return m ? { kind: "tablet", words: initials(m) } : { kind: "blank" };
+    }),
+  ];
+
   return (
-    <div>
-      <div className="text-xs uppercase tracking-widest text-white/50 mb-2">
-        Group members · {value.length} / {neededCount} picked
-      </div>
+    <div className="pk-group">
+      <Strip places={places} columns={Math.min(places.length, 6)} />
 
-      {/* Picked chips */}
-      <div className="flex flex-wrap gap-2 mb-3">
-        {value.map((m) => (
-          <span
-            key={m.id}
-            className="inline-flex items-center gap-2 rounded-full bg-amber-400/10 ring-1 ring-amber-400/40 text-amber-200 pl-2.5 pr-1.5 py-1 text-xs"
-          >
-            <span className="font-semibold">{m.username}</span>
-            <span className="text-amber-300/70 truncate max-w-[180px]">{m.full_name}</span>
-            <button
-              type="button"
-              onClick={() => remove(m.id)}
-              className="w-5 h-5 rounded-full hover:bg-rose-500/30 flex items-center justify-center"
-              aria-label="Remove"
-            >
-              <X className="w-3 h-3" />
-            </button>
-          </span>
-        ))}
-        {value.length === 0 && (
-          <span className="text-xs text-white/40">No members picked yet.</span>
-        )}
-      </div>
+      {value.length > 0 && (
+        <ul className="pk-people">
+          {value.map((m) => (
+            <li key={m.id}>
+              <span>
+                <b>{m.full_name || m.username}</b>
+                <small>{m.username}</small>
+              </span>
+              <button
+                type="button"
+                className="pk-x"
+                onClick={() => remove(m.id)}
+                aria-label={c.remove(m.username)}
+              >
+                <X size={19} aria-hidden="true" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
 
-      {/* Search */}
-      <div className="relative">
-        <div className="flex items-center rounded-lg border border-white/15 bg-black/40 px-3 py-2 gap-2 focus-within:border-amber-400/60">
-          <Search className="w-4 h-4 text-white/40" />
+      {full ? (
+        <p className="pk-none">{c.full}</p>
+      ) : (
+        <label className="pk-find" aria-busy={loading}>
+          <Search size={20} aria-hidden="true" />
           <input
             type="text"
             value={query}
@@ -101,43 +108,36 @@ export function GroupMemberPicker({
               setOpen(true);
             }}
             onFocus={() => setOpen(true)}
-            placeholder={
-              value.length >= neededCount
-                ? "All members picked"
-                : "Search by username, email, or full name"
-            }
-            disabled={value.length >= neededCount}
-            className="flex-1 bg-transparent text-sm text-white placeholder-white/30 outline-none disabled:cursor-not-allowed"
+            placeholder={c.find}
+            aria-label={c.label}
           />
-          {loading && <Loader2 className="w-4 h-4 animate-spin text-white/40" />}
-        </div>
-        {open && results.length > 0 && (
-          <div className="absolute z-10 mt-1 left-0 right-0 rounded-lg border border-white/15 bg-zinc-900 shadow-2xl overflow-hidden max-h-72 overflow-y-auto">
-            {results.map((m) => (
-              <button
-                key={m.id}
-                type="button"
-                onClick={() => add(m)}
-                className="w-full flex items-center justify-between gap-3 px-3 py-2 text-left hover:bg-white/5"
-              >
-                <div className="min-w-0">
-                  <div className="text-sm font-semibold text-white truncate">
-                    {m.username}{" "}
-                    <span className="font-normal text-white/50">— {m.full_name}</span>
-                  </div>
-                  <div className="text-[11px] text-white/40 truncate">{m.email}</div>
-                </div>
-                <UserPlus className="w-4 h-4 text-amber-400 shrink-0" />
+        </label>
+      )}
+      {open && results.length > 0 && (
+        <ul className="pk-people">
+          {results.map((m) => (
+            <li key={m.id}>
+              <button type="button" onClick={() => add(m)}>
+                <span>
+                  <b>{m.full_name || m.username}</b>
+                  <small>
+                    {m.username}, {m.email}
+                  </small>
+                </span>
+                <UserPlus size={20} aria-hidden="true" />
               </button>
-            ))}
-          </div>
-        )}
-        {open && query.trim().length >= 2 && !loading && results.length === 0 && (
-          <div className="absolute z-10 mt-1 left-0 right-0 rounded-lg border border-white/15 bg-zinc-900 px-3 py-3 text-xs text-white/50">
-            No users matched.
-          </div>
-        )}
-      </div>
+            </li>
+          ))}
+        </ul>
+      )}
+      {open && query.trim().length >= 2 && !loading && results.length === 0 && (
+        <p className="pk-none">{c.none}</p>
+      )}
     </div>
   );
+}
+
+function initials(m: GroupMember) {
+  const words = (m.full_name || m.username).trim().split(/\s+/);
+  return (words[0]?.[0] ?? "") + (words.length > 1 ? (words[words.length - 1][0] ?? "") : "");
 }

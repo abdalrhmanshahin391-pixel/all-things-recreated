@@ -1,14 +1,9 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
-import { Eye, EyeOff, KeyRound } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import {
-  AuthShell,
-  FormField,
-  inputClass,
-  buttonClass,
-  ErrorBox,
-} from "@/components/AuthShell";
+import { AuthShell, ErrorBox, PasswordField } from "@/components/AuthShell";
+import { useSay } from "@/components/auth/copy";
 
 export const Route = createFileRoute("/reset-password")({
   head: () => ({
@@ -30,6 +25,7 @@ export const Route = createFileRoute("/reset-password")({
 
 function ResetPasswordPage() {
   const navigate = useNavigate();
+  const say = useSay();
   const [ready, setReady] = useState(false);
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
@@ -79,76 +75,53 @@ function ResetPasswordPage() {
 
   return (
     <AuthShell
-      eyebrow="new password"
-      title="set a new password"
-      subtitle="Pick a password you'll remember — you'll use it the next time you sign in."
+      screen="reset"
+      title={say(done ? "Password updated" : "Set a new password")}
+      subtitle={say(
+        done ? "Taking you to the sign-in page…" : "You will use it the next time you sign in.",
+      )}
       footer={
         <>
-          Changed your mind?{" "}
-          <Link to="/login" className="font-semibold hover:underline text-[var(--primary)]">
-            back to sign in
+          {!done && `${say("Changed your mind?")} `}
+          <Link to="/login" className="au-link">
+            {say("Back to sign in")}
           </Link>
         </>
       }
     >
-      {done ? (
-        <div className="rounded-2xl border-2 border-border bg-card p-5 text-center">
-          <h2 className="font-black text-foreground">Password updated</h2>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Taking you to the sign-in page…
-          </p>
-        </div>
-      ) : (
-        <form onSubmit={handleSubmit} className="space-y-5">
+      {!done && (
+        <form onSubmit={handleSubmit} className="au-form">
           {error && <ErrorBox message={error} />}
           {!ready && (
-            <p className="text-xs text-muted-foreground">
-              Open this page from the reset link in your email. If you got here another way, request
-              a new link on the{" "}
-              <Link to="/forgot-password" className="underline font-bold">
-                forgot password
-              </Link>{" "}
-              page.
+            <p className="au-text">
+              {say(
+                "Open this page from the reset link in your email. If you got here another way, ask for a new link.",
+              )}{" "}
+              <Link to="/forgot-password" className="au-link">
+                {say("Ask for a new link")}
+              </Link>
             </p>
           )}
-
-          <FormField label="new password">
-            <div className="relative">
-              <input
-                type={showPw ? "text" : "password"}
-                autoComplete="new-password"
-                className={inputClass + " pr-12"}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
-              />
-              <button
-                type="button"
-                onClick={() => setShowPw((v) => !v)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-                aria-label={showPw ? "Hide password" : "Show password"}
-              >
-                {showPw ? <EyeOff size={18} /> : <Eye size={18} />}
-              </button>
-            </div>
-          </FormField>
-
-          <FormField label="confirm new password">
-            <input
-              type={showPw ? "text" : "password"}
-              autoComplete="new-password"
-              className={inputClass}
-              value={confirm}
-              onChange={(e) => setConfirm(e.target.value)}
-              placeholder="••••••••"
-            />
-          </FormField>
-
-          <button type="submit" disabled={loading || !ready} className={buttonClass}>
-            <span className="inline-flex items-center justify-center gap-2">
-              <KeyRound size={16} />
-              {loading ? "Saving…" : "Save new password"}
-            </span>
+          <PasswordField
+            label={say("New password")}
+            autoComplete="new-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder={say("At least 6 characters")}
+            shown={showPw}
+            onToggle={() => setShowPw((v) => !v)}
+          />
+          <PasswordField
+            label={say("Confirm new password")}
+            autoComplete="new-password"
+            value={confirm}
+            onChange={(e) => setConfirm(e.target.value)}
+            placeholder={say("Re-enter your password")}
+            shown={showPw}
+          />
+          <button type="submit" disabled={loading || !ready} className="fp-btn">
+            {say(loading ? "Saving…" : "Save new password")}
+            {!loading && <ArrowRight size={18} strokeWidth={2.4} aria-hidden="true" />}
           </button>
         </form>
       )}

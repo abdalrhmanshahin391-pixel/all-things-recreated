@@ -1,0 +1,756 @@
+/*
+ * The base of the new pages (.fp): type, colours, spacing, buttons, the bar and the years' cards.
+ * What only the home page has is in home.css. Uzywa's colours: white, ink and one blue, used for the main button only. Inter, large and
+ * close. No patterns, labels over titles, icon tiles or gradients used as decoration.
+ */
+.fp {
+  --fp-ink: #121117;
+  --fp-muted: #47474a;
+  --fp-line: #e4e4e6;
+  --fp-blue: #2b6df0;
+  --fp-night: #0a151c; /* the dark of the water at dusk, under white words */
+  --fp-side: 20px;
+  --fp-font: "Inter", "Tajawal", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* The site's own tokens, so its bar follows the page. */
+  --background: #ffffff;
+  --foreground: var(--fp-ink);
+  --card: #ffffff;
+  --primary: var(--fp-ink);
+  --primary-foreground: #ffffff;
+  --muted: #f6f6f7;
+  --muted-foreground: var(--fp-muted);
+  --border: var(--fp-line);
+  --ring: var(--fp-blue);
+
+  background: #ffffff;
+  color: var(--fp-ink);
+  font-family: var(--fp-font);
+}
+.fp section {
+  content-visibility: visible;
+}
+.fp-wrap {
+  position: relative;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 var(--fp-side);
+}
+.fp :is(h1, h2) {
+  margin: 0;
+  color: inherit;
+  font-family: var(--fp-font);
+  font-weight: 600;
+  text-wrap: balance;
+}
+.fp h1 {
+  font-size: min(40px, 10.7vw);
+  line-height: 1.08;
+  letter-spacing: -0.04em;
+}
+.fp h2 {
+  font-size: 32px;
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+}
+.fp :is(h1, h2):lang(ar) {
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0;
+}
+.fp .fp-head > p {
+  max-width: 33em;
+  margin: 12px 0 0;
+  font-size: 18px;
+  line-height: 1.5;
+}
+.fp-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 8px 26px;
+  border-radius: 10px;
+  background: var(--fp-blue);
+  color: #ffffff;
+  font-size: 16.5px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.fp :is(a, button, summary):focus-visible {
+  outline: 3px solid var(--fp-blue);
+  outline-offset: 3px;
+}
+[dir="rtl"] .fp :is(.fp-btn, .fp-uni-go) svg {
+  transform: scaleX(-1);
+}
+
+/* ---- The mark and the bar: no strip, they stand on the photograph ------------------------------ */
+.fp-logo {
+  color: var(--fp-ink);
+  font-size: 22px;
+}
+.fp-bar {
+  position: relative;
+  z-index: 20;
+}
+.fp-bar-in {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  height: 68px;
+}
+.fp-bar-nav,
+.fp-bar-wide {
+  display: none;
+}
+.fp-bar-end {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.fp-bar-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  color: var(--fp-ink);
+  font-size: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+}
+.fp-bar-link[aria-disabled] {
+  opacity: 0.6;
+  cursor: default;
+}
+.fp-bar-menu {
+  display: grid;
+  align-content: center;
+  justify-items: end;
+  gap: 7px;
+  width: 44px;
+  height: 44px;
+  cursor: pointer;
+}
+.fp-bar-menu i {
+  width: 24px;
+  height: 2.5px;
+  border-radius: 2px;
+  background: var(--fp-ink);
+  transition: transform 0.2s;
+}
+.fp-bar[data-open] {
+  background: #ffffff;
+}
+.fp-bar[data-open] i:first-child {
+  transform: translateY(4.75px) rotate(45deg);
+}
+.fp-bar[data-open] i:last-child {
+  transform: translateY(-4.75px) rotate(-45deg);
+}
+.fp-menu {
+  display: grid;
+  padding-block: 4px 20px;
+}
+.fp-menu .fp-bar-link {
+  min-height: 52px;
+  font-size: 20px;
+}
+
+/* ---- 2. The universities --------------------------------------------------------------------- */
+.fp-sec {
+  padding-block: 72px;
+}
+.fp-sec + .fp-sec:not(.fp-pale) {
+  padding-top: 0;
+}
+.fp-pale {
+  background: #f6f6f7;
+}
+.fp-pale + .fp-sec:not(.fp-pale) {
+  padding-top: 72px;
+}
+.fp-head > p {
+  color: var(--fp-muted);
+}
+/* A card: the photograph above, what is inside below. */
+.fp-unis {
+  display: grid;
+  gap: 16px;
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.fp-uni {
+  display: block;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow:
+    0 0 0 1px rgb(18 17 23 / 0.08),
+    0 20px 40px -24px rgb(18 17 23 / 0.35);
+  color: var(--fp-ink);
+  text-decoration: none;
+}
+.fp-uni-photo {
+  position: relative;
+  display: block;
+  aspect-ratio: 1.1;
+  background: var(--fp-night);
+}
+.fp-uni-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.fp-uni-photo::after {
+  position: absolute;
+  inset: 55% 0 0;
+  background: linear-gradient(to bottom, rgb(10 21 28 / 0), rgb(10 21 28 / 0.85));
+  content: "";
+}
+.fp-uni-photo b {
+  position: absolute;
+  inset-inline: 22px;
+  bottom: 16px;
+  z-index: 1;
+  color: #ffffff;
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+.fp-uni-body {
+  display: block;
+  padding: 20px 22px 22px;
+}
+.fp-uni-name {
+  display: block;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+}
+.fp-uni-place {
+  display: block;
+  margin-top: 3px;
+  color: var(--fp-muted);
+  font-size: 16px;
+}
+.fp-uni-facts {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 18px;
+}
+.fp-uni-facts strong {
+  display: block;
+  width: max-content;
+  font-size: 27px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+}
+.fp-uni-facts small {
+  color: var(--fp-muted);
+  font-size: 15px;
+}
+.fp-uni-go {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 18px;
+  color: var(--fp-blue);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+/* The years: the same card, for the courses of one year. */
+.fp-years-head {
+  display: grid;
+  gap: 14px;
+}
+.fp-years-all {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
+  min-height: 44px;
+  color: var(--fp-ink);
+  font-size: 18px;
+  font-weight: 600;
+  text-decoration: none;
+}
+/* On a phone the cards are a row to swipe, and the next one shows at the edge. */
+.fp-years {
+  display: grid;
+  grid-auto-columns: min(78%, 320px);
+  grid-auto-flow: column;
+  gap: 14px;
+  margin: 14px calc(-1 * var(--fp-side)) 0;
+  padding: 4px var(--fp-side) 44px;
+  overflow-x: auto;
+  list-style: none;
+  scroll-padding-inline: var(--fp-side);
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.fp-years::-webkit-scrollbar {
+  display: none;
+}
+.fp-years > li {
+  scroll-snap-align: start;
+}
+.fp-years .fp-uni {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.fp-years .fp-uni-photo b {
+  font-size: 34px;
+}
+.fp-years .fp-uni-photo b:lang(ar) {
+  line-height: 1.2;
+  letter-spacing: 0;
+}
+.fp-years .fp-uni-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+.fp-years .fp-uni-facts {
+  justify-content: flex-start;
+  gap: 36px;
+  margin: 0 0 14px;
+}
+.fp-years .fp-uni-go {
+  margin-top: auto;
+  padding-top: 18px;
+}
+.fp-year-tags {
+  position: absolute;
+  inset: 16px 16px auto;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+}
+.fp-year-tags span {
+  padding: 6px 11px;
+  border-radius: 6px;
+  background: rgb(10 21 28 / 0.78);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.fp-year-tags [data-soon] {
+  background: var(--fp-blue);
+}
+.fp-year-list {
+  color: var(--fp-muted);
+  font-size: 16px;
+  line-height: 1.5;
+}
+/* English names in an Arabic line: each stays in one piece, or its halves read as two courses. */
+[dir="rtl"] .fp-year-list > span {
+  display: inline-block;
+  max-width: 100%;
+}
+.fp-years-last a {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 22px;
+  border-radius: 16px;
+  background: var(--fp-night);
+  color: #ffffff;
+  font-size: 18px;
+  line-height: 1.4;
+  text-decoration: none;
+}
+.fp-years-last strong {
+  align-self: flex-start;
+  font-size: 72px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.05em;
+}
+.fp-years-last .fp-uni-go {
+  color: #ffffff;
+}
+[dir="rtl"] .fp .fp-years-all svg {
+  transform: scaleX(-1);
+}
+.fp-totals {
+  display: grid;
+  gap: 24px;
+  margin: 0;
+  padding: 32px 0 0;
+  border-top: 1px solid var(--fp-line);
+  list-style: none;
+}
+.fp-totals strong {
+  display: block;
+  width: max-content;
+  font-size: 46px;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.045em;
+}
+.fp-totals i {
+  color: var(--fp-blue);
+  font-style: normal;
+}
+.fp-totals span {
+  display: block;
+  margin-top: 6px;
+  color: var(--fp-muted);
+  font-size: 17px;
+  line-height: 1.4;
+}
+
+/* ---- 3. The dark ground, and the question (off the page for now, see QuestionBank.tsx) ------------------------------------------------------------ */
+.fp-night {
+  padding: 72px 0;
+  background: var(--fp-night);
+  color: #ffffff;
+}
+.fp-night .fp-head > p {
+  color: #c5cfd6;
+}
+/* The question looks as it does in a session on the site. */
+.fp-q {
+  color: var(--fp-ink);
+  margin-top: 24px;
+  padding: 18px 16px 16px;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow:
+    0 0 0 1px rgb(18 17 23 / 0.08),
+    0 24px 48px -24px rgb(10 21 28 / 0.6);
+  text-align: left;
+}
+.fp-q-top {
+  margin: 0 0 8px;
+  color: var(--fp-muted);
+  font-size: 15px;
+  font-weight: 500;
+}
+.fp-q-stem {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: -0.015em;
+}
+.fp-q-options {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+}
+.fp-q-options button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 8px 12px;
+  border: 1px solid var(--fp-line);
+  border-radius: 12px;
+  background: #ffffff;
+  color: var(--fp-ink);
+  font-size: 16px;
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+}
+.fp-q-options button:disabled {
+  cursor: default;
+}
+.fp-q-options span {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #f1f1f3;
+  font-size: 14px;
+  font-weight: 700;
+}
+.fp-q-options [data-state="picked"] {
+  border-color: var(--fp-ink);
+  box-shadow: inset 0 0 0 1px var(--fp-ink);
+}
+.fp-q-options [data-state="picked"] span {
+  background: var(--fp-ink);
+  color: #ffffff;
+}
+.fp-q-options [data-state="right"] {
+  border-color: #047857;
+  background: #ecfdf5;
+}
+.fp-q-options [data-state="right"] span {
+  background: #047857;
+  color: #ffffff;
+}
+.fp-q-options [data-state="wrong"] {
+  border-color: #be123c;
+  background: #fff1f2;
+}
+.fp-q-options [data-state="wrong"] span {
+  background: #be123c;
+  color: #ffffff;
+}
+.fp-q-why {
+  margin: 14px 0 0;
+  font-size: 16px;
+  line-height: 1.5;
+}
+.fp-q-submit {
+  width: 100%;
+  min-height: 52px;
+  margin-top: 14px;
+  border-radius: 10px;
+  background: var(--fp-ink);
+  color: #ffffff;
+  font-size: 16.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.fp-q-submit:disabled {
+  color: rgb(255 255 255 / 0.6);
+  cursor: default;
+}
+
+/* ---- 5. Questions people ask, and the last word ------------------------------------------------------- */
+.fp-faq details {
+  border-top: 1px solid var(--fp-line);
+}
+.fp-faq details:last-child {
+  border-bottom: 1px solid var(--fp-line);
+}
+.fp-faq summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 0;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+  list-style: none;
+  cursor: pointer;
+}
+.fp-faq summary:lang(ar) {
+  letter-spacing: 0;
+}
+.fp-faq summary::-webkit-details-marker {
+  display: none;
+}
+.fp-faq summary svg {
+  flex: none;
+  transition: transform 0.2s;
+}
+.fp-faq [open] summary svg {
+  transform: rotate(45deg);
+}
+.fp-faq details p {
+  max-width: 36em;
+  margin: 0;
+  padding-bottom: 20px;
+  color: var(--fp-muted);
+  font-size: 17px;
+  line-height: 1.55;
+}
+.fp-two {
+  display: grid;
+  gap: 24px;
+}
+.fp-two > .fp-q {
+  margin-top: 4px;
+}
+.fp-end .fp-btn {
+  margin-top: 24px;
+}
+/* The Aqua girl on the edge of the night: her shoes are 3.4% above the end of her picture. */
+.fp-end:has(.fp-end-girl) {
+  position: relative;
+  padding-bottom: 0;
+}
+.fp-end-girl {
+  --h: 290px;
+  display: block;
+  width: auto;
+  height: var(--h);
+  margin: 12px auto calc(var(--h) * -0.034);
+}
+
+@media (width >= 640px) {
+  .fp-btn {
+    width: max-content;
+  }
+}
+@media (width >= 768px) {
+  .fp {
+    --fp-side: 36px;
+  }
+  .fp h1 {
+    font-size: 54px;
+  }
+  .fp h2 {
+    font-size: 38px;
+  }
+  .fp-logo {
+    font-size: 25px;
+  }
+  .fp-bar-in {
+    height: 84px;
+  }
+  .fp-unis {
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  }
+  .fp-years-head {
+    grid-template-columns: 1fr auto;
+    align-items: end;
+  }
+  .fp-years {
+    grid-template-columns: 1fr 1fr;
+    grid-auto-flow: row;
+    gap: 24px;
+    margin: 40px 0 0;
+    padding: 0 0 72px;
+    overflow: visible;
+  }
+  .fp-totals {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0;
+    padding-top: 36px;
+  }
+  .fp-totals li {
+    padding-inline: 24px;
+    border-inline-start: 1px solid var(--fp-line);
+  }
+  /* One university alone: the words on one side, its card on the other. */
+  .fp-one {
+    display: grid;
+    grid-template-columns: 1fr minmax(0, 360px);
+    gap: 48px;
+    align-items: center;
+  }
+  .fp-one .fp-unis {
+    grid-template-columns: 1fr;
+    margin-top: 0;
+  }
+}
+@media (width >= 1024px) {
+  .fp h1 {
+    font-size: 62px;
+  }
+  .fp h2 {
+    font-size: 46px;
+  }
+  .fp-bar-nav {
+    display: flex;
+    flex: 1;
+    gap: 28px;
+    margin-inline-start: 20px;
+  }
+  .fp-bar-wide {
+    display: block;
+  }
+  .fp-bar-end {
+    gap: 28px;
+  }
+  .fp-bar-menu {
+    display: none;
+  }
+  .fp-sec,
+  .fp-pale + .fp-sec:not(.fp-pale) {
+    padding-block: 112px;
+  }
+  .fp-sec + .fp-sec:not(.fp-pale) {
+    padding-top: 0;
+  }
+  .fp-pale + .fp-sec:not(.fp-pale) {
+    padding-top: 112px;
+  }
+  .fp-night {
+    padding: 112px 0;
+  }
+  .fp-years {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  /* A full last line needs nothing to close it; the link over the cards says the same. */
+  .fp-years-last:nth-child(4n + 1) {
+    display: none;
+  }
+  .fp-years-head h2 {
+    font-size: 54px;
+    line-height: 1.1;
+  }
+  .fp-years .fp-uni-photo b {
+    font-size: 32px;
+  }
+  .fp-years .fp-uni-photo b:lang(ar) {
+    font-size: 28px;
+  }
+  .fp-totals strong {
+    font-size: 60px;
+  }
+  .fp-one {
+    grid-template-columns: 1fr 380px;
+    gap: 72px;
+  }
+  .fp-one h2 {
+    max-width: 8em;
+    font-size: 62px;
+    line-height: 1.08;
+    letter-spacing: -0.04em;
+  }
+  .fp-one h2:lang(ar) {
+    line-height: 1.3;
+    letter-spacing: 0;
+  }
+  .fp-one .fp-head > p {
+    margin-top: 18px;
+    font-size: 20px;
+  }
+  .fp-two {
+    grid-template-columns: 5fr 7fr;
+    gap: 72px;
+    align-items: start;
+  }
+  .fp-q {
+    padding: 28px 28px 26px;
+  }
+  .fp-end:has(.fp-end-girl) {
+    padding-bottom: 112px;
+  }
+  .fp-end-girl {
+    --h: 400px;
+    position: absolute;
+    bottom: 0;
+    inset-inline-end: max(24px, calc((100% - 1240px) / 2 + 24px));
+    margin-top: 0;
+  }
+  .fp-end h2 {
+    max-width: 12em;
+    font-size: 62px;
+    line-height: 1.08;
+    letter-spacing: -0.04em;
+  }
+  .fp-end h2:lang(ar) {
+    letter-spacing: 0;
+    line-height: 1.3;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fp :is(svg, i) {
+    transition: none;
+  }
+}

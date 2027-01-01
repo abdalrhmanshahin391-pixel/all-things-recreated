@@ -1,10 +1,11 @@
 import { Outlet, createFileRoute } from "@tanstack/react-router";
 import { SignedOutNotice } from "@/components/committee/SignedOutNotice";
+import { CommitteeShell } from "@/components/committee/parts";
 import { useAuth } from "@/hooks/useAuth";
 
 function YearGate() {
   const { user, loading } = useAuth();
-  if (loading) return <div className="min-h-screen bg-muted/40" />;
+  if (loading) return <CommitteeShell>{null}</CommitteeShell>;
   if (!user) return <SignedOutNotice />;
   return <Outlet />;
 }

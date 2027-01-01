@@ -1,16 +1,11 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
-import { ArrowRight, BadgeCheck, LogOut } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { refreshAuthProfile } from "@/lib/auth-store";
-import {
-  AuthShell,
-  FormField,
-  inputClass,
-  buttonClass,
-  ErrorBox,
-} from "@/components/AuthShell";
+import { AuthShell, ErrorBox, Field } from "@/components/AuthShell";
+import { useSay } from "@/components/auth/copy";
 
 export const Route = createFileRoute("/welcome")({
   ssr: false,
@@ -19,7 +14,8 @@ export const Route = createFileRoute("/welcome")({
       { title: "Finish your profile — AquaQBank academy" },
       {
         name: "description",
-        content: "Add your name, username and phone number to finish setting up your AquaQBank academy account.",
+        content:
+          "Add your name, username and phone number to finish setting up your AquaQBank academy account.",
       },
       { name: "robots", content: "noindex" },
     ],
@@ -48,6 +44,7 @@ const schema = z.object({
 });
 
 function WelcomePage() {
+  const say = useSay();
   const navigate = useNavigate();
   const { next } = Route.useSearch();
   const [form, setForm] = useState({ full_name: "", username: "", phone: "" });
@@ -166,9 +163,9 @@ function WelcomePage() {
 
   return (
     <AuthShell
-      eyebrow="one last step"
-      title="let's set up your profile."
-      subtitle="Tell us who you are so your courses, notes and certificates carry the right name."
+      screen="welcome"
+      title={say("Finish your profile")}
+      subtitle={email ? `${say("Signed in as")} ${email}` : " "}
       footer={
         <button
           type="button"
@@ -176,78 +173,49 @@ function WelcomePage() {
             await supabase.auth.signOut();
             window.location.replace("/login");
           }}
-          className="inline-flex items-center gap-2 text-xs font-bold text-muted-foreground hover:text-foreground underline"
+          className="au-link"
         >
-          <LogOut size={14} />
-          sign out
+          {say("Sign out")}
         </button>
       }
     >
       {!ready ? (
-        <div className="space-y-4">
-          <div className="h-12 rounded-2xl bg-muted/50 animate-pulse" />
-          <div className="h-12 rounded-2xl bg-muted/50 animate-pulse" />
-          <div className="h-12 rounded-2xl bg-muted/50 animate-pulse" />
+        <div className="au-form animate-pulse">
+          <div className="au-wait" />
+          <div className="au-wait" />
+          <div className="au-wait" />
         </div>
       ) : (
-        <form onSubmit={handleSubmit} className="space-y-5">
+        <form onSubmit={handleSubmit} className="au-form">
           {error && <ErrorBox message={error} />}
-
-          {email && (
-            <div className="mb-5 flex items-center gap-3 rounded-2xl border-2 border-border bg-card px-4 py-3">
-              <span
-                className="grid h-9 w-9 place-items-center rounded-xl"
-                style={{ background: "var(--primary-soft)", color: "var(--primary)" }}
-              >
-                <BadgeCheck size={18} />
-              </span>
-              <div className="min-w-0">
-                <p className="text-[10px] font-black uppercase tracking-[0.18em] text-muted-foreground">
-                  signed in as
-                </p>
-                <p className="truncate text-sm font-bold text-foreground">{email}</p>
-              </div>
-            </div>
-          )}
-
-          <FormField label="full name" required>
-            <input
-              type="text"
-              autoComplete="name"
-              className={inputClass}
-              value={form.full_name}
-              onChange={(e) => update("full_name", e.target.value)}
-              placeholder="Your full name"
-            />
-          </FormField>
-
-          <FormField label="username" required>
-            <input
-              type="text"
-              autoComplete="username"
-              className={inputClass}
-              value={form.username}
-              onChange={(e) => update("username", e.target.value)}
-              placeholder="Choose a username"
-            />
-          </FormField>
-
-          <FormField label="phone number" required>
-            <input
-              type="tel"
-              autoComplete="tel"
-              className={inputClass}
-              value={form.phone}
-              onChange={(e) => update("phone", e.target.value)}
-              placeholder="07XXXXXXXX"
-            />
-          </FormField>
-
-          <button type="submit" disabled={saving} className={buttonClass}>
-            <span className="inline-flex items-center justify-center gap-2">
-              {saving ? "Saving…" : "Continue"}
-              <ArrowRight size={16} />
-            </span>
+          <Field
+            label={say("Full name")}
+            type="text"
+            autoComplete="name"
+            value={form.full_name}
+            onChange={(e) => update("full_name", e.target.value)}
+            placeholder={say("Your full name")}
+          />
+          <Field
+            label={say("Username")}
+            type="text"
+            autoComplete="username"
+            value={form.username}
+            onChange={(e) => update("username", e.target.value)}
+            placeholder={say("Choose a username")}
+          />
+          <Field
+            label={say("Phone number")}
+            type="tel"
+            dir="ltr"
+            autoComplete="tel"
+            value={form.phone}
+            onChange={(e) => update("phone", e.target.value)}
+            placeholder="07XXXXXXXX"
+          />
+          <button type="submit" disabled={saving} className="fp-btn">
+            {say(saving ? "Saving…" : "Continue")}
+            {!saving && <ArrowRight size={18} strokeWidth={2.4} aria-hidden="true" />}
           </button>
         </form>
       )}

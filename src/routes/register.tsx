@@ -1,17 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { Eye, EyeOff, MailCheck, UserPlus } from "lucide-react";
+import { ArrowRight, MailCheck } from "lucide-react";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
-import {
-  AuthShell,
-  FormField,
-  inputClass,
-  buttonClass,
-  ErrorBox,
-} from "@/components/AuthShell";
+import { AuthShell, ErrorBox, Field, PasswordField } from "@/components/AuthShell";
+import { useSay } from "@/components/auth/copy";
 import { GoogleButton, AuthDivider } from "@/components/auth/GoogleButton";
+import { useLang } from "@/components/LanguageProvider";
 
 export const Route = createFileRoute("/register")({
   head: () => ({
@@ -39,10 +35,7 @@ const schema = z
       .max(20)
       .optional()
       .or(z.literal(""))
-      .refine(
-        (v) => !v || /^[0-9+\-\s()]{6,20}$/.test(v),
-        "Please enter a valid phone number.",
-      ),
+      .refine((v) => !v || /^[0-9+\-\s()]{6,20}$/.test(v), "Please enter a valid phone number."),
     password: z.string().min(6, "Password must be at least 6 characters.").max(72),
     confirm: z.string(),
   })
@@ -53,6 +46,9 @@ const schema = z
 
 function RegisterPage() {
   const { t } = useTranslation();
+  const { lang } = useLang();
+  const say = useSay();
+  const ar = lang === "ar";
   const [form, setForm] = useState({
     full_name: "",
     username: "",
@@ -66,7 +62,6 @@ function RegisterPage() {
   const [showPw, setShowPw] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-
 
   function update<K extends keyof typeof form>(key: K, value: string) {
     setForm((f) => ({ ...f, [key]: value }));
@@ -154,35 +149,36 @@ function RegisterPage() {
   if (sentTo) {
     return (
       <AuthShell
-        eyebrow={t("cms.register.eyebrow")}
-        title="Check your inbox"
-        subtitle="One last step before you can sign in."
+        screen="register"
+        title={say("Check your inbox")}
+        subtitle={say("One last step before you can sign in.")}
         footer={
           <>
-            Already verified?{" "}
-            <Link to="/login" className="text-primary font-semibold hover:underline">
-              Sign in
+            {say("Already verified?")}{" "}
+            <Link to="/login" className="au-link">
+              {say("Sign in")}
             </Link>
           </>
         }
       >
-        <div className="space-y-4 text-center">
-          <span className="mx-auto grid place-items-center h-14 w-14 rounded-2xl bg-primary text-primary-foreground">
-            <MailCheck size={26} />
-          </span>
-          <p className="text-sm font-bold text-foreground">
-            We sent a verification link to <span className="underline">{sentTo}</span>
+        <div className="au-done">
+          <MailCheck size={40} strokeWidth={1.8} aria-hidden="true" />
+          <p className="au-text">
+            {say("We sent a verification link to")} <b dir="ltr">{sentTo}</b>
           </p>
-          <p className="text-sm text-muted-foreground">
-            Open that email and click the link to activate your account. You won't be able to sign
-            in until your email is verified.
+          <p className="au-text">
+            {say(
+              "Open that email and click the link to activate your account. You won't be able to sign in until your email is verified.",
+            )}
           </p>
-          <p className="rounded-xl border-2 border-border bg-muted/40 px-4 py-3 text-sm font-bold text-foreground">
-            Please check your spam / junk folder — the verification email often lands there. Mark it
-            as “Not spam” so future emails reach your inbox.
+          <p className="au-text">
+            {say(
+              "Please check your spam / junk folder — the verification email often lands there. Mark it as “Not spam” so future emails reach your inbox.",
+            )}
           </p>
-          <Link to="/login" className={buttonClass + " block text-center"}>
-            Go to sign in
+          <Link to="/login" className="fp-btn">
+            {say("Go to sign in")}
+            <ArrowRight size={18} strokeWidth={2.4} aria-hidden="true" />
           </Link>
         </div>
       </AuthShell>
@@ -191,13 +187,14 @@ function RegisterPage() {
 
   return (
     <AuthShell
-      eyebrow={t("cms.register.eyebrow")}
+      screen="register"
+      wide
       title={t("cms.register.title")}
       subtitle={t("cms.register.subtitle")}
       footer={
         <>
           {t("cms.register.footerText")}{" "}
-          <Link to="/login" className="text-primary font-semibold hover:underline">
+          <Link to="/login" className="au-link">
             {t("cms.register.footerLink")}
           </Link>
         </>
@@ -206,124 +203,103 @@ function RegisterPage() {
       {error && <ErrorBox message={error} />}
 
       <GoogleButton label="Sign up with Google" onError={setError} />
-      <AuthDivider label="or sign up with email" />
+      <AuthDivider />
 
-      <form onSubmit={handleSubmit} className="space-y-5">
-        <FormField label={t("cms.register.fullName")} required>
+      <form onSubmit={handleSubmit} className="au-form">
+        <Field
+          half
+          label={t("cms.register.fullName")}
+          type="text"
+          autoComplete="name"
+          value={form.full_name}
+          onChange={(e) => update("full_name", e.target.value)}
+          placeholder={say("Your full name")}
+        />
+        <Field
+          half
+          label={t("cms.register.username")}
+          type="text"
+          autoComplete="username"
+          value={form.username}
+          onChange={(e) => update("username", e.target.value)}
+          placeholder={say("Choose a username")}
+        />
+        <Field
+          half
+          label={t("cms.register.email")}
+          type="email"
+          dir="ltr"
+          autoComplete="email"
+          value={form.email}
+          onChange={(e) => update("email", e.target.value)}
+          placeholder="you@example.com"
+        />
+        <Field
+          half
+          label={t("cms.register.phone")}
+          aside={<span className="au-optional">{say("optional")}</span>}
+          type="tel"
+          dir="ltr"
+          autoComplete="tel"
+          value={form.phone}
+          onChange={(e) => update("phone", e.target.value)}
+          placeholder="07XXXXXXXX"
+        />
+        <PasswordField
+          half
+          label={t("cms.register.password")}
+          autoComplete="new-password"
+          value={form.password}
+          onChange={(e) => update("password", e.target.value)}
+          placeholder={say("At least 6 characters")}
+          shown={showPw}
+          onToggle={() => setShowPw((v) => !v)}
+        />
+        <PasswordField
+          half
+          label={t("cms.register.confirm")}
+          autoComplete="new-password"
+          value={form.confirm}
+          onChange={(e) => update("confirm", e.target.value)}
+          placeholder={say("Re-enter your password")}
+          shown={showPw}
+        />
+
+        <label className="au-check">
           <input
-            type="text"
-            autoComplete="name"
-            className={inputClass}
-            value={form.full_name}
-            onChange={(e) => update("full_name", e.target.value)}
-            placeholder="Your full name"
+            type="checkbox"
+            checked={accepted}
+            onChange={(e) => setAccepted(e.target.checked)}
           />
-        </FormField>
-
-        <FormField label={t("cms.register.username")} required>
-          <input
-            type="text"
-            autoComplete="username"
-            className={inputClass}
-            value={form.username}
-            onChange={(e) => update("username", e.target.value)}
-            placeholder="Choose a username"
-          />
-        </FormField>
-
-        <FormField label={t("cms.register.email")} required>
-          <input
-            type="email"
-            autoComplete="email"
-            className={inputClass}
-            value={form.email}
-            onChange={(e) => update("email", e.target.value)}
-            placeholder="your.email@example.com"
-          />
-        </FormField>
-
-        <FormField label={t("cms.register.phone")}>
-          <input
-            type="tel"
-            autoComplete="tel"
-            className={inputClass}
-            value={form.phone}
-            onChange={(e) => update("phone", e.target.value)}
-            placeholder="07XXXXXXXX"
-          />
-        </FormField>
-
-        <FormField label={t("cms.register.password")} required>
-          <div className="relative">
-            <input
-              type={showPw ? "text" : "password"}
-              autoComplete="new-password"
-              className={inputClass + " pr-12"}
-              value={form.password}
-              onChange={(e) => update("password", e.target.value)}
-              placeholder="At least 6 characters"
-            />
-            <button
-              type="button"
-              onClick={() => setShowPw((v) => !v)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
-              aria-label={showPw ? "Hide password" : "Show password"}
-            >
-              {showPw ? <EyeOff size={18} /> : <Eye size={18} />}
-            </button>
-          </div>
-        </FormField>
-
-        <FormField label={t("cms.register.confirm")} required>
-          <input
-            type={showPw ? "text" : "password"}
-            autoComplete="new-password"
-            className={inputClass}
-            value={form.confirm}
-            onChange={(e) => update("confirm", e.target.value)}
-            placeholder="Re-enter your password"
-          />
-        </FormField>
-
-        <div className="rounded-xl border-2 border-border bg-muted/40 p-3">
-          <label className="flex items-start gap-2 text-xs font-bold text-foreground cursor-pointer select-none">
-            <input
-              type="checkbox"
-              checked={accepted}
-              onChange={(e) => setAccepted(e.target.checked)}
-              className="mt-0.5 h-4 w-4 shrink-0 rounded border-2 border-border accent-[var(--primary)]"
-            />
-            <span>
-              I have read and accept the{" "}
-              <Link to="/terms" target="_blank" className="font-black underline">
-                Terms of Service
-              </Link>
-              ,{" "}
-              <Link to="/privacy" target="_blank" className="font-black underline">
-                Privacy Policy
-              </Link>{" "}
-              and{" "}
-              <Link to="/refund-policy" target="_blank" className="font-black underline">
-                Refund Policy
-              </Link>
-              .
-            </span>
-          </label>
-          <p className="mt-2 ps-6 text-[11px] leading-relaxed text-muted-foreground">
-            AquaQBank sells online access to solved university archive exam questions with written
-            explanations — digital content only, no physical goods. Access is sold per academic year
-            or per semester depending on the course. Orders are processed by Paddle.com, our
-            reseller and Merchant of Record, which will appear on your statement. Content is
-            unlocked immediately, so purchases are non-refundable once accessed, except in the cases
-            listed in the Refund Policy. Accounts are personal and must not be shared.
-          </p>
-        </div>
-
-        <button type="submit" disabled={loading || !accepted} className={buttonClass}>
-          <span className="inline-flex items-center justify-center gap-2">
-            <UserPlus size={16} />
-            {loading ? t("cms.register.submitting") : t("cms.register.submit")}
+          <span>
+            {ar ? "قرأت وأوافق على " : "I have read and accept the "}
+            <Link to="/terms" target="_blank">
+              {ar ? "شروط الخدمة" : "Terms of Service"}
+            </Link>
+            {ar ? " و" : ", "}
+            <Link to="/privacy" target="_blank">
+              {ar ? "سياسة الخصوصية" : "Privacy Policy"}
+            </Link>
+            {ar ? " و" : " and "}
+            <Link to="/refund-policy" target="_blank">
+              {ar ? "سياسة الاسترداد" : "Refund Policy"}
+            </Link>
+            .
           </span>
+        </label>
+        {/* A legal notice: its wording is the team's, so it is not translated here. */}
+        <p className="au-small" lang="en" dir="ltr">
+          AquaQBank sells online access to solved university archive exam questions with written
+          explanations — digital content only, no physical goods. Access is sold per academic year
+          or per semester depending on the course. Orders are processed by Paddle.com, our reseller
+          and Merchant of Record, which will appear on your statement. Content is unlocked
+          immediately, so purchases are non-refundable once accessed, except in the cases listed in
+          the Refund Policy. Accounts are personal and must not be shared.
+        </p>
+
+        <button type="submit" disabled={loading || !accepted} className="fp-btn">
+          {loading ? t("cms.register.submitting") : t("cms.register.submit")}
+          {!loading && <ArrowRight size={18} strokeWidth={2.4} aria-hidden="true" />}
         </button>
       </form>
     </AuthShell>

@@ -1,0 +1,270 @@
+/* About us (.ab), on top of the home page's own rules (front.css): its type, colours and spacing. */
+.ab .ab-text {
+  max-width: 33em;
+  margin: 16px 0 0;
+  color: var(--fp-muted);
+  font-size: 18px;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+/* 1. Who we are, beside a question on its way to the student */
+.ab-open {
+  display: grid;
+  gap: 40px;
+  padding-block: 20px 64px;
+}
+.ab-kicker {
+  margin: 0 0 12px;
+  font-size: 17px;
+  font-weight: 600;
+}
+.ab-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px 28px;
+  margin-top: 26px;
+}
+.ab-more {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  color: var(--fp-ink);
+  font-size: 16.5px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
+}
+.ab-sheet {
+  width: 100%;
+  max-width: 560px;
+  height: auto;
+  margin-inline: auto;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow:
+    0 0 0 1px rgb(18 17 23 / 0.08),
+    0 28px 56px -28px rgb(18 17 23 / 0.35);
+}
+
+/* 2. Why */
+.ab-story {
+  padding-block: 72px;
+  scroll-margin-top: 64px;
+}
+.ab-story .ab-text:first-child {
+  margin-top: 0;
+}
+.ab-room {
+  padding-block: 72px;
+}
+
+/* The Aqua girl stands on the card: her shoes are 3.4% above the end of her picture. */
+.ab-room:has(.ab-girl) {
+  padding-top: 24px;
+}
+.ab-girl {
+  --h: 200px;
+  display: block;
+  width: auto;
+  height: var(--h);
+  margin-block: 0 calc(var(--h) * -0.034);
+  margin-inline: auto 4px;
+}
+
+/* 3. Where it began: the university's card from the home page, grown to the width of the page */
+.ab-card {
+  display: grid;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--fp-night);
+  color: #ffffff;
+}
+.ab-card-words {
+  padding: 36px 22px 28px;
+}
+.ab .ab-card .ab-text {
+  color: #c5cfd6;
+}
+.ab-card img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1.15;
+  object-fit: cover;
+}
+.ab-facts {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 28px 0 0;
+  padding: 0;
+  color: #c5cfd6;
+  font-size: 16px;
+  list-style: none;
+}
+.ab-facts strong {
+  display: block;
+  color: #ffffff;
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.04em;
+}
+[dir="rtl"] .ab-facts strong {
+  text-align: right;
+}
+.ab .ab-card .fp-uni-go {
+  min-height: 44px;
+  color: #ffffff;
+  text-decoration: none;
+}
+.ab .ab-card a:focus-visible {
+  outline-color: #ffffff;
+}
+
+/* 4. The patient: words in the evening sky, a city of lit windows under them */
+.ab-patient {
+  position: relative;
+  display: flex;
+  min-height: 178vw;
+  background: #b9c3dc;
+}
+.ab-patient > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 24% 100%;
+}
+.ab-patient > .fp-wrap {
+  width: 100%;
+  padding-top: 56px;
+}
+.ab .ab-patient .ab-text {
+  color: var(--fp-ink);
+}
+.ab-points {
+  display: grid;
+  padding-block: 20px 72px;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+  list-style: none;
+}
+.ab-points:lang(ar) {
+  letter-spacing: 0;
+}
+.ab-points li {
+  padding-block: 16px;
+}
+.ab-points li + li {
+  border-top: 1px solid var(--fp-line);
+}
+
+@media (width >= 640px) {
+  .ab-actions {
+    flex-direction: row;
+    align-items: center;
+  }
+  .ab-patient {
+    min-height: 110vw;
+  }
+}
+@media (width >= 768px) {
+  .ab-card {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  }
+  .ab-card-words {
+    padding: 48px 40px;
+  }
+  .ab-card img {
+    height: 100%;
+    aspect-ratio: auto;
+  }
+  .ab-facts {
+    justify-content: flex-start;
+    gap: 32px;
+  }
+  .ab-points {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 36px;
+    padding-block: 40px 56px;
+  }
+  .ab-points li + li {
+    border: 0;
+  }
+}
+@media (width >= 1024px) {
+  .ab .ab-text {
+    font-size: 20px;
+  }
+  .ab-open {
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+    gap: 72px;
+    align-items: center;
+    padding-block: 32px 104px;
+  }
+  .ab-kicker {
+    margin-bottom: 18px;
+  }
+  .ab .ab-open .ab-text {
+    margin-top: 24px;
+  }
+  .ab-actions {
+    margin-top: 34px;
+  }
+  .ab-story,
+  .ab-room {
+    padding-block: 112px;
+  }
+  .ab-room:has(.ab-girl) {
+    padding-top: 40px;
+  }
+  .ab-girl {
+    --h: 250px;
+    margin-inline-end: 56px;
+  }
+  .ab-card-words {
+    padding: 72px 56px;
+  }
+  .ab-facts {
+    gap: 40px;
+    margin-top: 40px;
+  }
+  .ab-facts strong {
+    font-size: 44px;
+  }
+  .ab .ab-card .fp-uni-go {
+    margin-top: 32px;
+  }
+  .ab-patient {
+    min-height: min(76vw, 1080px);
+  }
+  .ab-patient > img {
+    object-position: 50% 100%;
+  }
+  .ab-patient > .fp-wrap {
+    padding-top: 88px;
+  }
+  .ab-patient h2 {
+    max-width: 10em;
+    font-size: 62px;
+    line-height: 1.08;
+    letter-spacing: -0.04em;
+  }
+  .ab-patient h2:lang(ar) {
+    line-height: 1.3;
+    letter-spacing: 0;
+  }
+  .ab .fp-end h2 {
+    max-width: 10em;
+  }
+  .ab-points {
+    padding-block: 56px 72px;
+    font-size: 23px;
+  }
+}

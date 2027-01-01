@@ -1,0 +1,349 @@
+/*
+ * The home page's own parts (.hp), on top of front.css, started again on 31 Dec 2026.
+ * It opens on a night of studying above a city; under it the page is white paper and ink, and the one
+ * blue is for the main button.
+ */
+
+/* ---- 1. The night: the photograph, the words, the X-ray, the two universities ------------------------ */
+.hp-open {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--fp-night);
+  color: #ffffff;
+}
+.hp-open > picture > img {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 30% 100%;
+}
+/* The night comes in from the side of the words and from below, and leaves the window clear. */
+.hp-open::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(0deg, rgb(10 21 28 / 0.88), rgb(10 21 28 / 0.46) 32%, rgb(10 21 28 / 0) 56%),
+    linear-gradient(180deg, rgb(10 21 28 / 0.52), rgb(10 21 28 / 0.32) 42%, rgb(10 21 28 / 0) 60%);
+  content: "";
+}
+.hp-open .fp-bar-in > a {
+  display: flex;
+}
+/* The bar of the visitors stands on it, in white. Its open menu is white paper. */
+.hp-open .fp-bar:not([data-open]) :is(.fp-logo, .fp-bar-link) {
+  color: #ffffff;
+}
+.hp-open .fp-bar:not([data-open]) .fp-bar-menu i {
+  background: #ffffff;
+}
+.hp-open :is(a, button):focus-visible {
+  outline-color: #ffffff;
+}
+.hp-open .fp-bar[data-open] :is(a, button):focus-visible {
+  outline-color: var(--fp-blue);
+}
+.hp-open-in {
+  display: grid;
+  gap: 28px;
+  padding-block: 20px 28px;
+}
+.fp.hp h1 {
+  font-size: min(48px, 11.6vw);
+  line-height: 1.02;
+  letter-spacing: -0.05em;
+}
+.hp-open-words > p {
+  max-width: 28em;
+  margin: 16px 0 0;
+  color: #dfe5e9;
+  font-size: 18px;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.hp-open-words .fp-btn {
+  margin-top: 24px;
+}
+/* The film: the drawing of the sign-in page without its paper, a little clear, so the lights of the
+   city come through it. */
+.hp-xray {
+  width: min(100%, 360px);
+  margin-inline: auto;
+}
+.hp-xray .au-art {
+  position: relative;
+  aspect-ratio: 640 / 560; /* its place is kept until it is drawn */
+}
+.hp-xray .au-still:first-child .b {
+  display: none;
+}
+.hp-xray .au-still:first-child .s {
+  fill: rgb(9 20 28 / 0.74);
+  stroke: #8fb0ec;
+}
+.hp-xray .au-still:first-child .s + .s {
+  fill: rgb(56 104 138 / 0.42);
+}
+.hp-unis ul {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.hp-unis li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.hp-unis span {
+  display: grid;
+  flex: none;
+  place-items: center;
+  overflow: hidden;
+  width: 60px;
+  height: 60px;
+  border-radius: 14px;
+  background: #ffffff;
+}
+.hp-unis img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.hp-unis [data-uni="mutah"] img {
+  padding: 6px;
+}
+.hp-unis strong {
+  display: block;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.hp-unis small {
+  display: block;
+  margin-top: 4px;
+  color: #dfe5e9;
+  font-size: 15.5px;
+  line-height: 1.3;
+}
+.hp-unis p {
+  max-width: 60em;
+  margin: 20px 0 0;
+  color: #b9c4cc;
+  font-size: 14px;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+/* ---- 2. Who writes it: the card of the study room, grown to the width of the page ------------------- */
+.hp-city {
+  position: relative;
+  display: grid;
+  align-items: end;
+  overflow: hidden;
+  min-height: 520px;
+  padding: 28px 24px;
+  border-radius: 20px;
+  background: var(--fp-night);
+  color: #ffffff;
+}
+.hp-city > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 80% 100%;
+}
+.hp-city::before {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: rgb(10 21 28 / 0.62);
+  content: "";
+}
+.hp-city > div {
+  position: relative;
+  z-index: 1;
+}
+.hp-city p {
+  max-width: 32em;
+  margin: 14px 0 0;
+  color: #e6ebee;
+  font-size: 18px;
+  line-height: 1.5;
+}
+.hp-city-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-top: 14px;
+  color: #ffffff;
+  font-size: 17px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.hp-figures {
+  display: grid;
+  margin: 28px 0 0;
+  border-top: 1px solid var(--fp-line);
+}
+.hp-figures > div {
+  padding: 18px 0;
+  border-bottom: 1px solid var(--fp-line);
+}
+.hp-figures dt {
+  color: var(--fp-muted);
+  font-size: 17px;
+}
+.hp-figures dd {
+  margin: 2px 0 0;
+  font-size: 42px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.045em;
+}
+[dir="rtl"] .hp-figures dd {
+  text-align: right;
+}
+
+@media (width >= 768px) {
+  .fp.hp h1 {
+    font-size: 76px;
+  }
+  .hp-open > picture > img {
+    object-position: 34% 100%;
+  }
+  .hp-open-in {
+    gap: 32px;
+    padding-block: 36px 36px;
+  }
+  .hp-open-words > p {
+    font-size: 20px;
+  }
+  .hp-xray {
+    width: 520px;
+    margin-inline: auto 0;
+  }
+  .hp-unis ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px 56px;
+  }
+  .hp-unis span {
+    width: 72px;
+    height: 72px;
+    border-radius: 16px;
+  }
+  .hp-unis strong {
+    font-size: 22px;
+  }
+  .hp-unis small {
+    font-size: 16.5px;
+  }
+  .hp-unis p {
+    font-size: 15px;
+  }
+  .hp-city {
+    min-height: 540px;
+    padding: 44px;
+  }
+  .hp-figures {
+    grid-template-columns: repeat(3, 1fr);
+    margin-top: 36px;
+    border-bottom: 1px solid var(--fp-line);
+  }
+  .hp-figures > div {
+    padding: 28px 24px;
+    border-bottom: 0;
+  }
+  .hp-figures > div:first-child {
+    padding-inline-start: 0;
+  }
+  .hp-figures > div + div {
+    border-inline-start: 1px solid var(--fp-line);
+  }
+  .hp-figures dd {
+    font-size: 52px;
+  }
+}
+@media (width >= 1024px) {
+  /* It fills the screen, with the universities at its foot. */
+  .hp-open {
+    display: flex;
+    flex-direction: column;
+    min-height: clamp(660px, 100svh, 900px);
+  }
+  .hp-open:not(:first-child) {
+    min-height: clamp(640px, 100svh - 77px, 900px); /* under the bar of someone signed in */
+  }
+  .hp-open::before {
+    background:
+      linear-gradient(0deg, rgb(10 21 28 / 0.9), rgb(10 21 28 / 0.66) 18%, rgb(10 21 28 / 0) 46%),
+      linear-gradient(90deg, rgb(10 21 28 / 0.5), rgb(10 21 28 / 0.42) 40%, rgb(10 21 28 / 0) 72%);
+  }
+  .hp-open-in {
+    flex: 1;
+    grid-template-columns: minmax(0, 1fr) min(38vw, 500px);
+    grid-template-rows: 1fr auto;
+    align-items: center;
+    gap: 20px 32px;
+    width: 100%;
+    padding-block: 0 28px;
+  }
+  .hp-open .fp-bar {
+    width: 100%;
+  }
+  .fp.hp h1 {
+    font-size: min(6.7vw, 86px);
+    line-height: 0.98;
+  }
+  .hp-open-words > p {
+    max-width: 25em;
+    margin-top: 24px;
+  }
+  .hp-open-words .fp-btn {
+    min-height: 58px;
+    margin-top: 30px;
+    padding-inline: 32px;
+    font-size: 18px;
+  }
+  .hp-xray {
+    width: min(100%, 62svh);
+    margin-inline: auto 0;
+  }
+  .hp-unis {
+    grid-column: 1 / -1;
+  }
+  .hp-unis ul {
+    gap: 24px 72px;
+  }
+  .hp-unis strong {
+    font-size: 26px;
+  }
+  .hp-city {
+    min-height: 560px;
+    padding: 64px;
+  }
+  .hp .hp-city h2 {
+    max-width: 11em;
+    font-size: 62px;
+    line-height: 1.06;
+    letter-spacing: -0.04em;
+  }
+  .hp-city p {
+    margin-top: 20px;
+    font-size: 21px;
+  }
+  .hp-figures dd {
+    font-size: 60px;
+  }
+}

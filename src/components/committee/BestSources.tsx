@@ -3,10 +3,34 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import {
-  BookOpen, Video, NotebookPen, ListChecks, Sparkles, Star, Plus, Pencil, Trash2,
-  ArrowUp, ArrowDown, ExternalLink, Crown, Eye, EyeOff, Check, FileText, FolderOpen, Search, X,
+  ArrowDown,
+  ArrowUp,
+  BookOpen,
+  Check,
+  ExternalLink,
+  Eye,
+  EyeOff,
+  FileText,
+  FolderOpen,
+  Library,
+  ListChecks,
+  NotebookPen,
+  Pencil,
+  Plus,
+  Search,
+  Star,
+  Trash2,
+  Video,
+  X,
 } from "lucide-react";
-import { CommitteeDialog, Field, inputCls, primaryBtn, primaryBtnStyle } from "@/components/committee/Dialog";
+import { IconButton } from "@/components/committee/parts";
+import {
+  CommitteeDialog,
+  Field,
+  inputCls,
+  primaryBtn,
+  primaryBtnStyle,
+} from "@/components/committee/Dialog";
 import { useCommitteeLibrary, type LibraryFile } from "@/components/committee/ExistingFilePicker";
 import { touchCommitteeSnapshot } from "@/lib/committee-snapshot-touch";
 
@@ -28,21 +52,16 @@ const KINDS = [
   { key: "video", label: "Video", Icon: Video },
   { key: "notes", label: "Lecture notes", Icon: NotebookPen },
   { key: "qbank", label: "Question bank", Icon: ListChecks },
-  { key: "other", label: "Other", Icon: Sparkles },
+  { key: "other", label: "Other", Icon: Library },
 ] as const;
 
 const kindOf = (k: string) => KINDS.find((x) => x.key === k) ?? KINDS[4];
 
 function Stars({ value }: { value: number }) {
   return (
-    <span className="inline-flex shrink-0 items-center gap-0.5" aria-label={`${value} out of 5`}>
+    <span className="cm-stars" role="img" aria-label={`${value} out of 5`}>
       {[1, 2, 3, 4, 5].map((n) => (
-        <Star
-          key={n}
-          size={13}
-          className={n <= value ? "text-amber-500" : "text-muted-foreground/30"}
-          fill={n <= value ? "currentColor" : "none"}
-        />
+        <Star key={n} size={16} data-on={n <= value || undefined} aria-hidden="true" />
       ))}
     </span>
   );
@@ -85,11 +104,7 @@ export function BestSources({
 
   const hasLinked = items.some((i) => !!i.resource_id);
   const { data: library } = useCommitteeLibrary(hasLinked);
-  const libMap = useMemo(
-    () => new Map((library ?? []).map((f) => [f.id, f] as const)),
-    [library],
-  );
-
+  const libMap = useMemo(() => new Map((library ?? []).map((f) => [f.id, f] as const)), [library]);
 
   const refresh = () => {
     qc.invalidateQueries({ queryKey: ["committee-best-sources", subjectId] });
@@ -119,8 +134,14 @@ export function BestSources({
     const other = list[idx + dir];
     if (!other) return;
     await Promise.all([
-      supabase.from("committee_best_sources").update({ sort_order: other.sort_order }).eq("id", item.id),
-      supabase.from("committee_best_sources").update({ sort_order: item.sort_order }).eq("id", other.id),
+      supabase
+        .from("committee_best_sources")
+        .update({ sort_order: other.sort_order })
+        .eq("id", item.id),
+      supabase
+        .from("committee_best_sources")
+        .update({ sort_order: item.sort_order })
+        .eq("id", other.id),
     ]);
     refresh();
   }
@@ -134,149 +155,102 @@ export function BestSources({
   }
 
   if (!enabled && !canManage) return null;
+  const button = canManage && (
+    <button
+      type="button"
+      onClick={() => toggle.mutate(!enabled)}
+      disabled={toggle.isPending}
+      className="cm-btn"
+    >
+      {enabled ? <EyeOff size={17} aria-hidden="true" /> : <Eye size={17} aria-hidden="true" />}
+      {enabled ? "Turn off" : "Turn on"}
+    </button>
+  );
   if (!enabled && canManage && items.length === 0) {
     return (
-      <div className="mb-5 rounded-xl border border-dashed border-border bg-card/60 p-4 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
-        <p className="min-w-0 text-sm text-muted-foreground">
-          <span className="font-semibold text-foreground">Best sources of study</span> — turn it on to
-          list what previously passed students recommend.
+      <div className="cm-off">
+        <p>
+          <b>Best sources of study</b> Turn it on to list what previously passed students recommend.
         </p>
-        <button
-          onClick={() => toggle.mutate(true)}
-          className="shrink-0 inline-flex min-h-10 items-center gap-1.5 rounded-full border border-border bg-background px-3 text-xs font-semibold hover:bg-muted"
-        >
-          <Eye size={14} /> Turn on
-        </button>
+        {button}
       </div>
     );
   }
 
   return (
-    <section
-      className={`mb-5 rounded-2xl border p-4 sm:p-5 ${
-        enabled ? "border-amber-500/30 bg-amber-500/5" : "border-dashed border-border bg-card/60"
-      }`}
-    >
-      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
-        <div className="min-w-0">
-          <h2 className="flex items-center gap-2 text-sm sm:text-base font-bold text-foreground">
-            <Crown size={16} className="shrink-0 text-amber-500" />
-            <span className="min-w-0">Best sources of study</span>
-          </h2>
-          <p className="mt-0.5 text-xs text-muted-foreground">
-            Based on previously passed students · أفضل مصادر الدراسة حسب الطلاب السابقين
+    <section className="cm-sec" aria-labelledby="cm-best-title">
+      <div className="cm-sec-top">
+        <div>
+          <h2 id="cm-best-title">Best sources of study</h2>
+          <p>
+            Based on previously passed students
+            {!enabled && canManage && ". Hidden from students right now."}
           </p>
         </div>
         {canManage && (
-          <div className="flex shrink-0 flex-wrap justify-end gap-2">
-            <button
-              onClick={() => toggle.mutate(!enabled)}
-              disabled={toggle.isPending}
-              className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-border bg-background px-3 text-xs font-semibold hover:bg-muted"
-            >
-              {enabled ? <EyeOff size={14} /> : <Eye size={14} />}
-              <span className="hidden sm:inline">{enabled ? "Turn off" : "Turn on"}</span>
-            </button>
-            <button
-              onClick={() => setDialog("new")}
-              className="inline-flex min-h-10 items-center gap-1.5 rounded-full px-3 text-xs font-bold text-white shadow"
-              style={primaryBtnStyle}
-            >
-              <Plus size={14} /> <span className="hidden sm:inline">Add source</span>
+          <div className="cm-row">
+            {button}
+            <button type="button" onClick={() => setDialog("new")} className="cm-btn">
+              <Plus size={17} aria-hidden="true" /> Add source
             </button>
           </div>
         )}
       </div>
 
-      {!enabled && canManage && (
-        <p className="mt-3 text-xs font-medium text-muted-foreground">
-          Hidden from students right now.
-        </p>
-      )}
-
       {items.length === 0 ? (
-        <p className="mt-4 text-sm italic text-muted-foreground">No sources added yet.</p>
+        <p className="cm-small">No sources added yet.</p>
       ) : (
-        <ul className="mt-4 grid gap-3 grid-cols-1 md:grid-cols-2 xl:grid-cols-3">
+        <ul className="cm-best">
           {items.map((s, i) => {
             const { Icon, label } = kindOf(s.kind);
+            const file = s.resource_id ? libMap.get(s.resource_id) : undefined;
             return (
-              <li
-                key={s.id}
-                className={`rounded-xl border bg-background p-3.5 ${
-                  s.is_top ? "border-amber-500/60 shadow-sm" : "border-border"
-                }`}
-              >
-                <div className="flex min-w-0 items-start gap-3">
-                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-muted text-primary">
-                    <Icon size={17} />
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex min-w-0 items-center gap-2">
-                      <h3 className="truncate text-sm font-bold text-foreground">{s.title}</h3>
-                      {s.is_top && (
-                        <span className="shrink-0 rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-600">
-                          Top pick
-                        </span>
-                      )}
+              <li key={s.id} data-top={s.is_top || undefined}>
+                <Icon className="cm-kind" size={24} strokeWidth={1.7} aria-hidden="true" />
+                <div>
+                  {s.is_top && <span className="cm-tag">Top pick</span>}
+                  <h3>
+                    <bdi>{s.title}</bdi>
+                  </h3>
+                  <p className="cm-best-facts">
+                    {label}
+                    <Stars value={s.rating} />
+                  </p>
+                  {s.note && <p>{s.note}</p>}
+                  {file ? (
+                    <LibraryLink file={file} />
+                  ) : (
+                    s.url && (
+                      <a href={s.url} target="_blank" rel="noopener noreferrer" className="cm-go">
+                        Open source
+                        <ExternalLink size={16} strokeWidth={2.2} aria-hidden="true" />
+                      </a>
+                    )
+                  )}
+                  {canManage && (
+                    <div className="cm-row">
+                      <IconButton
+                        icon={ArrowUp}
+                        label="Move up"
+                        disabled={i === 0}
+                        onClick={() => move(s, -1)}
+                      />
+                      <IconButton
+                        icon={ArrowDown}
+                        label="Move down"
+                        disabled={i === items.length - 1}
+                        onClick={() => move(s, 1)}
+                      />
+                      <IconButton icon={Pencil} label="Edit source" onClick={() => setDialog(s)} />
+                      <IconButton
+                        icon={Trash2}
+                        label="Delete source"
+                        danger
+                        onClick={() => del(s)}
+                      />
                     </div>
-                    <div className="mt-1 flex flex-wrap items-center gap-2">
-                      <span className="rounded-full border border-border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                        {label}
-                      </span>
-                      <Stars value={s.rating} />
-                    </div>
-                    {s.note && <p className="mt-1.5 text-xs text-muted-foreground">{s.note}</p>}
-                    {s.resource_id && libMap.get(s.resource_id) ? (
-                      <LibraryLink file={libMap.get(s.resource_id)!} />
-                    ) : (
-                      s.url && (
-                        <a
-                          href={s.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="mt-2 inline-flex min-h-10 items-center gap-1.5 text-xs font-semibold text-primary hover:underline"
-                        >
-                          <ExternalLink size={13} /> Open source
-                        </a>
-                      )
-                    )}
-                  </div>
+                  )}
                 </div>
-                {canManage && (
-                  <div className="mt-2 flex flex-wrap items-center justify-end gap-1 border-t border-border pt-2">
-                    <button
-                      onClick={() => move(s, -1)}
-                      disabled={i === 0}
-                      aria-label="Move up"
-                      className="grid h-10 w-10 place-items-center rounded-md text-muted-foreground hover:bg-muted disabled:opacity-30"
-                    >
-                      <ArrowUp size={15} />
-                    </button>
-                    <button
-                      onClick={() => move(s, 1)}
-                      disabled={i === items.length - 1}
-                      aria-label="Move down"
-                      className="grid h-10 w-10 place-items-center rounded-md text-muted-foreground hover:bg-muted disabled:opacity-30"
-                    >
-                      <ArrowDown size={15} />
-                    </button>
-                    <button
-                      onClick={() => setDialog(s)}
-                      aria-label="Edit source"
-                      className="grid h-10 w-10 place-items-center rounded-md text-muted-foreground hover:bg-muted"
-                    >
-                      <Pencil size={14} />
-                    </button>
-                    <button
-                      onClick={() => del(s)}
-                      aria-label="Delete source"
-                      className="grid h-10 w-10 place-items-center rounded-md text-destructive hover:bg-destructive/10"
-                    >
-                      <Trash2 size={14} />
-                    </button>
-                  </div>
-                )}
               </li>
             );
           })}
@@ -331,11 +305,13 @@ function SourceDialog({
     const all = library ?? [];
     if (!needle) return all.slice(0, 200);
     return all
-      .filter((f) => f.title.toLowerCase().includes(needle) || f.path.toLowerCase().includes(needle))
+      .filter(
+        (f) => f.title.toLowerCase().includes(needle) || f.path.toLowerCase().includes(needle),
+      )
       .slice(0, 200);
   }, [library, q]);
   const picked = useMemo(
-    () => (resourceId ? (library ?? []).find((f) => f.id === resourceId) ?? null : null),
+    () => (resourceId ? ((library ?? []).find((f) => f.id === resourceId) ?? null) : null),
     [library, resourceId],
   );
 
@@ -372,19 +348,14 @@ function SourceDialog({
 
   return (
     <CommitteeDialog title={existing ? "Edit source" : "Add best source"} onClose={onClose}>
-      <div className="grid grid-cols-2 gap-1 rounded-full border border-border bg-muted/50 p-1">
-        {([
-          ["library", "From the committee"],
-          ["manual", "Write it manually"],
-        ] as const).map(([key, label]) => (
-          <button
-            key={key}
-            type="button"
-            onClick={() => setMode(key)}
-            className={`min-h-10 rounded-full px-3 text-xs font-bold ${
-              mode === key ? "bg-background text-foreground shadow-sm" : "text-muted-foreground"
-            }`}
-          >
+      <div className="cm-switch" role="group" aria-label="Where the source is">
+        {(
+          [
+            ["library", "From the committee"],
+            ["manual", "Write it manually"],
+          ] as const
+        ).map(([key, label]) => (
+          <button key={key} type="button" aria-pressed={mode === key} onClick={() => setMode(key)}>
             {label}
           </button>
         ))}
@@ -393,7 +364,10 @@ function SourceDialog({
       {mode === "library" ? (
         <Field label="File already in the committee">
           <div className="relative mb-2">
-            <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+            <Search
+              size={15}
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+            />
             <input
               value={q}
               onChange={(e) => setQ(e.target.value)}
@@ -432,11 +406,19 @@ function SourceDialog({
                         on ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"
                       }`}
                     >
-                      {on ? <Check size={15} /> : f.kind === "video" ? <Video size={15} /> : <FileText size={15} />}
+                      {on ? (
+                        <Check size={15} />
+                      ) : f.kind === "video" ? (
+                        <Video size={15} />
+                      ) : (
+                        <FileText size={15} />
+                      )}
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-bold">{f.title}</span>
-                      <span className="block truncate text-[11px] text-muted-foreground">{f.path}</span>
+                      <span className="block truncate text-[11px] text-muted-foreground">
+                        {f.path}
+                      </span>
                     </span>
                   </button>
                 );
@@ -468,21 +450,11 @@ function SourceDialog({
           ))}
         </select>
       </Field>
-      <Field label="Students' rating">
-        <div className="flex items-center gap-1">
+      <Field group label="Students' rating">
+        <div className="cm-stars cm-rate">
           {[1, 2, 3, 4, 5].map((n) => (
-            <button
-              key={n}
-              type="button"
-              onClick={() => setRating(n)}
-              aria-label={`${n} stars`}
-              className="grid h-10 w-10 place-items-center rounded-md hover:bg-muted"
-            >
-              <Star
-                size={20}
-                className={n <= rating ? "text-amber-500" : "text-muted-foreground/30"}
-                fill={n <= rating ? "currentColor" : "none"}
-              />
+            <button key={n} type="button" onClick={() => setRating(n)} aria-label={`${n} stars`}>
+              <Star size={24} data-on={n <= rating || undefined} aria-hidden="true" />
             </button>
           ))}
         </div>
@@ -505,7 +477,7 @@ function SourceDialog({
           />
         </Field>
       )}
-      <label className="flex items-center gap-2 text-sm text-foreground">
+      <label className="cm-check">
         <input type="checkbox" checked={isTop} onChange={(e) => setIsTop(e.target.checked)} />
         Mark as top pick
       </label>
@@ -520,9 +492,7 @@ function LibraryLink({ file }: { file: LibraryFile }) {
   const [busy, setBusy] = useState(false);
 
   async function open() {
-    const direct = file.drive_web_link
-      ? file.drive_web_link.replace(/\/view$/, "/preview")
-      : null;
+    const direct = file.drive_web_link ? file.drive_web_link.replace(/\/view$/, "/preview") : null;
     if (direct) {
       window.open(direct, "_blank", "noopener,noreferrer");
       return;
@@ -543,16 +513,12 @@ function LibraryLink({ file }: { file: LibraryFile }) {
   }
 
   return (
-    <div className="mt-2">
-      <button
-        type="button"
-        onClick={open}
-        disabled={busy}
-        className="inline-flex min-h-10 items-center gap-1.5 text-xs font-semibold text-primary hover:underline disabled:opacity-60"
-      >
-        <FolderOpen size={13} /> {busy ? "Opening…" : "Open file"}
+    <>
+      <button type="button" onClick={open} disabled={busy} className="cm-go">
+        {busy ? "Opening…" : "Open file"}
+        <FolderOpen size={17} strokeWidth={2.2} aria-hidden="true" />
       </button>
-      <p className="truncate text-[11px] text-muted-foreground">{file.path}</p>
-    </div>
+      <p className="cm-small">{file.path}</p>
+    </>
   );
 }

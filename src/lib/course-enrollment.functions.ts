@@ -103,20 +103,34 @@ export const enrollFreeCourseServerFn = createServerFn({ method: "POST" })
  * 4. PAID (paid):
  *    - In free courses (price <= 0): acts like LOGGED-IN (free for any logged-in user, auto-enrolls).
  *    - In paid courses (price > 0): requires user_courses enrollment or active package purchase.
+ *
+ * `questionIds` loads only those questions, wherever in the course they are now (a saved session).
  */
 export const loadCourseRunQuestionsServerFn = createServerFn({ method: "POST" })
   .inputValidator((data: {
     courseId: string;
     subjectIds: string[];
+    questionIds?: string[];
   }) => {
     if (!data?.courseId) throw new Error("courseId required");
     if (!Array.isArray(data.subjectIds)) throw new Error("subjectIds must be an array");
+    if (data.questionIds && (!Array.isArray(data.questionIds) || data.questionIds.length > 200)) {
+      throw new Error("questionIds must be an array of at most 200");
+    }
     return data;
   })
   .handler(async ({ data }): Promise<{ ok: boolean; questions: QuestionData[] }> => {
     const { userId, isAdmin, supabaseAdmin } = await resolveCallerUser();
 
     let subjectIds = data.subjectIds.filter(Boolean);
+    const questionIds = data.questionIds?.filter(Boolean);
+    if (questionIds) {
+      const { data: where, error: whereErr } = await (supabaseAdmin.from("questions") as any)
+        .select("subject_id")
+        .in("id", questionIds);
+      if (whereErr) throw whereErr;
+      subjectIds = [...new Set<string>((where ?? []).map((q: any) => q.subject_id))];
+    }
 
     // 1-3. The course, the requested subjects (with their groups) and the caller's enrollment do not
     // depend on each other, so they are read at the same time.
@@ -219,12 +233,13 @@ export const loadCourseRunQuestionsServerFn = createServerFn({ method: "POST" })
     }
 
     // 5. Query questions and options with supabaseAdmin
-    const { data: qs, error: qErr } = await (supabaseAdmin.from("questions") as any)
+    let questionQuery = (supabaseAdmin.from("questions") as any)
       .select(
         "id,subject_id,stem,explanation,image_url,answer_mode,sort_order,question_options(id,label,text,is_correct,sort_order)",
       )
-      .in("subject_id", allowedSubjectIds)
-      .order("sort_order");
+      .in("subject_id", allowedSubjectIds);
+    if (questionIds) questionQuery = questionQuery.in("id", questionIds);
+    const { data: qs, error: qErr } = await questionQuery.order("sort_order");
 
     if (qErr) {
       console.error("[loadCourseRunQuestionsServerFn] Failed to fetch questions:", qErr);

@@ -1,11 +1,19 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowRight, GraduationCap, ListChecks, Pencil, PlayCircle, Plus, Trash2 } from "lucide-react";
+import { ArrowRight, Pencil, Plus, Trash2 } from "lucide-react";
 import { useCourseOptions, yearLabel } from "@/lib/course-options";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { CommitteeDialog, Field, inputCls, primaryBtn, primaryBtnStyle } from "@/components/committee/Dialog";
+import { YEAR_PHOTOS } from "@/components/home/front/photos";
+import { count, IconButton } from "@/components/committee/parts";
+import {
+  CommitteeDialog,
+  Field,
+  inputCls,
+  primaryBtn,
+  primaryBtnStyle,
+} from "@/components/committee/Dialog";
 
 export type SubjectCourse = {
   id: string;
@@ -16,17 +24,33 @@ export type SubjectCourse = {
   promo_price: number | null;
   note: string | null;
   sort_order: number;
-  course?: { id: string; title: string; price: number; image_url: string | null; published: boolean; kind?: string | null; year?: number | null } | null;
+  course?: {
+    id: string;
+    title: string;
+    price: number;
+    image_url: string | null;
+    published: boolean;
+    kind?: string | null;
+    year?: number | null;
+  } | null;
 };
-
-const BRAND = "linear-gradient(135deg,#635BFF 0%,#FF5C8A 60%,#FF8A3D 100%)";
 
 function money(v: number | null | undefined) {
   if (v === null || v === undefined) return null;
   return Number(v) <= 0 ? "Free" : `$${Number(v).toFixed(2).replace(/\.00$/, "")}`;
 }
 
-export function LinkedCourses({ subjectId, canManage, tone }: { subjectId: string; canManage: boolean; tone?: "aqua" }) {
+/** The question courses of a subject: the way from its books to its questions. */
+export function LinkedCourses({
+  subjectId,
+  canManage,
+  year,
+}: {
+  subjectId: string;
+  canManage: boolean;
+  /** its photograph stands in for a course that has no picture */
+  year: number;
+}) {
   const qc = useQueryClient();
   const [form, setForm] = useState<{ editing: SubjectCourse | null } | null>(null);
 
@@ -78,121 +102,70 @@ export function LinkedCourses({ subjectId, canManage, tone }: { subjectId: strin
   if (items.length === 0 && !canManage) return null;
 
   return (
-    <div className="mb-6">
-      <div className="flex items-center justify-between mb-3">
-        <div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
-          Related course{items.length === 1 ? "" : "s"}
-        </div>
+    <section className="cm-sec" aria-labelledby="cm-courses-title">
+      <div className="cm-sec-top">
+        <h2 id="cm-courses-title">{items.length > 1 ? "Related courses" : "Related course"}</h2>
         {canManage && (
-          <button
-            type="button"
-            onClick={() => setForm({ editing: null })}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold border border-border bg-background hover:bg-muted"
-          >
-            <Plus size={13} /> Link a course
+          <button type="button" onClick={() => setForm({ editing: null })} className="cm-btn">
+            <Plus size={17} aria-hidden="true" /> Link a course
           </button>
         )}
       </div>
 
       {items.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-border p-4 text-sm text-muted-foreground">
-          No course linked to this subject yet.
-        </div>
+        <p className="cm-small">No course linked to this subject yet.</p>
       ) : (
-        <div className="grid gap-3 sm:grid-cols-2">
+        <ul className="cm-courses">
           {items.map((l) => {
             const before = money(l.original_price ?? l.course?.price ?? null);
             const after = money(l.promo_price);
             const isLectures = l.course?.kind === "lectures";
             const qCount = counts?.[l.course_id];
-            const img = l.course?.image_url;
+            const img = l.course?.image_url || YEAR_PHOTOS[year === 0 ? "zero" : year]?.src;
             return (
-              <div key={l.id} className="relative group">
+              <li key={l.id}>
                 <Link
                   to={isLectures ? "/lectures/$courseId" : "/courses/$courseId"}
                   params={{ courseId: l.course_id }}
-                  className="relative flex h-full min-h-[150px] flex-col overflow-hidden rounded-2xl border border-border p-4 text-white shadow-sm transition-all hover:-translate-y-0.5 hover:border-primary/60 hover:shadow-lg"
-                  style={{
-                    background: tone === "aqua" ? "linear-gradient(135deg, #0f1b3d, #1d3263)" : BRAND,
-                  }}
+                  className="cm-course"
                 >
-                  {/* the course picture, blurred, behind a dark wash so the text always reads */}
-                  {img && (
-                    <img
-                      src={img}
-                      alt=""
-                      loading="lazy"
-                      className="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover blur-[6px] transition-transform duration-500 group-hover:scale-[1.16]"
-                    />
-                  )}
-                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-black/55 to-black/30" />
-
-                  <div className="relative flex flex-wrap items-center gap-1.5 pr-16">
-                    <span className="rounded-full bg-white/90 px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-slate-900">
-                      {yearLabel(l.course?.year, options)}
-                    </span>
-                    <span className="inline-flex items-center gap-1 rounded-full border border-white/35 bg-black/25 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white/90 backdrop-blur-sm">
-                      {isLectures ? <PlayCircle size={11} /> : <GraduationCap size={11} />}
-                      {isLectures ? "Lectures" : "Questions"}
-                    </span>
-                  </div>
-
-                  <div className="relative mt-auto pt-6">
-                    <div className="text-base font-extrabold leading-snug drop-shadow-sm line-clamp-2">
-                      {l.course?.title ?? "Course"}
-                    </div>
-                    {!isLectures && (
-                      <div className="mt-1 inline-flex items-center gap-1.5 text-sm font-semibold text-white/90">
-                        <ListChecks size={15} className="text-[color:var(--gold,#f5c518)]" />
-                        {qCount === undefined ? "…" : `${qCount.toLocaleString()} question${qCount === 1 ? "" : "s"}`}
-                      </div>
-                    )}
-                    {l.note && <p className="mt-1 text-xs text-white/75 line-clamp-1">{l.note}</p>}
-
-                    <div className="mt-3 flex flex-wrap items-center gap-2">
-                      {l.offer_label && (
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[color:var(--gold,#f5c518)] text-slate-900">
-                          {l.offer_label}
-                        </span>
-                      )}
-                      {after && (
-                        <span className="text-sm font-bold text-white">
-                          {before && before !== after && (
-                            <span className="mr-2 text-xs font-medium text-white/60 line-through">{before}</span>
-                          )}
-                          {after}
-                        </span>
-                      )}
-                      <span className="ml-auto inline-flex items-center gap-1 text-xs font-bold text-white/90">
-                        Open <ArrowRight size={14} />
+                  <span className="cm-course-photo">
+                    {img && <img src={img} alt="" loading="lazy" />}
+                  </span>
+                  <span className="cm-course-words">
+                    <small>{listedYear(yearLabel(l.course?.year, options), isLectures)}</small>
+                    <b>
+                      <bdi>{l.course?.title ?? "Course"}</bdi>
+                    </b>
+                    {!isLectures && !!qCount && <span>{count(qCount, "question")}</span>}
+                    {l.note && <span>{l.note}</span>}
+                    {(l.offer_label || after) && (
+                      <span className="cm-offer">
+                        {l.offer_label && <span className="cm-tag">{l.offer_label}</span>}
+                        {after && before && before !== after && <s>{before}</s>}
+                        {after && <strong>{after}</strong>}
                       </span>
-                    </div>
-                  </div>
+                    )}
+                  </span>
+                  <span className="cm-go">
+                    Open
+                    <ArrowRight size={18} strokeWidth={2.4} aria-hidden="true" />
+                  </span>
                 </Link>
                 {canManage && (
-                  <div className="absolute top-2 right-2 flex gap-1 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
-                    <button
-                      type="button"
-                      onClick={(e) => { e.preventDefault(); e.stopPropagation(); setForm({ editing: l }); }}
-                      className="grid place-items-center h-7 w-7 rounded-md border border-border bg-background text-muted-foreground hover:text-foreground hover:bg-muted"
-                      aria-label="Edit link"
-                    >
-                      <Pencil size={12} />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={(e) => { e.preventDefault(); e.stopPropagation(); remove(l); }}
-                      className="grid place-items-center h-7 w-7 rounded-md border border-border bg-background text-muted-foreground hover:text-destructive hover:bg-destructive/10"
-                      aria-label="Remove link"
-                    >
-                      <Trash2 size={12} />
-                    </button>
+                  <div className="cm-over-tools">
+                    <IconButton
+                      icon={Pencil}
+                      label="Edit"
+                      onClick={() => setForm({ editing: l })}
+                    />
+                    <IconButton icon={Trash2} label="Remove" danger onClick={() => remove(l)} />
                   </div>
                 )}
-              </div>
+              </li>
             );
           })}
-        </div>
+        </ul>
       )}
 
       {form && (
@@ -200,34 +173,41 @@ export function LinkedCourses({ subjectId, canManage, tone }: { subjectId: strin
           subjectId={subjectId}
           editing={form.editing}
           nextSort={items.length + 1}
-          tone={tone}
           onClose={() => setForm(null)}
-          onSaved={() => { setForm(null); invalidate(); }}
+          onSaved={() => {
+            setForm(null);
+            invalidate();
+          }}
         />
       )}
-    </div>
+    </section>
   );
 }
+
+const listedYear = (year: string, lectures: boolean) =>
+  `${year}, ${lectures ? "lectures" : "questions"}`;
 
 function LinkCourseForm({
   subjectId,
   editing,
   nextSort,
-  tone,
   onClose,
   onSaved,
 }: {
   subjectId: string;
   editing: SubjectCourse | null;
   nextSort: number;
-  tone?: "aqua";
   onClose: () => void;
   onSaved: () => void;
 }) {
   const [courseId, setCourseId] = useState(editing?.course_id ?? "");
   const [label, setLabel] = useState(editing?.offer_label ?? "");
-  const [before, setBefore] = useState(editing?.original_price != null ? String(editing.original_price) : "");
-  const [after, setAfter] = useState(editing?.promo_price != null ? String(editing.promo_price) : "");
+  const [before, setBefore] = useState(
+    editing?.original_price != null ? String(editing.original_price) : "",
+  );
+  const [after, setAfter] = useState(
+    editing?.promo_price != null ? String(editing.promo_price) : "",
+  );
   const [note, setNote] = useState(editing?.note ?? "");
   const [saving, setSaving] = useState(false);
 
@@ -235,8 +215,17 @@ function LinkCourseForm({
   const { data: courses } = useQuery({
     queryKey: ["all-courses-for-link-by-year"],
     queryFn: async () => {
-      const { data } = await supabase.from("courses").select("id,title,price,kind,year").order("title");
-      return (data ?? []) as Array<{ id: string; title: string; price: number; kind: string | null; year: number | null }>;
+      const { data } = await supabase
+        .from("courses")
+        .select("id,title,price,kind,year")
+        .order("title");
+      return (data ?? []) as Array<{
+        id: string;
+        title: string;
+        price: number;
+        kind: string | null;
+        year: number | null;
+      }>;
     },
     staleTime: 5 * 60_000,
   });
@@ -244,7 +233,10 @@ function LinkCourseForm({
   // the courses grouped by their year, in the order the years are set up in Admin → Courses
   const byYear = (() => {
     const order = new Map(options.year.map((o, i) => [Number(o.value), i]));
-    const groups = new Map<string, { label: string; rank: number; list: NonNullable<typeof courses> }>();
+    const groups = new Map<
+      string,
+      { label: string; rank: number; list: NonNullable<typeof courses> }
+    >();
     for (const c of courses ?? []) {
       if (c.kind === "lectures") continue; // lectures were taken off the site
       const label = yearLabel(c.year, options);
@@ -278,7 +270,7 @@ function LinkCourseForm({
   }
 
   return (
-    <CommitteeDialog tone={tone} title={editing ? "Edit course link" : "Link a course"} onClose={onClose}>
+    <CommitteeDialog title={editing ? "Edit course link" : "Link a course"} onClose={onClose}>
       <Field label="Course (questions or lectures)">
         <select className={inputCls} value={courseId} onChange={(e) => setCourseId(e.target.value)}>
           <option value="">Select a course…</option>
@@ -293,28 +285,51 @@ function LinkCourseForm({
           ))}
         </select>
         {picked && (
-          <p className="mt-1.5 text-xs text-muted-foreground">
-            <b className="text-foreground">{yearLabel(picked.year, options)}</b> ·{" "}
-            {picked.kind === "lectures" ? "Lecture course" : "Questions course"}
+          <p className="cm-small">
+            <b>{yearLabel(picked.year, options)}</b>,{" "}
+            {picked.kind === "lectures" ? "lecture course" : "questions course"}
           </p>
         )}
       </Field>
       <Field label="Offer label (optional)">
-        <input className={inputCls} value={label} onChange={(e) => setLabel(e.target.value)} placeholder="e.g. Limited offer" />
+        <input
+          className={inputCls}
+          value={label}
+          onChange={(e) => setLabel(e.target.value)}
+          placeholder="e.g. Limited offer"
+        />
       </Field>
-      <div className="grid grid-cols-2 gap-3">
+      <div className="cm-halves">
         <Field label="Old price (USD)">
-          <input className={inputCls} inputMode="decimal" value={before} onChange={(e) => setBefore(e.target.value)} placeholder="100" />
+          <input
+            className={inputCls}
+            inputMode="decimal"
+            value={before}
+            onChange={(e) => setBefore(e.target.value)}
+            placeholder="100"
+          />
         </Field>
         <Field label="New price (USD)">
-          <input className={inputCls} inputMode="decimal" value={after} onChange={(e) => setAfter(e.target.value)} placeholder="0 = Free" />
+          <input
+            className={inputCls}
+            inputMode="decimal"
+            value={after}
+            onChange={(e) => setAfter(e.target.value)}
+            placeholder="0 = Free"
+          />
         </Field>
       </div>
       <Field label="Short note (optional)">
-        <input className={inputCls} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Covers this subject's exam questions" />
+        <input
+          className={inputCls}
+          value={note}
+          onChange={(e) => setNote(e.target.value)}
+          placeholder="Covers this subject's exam questions"
+        />
       </Field>
-      <p className="text-xs text-muted-foreground -mt-1 mb-3">
-        Prices here are shown as a promo label only. The real checkout price stays what you set in Admin → Courses.
+      <p className="cm-small">
+        Prices here are shown as a promo label only. The real checkout price stays what you set in
+        Admin → Courses.
       </p>
       <button onClick={save} disabled={saving} className={primaryBtn} style={primaryBtnStyle}>
         {saving ? "Saving..." : "Save"}

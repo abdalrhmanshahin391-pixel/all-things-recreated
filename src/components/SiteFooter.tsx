@@ -1,177 +1,143 @@
-import { Link } from "@tanstack/react-router";
-import { Instagram } from "lucide-react";
+import { Link, useLocation, type LinkProps } from "@tanstack/react-router";
+import { ArrowRight, ArrowUp, ArrowUpRight } from "lucide-react";
 import { useLang } from "@/components/LanguageProvider";
+import { MadeByLaith } from "@/components/MadeByLaith";
+import { Logo } from "@/components/brand/Logo";
+import { FooterStethoscope } from "@/components/footer/FooterStethoscope";
+import { FOOTER } from "@/components/footer/copy";
 import { useAuth } from "@/hooks/useAuth";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
-import { useNavItems, canSee, navLabel, targetHref, isExternal } from "@/lib/site-structure";
-import { MadeByLaith } from "@/components/MadeByLaith";
+import {
+  canSee,
+  isExternal,
+  navLabel,
+  targetHref,
+  useNavItems,
+  type NavItem,
+} from "@/lib/site-structure";
+import "@/components/footer/site-footer.css";
 
-type Col = { heading: string; links: { label: string; to: string }[] };
+const EMAIL = "aquaqbank@gmail.com";
 
 /**
- * Site-wide footer: a multi-column directory (Khan-Academy style) with a
- * brand/mission block. Admin-controlled links from the "Footer links"
- * placement slot into the "Site" column.
+ * The footer of every page. Its order is that of Uzywa's footer, the site's sister: the mark and
+ * the way up, two short lines with one button, the links, the small print, then the name in large
+ * pale letters. A stethoscope lies on the letters and listens to the Q.
+ * From the admin: the name, the tagline, the signature, and the links placed under "Footer links".
  */
 export function SiteFooter() {
   const { lang } = useLang();
-  const ar = lang === "ar";
+  const c = FOOTER[lang === "ar" ? "ar" : "en"];
   const { user, isAdmin } = useAuth();
   const settings = useSiteSettings();
-  const items = useNavItems("footer").filter((i) => canSee(i, { signedIn: !!user, isAdmin }));
+  // Nothing about payment on the home page for now; every other page keeps the refund policy.
+  const home = useLocation({ select: (l) => l.pathname === "/" });
 
-  const columns: Col[] = [
-    {
-      heading: ar ? "الدراسة" : "Study",
-      links: [
-        { label: ar ? "الجامعات" : "Universities", to: "/universities" },
-        { label: ar ? "الدورات" : "Courses", to: "/courses" },
-        { label: ar ? "أدلة الدراسة" : "Study Guides", to: "/guides" },
-      ],
-    },
-    {
-      heading: ar ? "الأدوات" : "Tools",
-      links: [
-        { label: ar ? "ملاحظاتي" : "My Notes", to: "/notes" },
-        { label: ar ? "اللجنة" : "Committee", to: "/committee" },
-        { label: "My Mentor", to: "/mentor" },
-      ],
-    },
-    {
-      heading: ar ? "الموقع" : "Site",
-      links: [
-        { label: ar ? "من نحن" : "About us", to: "/about" },
-        { label: ar ? "الدعم" : "Support", to: "/support" },
-        { label: ar ? "حسابي" : "My profile", to: "/profile" },
-      ],
-    },
-    {
-      heading: ar ? "قانوني" : "Legal",
-      links: [
-        { label: ar ? "شروط الاستخدام" : "Terms of Service", to: "/terms" },
-        { label: ar ? "سياسة الخصوصية" : "Privacy Policy", to: "/privacy" },
-        { label: ar ? "سياسة الاسترداد" : "Refund Policy", to: "/refund-policy" },
-      ],
-    },
-  ];
+  const own = new Set([...c.columns.flatMap((col) => col.links), ...c.policies].map((l) => l.to));
+  const added = useNavItems("footer").filter(
+    (i) =>
+      canSee(i, { signedIn: !!user, isAdmin }) &&
+      !own.has(targetHref(i.target_kind, i.target_value)),
+  );
+  const policies = c.policies.filter((l) => !(home && l.to === "/refund-policy"));
+
+  // The tagline from the admin may open with the site's name; the small print says it once.
+  const taglineNamesSite = settings.tagline.startsWith(settings.site_name);
 
   return (
-    <footer className="site-footer relative z-10 mt-auto border-t border-border bg-card text-card-foreground">
-      <div className="mx-auto max-w-6xl px-5 py-14">
-        <div className="grid gap-10 md:grid-cols-[minmax(0,1.1fr)_minmax(0,2fr)]">
-          {/* Brand + mission */}
-          <div className="min-w-0">
-            <div className="font-display text-2xl font-black lowercase">{settings.site_name}</div>
-            <p className="mt-3 max-w-sm text-sm leading-relaxed text-muted-foreground">
-              {settings.tagline}
-            </p>
-            <p className="mt-4 max-w-sm text-sm leading-relaxed text-muted-foreground">
-              {ar
-                ? "مهمّتنا: أن يتدرّب كل طالب طب بالأسئلة والحالات، لا بالحفظ وحده."
-                : "Our mission: let every medical student learn by answering questions and meeting real cases — not by memorising slides."}
-            </p>
-            <div className="mt-5 space-y-1.5 text-sm">
-              <div>
-                <a
-                  href="mailto:aquaqbank@gmail.com"
-                  className="font-bold text-foreground transition-colors hover:text-primary"
-                >
-                  aquaqbank@gmail.com
-                </a>
-              </div>
-            </div>
-            <div className="mt-5 flex flex-wrap gap-2">
-              <a
-                href="https://instagram.com"
-                target="_blank"
-                rel="noreferrer noopener"
-                aria-label="Instagram"
-                className="inline-flex h-10 w-10 items-center justify-center rounded-full border-2 border-border text-muted-foreground transition-colors hover:border-primary hover:text-primary"
-              >
-                <Instagram size={17} />
-              </a>
-            </div>
-          </div>
+    <footer className="sf" aria-label={c.label}>
+      <div className="sf-in">
+        <div className="sf-top">
+          <Link to="/" aria-label={c.home} className="sf-home">
+            <Logo name={settings.site_name} />
+          </Link>
+          <button type="button" className="sf-up" onClick={toTop}>
+            {c.top}
+            <ArrowUp size={18} strokeWidth={2.2} aria-hidden="true" />
+          </button>
+        </div>
 
-          {/* Link columns */}
-          <div className="grid grid-cols-2 gap-8 sm:grid-cols-4">
-            {columns.map((col) => (
-              <nav key={col.heading} className="min-w-0">
-                <h3 className="text-xs font-black uppercase tracking-[0.16em] text-foreground">
-                  {col.heading}
-                </h3>
-                <ul className="mt-3 space-y-2.5">
+        <div className="sf-grid">
+          <div className="sf-word">
+            <h2>
+              {c.title[0]}
+              <br />
+              {c.title[1]}
+            </h2>
+            <p>{c.text}</p>
+            <Link to="/courses" className="sf-btn">
+              {c.button}
+              <ArrowRight size={18} strokeWidth={2.4} aria-hidden="true" />
+            </Link>
+          </div>
+          <div className="sf-cols">
+            {c.columns.map((col, i) => (
+              <nav key={col.heading} aria-label={col.heading}>
+                <h3>{col.heading}</h3>
+                <ul>
                   {col.links.map((l) => (
-                    <li key={l.to + l.label}>
-                      <Link
-                        to={l.to as any}
-                        className="text-sm text-muted-foreground transition-colors hover:text-primary"
-                      >
-                        {l.label}
-                      </Link>
+                    <li key={l.to}>
+                      <Link to={l.to as LinkProps["to"]}>{l.label}</Link>
                     </li>
                   ))}
-                  {col.heading === (ar ? "الموقع" : "Site") &&
-                    items
-                      .filter(
-                        (item) =>
-                          !col.links.some(
-                            (l) => l.to === targetHref(item.target_kind, item.target_value),
-                          ),
-                      )
-                      .map((item) => {
-                      const href = targetHref(item.target_kind, item.target_value);
-                      const label = navLabel(item, lang);
-                      if (item.coming_soon) {
-                        return (
-                          <li key={item.id}>
-                            <span
-                              aria-disabled="true"
-                              className="cursor-not-allowed select-none text-sm text-muted-foreground opacity-60"
-                            >
-                              {label}
-                              <span className="ms-1.5 rounded-full bg-muted px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wider">
-                                {ar ? "قريباً" : "Coming soon"}
-                              </span>
-                            </span>
-                          </li>
-                        );
-                      }
-                      return (
-                        <li key={item.id}>
-                          {isExternal(item.target_kind, item.target_value) ? (
-                            <a
-                              href={href}
-                              target="_blank"
-                              rel="noreferrer noopener"
-                              className="text-sm text-muted-foreground transition-colors hover:text-primary"
-                            >
-                              {label}
-                            </a>
-                          ) : (
-                            <Link
-                              to={href as any}
-                              className="text-sm text-muted-foreground transition-colors hover:text-primary"
-                            >
-                              {label}
-                            </Link>
-                          )}
-                        </li>
-                      );
-                    })}
+                  {i === c.columns.length - 1 &&
+                    added.map((item) => (
+                      <li key={item.id}>
+                        <AddedLink item={item} label={navLabel(item, lang)} soon={c.soon} />
+                      </li>
+                    ))}
                 </ul>
               </nav>
             ))}
           </div>
         </div>
 
-        <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-border pt-6">
-          <span className="text-xs text-muted-foreground">
-            © {new Date().getFullYear()} {settings.site_name}
-          </span>
-          {settings.show_signature && <MadeByLaith />}
+        <div className="sf-small">
+          <a href={`mailto:${EMAIL}`} className="sf-mail" dir="ltr">
+            {EMAIL}
+            <ArrowUpRight size={17} strokeWidth={2.2} aria-hidden="true" />
+          </a>
+          <nav className="sf-legal" aria-label={c.legal}>
+            {policies.map((l) => (
+              <Link key={l.to} to={l.to as LinkProps["to"]}>
+                {l.label}
+              </Link>
+            ))}
+          </nav>
+          <p className="sf-copy">
+            <bdi>
+              © {new Date().getFullYear()} {!taglineNamesSite && settings.site_name}
+              {taglineNamesSite && settings.tagline}
+            </bdi>
+            {!taglineNamesSite && settings.tagline && <span>{settings.tagline}</span>}
+          </p>
+          {settings.show_signature && <MadeByLaith className="sf-sign" />}
         </div>
       </div>
+      <FooterStethoscope />
     </footer>
   );
+}
+
+function toTop() {
+  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  window.scrollTo({ top: 0, behavior: still ? "instant" : "smooth" });
+}
+
+/** A link that the admin placed in the footer. */
+function AddedLink({ item, label, soon }: { item: NavItem; label: string; soon: string }) {
+  const href = targetHref(item.target_kind, item.target_value);
+  if (item.coming_soon)
+    return (
+      <span className="sf-soon" aria-disabled="true">
+        {label} <small>{soon}</small>
+      </span>
+    );
+  if (isExternal(item.target_kind, item.target_value))
+    return (
+      <a href={href} target="_blank" rel="noreferrer noopener">
+        {label}
+      </a>
+    );
+  return <Link to={href as LinkProps["to"]}>{label}</Link>;
 }

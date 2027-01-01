@@ -11,13 +11,11 @@ import {
   X,
   ShieldCheck,
   LayoutGrid,
-  MoonStar,
   Users,
   History,
   Bell,
   GraduationCap,
   Package as PackageIcon,
-  CheckSquare,
   Flag,
 } from "lucide-react";
 
@@ -26,9 +24,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useLectureStaff } from "@/hooks/useLectureStaff";
 import { EventEntryButtons } from "@/components/events/EventButtons";
 
-import { GoldenBadge } from "@/components/GoldenBadge";
-import { CommitteeBadge } from "@/components/CommitteeBadge";
-import { AdminBadge, StudentBadge, QaBadge, TeacherBadge } from "@/components/RoleBadge";
+import { AquaFace } from "@/components/brand/AquaFace";
 import { useLang } from "@/components/LanguageProvider";
 import { RaziWordmark } from "@/components/brand/RaziWordmark";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
@@ -42,6 +38,8 @@ import {
   isExternal,
   type NavItem,
 } from "@/lib/site-structure";
+import "@/components/header/account-menu.css";
+import "@/components/header/site-bar.css";
 
 /**
  * SiteHeader — institutional white top bar.
@@ -62,8 +60,8 @@ export function SiteHeader(_props: { variant?: "dark" | "light" } = {}) {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
   const { t } = useTranslation();
-  const { user, profile, isAdmin, isRealAdmin, isGolden, isTeacher, isQa, isCommittee, isCommitteeEn, isCommitteeAr, isCommitteeHead, adminMode, setAdminMode, loading: authLoading } = useAuth();
-  const { lang, toggle: toggleLang } = useLang();
+  const { user, profile, isAdmin, isRealAdmin, isGolden, isTeacher, isQa, isCommittee, isCommitteeHead, adminMode, setAdminMode, loading: authLoading } = useAuth();
+  const { lang } = useLang();
   const settings = useSiteSettings();
   const skin = resolveHeaderSkin(settings.header_style);
   const isLectureStaff = useLectureStaff();
@@ -79,9 +77,22 @@ export function SiteHeader(_props: { variant?: "dark" | "light" } = {}) {
       if (target && target.closest("[data-account-menu]")) return;
       setOpen(false);
     }
+    function onKey(e: KeyboardEvent) {
+      if (e.key === "Escape") setOpen(false);
+    }
     document.addEventListener("mousedown", onClick);
-    return () => document.removeEventListener("mousedown", onClick);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onClick);
+      document.removeEventListener("keydown", onKey);
+    };
   }, []);
+
+  // A new page always starts with its menus shut.
+  useEffect(() => {
+    setOpen(false);
+    setMobileOpen(false);
+  }, [path]);
 
   async function handleLogout() {
     setOpen(false);
@@ -99,9 +110,19 @@ export function SiteHeader(_props: { variant?: "dark" | "light" } = {}) {
   }
 
   const displayName = profile?.username ?? user?.email ?? "";
-  const initial = (profile?.full_name || profile?.username || user?.email || "?")
-    .charAt(0)
-    .toUpperCase();
+  const role = isRealAdmin
+    ? "Admin"
+    : isGolden
+      ? "Golden member"
+      : isTeacher
+        ? "Teacher"
+        : isCommitteeHead
+          ? "Committee head"
+          : isCommittee
+            ? "Committee"
+            : isQa
+              ? "Quality assurance"
+              : "Student";
 
   const allNav = useNavItems("header");
   const navLinks = allNav.filter((l) => canSee(l, { signedIn: !!user, isAdmin }));
@@ -122,7 +143,10 @@ export function SiteHeader(_props: { variant?: "dark" | "light" } = {}) {
           pill ? (active ? skin.pillActive : skin.pillIdle) : active ? skin.navActive : skin.navIdle
         }`;
     const style = undefined;
-    const close = () => (mobile ? setMobileOpen(false) : undefined);
+    const close = () => {
+      setMobileOpen(false);
+      setOpen(false);
+    };
     const soonBadge = <span className={skin.soonBadge}>{t("nav.comingSoon")}</span>;
 
     if (item.coming_soon) {
@@ -146,14 +170,20 @@ export function SiteHeader(_props: { variant?: "dark" | "light" } = {}) {
       );
     }
     return (
-      <Link to={href as any} className={cls} style={style} onClick={close}>
+      <Link
+        to={href as any}
+        className={cls}
+        style={style}
+        onClick={close}
+        aria-current={active ? "page" : undefined}
+      >
         {label}
       </Link>
     );
   }
 
-
-  function AccountBlock({ compact }: { compact?: boolean }) {
+  /** Signed in: Aqua's face, and the menu under it. Signed out: the way in. */
+  function accountBlock() {
     if (authLoading) {
       // Session is still being restored. Rendering the sign-in buttons here is
       // what caused the "signed out for a split second" flash, so show a
@@ -162,118 +192,55 @@ export function SiteHeader(_props: { variant?: "dark" | "light" } = {}) {
     }
     if (!user) {
       return (
-        <div className={`${compact ? "flex" : "hidden lg:flex"} items-center gap-2 shrink-0`}>
-          <Link to="/login" className={skin.loginBtn}>
+        <div className="flex items-center gap-2 shrink-0">
+          <Link to="/login" className={`${skin.loginBtn} max-[359px]:hidden`}>
             {t("cms.header.login")}
           </Link>
-          <Link to="/register" className={skin.registerBtn}>
+          <Link to="/register" className={`${skin.registerBtn} max-lg:hidden`}>
             {t("cms.header.register")}
           </Link>
         </div>
       );
     }
     return (
-      <div className="relative" data-account-menu>
+      <div className="am" data-account-menu>
         <button
+          type="button"
           onClick={() => setOpen((v) => !v)}
-          className={`${skin.avatarBtn} shrink-0`}
+          className="am-btn"
           aria-label="Account menu"
           aria-expanded={open}
+          aria-controls={open ? "account-menu" : undefined}
         >
-          <span
-            className={`flex h-9 w-9 shrink-0 items-center justify-center font-display text-sm font-bold ${skin.avatarShape}`}
-            style={{ background: "var(--primary)", color: "var(--primary-foreground)" }}
-          >
-            {initial}
-          </span>
-          {isRealAdmin ? (
-            <AdminBadge />
-          ) : isGolden ? (
-            <GoldenBadge />
-          ) : isTeacher ? (
-            <TeacherBadge />
-          ) : isCommitteeHead ? (
-            <CommitteeBadge head />
-          ) : isCommitteeEn ? (
-            <CommitteeBadge label="Committee" />
-          ) : isCommittee ? (
-            <CommitteeBadge isAr />
-          ) : isQa ? (
-            <QaBadge />
-          ) : (
-            <StudentBadge />
-          )}
-          <ChevronDown size={14} className="shrink-0 text-muted-foreground" />
+          <AquaFace size={38} />
+          <ChevronDown size={16} aria-hidden="true" />
         </button>
         {open && (
-          <div
-            className={`absolute start-0 lg:start-auto lg:end-0 mt-2 w-64 max-w-[calc(100vw-2rem)] bg-card text-popover-foreground flex flex-col max-h-[calc(100vh-8rem)] overflow-hidden z-50 ${skin.menuPanel}`}
-          >
-            <div className="px-4 py-3 border-b border-border shrink-0">
-              <p className="flex flex-wrap items-center gap-2 font-semibold text-sm">
-                <span className="truncate">{profile?.full_name || displayName}</span>
-                {isRealAdmin ? (
-                  <AdminBadge />
-                ) : isGolden ? (
-                  <GoldenBadge />
-                ) : isTeacher ? (
-                  <TeacherBadge />
-                ) : isCommitteeHead ? (
-                  <CommitteeBadge head />
-                ) : isCommitteeEn ? (
-                  <CommitteeBadge label="Committee" />
-                ) : isCommittee ? (
-                  <CommitteeBadge isAr />
-                ) : isQa ? (
-                  <QaBadge />
-                ) : (
-                  <StudentBadge />
-                )}
-              </p>
-              <p className="text-xs text-muted-foreground mt-0.5">
-                {isAdmin
-                  ? t("cms.header.roleAdmin")
-                  : isGolden
-                    ? "Golden member"
-                    : isTeacher
-                      ? "Teacher"
-                      : isCommitteeHead
-                        ? "رئيس لجنة الطب والجراحة"
-                        : isCommitteeEn
-                          ? "Committee"
-                          : isCommittee
-                            ? "لجنة الطب والجراحة"
-                            : isQa
-                              ? "Quality assurance"
-                              : t("cms.header.roleUser")}
-              </p>
+          <div id="account-menu" className="am-card" dir="ltr">
+            <div className="am-who">
+              <AquaFace size={48} />
+              <div>
+                <p>Hello, {profile?.full_name || displayName}</p>
+                <span>{role}</span>
+              </div>
             </div>
-            <div className="py-1 overflow-y-auto overscroll-contain flex-1 min-h-0">
+            <div className="am-list">
               {isRealAdmin && (
                 <button
                   type="button"
                   role="switch"
                   aria-checked={adminMode}
                   onClick={toggleAdminMode}
-                  className="w-full flex items-center justify-between gap-3 px-4 py-2.5 text-sm text-foreground hover:bg-muted transition-colors"
+                  className="am-item"
                 >
-                  <span className="inline-flex items-center gap-3">
-                    <ShieldCheck size={16} className={adminMode ? "text-emerald-600" : "text-muted-foreground"} />
-                    Admin mode
-                  </span>
-                  <span
-                    className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${
-                      adminMode ? "bg-emerald-500" : "bg-muted-foreground/40"
-                    }`}
-                  >
-                    <span
-                      className={`absolute top-1 h-4 w-4 rounded-full bg-card shadow-sm transition-all ${
-                        adminMode ? "left-6" : "left-1"
-                      }`}
-                    />
-                  </span>
+                  <ShieldCheck size={18} />
+                  <span className="am-word">Admin mode</span>
+                  <span className="am-switch" aria-hidden="true" />
                 </button>
               )}
+              <MenuLink to="/dashboard" icon={<LayoutGrid size={16} />} onClick={() => setOpen(false)}>
+                {lang === "ar" ? "لوحتي" : "Dashboard"}
+              </MenuLink>
               <MenuLink to="/profile" icon={<Settings size={16} />} onClick={() => setOpen(false)}>
                 {t("cms.header.profileSettings")}
               </MenuLink>
@@ -289,18 +256,18 @@ export function SiteHeader(_props: { variant?: "dark" | "light" } = {}) {
                 to="/profile"
                 hash="notifications"
                 onClick={() => setOpen(false)}
-                className="flex items-center gap-3 px-4 py-2 text-sm text-foreground hover:bg-muted transition-colors"
+                className="am-item"
               >
-                <span className="text-muted-foreground"><Bell size={16} /></span>
-                {t("cms.header.notifications", { defaultValue: "Notifications" })}
+                <Bell size={18} />
+                <span className="am-word">{t("cms.header.notifications", { defaultValue: "Notifications" })}</span>
               </Link>
               <MenuLink to="/packages" icon={<PackageIcon size={16} />} onClick={() => setOpen(false)}>
                 {t("cms.header.packages", { defaultValue: "Packages" })}
               </MenuLink>
-              <InstallAppButton />
+              <InstallAppButton className="am-item" />
               {isQa && !isRealAdmin && (
                 <>
-                  <div className="my-1 mx-3 border-t border-border" />
+                  <hr />
                   <MenuLink to="/admin/question-reports" icon={<Flag size={16} />} onClick={() => setOpen(false)}>
                     Question reports
                   </MenuLink>
@@ -308,7 +275,7 @@ export function SiteHeader(_props: { variant?: "dark" | "light" } = {}) {
               )}
               {isLectureStaff && !isAdmin && (
                 <>
-                  <div className="my-1 mx-3 border-t border-border" />
+                  <hr />
                   <MenuLink to="/admin/lecture-centre" icon={<GraduationCap size={16} />} onClick={() => setOpen(false)}>
                     My lecture courses
                   </MenuLink>
@@ -316,7 +283,7 @@ export function SiteHeader(_props: { variant?: "dark" | "light" } = {}) {
               )}
               {(isAdmin || isCommitteeHead) && (
                 <>
-                  <div className="my-1 mx-3 border-t border-border" />
+                  <hr />
                   {isAdmin && (
                     <MenuLink to="/admin" icon={<LayoutGrid size={16} />} onClick={() => setOpen(false)}>
                       Admin
@@ -334,14 +301,17 @@ export function SiteHeader(_props: { variant?: "dark" | "light" } = {}) {
                   )}
                 </>
               )}
-            </div>
-            <div className="border-t border-border py-1 shrink-0">
-              <button
-                onClick={handleLogout}
-                className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-destructive hover:bg-destructive/10 transition-colors"
-              >
-                <LogOut size={16} />
-                {t("cms.header.logout")}
+              <nav className="am-nav" aria-label="Main">
+                <hr />
+                <EventEntryButtons place="header" />
+                {navLinks.map((l) => (
+                  <NavEntry key={l.id} item={l} mobile />
+                ))}
+              </nav>
+              <hr />
+              <button type="button" onClick={handleLogout} className="am-item">
+                <LogOut size={18} />
+                <span className="am-word">{t("cms.header.logout")}</span>
               </button>
             </div>
           </div>
@@ -351,22 +321,22 @@ export function SiteHeader(_props: { variant?: "dark" | "light" } = {}) {
   }
 
   return (
-    <header className={`left-0 right-0 transition-[padding] duration-300 ${skin.header} ${scrolled ? "px-3 pt-2.5" : ""}`}>
-      {/* One shell holds the bar AND the phone account row, so the floating pill wraps both. */}
+    <header className={`sb left-0 right-0 transition-[padding] duration-300 ${skin.header} ${scrolled ? "px-3 pt-2.5" : ""}`}>
+      {/* One shell holds the bar, and floats as a glass pill once scrolled. */}
       <div
-        className={`mx-auto transition-all duration-300 ease-out ${
+        className={`sb-shell mx-auto transition-all duration-300 ease-out ${
           scrolled
             ? "max-w-6xl rounded-2xl bg-background/70 shadow-[0_22px_44px_-26px_rgba(0,0,0,0.8)] ring-1 ring-[color:var(--gold)]/25 backdrop-blur-xl lg:rounded-full"
             : "max-w-7xl"
         }`}
       >
       <div
-        className={`mx-auto flex items-center px-4 transition-all duration-300 ease-out md:px-8 ${skin.inner} ${
+        className={`sb-in mx-auto flex items-center px-4 transition-all duration-300 ease-out md:px-8 ${skin.inner} ${
           scrolled ? "h-16" : "h-[84px]"
         } ${skin.rail ? "" : "justify-between"}`}
       >
         {/* Brand */}
-        <Link to="/" className={`${skin.brandWrap} min-w-0 max-w-[calc(100%-5rem)] origin-left overflow-hidden transition-transform duration-300 sm:max-w-none ${scrolled ? "scale-90" : ""}`}>
+        <Link to="/" className={`sb-brand ${skin.brandWrap} min-w-0 max-w-[calc(100%-5rem)] origin-left overflow-hidden transition-transform duration-300 sm:max-w-none ${scrolled ? "scale-90" : ""}`}>
           <span className="sm:hidden">
             <RaziWordmark size={Math.max(20, Math.round(skin.brandSize * 0.72))} />
           </span>
@@ -376,7 +346,7 @@ export function SiteHeader(_props: { variant?: "dark" | "light" } = {}) {
         </Link>
 
         {/* Center nav */}
-        <nav className={skin.navWrap}>
+        <nav className={`sb-nav ${skin.navWrap}`}>
           <EventEntryButtons place="header" />
           {navLinks.map((l) => (
             <NavEntry key={l.id} item={l} />
@@ -389,61 +359,25 @@ export function SiteHeader(_props: { variant?: "dark" | "light" } = {}) {
             skin.rail ? "lg:ps-6 lg:border-s lg:border-border" : ""
           }`}
         >
-          {user && (
-            <Link
-              to="/mentor"
-              title="My Mentor · مرشدي"
-              className="hidden lg:inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm font-medium text-foreground hover:bg-muted"
+          {accountBlock()}
+
+          {/* Signed out, phone and iPad: the links. Signed in, they are in the account menu. */}
+          {!user && !authLoading && (
+            <button
+              onClick={() => setMobileOpen((v) => !v)}
+              className="lg:hidden order-last inline-grid shrink-0 place-items-center h-9 w-9 rounded-md border border-border text-foreground hover:bg-muted"
+              aria-label="Menu"
+              aria-expanded={mobileOpen}
             >
-              <MoonStar size={16} className="text-primary" />
-              <span className="hidden xl:inline">My Mentor</span>
-            </Link>
-          )}
-          <button
-            type="button"
-            onClick={toggleLang}
-            aria-label="Switch language"
-            className={`${skin.iconBtn} shrink-0`}
-          >
-            {lang === "ar" ? "EN" : "ع"}
-          </button>
-
-          {/* Desktop: account lives in the top bar */}
-          <div className="hidden lg:flex items-center gap-3">
-            <AccountBlock />
-          </div>
-
-          {/* Mobile menu trigger */}
-          <button
-            onClick={() => setMobileOpen((v) => !v)}
-            className="lg:hidden order-last inline-grid shrink-0 place-items-center h-9 w-9 rounded-md border border-border text-foreground hover:bg-muted"
-            aria-label="Menu"
-            aria-expanded={mobileOpen}
-          >
-            {mobileOpen ? <X size={18} /> : <Menu size={18} />}
-          </button>
-        </div>
-      </div>
-
-      {/* Phone / iPad: account row under the bar, full-width so badges show fully */}
-      <div className="lg:hidden">
-        <div className={`mx-auto flex min-h-12 max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-1.5 md:px-8 ${scrolled ? "border-t border-border/60" : ""}`}>
-          <AccountBlock compact />
-          {user && (
-            <Link
-              to="/mentor"
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-md px-2 py-1.5 text-sm font-medium text-foreground hover:bg-muted"
-            >
-              <MoonStar size={16} className="text-primary" />
-              My Mentor
-            </Link>
+              {mobileOpen ? <X size={18} /> : <Menu size={18} />}
+            </button>
           )}
         </div>
       </div>
       </div>
 
       {/* Mobile sheet */}
-      {mobileOpen && (
+      {mobileOpen && !user && (
         <div className={skin.mobileSheet}>
 
           <nav className="flex flex-col px-4 py-3">
@@ -453,16 +387,6 @@ export function SiteHeader(_props: { variant?: "dark" | "light" } = {}) {
             {navLinks.map((l) => (
               <NavEntry key={l.id} item={l} mobile />
             ))}
-            {user && (
-              <Link
-                to="/mentor"
-                onClick={() => setMobileOpen(false)}
-                className={`${skin.navMobile} w-fit inline-flex items-center gap-2 text-foreground`}
-              >
-                <MoonStar size={16} className="text-primary" />
-                My Mentor · مرشدي
-              </Link>
-            )}
             {!user && !authLoading && (
               <div className="pt-3 mt-2 border-t border-border flex gap-2">
                 <Link
@@ -503,10 +427,10 @@ function MenuLink({
     <Link
       to={to}
       onClick={onClick}
-      className="flex items-center gap-3 px-4 py-2 text-sm text-foreground hover:bg-muted transition-colors"
+      className="am-item"
     >
-      <span className="text-muted-foreground">{icon}</span>
-      {children}
+      {icon}
+      <span className="am-word">{children}</span>
     </Link>
   );
 }

@@ -1,53 +1,19 @@
 import type { ReactNode } from "react";
-import { ArrowRight, Lock, LockOpen, Sparkles } from "lucide-react";
-import { GoldenAgeDecor } from "@/components/ThemeDecor";
 
 /*
- * Building blocks of the AQUA version. Everything uses the site's theme colours (primary, card, border,
- * muted ...) and nothing is hard-coded, so when the site design is changed here it changes too.
+ * Building blocks of the AQUA version: the library at night, where what the team has opened has its
+ * light on. The colours are the night half of committee.css.
  */
 
-/** Soft glow behind the page, tinted with the theme's primary colour. */
-export function AquaBackdrop() {
-  return (
-    <>
-      {/* Golden Age artwork: brass star lattice, slow astrolabes and drifting motes */}
-      <GoldenAgeDecor />
-    </>
-  );
-}
-
-export function AquaBadge({ children = "AQUA version" }: { children?: ReactNode }) {
-  return (
-    <span className="inline-flex items-center gap-1.5 rounded-full bg-primary px-3 py-1 text-[10px] font-black uppercase tracking-[0.2em] text-primary-foreground shadow-sm">
-      <Sparkles size={11} /> {children}
-    </span>
-  );
-}
-
-export function StateChip({ open }: { open: boolean }) {
-  return open ? (
-    <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-primary">
-      <span className="h-1.5 w-1.5 rounded-full bg-primary" /> Open
-    </span>
-  ) : (
-    <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-muted-foreground">
-      <Lock size={10} /> Coming soon · قريباً
-    </span>
-  );
-}
-
-/** Open / close switch shown to the committee on every card. */
+/** The light switch the committee has on every card: on means open for students. */
 export function OpenToggle({
   open,
   busy,
   onToggle,
-  className = "",
 }: {
   open: boolean;
   busy?: boolean;
   onToggle: () => void;
-  className?: string;
 }) {
   return (
     <button
@@ -55,162 +21,68 @@ export function OpenToggle({
       role="switch"
       aria-checked={open}
       disabled={busy}
-      title={open ? "Open for students. Click to close it (coming soon)." : "Closed (coming soon). Click to open it for students."}
+      title={
+        open
+          ? "Open for students. Press to close it (coming soon)."
+          : "Closed (coming soon). Press to open it for students."
+      }
       onClick={(e) => {
         e.preventDefault();
         e.stopPropagation();
         onToggle();
       }}
-      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-black uppercase tracking-wider transition-colors disabled:opacity-50 ${
-        open
-          ? "border-primary/40 bg-primary text-primary-foreground hover:opacity-90"
-          : "border-border bg-background text-muted-foreground hover:border-primary/40 hover:text-foreground"
-      } ${className}`}
+      className="cm-light"
     >
-      {open ? <LockOpen size={11} /> : <Lock size={11} />}
+      <i aria-hidden="true" />
       {open ? "Open" : "Closed"}
     </button>
   );
 }
 
 /**
- * One tile (year, semester, module or subject).
- * Students cannot enter a closed tile; the committee can, and gets the open/close switch.
+ * One card of the night (a year, a semester, a module or a subject).
+ * Students cannot enter a closed card; the committee can, and gets the light switch.
  */
-export function AquaNodeCard({
-  icon,
-  eyebrow,
-  title,
-  meta,
-  mark,
+export function AquaCard({
   open,
   canManage,
   onToggle,
   toggling,
   link,
-  compact = false,
-  footer,
-}: {
-  icon: ReactNode;
-  eyebrow?: string;
-  title: string;
-  meta?: ReactNode;
-  /** big faint number or letter in the corner */
-  mark?: string;
-  open: boolean;
-  canManage: boolean;
-  onToggle?: () => void;
-  toggling?: boolean;
-  /** wraps the card in a link / button; students get no link while the tile is closed */
-  link: (card: ReactNode, className: string) => ReactNode;
-  compact?: boolean;
-  footer?: ReactNode;
-}) {
-  const enterable = open || canManage;
-  // The committee already sees the state on the switch in the corner, so the chip is only for students.
-  const showChip = !(canManage && onToggle);
-  const body = (
-    <>
-      {mark && (
-        <span
-          aria-hidden
-          className="pointer-events-none absolute -right-2 -top-4 select-none text-8xl font-black leading-none text-primary/[0.07]"
-        >
-          {mark}
-        </span>
-      )}
-      <div className={`relative flex ${compact ? "flex-col items-center text-center gap-3" : "items-start gap-4"}`}>
-        <div
-          className={`grid shrink-0 place-items-center rounded-xl ${compact ? "h-12 w-12" : "h-12 w-12"} ${
-            open ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground"
-          }`}
-        >
-          {icon}
-        </div>
-        <div className="min-w-0 flex-1">
-          {eyebrow && (
-            <div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">{eyebrow}</div>
-          )}
-          <div className={`font-bold leading-snug text-foreground ${compact ? "text-sm" : "text-lg"}`}>{title}</div>
-          {meta && <div className="mt-0.5 text-xs text-muted-foreground">{meta}</div>}
-        </div>
-        {!compact && enterable && (
-          <ArrowRight size={18} className="mt-1 shrink-0 text-muted-foreground transition-all group-hover:translate-x-0.5 group-hover:text-primary" />
-        )}
-      </div>
-      {(showChip || footer) && (
-        <div className={`relative mt-4 flex items-center gap-2 ${compact ? "justify-center" : "justify-between"}`}>
-          {showChip && <StateChip open={open} />}
-          {footer}
-        </div>
-      )}
-    </>
-  );
-
-  const cls = `aqua-card group relative block w-full overflow-hidden rounded-2xl border bg-card p-5 text-left transition-all ${
-    canManage && onToggle ? "pt-12" : ""
-  } ${
-    open
-      ? "border-border hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-md"
-      : canManage
-        ? "border-dashed border-border opacity-90 hover:opacity-100 hover:border-primary/40"
-        : "cursor-not-allowed border-dashed border-border opacity-80"
-  }`;
-
-  return (
-    <div className="relative">
-      {enterable ? (
-        link(body, cls)
-      ) : (
-        <div className={cls} title="Coming soon" aria-disabled>
-          {body}
-        </div>
-      )}
-      {canManage && onToggle && (
-        <OpenToggle open={open} busy={toggling} onToggle={onToggle} className="absolute right-3 top-3 z-20" />
-      )}
-    </div>
-  );
-}
-
-export function AquaHero({
-  titleAr,
-  titleEn,
-  subtitle,
   children,
 }: {
-  titleAr: string;
-  titleEn: string;
-  subtitle: string;
-  children?: ReactNode;
+  open: boolean;
+  /** may go in while it is closed, and has the switch */
+  canManage: boolean;
+  onToggle: () => void;
+  toggling?: boolean;
+  /** wraps the face in a link or a button */
+  link: (face: ReactNode) => ReactNode;
+  children: ReactNode;
 }) {
   return (
-    <section className="aqua-rise relative overflow-hidden rounded-2xl border border-primary/35 bg-gradient-to-b from-card to-background px-6 py-10 text-center shadow-[0_30px_70px_-40px_rgb(0_0_0_/_0.8)] md:px-12 md:py-14">
-      <div aria-hidden className="aqua-hero-rule absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-transparent via-primary to-transparent" />
-      <div className="relative">
-        <AquaBadge />
-        <h1
-          dir="rtl"
-          lang="ar"
-          className="aqua-gold-text mt-5 text-4xl font-bold leading-tight tracking-tight md:text-6xl"
-          style={{ fontFamily: "'Tajawal','Inter',system-ui,sans-serif", letterSpacing: 0 }}
-        >
-          {titleAr}
-        </h1>
-        <p className="mt-2 font-sans text-lg font-bold tracking-[0.18em] text-foreground/90 uppercase sm:text-xl md:text-2xl">{titleEn}</p>
-        <p className="mx-auto mt-3 max-w-2xl text-base text-muted-foreground md:text-lg">{subtitle}</p>
-        {children && <div className="mt-6 flex flex-wrap items-center justify-center gap-3">{children}</div>}
-      </div>
-    </section>
+    <div className="cm-aqua" data-managed={canManage || undefined}>
+      {open || canManage ? (
+        link(children)
+      ) : (
+        <div className="cm-shut" title="Coming soon" aria-disabled="true">
+          {children}
+        </div>
+      )}
+      {canManage && <OpenToggle open={open} busy={toggling} onToggle={onToggle} />}
+    </div>
   );
 }
 
 /** Shown to the committee when the database update has not been applied yet. */
 export function AquaSetupNotice({ migration }: { migration: string }) {
   return (
-    <div className="mb-6 rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm text-foreground">
-      <b>AQUA version setup:</b> the database update is not applied yet, so everything shows as coming soon and opening
-      items will not save. Ask Lovable to apply the migration <code className="rounded bg-background/60 px-1">{migration}</code>.
-    </div>
+    <p className="cm-tag cm-banner" data-color="amber">
+      <span>
+        <b>AQUA version setup:</b> the database update is not applied yet, so everything shows as
+        coming soon and opening items will not save. Ask Lovable to apply the migration{" "}
+        <code>{migration}</code>.
+      </span>
+    </p>
   );
 }
