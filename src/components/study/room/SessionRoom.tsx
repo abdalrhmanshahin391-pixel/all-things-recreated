@@ -14,8 +14,10 @@ import {
   type RoomQuestion,
 } from "@/components/study/room/questions";
 import { ResultView } from "@/components/study/room/ResultView";
+import { useQuestionTools } from "@/components/study/room/QuestionTools";
 import { RoomShell } from "@/components/study/room/RoomShell";
 import { RoomWait } from "@/components/study/room/RoomWait";
+import { useAuth } from "@/hooks/useAuth";
 import { setFlag } from "@/lib/study-room/remote";
 import {
   choose,
@@ -23,6 +25,7 @@ import {
   finish,
   moveTo,
   newSession,
+  remark,
   submit,
   type StudySession,
 } from "@/lib/study-room/session";
@@ -153,9 +156,47 @@ export function SessionRoom({
     [store, keep],
   );
 
+  // An admin corrects, moves or deletes the question on screen; the session goes on from there.
+  const { isAdmin } = useAuth();
+  const tools = useQuestionTools({
+    courseId: session?.courseId ?? courseId,
+    enabled: isAdmin,
+    onChanged: async (id) => {
+      const s = now.current;
+      if (!s || !loaded.current) return;
+      const q = (await loadSessionQuestions(s.courseId, s.id, [id])).get(id);
+      if (!q) throw new Error("It could not be read again.");
+      if (!alive.current) return;
+      loaded.current = new Map(loaded.current).set(id, q);
+      setQuestions(loaded.current);
+      keep(
+        remark(
+          now.current!,
+          id,
+          q.options.map((o) => o.id),
+          rightIds(q),
+        ),
+      );
+    },
+    onDeleted: (id) => {
+      if (!now.current || !loaded.current) return;
+      const rest = new Map(loaded.current);
+      rest.delete(id);
+      const next = dropMissing(now.current, new Set(rest.keys()));
+      if (!next.questionIds.length) return setTrouble("gone");
+      loaded.current = rest;
+      setQuestions(rest);
+      keep(next);
+    },
+  });
+
   // The clock.
   const running =
-    !!questions && !paused && session?.status === "open" && session.secondsLeft !== null;
+    !!questions &&
+    !paused &&
+    !tools.open &&
+    session?.status === "open" &&
+    session.secondsLeft !== null;
   useEffect(() => {
     if (!running) return;
     let last = Date.now();
@@ -341,8 +382,10 @@ export function SessionRoom({
         onFinish={() => end(false)}
         onLeave={() => navigate({ to: "/dashboard" })}
         onNote={takeNote}
+        adminTools={tools.buttons}
       />
       {notes}
+      {tools.windows}
     </>
   );
 }
