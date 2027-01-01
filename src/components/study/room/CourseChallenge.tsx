@@ -6,6 +6,8 @@ import { CHALLENGE as c } from "@/components/study/room/menu-copy";
 import { RoomBlank } from "@/components/study/room/RoomWait";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import type { ChallengeStatus } from "@/lib/challenge";
+import "@/components/study/room/room.css";
+import "@/components/challenge/challenge-dashboard.css";
 
 // Only an admin ever needs it, so a student's browser never fetches it.
 const ChallengeDashboard = lazy(() =>
@@ -74,10 +76,7 @@ export function ChallengeDialog({
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent
-        aria-describedby={undefined}
-        className="block h-[100dvh] [--font-heading:Inter,Tajawal,sans-serif] max-w-5xl overflow-y-auto p-0 sm:h-[88vh]"
-      >
+      <DialogContent aria-describedby={undefined} className="sr sr-dialog cd-window">
         <DialogTitle className="sr-only">{c.dashboard}</DialogTitle>
         <Suspense fallback={<RoomBlank />}>
           <ChallengeDashboard courseId={courseId} onSaved={onSaved} />
