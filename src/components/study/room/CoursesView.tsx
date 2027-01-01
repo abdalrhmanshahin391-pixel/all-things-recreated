@@ -45,6 +45,8 @@ export function CoursesView({
     [years, q],
   );
   const found = shown.filter((y) => y.courses.length > 0);
+  const last = found.length > 1 ? found[found.length - 1] : undefined;
+  const draw = (y: CatalogueYear) => <Year key={y.year} item={y} mine={mine} isAdmin={isAdmin} />;
 
   return (
     <>
@@ -80,9 +82,13 @@ export function CoursesView({
           </button>
         </div>
       ) : (
-        found.map((y) => <Year key={y.year} item={y} mine={mine} isAdmin={isAdmin} />)
+        found.filter((y) => y !== last).map(draw)
       )}
-      {recall}
+      {/* On a tall screen the last year needs room under it, or its label could not bring it up. */}
+      <div className={last && "cs-last"}>
+        {last && draw(last)}
+        {recall}
+      </div>
     </>
   );
 }
