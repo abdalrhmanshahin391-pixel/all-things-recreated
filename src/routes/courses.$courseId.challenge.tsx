@@ -6,7 +6,10 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { ChallengeIntro } from "@/components/challenge/ChallengeIntro";
 import { ChallengePlay } from "@/components/challenge/ChallengePlay";
 import { ChallengeResultsView } from "@/components/challenge/ChallengeResultsView";
+import { useRoomCourse } from "@/components/study/room/data";
+import { RoomShell } from "@/components/study/room/RoomShell";
 import { useAuth } from "@/hooks/useAuth";
+import { capitalizeFirst } from "@/lib/text";
 import {
   getChallengeResultsServerFn,
   getChallengeStatusServerFn,
@@ -29,6 +32,7 @@ function ChallengePage() {
   const navigate = useNavigate();
   const { user, loading: authLoading } = useAuth();
   const userId = user?.id;
+  const course = useRoomCourse(userId, courseId).page.data?.course;
   const statusFn = useServerFn(getChallengeStatusServerFn);
   const nextFn = useServerFn(nextChallengeQuestionServerFn);
   const submitFn = useServerFn(submitChallengeAnswerServerFn);
@@ -237,11 +241,24 @@ function ChallengePage() {
     );
   }
 
+  // The course's menu stays beside everything but an open question, where leaving costs that question.
+  if (phase !== "playing") {
+    const offered = state === "none" || state === "active" || state === "finished";
+    return (
+      <RoomShell
+        place="challenge"
+        course={course ? { id: courseId, title: capitalizeFirst(course.title) } : undefined}
+        challenge={offered ? "page" : undefined}
+      >
+        <div className="sr-shared">{content}</div>
+      </RoomShell>
+    );
+  }
   return (
     <div className="min-h-screen bg-background text-foreground">
       {/* While playing, the wrapper makes the pinned header scroll away, leaving the top edge to the countdown. */}
-      <div className={phase === "playing" ? "" : "contents"}><SiteHeader /></div>
-      <main className={`mx-auto max-w-3xl px-4 pt-6 sm:pt-10 ${phase === "playing" ? "" : "pb-16"}`}>{content}</main>
+      <div><SiteHeader /></div>
+      <main className="mx-auto max-w-3xl px-4 pt-6 sm:pt-10">{content}</main>
     </div>
   );
 }

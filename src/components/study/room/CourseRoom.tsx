@@ -1,13 +1,13 @@
-import { useEffect, useMemo, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { ChallengeBanner } from "@/components/challenge/ChallengeBanner";
 import {
   challengeIsVisible,
   useChallengeStatusState,
 } from "@/components/challenge/useChallengeStatus";
 import { useLang } from "@/components/LanguageProvider";
 import { ROOM } from "@/components/study/room/copy";
+import { ChallengeCard, ChallengeDialog } from "@/components/study/room/CourseChallenge";
 import { useCourseTools } from "@/components/study/room/CourseTools";
 import { CourseView } from "@/components/study/room/CourseView";
 import {
@@ -40,7 +40,8 @@ export function useCourseRoom(courseId: string) {
   const navigate = useNavigate();
   const room = useRoomCourse(user?.id, courseId);
   const client = useQueryClient();
-  const { status, loaded: challengeKnown } = useChallengeStatusState(courseId);
+  const { status, loaded: challengeKnown, refresh } = useChallengeStatusState(courseId);
+  const [dashboard, setDashboard] = useState(false);
   const challengeTopics = useMemo(() => new Set(restrictedSubjectIds(status)), [status]);
   const course = (room.page.data?.course ?? null) as Course | null;
   useSendWaiting(user?.id);
@@ -71,6 +72,8 @@ export function useCourseRoom(courseId: string) {
     status,
     challengeTopics,
     challengeKnown,
+    /** The challenge's dashboard, for an admin. */
+    dashboard: isAdmin ? { open: dashboard, set: setDashboard, saved: refresh } : null,
     course: course && { ...course, title: capitalizeFirst(course.title) },
     closed,
   };
@@ -88,7 +91,7 @@ export function CourseFrame({
 }) {
   const { lang } = useLang();
   const c = ROOM[lang].course;
-  const { course, page } = room;
+  const { course, page, dashboard, status } = room;
   if (page.isPending || course?.kind === "lectures") {
     return (
       <RoomShell place={place}>
@@ -124,8 +127,26 @@ export function CourseFrame({
     );
   }
   return (
-    <RoomShell place={place} course={{ id: course.id, title: course.title }}>
+    <RoomShell
+      place={place}
+      course={{ id: course.id, title: course.title }}
+      challenge={
+        dashboard
+          ? () => dashboard.set(true)
+          : challengeIsVisible(status) && status.state !== "preview"
+            ? "page"
+            : undefined
+      }
+    >
       {children}
+      {dashboard && (
+        <ChallengeDialog
+          courseId={course.id}
+          open={dashboard.open}
+          onOpenChange={dashboard.set}
+          onSaved={dashboard.saved}
+        />
+      )}
     </RoomShell>
   );
 }
@@ -158,8 +179,12 @@ export function CourseRoom({ courseId, ask }: { courseId: string; ask: boolean }
           challengeTopics={room.challengeTopics}
           badged={challengeIsVisible(status) ? status.subjectIds : []}
           challenge={
-            challengeIsVisible(status) ? (
-              <ChallengeBanner courseId={courseId} status={status} />
+            room.dashboard || challengeIsVisible(status) ? (
+              <ChallengeCard
+                courseId={courseId}
+                status={status}
+                onDashboard={room.dashboard ? () => room.dashboard?.set(true) : undefined}
+              />
             ) : null
           }
           onDeviceOnly={sessions.data?.onDeviceOnly ?? false}
