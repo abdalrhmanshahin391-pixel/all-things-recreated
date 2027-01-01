@@ -1557,13 +1557,6 @@
   font-size: 19px;
 }
 
-/* Protected words can't be selected, except while the student is choosing lines for a note. */
-.sr .capture-active,
-.sr .capture-active * {
-  -webkit-user-select: text;
-  user-select: text;
-}
-
 /* ---- Results --------------------------------------------------------------------------------------------------- */
 .sr-score {
   display: grid;
