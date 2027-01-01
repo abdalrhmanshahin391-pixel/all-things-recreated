@@ -110,6 +110,10 @@
   margin-top: 44px;
   scroll-margin-top: 92px;
 }
+/* The screen without the labels over a year (scroll-margin-top) and the space under .sr-main. */
+.cs-last {
+  min-height: calc(100dvh - 92px - 72px);
+}
 .cs-year-head {
   display: grid;
   gap: 4px 24px;
