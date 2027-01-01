@@ -156,6 +156,7 @@ export function CourseRoom({ courseId, ask }: { courseId: string; ask: boolean }
           progress={room.progress}
           sessions={sessions.data?.list ?? []}
           challengeTopics={room.challengeTopics}
+          badged={challengeIsVisible(status) ? status.subjectIds : []}
           challenge={
             challengeIsVisible(status) ? (
               <ChallengeBanner courseId={courseId} status={status} />
