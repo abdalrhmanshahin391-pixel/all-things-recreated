@@ -9,6 +9,8 @@ import { useAuth } from "@/hooks/useAuth";
 import { ExistingFilePicker } from "@/components/committee/ExistingFilePicker";
 import { uploadFileToDrive } from "@/lib/committee-drive";
 import { DriveMigrationPanel } from "@/components/admin/DriveMigrationPanel";
+import { DriveNamesPanel } from "@/components/admin/DriveNamesPanel";
+import { driveNameFor } from "@/lib/drive-names";
 import { DriveLinkPanel } from "@/components/admin/DriveLinkPanel";
 import { touchCommitteeSnapshot } from "@/lib/committee-snapshot-touch";
 import {
@@ -90,6 +92,10 @@ function AdminCommittee() {
 
         <div className="mt-8">
           <DriveMigrationPanel />
+        </div>
+
+        <div className="mt-8">
+          <DriveNamesPanel />
         </div>
 
         <div className="mt-8">
@@ -450,7 +456,7 @@ function ResourceEditor({ categoryId, folders, onSaved }: { categoryId: string; 
     let drive: Awaited<ReturnType<typeof uploadFileToDrive>> | null = null;
     if ((kind === "pdf" || kind === "video") && file) {
       try {
-        drive = await uploadFileToDrive(file, { categoryId, fileName: file.name });
+        drive = await uploadFileToDrive(file, { categoryId, fileName: driveNameFor(title, file.name) });
       } catch (e: any) {
         toast.error(e?.message ?? "Upload to Google Drive failed");
         setSaving(false);
