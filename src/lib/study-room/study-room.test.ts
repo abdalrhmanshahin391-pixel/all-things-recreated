@@ -11,6 +11,7 @@ import {
   moveTo,
   newSession,
   nextOpen,
+  remark,
   seededShuffle,
   submit,
   tally,
@@ -108,6 +109,17 @@ test("a deleted question leaves the session and the student stays where they wer
   assert.equal(tally(t).answered, 0);
   assert.equal(dropMissing(s, new Set(["q1", "q2", "q3"])), s);
   assert.equal(dropMissing(s, new Set()).questionIds.length, 0);
+});
+
+test("a corrected question is marked again, or asked again when the choice is gone", () => {
+  const s = answer(make(), "q1", "a", "b", 5);
+  assert.equal(s.answers.q1!.r, false);
+  const t = remark(s, "q1", ["a", "b"], ["a"]);
+  assert.equal(t.answers.q1!.r, true);
+  assert.deepEqual(t.answers.q1!.o, ["a"]);
+  assert.equal(remark(s, "q1", ["a", "b"], ["b"]), s);
+  assert.equal(remark(s, "q1", ["b", "c"], ["b"]).answers.q1, undefined);
+  assert.equal(remark(s, "q2", ["b"], ["b"]), s);
 });
 
 test("two devices: every answer survives and the first submission stands", () => {

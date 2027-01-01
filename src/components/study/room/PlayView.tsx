@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, Flag, LayoutGrid, Pause, Play, X } from "lucide-react";
 import type { CapturePayload } from "@/components/ExplanationPanel";
@@ -27,6 +27,7 @@ export function PlayView({
   onFinish,
   onLeave,
   onNote,
+  adminTools,
 }: {
   lang: RoomLang;
   session: StudySession;
@@ -45,6 +46,8 @@ export function PlayView({
   onFinish: () => void;
   onLeave: () => void;
   onNote: (q: RoomQuestion, note: CapturePayload) => void;
+  /** An admin's buttons for the question on screen. */
+  adminTools?: (q: RoomQuestion) => ReactNode;
 }) {
   const c = ROOM[lang].play;
   const [map, setMap] = useState(false);
@@ -150,15 +153,18 @@ export function PlayView({
               onChoose={(o) => onChoose(q, o)}
               onNote={onNote}
               tools={
-                <button
-                  type="button"
-                  className="sr-tool"
-                  aria-pressed={flagged}
-                  onClick={() => onFlag(id)}
-                >
-                  <Flag size={16} fill={flagged ? "currentColor" : "none"} aria-hidden="true" />
-                  {flagged ? c.flagged : c.flag}
-                </button>
+                <>
+                  <button
+                    type="button"
+                    className="sr-tool"
+                    aria-pressed={flagged}
+                    onClick={() => onFlag(id)}
+                  >
+                    <Flag size={16} fill={flagged ? "currentColor" : "none"} aria-hidden="true" />
+                    {flagged ? c.flagged : c.flag}
+                  </button>
+                  {adminTools?.(q)}
+                </>
               }
             />
           </ProtectedContent>

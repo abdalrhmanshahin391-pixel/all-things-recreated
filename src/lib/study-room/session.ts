@@ -217,6 +217,27 @@ export function dropMissing(s: StudySession, present: Set<string>): StudySession
 }
 
 /**
+ * A question was corrected while the session is open. An answer that was marked is marked again; one
+ * whose choice is no longer there is asked again.
+ */
+export function remark(
+  s: StudySession,
+  questionId: string,
+  options: string[],
+  correct: string[],
+): StudySession {
+  const a = s.answers[questionId];
+  if (!a) return s;
+  if (!a.o.every((id) => options.includes(id))) {
+    const answers = { ...s.answers };
+    delete answers[questionId];
+    return { ...s, answers };
+  }
+  const r = a.s ? isRight(a.o, correct) : null;
+  return r === a.r ? s : { ...s, answers: { ...s.answers, [questionId]: { ...a, r } } };
+}
+
+/**
  * A session the student removed: finished and empty. The account keeps this much of it, so that
  * another device, which may still hold the whole session, learns that it is gone.
  */

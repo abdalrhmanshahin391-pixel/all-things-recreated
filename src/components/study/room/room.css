@@ -1256,6 +1256,61 @@
   border-color: var(--t-flag);
   color: var(--t-flag);
 }
+.sr-tool[data-bad] {
+  color: var(--t-bad);
+}
+/* The window in which an admin edits a question. */
+.sr.sr-dialog-wide {
+  max-width: 720px;
+}
+.sr-choices {
+  display: grid;
+  gap: 8px;
+}
+.sr-choices li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sr-choices .sr-input {
+  flex: 1;
+  min-width: 0;
+}
+.sr-choice-mark {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--t-edge);
+  border-radius: 10px;
+  font-weight: 700;
+}
+.sr-choice-mark[aria-pressed="true"] {
+  border-color: var(--t-ok);
+  background: var(--t-ok-pale);
+  color: var(--t-ok);
+}
+.sr-choices .sr-round:disabled {
+  opacity: 0.3;
+}
+.sr-choices-more {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+  margin-top: 12px;
+}
+.sr-choices-more label {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 40px;
+  font-size: 15px;
+}
+.sr-choices-more input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--sr-blue);
+}
 .sr-q-photo {
   margin-bottom: 18px;
 }
