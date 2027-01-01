@@ -240,6 +240,10 @@ export function ProtectedContent({
     const onFocus = () => setBlurred(false);
 
     const onContext = (e: MouseEvent) => {
+      // Press and hold on a tablet: stopping it would stop the selection for a note as well.
+      const byMouse = (e as PointerEvent).pointerType === "mouse";
+      const making = e.target instanceof Element && e.target.closest("[data-capture]");
+      if (making && !byMouse && window.matchMedia("(any-pointer: coarse)").matches) return;
       e.preventDefault();
       setAlarm("Right-click is disabled on protected content");
       if (alarmTimer.current) clearTimeout(alarmTimer.current);

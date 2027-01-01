@@ -221,100 +221,128 @@ function withHeadings(body: string): string {
 }
 const KEY = /^### (?:high[- ]yield|easy way to remember)/i;
 
+/** The line of the explanation a finger landed on: a whole bullet or table row, not a piece of it. */
+function lineAt(target: EventTarget | null, body: HTMLElement): HTMLElement | null {
+  if (!(target instanceof Element)) return null;
+  const near = target.closest<HTMLElement>("p, li, tr, h2, h3, h4, pre, blockquote");
+  const line = near?.closest<HTMLElement>("li, tr") ?? near;
+  return line && line !== body && body.contains(line) ? line : null;
+}
+
+/** The marked lines as they would stand in a note of their own. */
+function linesTogether(lines: HTMLElement[]): { html: string; text: string } {
+  const out = document.createElement("div");
+  for (const line of lines) {
+    const copy = line.cloneNode(true) as HTMLElement;
+    copy.removeAttribute("data-picked");
+    copy.querySelectorAll("[data-picked]").forEach((e) => e.removeAttribute("data-picked"));
+    const home =
+      line.tagName === "LI" ? line.parentElement!.tagName : line.tagName === "TR" ? "TABLE" : "";
+    if (!home) {
+      out.append(copy);
+      continue;
+    }
+    if (out.lastElementChild?.tagName !== home) out.append(document.createElement(home));
+    out.lastElementChild!.append(copy);
+  }
+  return {
+    html: out.innerHTML,
+    text: lines.map((l) => l.innerText.replace(/\s*\t\s*/g, " | ").trim()).join("\n"),
+  };
+}
+
+/**
+ * With "Create note" on, the student highlights with the mouse or by press and hold, or taps whole
+ * lines with a finger or a pencil. What a tablet does differently: its selection handles send no
+ * pointer events, so the selection itself is watched, and a tap on Save clears the selection first.
+ */
 export function ExplanationPanel({ explanation, onCapture }: Props) {
   const [captureMode, setCaptureMode] = useState(false);
-  const [floatPos, setFloatPos] = useState<{ x: number; y: number } | null>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const pendingRangeRef = useRef<Range | null>(null);
+  const [ready, setReady] = useState(false);
+  const body = useRef<HTMLDivElement>(null);
+  const save = useRef<HTMLButtonElement>(null);
+  const selected = useRef<Range | null>(null);
 
   const sections = useMemo(() => parseExplanation(explanation), [explanation]);
 
-  function toggleCapture() {
-    setCaptureMode((v) => !v);
-    setFloatPos(null);
-    pendingRangeRef.current = null;
+  const picked = () => {
+    const all = [...(body.current?.querySelectorAll<HTMLElement>("[data-picked]") ?? [])];
+    return all.filter((line) => !line.parentElement?.closest("[data-picked]"));
+  };
+  const finish = () => {
+    body.current
+      ?.querySelectorAll("[data-picked]")
+      .forEach((line) => line.removeAttribute("data-picked"));
+    selected.current = null;
+    setReady(false);
     window.getSelection()?.removeAllRanges();
+  };
+  function toggleCapture() {
+    finish();
+    setCaptureMode((v) => !v);
   }
 
   useEffect(() => {
-    if (!captureMode) return;
+    const box = body.current;
+    if (!captureMode || !box) return;
+    let onSave = false;
+    let byFinger = false;
+    let held = false;
 
-    function updateFromSelection() {
+    const down = (e: PointerEvent) => {
+      onSave = !!save.current?.contains(e.target as Node);
+      byFinger = e.pointerType !== "mouse";
+      held = !!selected.current;
+    };
+    const select = () => {
       const sel = window.getSelection();
-      const container = containerRef.current;
-      if (!sel || !container || sel.rangeCount === 0 || sel.isCollapsed) {
-        setFloatPos(null);
-        pendingRangeRef.current = null;
-        return;
+      const range = sel?.rangeCount && !sel.isCollapsed ? sel.getRangeAt(0).cloneRange() : null;
+      if (range?.intersectsNode(box)) {
+        // A handle dragged past the explanation still takes only the explanation.
+        if (!box.contains(range.startContainer)) range.setStart(box, 0);
+        if (!box.contains(range.endContainer)) range.setEnd(box, box.childNodes.length);
+        selected.current = range.toString().trim() ? range : null;
+      } else if (!onSave) {
+        selected.current = null;
       }
-      const range = sel.getRangeAt(0);
-      if (!container.contains(range.commonAncestorContainer)) {
-        setFloatPos(null);
-        pendingRangeRef.current = null;
-        return;
-      }
-      const text = sel.toString().trim();
-      if (!text) {
-        setFloatPos(null);
-        pendingRangeRef.current = null;
-        return;
-      }
-      pendingRangeRef.current = range.cloneRange();
-      const rects = range.getClientRects();
-      const last = rects[rects.length - 1];
-      if (!last) {
-        setFloatPos(null);
-        return;
-      }
-      const x = Math.min(window.innerWidth - 180, Math.max(12, last.right - 60));
-      const y = Math.min(window.innerHeight - 60, last.bottom + 10);
-      setFloatPos({ x, y });
-    }
+      setReady(!!selected.current || picked().length > 0);
+    };
+    const tap = (e: MouseEvent) => {
+      // The tap that puts a selection away marks nothing.
+      if (!byFinger || held || selected.current) return;
+      const line = lineAt(e.target, box);
+      if (!line) return;
+      line.toggleAttribute("data-picked");
+      setReady(picked().length > 0);
+    };
 
-    function onPointerUp() {
-      requestAnimationFrame(updateFromSelection);
-    }
-    function onSelChange() {
-      const sel = window.getSelection();
-      if (!sel || sel.isCollapsed) {
-        setFloatPos(null);
-        pendingRangeRef.current = null;
-      }
-    }
-    function onScroll() {
-      requestAnimationFrame(updateFromSelection);
-    }
-
-    document.addEventListener("pointerup", onPointerUp);
-    document.addEventListener("selectionchange", onSelChange);
-    window.addEventListener("scroll", onScroll, true);
-    window.addEventListener("resize", onScroll);
+    document.addEventListener("pointerdown", down, true);
+    document.addEventListener("selectionchange", select);
+    box.addEventListener("click", tap);
     return () => {
-      document.removeEventListener("pointerup", onPointerUp);
-      document.removeEventListener("selectionchange", onSelChange);
-      window.removeEventListener("scroll", onScroll, true);
-      window.removeEventListener("resize", onScroll);
+      document.removeEventListener("pointerdown", down, true);
+      document.removeEventListener("selectionchange", select);
+      box.removeEventListener("click", tap);
     };
   }, [captureMode]);
 
   function handleCapture() {
-    const range = pendingRangeRef.current;
-    if (!range) return;
-    const frag = range.cloneContents();
-    const tmp = document.createElement("div");
-    tmp.appendChild(frag);
-    const rawHtml = tmp.innerHTML;
-    const text = range.toString();
-    const snippetHtml = styleCapturedHtml(rawHtml);
-
-    pendingRangeRef.current = null;
-    setFloatPos(null);
+    const range = selected.current;
+    const lines = picked();
+    if (!range && !lines.length) return;
+    let note: { html: string; text: string };
+    if (range) {
+      const tmp = document.createElement("div");
+      tmp.append(range.cloneContents());
+      tmp.querySelectorAll("[data-picked]").forEach((e) => e.removeAttribute("data-picked"));
+      note = { html: tmp.innerHTML, text: range.toString() };
+    } else {
+      note = linesTogether(lines);
+    }
+    finish();
     setCaptureMode(false);
-    window.getSelection()?.removeAllRanges();
-
-    onCapture({ snippetHtml, snippetText: text });
+    onCapture({ snippetHtml: styleCapturedHtml(note.html), snippetText: note.text });
   }
-
   const only = sections.length === 1;
   return (
     <div className="ex">
@@ -323,12 +351,13 @@ export function ExplanationPanel({ explanation, onCapture }: Props) {
         <div>
           {captureMode && (
             <button
+              ref={save}
               type="button"
               className="ex-save"
               onClick={handleCapture}
               onPointerDown={(e) => e.preventDefault()}
-              disabled={!floatPos}
-              title={floatPos ? "Save the highlighted text as a note" : "Highlight some text first"}
+              disabled={!ready}
+              title={ready ? "Save the highlighted text as a note" : "Highlight some text first"}
             >
               <StickyNote size={16} aria-hidden="true" />
               Save
@@ -345,9 +374,14 @@ export function ExplanationPanel({ explanation, onCapture }: Props) {
         </div>
       </div>
       {captureMode && (
-        <p className="ex-tip">Highlight any part of the explanation, then press Save.</p>
+        <p className="ex-tip">
+          <span className="ex-mouse">Highlight any part of the explanation, then press Save.</span>
+          <span className="ex-touch">
+            Tap the lines you want, or press and hold to choose words. Then press Save.
+          </span>
+        </p>
       )}
-      <div ref={containerRef} className="ex-body" data-capture={captureMode ? "" : undefined}>
+      <div ref={body} className="ex-body" data-capture={captureMode ? "" : undefined}>
         {sections.map((s, i) => (
           <SectionBlock key={i} section={s} bare={only && s.kind === "concept"} />
         ))}

@@ -66,6 +66,29 @@
   line-height: 1.6;
   overflow-wrap: anywhere;
 }
+.ex-touch {
+  display: none;
+}
+@media (pointer: coarse) {
+  .ex-mouse {
+    display: none;
+  }
+  .ex-touch {
+    display: inline;
+  }
+}
+/* Protected words can't be selected (styles.css), except while the student makes a note. */
+.protected-content .ex-body[data-capture],
+.protected-content .ex-body[data-capture] * {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}
+.ex-body[data-capture] [data-picked] {
+  background: var(--t-blue-pick);
+  box-shadow: 0 0 0 4px var(--t-blue-pick);
+  border-radius: 2px;
+}
 .ex-body[data-capture] ::selection {
   background: var(--t-blue-pick);
   color: var(--ex-ink);
