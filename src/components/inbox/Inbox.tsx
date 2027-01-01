@@ -3,13 +3,22 @@ import { createPortal } from "react-dom";
 import { useRouter } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, Mail, MailOpen } from "lucide-react";
 import { AquaGirl } from "@/components/aqua-girl/AquaGirl";
-import { useInbox, type InboxMessage } from "@/lib/inbox";
+import { useInbox, type InboxMessage, type InboxPose } from "@/lib/inbox";
 import "@/components/inbox/inbox.css";
 
-/** The second of the water girl's round she stands still in, for each picture. */
+/** Three pictures are a second of the water girl's own round; the others are in poses.ts. */
 const STILL = { wave: 1.35, think: 5.4, jump: 8.2 };
 const GAP = 12;
 const WIDTH = 440;
+
+/** The water girl in the picture of a message. */
+export function InboxGirl({ pose, height }: { pose: InboxPose; height: number }) {
+  return pose === "wave" || pose === "think" || pose === "jump" ? (
+    <AquaGirl height={height} still={STILL[pose]} />
+  ) : (
+    <AquaGirl height={height} pose={pose} />
+  );
+}
 
 /** The envelope in the bar, red while something is unopened, and the inbox under it. */
 export function InboxButton({ className = "" }: { className?: string }) {
@@ -162,7 +171,7 @@ function Panel({
                     }}
                   >
                     <span className="ib-face">
-                      <AquaGirl height={44} still={STILL[m.pose]} />
+                      <InboxGirl height={44} pose={m.pose} />
                     </span>
                     <span className="ib-line">
                       <Facts message={m} />
@@ -206,7 +215,7 @@ export function Letter({ message: m, onGo }: { message: InboxMessage; onGo?: () 
   return (
     <article className="ib-letter">
       <div className="ib-picture">
-        <AquaGirl height={150} still={STILL[m.pose]} />
+        <InboxGirl height={150} pose={m.pose} />
       </div>
       <Facts message={m} />
       <h3 dir="auto">{m.title}</h3>

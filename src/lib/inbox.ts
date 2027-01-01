@@ -18,9 +18,26 @@ export type InboxMessage = {
   button: { label: string; href: string } | null;
   at: string;
   /** What the water girl does in its picture. */
-  pose: "wave" | "think" | "jump";
+  pose: InboxPose;
 };
-export type InboxDraft = Pick<InboxMessage, "tag" | "title" | "text" | "button">;
+export type InboxDraft = Pick<InboxMessage, "tag" | "title" | "text" | "button" | "pose">;
+
+/** The pictures of the water girl an admin chooses from, and what each is called. */
+export const POSES = [
+  ["jump", "Celebrating"],
+  ["wave", "Waving"],
+  ["excited", "Excited"],
+  ["announce", "Announcing"],
+  ["think", "Thinking"],
+  ["ask", "Asking"],
+  ["idea", "New idea"],
+  ["read", "Reading"],
+  ["sleep", "Sleeping"],
+  ["love", "Thank you"],
+  ["alert", "Important"],
+  ["sad", "Sorry"],
+] as const;
+export type InboxPose = (typeof POSES)[number][0];
 
 const GROUP = "inbox";
 const KEY = "inbox.";
@@ -67,7 +84,8 @@ export function fromRow(r: Row): InboxMessage | null {
       text: x.text ?? "",
       button: x.button?.label && href ? { label: x.button.label, href } : null,
       at: r.created_at,
-      pose: "jump",
+      // Messages from before there was a choice show her celebrating.
+      pose: POSES.find(([name]) => name === x.pose)?.[0] ?? "jump",
     };
   } catch {
     return null;
