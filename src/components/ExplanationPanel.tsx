@@ -67,7 +67,10 @@ function parseExplanation(raw: string): Section[] {
   const correctRe = /(?:^|\n)\s*\**\s*why\s+the\s+correct\s+answer\s+is\s+right\**\s*[:\s]*/i;
   const wrongRe = /(?:^|\n)\s*\**\s*why\s+the\s+other\s+options?\s+(?:are|is)\s+wrong\**\s*[:\s]*/i;
   const summaryRe = /(?:^|\n)\s*\**\s*summary\**\s*[:\s]*/i;
-  const conceptRe = /(?:^|\n)\s*\**\s*concept\**\s*[:\s]*/i;
+  // Only the old heading "Concept" on its own (or "Concept:") starts this section.
+  // Newer headings such as "**Concept review**" must not match, or everything
+  // above them is dropped and "review**" is left showing.
+  const conceptRe = /(?:^|\n)\s*\**\s*concept(?![ \t]*[A-Za-z])\**\s*[:\s]*/i;
 
   const find = (re: RegExp) => {
     const m = text.match(re);
